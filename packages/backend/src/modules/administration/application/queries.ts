@@ -1,0 +1,80 @@
+import type {
+  AdministrationQuery,
+  DirectoryResource,
+} from "@gemeinde/contracts/administration";
+import type { EffectivePermission } from "@gemeinde/contracts/access";
+import { assertAllowed } from "./commands.js";
+
+type Query<Name extends AdministrationQuery["name"]> = Extract<
+  AdministrationQuery,
+  { name: Name }
+>;
+type Settings = { id: string; name: string; reminderHours: number };
+
+export async function listVisibleDirectory<Entry>(
+  _query: Query<"directory.list-visible.v1">,
+  actor: { rights: EffectivePermission[]; canReadStatus: boolean },
+  port: {
+    groupCampuses(ids: string[]): Promise<(string | null)[]>;
+    eventGroupCampuses(ids: string[]): Promise<string[]>;
+    campuses(ids?: string[]): Promise<Entry[]>;
+    statuses(): Promise<Entry[]>;
+    settings(): Promise<Settings | null>;
+  },
+) {
+  const all = actor.rights.some(
+    ({ permission, scope }) =>
+      scope.kind === "GLOBAL" &&
+      (permission.startsWith("person.") ||
+        [
+          "settings.manage",
+          "group.edit",
+          "venue.manage",
+          "eventGroup.manage",
+        ].includes(permission)),
+  );
+  const ids = (kind: EffectivePermission["scope"]["kind"]) =>
+    actor.rights.flatMap(({ scope }) =>
+      scope.kind === kind && scope.id ? [scope.id] : [],
+    );
+  let campusIds: string[] | undefined;
+  if (!all) {
+    const [groups, events] = await Promise.all([
+      port.groupCampuses(ids("GROUP")),
+      port.eventGroupCampuses(ids("EVENT_GROUP")),
+    ]);
+    campusIds = [
+      ...ids("CAMPUS"),
+      ...groups.filter((id) => id !== null),
+      ...events,
+    ];
+  }
+  const [campuses, statuses, settings] = await Promise.all([
+    port.campuses(campusIds),
+    all || actor.canReadStatus ? port.statuses() : [],
+    port.settings(),
+  ]);
+  return {
+    campuses,
+    statuses,
+    settings: settings ?? { id: "parish", name: "Gemeinde", reminderHours: 48 },
+  };
+}
+
+export function listDirectoryForManagement<Entry>(
+  query: Query<"directory.list-for-management.v1">,
+  canManageSettings: boolean,
+  list: (resource: DirectoryResource) => Promise<Entry[]>,
+) {
+  assertAllowed(canManageSettings);
+  return list(query.resource);
+}
+
+export function listRecentAudit<Entry>(
+  _query: Query<"audit.list-recent.v1">,
+  canReadAudit: boolean,
+  list: (take: number) => Promise<Entry[]>,
+) {
+  assertAllowed(canReadAudit);
+  return list(200);
+}

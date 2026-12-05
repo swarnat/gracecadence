@@ -1,0 +1,1 @@
+ALTER TABLE "EventType" ADD COLUMN "entriesEnabled" BOOLEAN NOT NULL DEFAULT true;

@@ -1,0 +1,70 @@
+{
+  "name": "@gemeinde/contracts",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./accounts": {
+      "types": "./dist/accounts.d.ts",
+      "default": "./dist/accounts.js"
+    },
+    "./agenda": {
+      "types": "./dist/agenda.d.ts",
+      "default": "./dist/agenda.js"
+    },
+    "./songs": {
+      "types": "./dist/songs.d.ts",
+      "default": "./dist/songs.js"
+    },
+    "./scalars": {
+      "types": "./dist/scalars.d.ts",
+      "default": "./dist/scalars.js"
+    },
+    "./events": {
+      "types": "./dist/events.d.ts",
+      "default": "./dist/events.js"
+    },
+    "./service-planning": {
+      "types": "./dist/service-planning.d.ts",
+      "default": "./dist/service-planning.js"
+    },
+    "./event-data": {
+      "types": "./dist/event-data.d.ts",
+      "default": "./dist/event-data.js"
+    },
+    "./people": {
+      "types": "./dist/people.d.ts",
+      "default": "./dist/people.js"
+    },
+    "./groups": {
+      "types": "./dist/groups.d.ts",
+      "default": "./dist/groups.js"
+    },
+    "./access": {
+      "types": "./dist/access.d.ts",
+      "default": "./dist/access.js"
+    },
+    "./administration": {
+      "types": "./dist/administration.d.ts",
+      "default": "./dist/administration.js"
+    },
+    "./messaging": {
+      "types": "./dist/messaging.d.ts",
+      "default": "./dist/messaging.js"
+    },
+    "./documents": {
+      "types": "./dist/documents.d.ts",
+      "default": "./dist/documents.js"
+    },
+    "./resources": {
+      "types": "./dist/resources.d.ts",
+      "default": "./dist/resources.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  }
+}

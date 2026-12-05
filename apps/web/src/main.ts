@@ -1,0 +1,148 @@
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import {
+  QBtn,
+  QBtnToggle,
+  QCard,
+  QDialog,
+  QLinearProgress,
+  Quasar,
+} from "quasar";
+import quasarDe from "quasar/lang/de";
+import "quasar/dist/quasar.css";
+import { createRouter, createWebHistory } from "vue-router";
+import App from "./App.vue";
+import { api } from "./api";
+import { i18n } from "./i18n";
+import { useSession } from "./session";
+import "../../../docs/design-system/tokens.css";
+import "../../../docs/design-system/components/bundle.css";
+import "./style.css";
+
+const pinia = createPinia();
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    { path: "/", redirect: "/kalender" },
+    {
+      path: "/anmelden",
+      component: () => import("./pages/AuthPage.vue"),
+      meta: { public: true, screen: "login" },
+    },
+    {
+      path: "/passwort",
+      component: () => import("./pages/AuthPage.vue"),
+      meta: { public: true, screen: "reset" },
+    },
+    {
+      path: "/einladung",
+      component: () => import("./pages/AuthPage.vue"),
+      meta: { public: true, screen: "invitation" },
+    },
+    {
+      path: "/dienst-antwort",
+      component: () => import("./pages/MyServices.vue"),
+      meta: { public: true, response: true },
+    },
+    {
+      path: "/tausch-antwort",
+      component: () => import("./pages/SwapAnswerPage.vue"),
+      meta: { public: true },
+    },
+    { path: "/kalender", component: () => import("./pages/Calendar.vue") },
+    {
+      path: "/events/:id/ablaufplan",
+      component: () => import("./pages/AgendaPage.vue"),
+    },
+    { path: "/events/:id", component: () => import("./pages/EventPage.vue") },
+    { path: "/dienstplan", component: () => import("./pages/ServicePlan.vue") },
+    {
+      path: "/ressourcen",
+      component: () => import("./pages/ResourcesPage.vue"),
+    },
+    {
+      path: "/meine-dienste",
+      component: () => import("./pages/MyServices.vue"),
+    },
+    { path: "/personen", component: () => import("./pages/PeopleList.vue") },
+    {
+      path: "/personen/:id",
+      component: () => import("./pages/PersonPage.vue"),
+    },
+    { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
+    { path: "/verwaltung", component: () => import("./pages/AdminPage.vue") },
+    {
+      path: "/verwaltung/veranstaltungstypen",
+      component: () => import("./pages/EventTypesPage.vue"),
+    },
+    { path: "/rechte", component: () => import("./pages/AccessPage.vue") },
+    { path: "/nachrichten", component: () => import("./pages/MailPage.vue") },
+    {
+      path: "/dokumente",
+      component: () => import("./pages/DocumentsPage.vue"),
+    },
+    { path: "/lieder", component: () => import("./pages/SongsPage.vue") },
+    {
+      path: "/eventgruppen",
+      component: () => import("./pages/EventGroupsPage.vue"),
+    },
+    {
+      path: "/eventgruppen/:id",
+      component: () => import("./pages/EventGroupPage.vue"),
+    },
+    { path: "/konto", component: () => import("./pages/AccountPage.vue") },
+    { path: "/:pathMatch(.*)*", redirect: "/" },
+  ],
+});
+const session = useSession(pinia);
+router.beforeEach(async (to) => {
+  if (to.meta.public) return true;
+  if (!session.loaded) {
+    try {
+      await session.load();
+    } catch {
+      return true;
+    }
+  }
+  if (!session.actor)
+    return { path: "/anmelden", query: { weiter: to.fullPath } };
+  return true;
+});
+
+const requestActors = new WeakMap<Request, typeof session.actor>();
+api.use({
+  onRequest({ request }) {
+    requestActors.set(request, session.actor);
+  },
+  onResponse({ request, response, schemaPath }) {
+    if (
+      response.status !== 401 ||
+      !session.actor ||
+      requestActors.get(request) !== session.actor ||
+      schemaPath.startsWith("/api/auth/")
+    )
+      return;
+    session.clear();
+    const route = router.currentRoute.value;
+    if (!route.meta.public)
+      void router.replace({
+        path: "/anmelden",
+        query: { weiter: route.fullPath },
+      });
+  },
+});
+
+createApp(App)
+  .use(pinia)
+  .use(i18n)
+  .use(Quasar, {
+    components: { QBtn, QBtnToggle, QCard, QDialog, QLinearProgress },
+    lang: quasarDe,
+  })
+  .use(router)
+  .mount("#app");
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+  });
+}

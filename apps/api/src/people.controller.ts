@@ -1,0 +1,324 @@
+import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
+import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
+import {
+  Controller,
+  Get,
+  Header,
+  Inject,
+  Patch,
+  Post,
+  Res,
+} from "@nestjs/common";
+import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { dto } from "@gemeinde/shared";
+import type { Response } from "express";
+import type { z } from "zod";
+import { type Actor } from "./access";
+import { Contract, Current, Input, Require } from "./http";
+
+@ApiCookieAuth("gemeinde_session")
+@ApiTags("Personen")
+@Controller("api/people")
+export class PeopleController {
+  constructor(
+    @Inject(QUERY_REGISTRY) private readonly queries: QueryRegistry,
+    @Inject(COMMAND_REGISTRY) private readonly registry: CommandRegistry,
+  ) {}
+
+  @Get()
+  @Contract({
+    query: dto.peopleQuery,
+    response: dto.person.array(),
+    summary: "Sichtbare Personen suchen",
+  })
+  list(
+    @Current() actor: Actor,
+    @Input("query") query: z.infer<typeof dto.peopleQuery>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "people.search.v1",
+      filter: query,
+    });
+  }
+
+  @Post()
+  @Contract({
+    body: dto.personInput,
+    response: dto.person.partial().required({ id: true }),
+    code: 201,
+    summary: "Person anlegen",
+  })
+  create(
+    @Current() actor: Actor,
+    @Input("body") data: z.infer<typeof dto.personInput>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.create.v1",
+      input: data,
+    });
+  }
+
+  @Get("export.csv")
+  @Header("Content-Type", "text/csv; charset=utf-8")
+  @Header("Content-Disposition", 'attachment; filename="personen.csv"')
+  @Contract({
+    query: dto.peopleQuery,
+    response: "csv",
+    summary: "Sichtbare Felder als CSV exportieren",
+  })
+  export(
+    @Current() actor: Actor,
+    @Input("query") query: z.infer<typeof dto.peopleQuery>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "people.export-csv.v1",
+      filter: query,
+    });
+  }
+
+  @Get("views")
+  @Contract({
+    response: dto.savedView.array(),
+    summary: "Eigene gespeicherte Ansichten",
+  })
+  views(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "people.list-views.v1" });
+  }
+
+  @Post("views")
+  @Contract({
+    body: dto.viewInput,
+    response: dto.savedView,
+    code: 201,
+    summary: "Ansicht speichern",
+  })
+  saveView(
+    @Current() actor: Actor,
+    @Input("body") data: z.infer<typeof dto.viewInput>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.save-view.v1",
+      input: data,
+    });
+  }
+
+  @Patch("views/:id/archive")
+  @Contract({
+    params: dto.idParam,
+    response: dto.ok,
+    summary: "Eigene gespeicherte Ansicht archivieren",
+  })
+  archiveView(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.archive-view.v1",
+      viewId: params.id,
+    });
+  }
+
+  @Post("import/preview")
+  @Require("person.import")
+  @Contract({
+    body: dto.importInput,
+    response: dto.importPreview,
+    code: 201,
+    summary: "CSV-Zuordnung und Dubletten prüfen",
+  })
+  preview(
+    @Current() actor: Actor,
+    @Input("body") data: z.infer<typeof dto.importInput>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "people.preview-import.v1",
+      input: data,
+    });
+  }
+
+  @Post("import")
+  @Require("person.import")
+  @Contract({
+    body: dto.importCommit,
+    response: dto.imported,
+    code: 201,
+    summary: "Ausgewählte Vorschauzeilen importieren",
+  })
+  import(
+    @Current() actor: Actor,
+    @Input("body") data: z.infer<typeof dto.importCommit>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.import-csv.v1",
+      input: data,
+    });
+  }
+
+  @Get(":id")
+  @Contract({
+    params: dto.idParam,
+    response: dto.personDetail,
+    summary: "Personendetail mit Feldfreigaben",
+  })
+  detail(@Current() actor: Actor, @Input("params") params: { id: string }) {
+    return this.queries.execute(actor, {
+      name: "people.get-details.v1",
+      personId: params.id,
+    });
+  }
+
+  @Patch(":id")
+  @Contract({
+    params: dto.idParam,
+    body: dto.personPatch,
+    response: dto.person.partial().required({ id: true }),
+    summary: "Sichtbare Personenfelder bearbeiten",
+  })
+  edit(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+    @Input("body") data: z.infer<typeof dto.personPatch>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.update.v1",
+      personId: params.id,
+      input: data,
+    });
+  }
+
+  @Patch(":id/archive")
+  @Require("person.archive")
+  @Contract({
+    params: dto.idParam,
+    body: dto.archived,
+    response: dto.archived,
+    summary: "Person archivieren oder reaktivieren",
+  })
+  archive(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+    @Input("body") data: z.infer<typeof dto.archived>,
+  ) {
+    return this.registry.execute(actor, {
+      name: data.archived ? "people.archive.v1" : "people.restore.v1",
+      personId: params.id,
+    });
+  }
+
+  @Get(":id/activity")
+  @Contract({
+    params: dto.idParam,
+    response: dto.personActivity,
+    summary: "Sichtbare Mitgliedschaften und Dienste einer Person",
+  })
+  activity(@Current() actor: Actor, @Input("params") params: { id: string }) {
+    return this.queries.execute(actor, {
+      name: "people.get-activity.v1",
+      personId: params.id,
+    });
+  }
+
+  @Get(":id/history")
+  @Contract({
+    params: dto.idParam,
+    response: dto.audit.array(),
+    summary: "Änderungshistorie mit Feldfreigaben",
+  })
+  history(@Current() actor: Actor, @Input("params") params: { id: string }) {
+    return this.queries.execute(actor, {
+      name: "people.get-history.v1",
+      personId: params.id,
+    });
+  }
+
+  @Post(":id/relationships")
+  @Contract({
+    params: dto.idParam,
+    body: dto.relationshipInput,
+    response: dto.relationship,
+    code: 201,
+    summary: "Familienbeziehung eintragen",
+  })
+  relation(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+    @Input("body") data: z.infer<typeof dto.relationshipInput>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.add-relationship.v1",
+      personId: params.id,
+      input: data,
+    });
+  }
+
+  @Patch(":id/relationships/:relationId/archive")
+  @Contract({
+    params: dto.idParam.extend({ relationId: dto.id }),
+    response: dto.ok,
+    summary: "Familienbeziehung archivieren",
+  })
+  archiveRelation(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string; relationId: string },
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.archive-relationship.v1",
+      personId: params.id,
+      relationshipId: params.relationId,
+    });
+  }
+
+  @Get(":id/invitation")
+  @Contract({
+    params: dto.idParam,
+    response: dto.invitation.nullable(),
+    summary: "Einladungsstatus",
+  })
+  async invitation(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+    @Res() response: Response,
+  ) {
+    const invitation = await this.queries.execute(actor, {
+      name: "people.get-invitation.v1",
+      personId: params.id,
+    });
+    // Nest sends a bare null as an empty response. The API contract expects JSON null.
+    response.json(invitation);
+  }
+
+  @Post(":id/invitation")
+  @Contract({
+    params: dto.idParam,
+    response: dto.invitation,
+    code: 201,
+    summary: "Einladung versenden oder erneuern",
+  })
+  invite(@Current() actor: Actor, @Input("params") params: { id: string }) {
+    return this.registry.execute(actor, {
+      name: "people.send-invitation.v1",
+      personId: params.id,
+    });
+  }
+
+  @Post(":id/merge")
+  @Require("person.merge")
+  @Contract({
+    params: dto.idParam,
+    body: dto.mergeInput,
+    response: dto.ok,
+    code: 201,
+    summary: "Dubletten zusammenführen",
+  })
+  merge(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+    @Input("body") data: z.infer<typeof dto.mergeInput>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.merge-duplicates.v1",
+      personId: params.id,
+      input: data,
+    });
+  }
+}

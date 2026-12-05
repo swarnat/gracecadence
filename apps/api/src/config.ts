@@ -1,0 +1,105 @@
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { dto } from "@gemeinde/shared";
+import { isIP } from "node:net";
+import { z } from "zod";
+
+export const COOKIE = "gemeinde_session";
+
+function isProxyAddress(value: string) {
+  const [address = "", bits, ...extra] = value.split("/");
+  const family = isIP(address);
+  return (
+    !!family &&
+    !extra.length &&
+    (bits === undefined ||
+      (/^\d{1,3}$/.test(bits) &&
+        Number(bits) > 0 &&
+        Number(bits) <= (family === 4 ? 32 : 128)))
+  );
+}
+
+export const passwordMinimumSetting = z.coerce
+  .number()
+  .pipe(dto.passwordMinimum)
+  .default(12);
+
+const environment = z
+  .object({
+    PASSWORD_MIN_LENGTH: passwordMinimumSetting,
+    DATABASE_URL: z.string().min(1),
+    APP_SECRET: z.string().regex(/^[a-f\d]{64}$/i),
+    APP_URL: z.url().refine((value) => {
+      const url = URL.parse(value);
+      return (
+        !!url &&
+        !url.username &&
+        !url.password &&
+        url.pathname === "/" &&
+        !url.search &&
+        !url.hash &&
+        (url.protocol === "https:" ||
+          (url.protocol === "http:" &&
+            ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
+      );
+    }, "Außerhalb von localhost muss APP_URL ein HTTPS-Origin sein."),
+    API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    API_HOST: z.string().trim().min(1).default("127.0.0.1"),
+    TRUST_PROXY: z
+      .string()
+      .default("")
+      .transform((value) =>
+        value
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean),
+      )
+      .refine(
+        (values) => values.every(isProxyAddress),
+        "TRUST_PROXY erwartet IP-Adressen oder CIDR-Netze.",
+      ),
+    SMTP_HOST: z.string().default("127.0.0.1"),
+    SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(11025),
+    SMTP_SECURE: z.enum(["true", "false"]).default("false"),
+    SMTP_REQUIRE_TLS: z.enum(["true", "false"]).default("false"),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASSWORD: z.string().optional(),
+    MAIL_FROM: z.email().default("gemeinde@example.test"),
+    ENABLE_API_DOCS: z.enum(["true", "false"]).optional(),
+  })
+  .superRefine((env, ctx) => {
+    if (
+      URL.parse(env.APP_URL)?.protocol === "https:" &&
+      /@(?:[^@]+\.)?example\.test$/i.test(env.MAIL_FROM)
+    )
+      ctx.addIssue({
+        code: "custom",
+        path: ["MAIL_FROM"],
+        message: "Für HTTPS muss MAIL_FROM eine echte Absenderadresse sein.",
+      });
+  });
+
+@Injectable()
+export class AppConfig {
+  constructor(private readonly config: ConfigService) {}
+
+  private parsed?: z.infer<typeof environment>;
+  get secureCookies() {
+    return new URL(this.env.APP_URL).protocol === "https:";
+  }
+
+  get sessionCookie() {
+    return this.secureCookies ? "__Host-" + COOKIE : COOKIE;
+  }
+
+  get env() {
+    return (this.parsed ??= environment.parse(
+      Object.fromEntries(
+        Object.keys(environment.shape).map((key) => [
+          key,
+          this.config.get(key),
+        ]),
+      ),
+    ));
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "name": "@gemeinde/backend",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./accounts": {
+      "types": "./dist/modules/accounts/public.d.ts",
+      "default": "./dist/modules/accounts/public.js"
+    },
+    "./agenda": {
+      "types": "./dist/modules/agenda/public.d.ts",
+      "default": "./dist/modules/agenda/public.js"
+    },
+    "./events": {
+      "types": "./dist/modules/events/public.d.ts",
+      "default": "./dist/modules/events/public.js"
+    },
+    "./service-planning": {
+      "types": "./dist/modules/service-planning/public.d.ts",
+      "default": "./dist/modules/service-planning/public.js"
+    },
+    "./event-data": {
+      "types": "./dist/modules/event-data/public.d.ts",
+      "default": "./dist/modules/event-data/public.js"
+    },
+    "./people": {
+      "types": "./dist/modules/people/public.d.ts",
+      "default": "./dist/modules/people/public.js"
+    },
+    "./groups": {
+      "types": "./dist/modules/groups/public.d.ts",
+      "default": "./dist/modules/groups/public.js"
+    },
+    "./access": {
+      "types": "./dist/modules/access/public.d.ts",
+      "default": "./dist/modules/access/public.js"
+    },
+    "./administration": {
+      "types": "./dist/modules/administration/public.d.ts",
+      "default": "./dist/modules/administration/public.js"
+    },
+    "./messaging": {
+      "types": "./dist/modules/messaging/public.d.ts",
+      "default": "./dist/modules/messaging/public.js"
+    },
+    "./documents": {
+      "types": "./dist/modules/documents/public.d.ts",
+      "default": "./dist/modules/documents/public.js"
+    },
+    "./songs": {
+      "types": "./dist/modules/songs/public.d.ts",
+      "default": "./dist/modules/songs/public.js"
+    },
+    "./resources": {
+      "types": "./dist/modules/resources/public.d.ts",
+      "default": "./dist/modules/resources/public.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gemeinde/contracts": "workspace:*",
+    "@gemeinde/foundation": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@gemeinde/shared",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@gemeinde/contracts": "workspace:*",
+    "@gemeinde/foundation": "workspace:*",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "vitest": "4.1.12"
+  },
+  "type": "module"
+}

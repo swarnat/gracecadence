@@ -1,0 +1,1 @@
+ALTER TABLE "EventType" ADD COLUMN "agendaTemplate" JSONB NOT NULL DEFAULT '[]';

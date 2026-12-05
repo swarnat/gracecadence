@@ -1,0 +1,841 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GroupState {
+  DRAFT
+  ACTIVE
+  ENDED
+  ARCHIVED
+}
+
+enum MembershipState {
+  ACTIVE
+  PENDING
+  LEFT
+}
+
+enum GroupPurpose {
+  TEAM
+  USER
+  OTHER
+}
+
+enum ScopeKind {
+  GLOBAL
+  GROUP
+  EVENT_GROUP
+  CAMPUS
+}
+
+enum TokenKind {
+  INVITATION
+  RESET
+}
+
+enum PositionState {
+  OPEN
+  REQUESTED
+  ACCEPTED
+  DECLINED
+  SWAP_PENDING
+  RECONFIRM_PENDING
+  CANCELED
+}
+
+enum RelationshipKind {
+  SPOUSE
+  PARENT
+  CHILD
+}
+
+model Settings {
+  id            String @id @default("parish")
+  name          String
+  reminderHours Int    @default(48)
+}
+
+model Campus {
+  id          String       @id @default(uuid())
+  name        String       @unique
+  archivedAt  DateTime?
+  people      Person[]
+  groups      Group[]
+  eventGroups EventGroup[]
+  venues      Venue[]
+  resources   Resource[]
+}
+
+model PersonStatus {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  archivedAt DateTime?
+  people     Person[]
+}
+
+model Person {
+  id           String              @id @default(uuid())
+  firstName    String
+  lastName     String
+  email        String?
+  phone        String?
+  address      String?
+  birthDate    DateTime?           @db.Date
+  leaderNote   String?
+  officeNote   String?
+  campusId     String?
+  statusId     String?
+  archivedAt   DateTime?
+  mergedIntoId String?
+  mergedInto   Person?             @relation("PersonMerge", fields: [mergedIntoId], references: [id])
+  mergedPeople Person[]            @relation("PersonMerge")
+  campus       Campus?             @relation(fields: [campusId], references: [id])
+  status       PersonStatus?       @relation(fields: [statusId], references: [id])
+  account      UserAccount?
+  outgoing     Relationship[]      @relation("RelationSource")
+  incoming     Relationship[]      @relation("RelationTarget")
+  memberships  Membership[]
+  tokens       AccountToken[]
+  attempts     AssignmentAttempt[]
+  recovery     RecoveryCode[]
+
+  requestedBookings  Booking[]           @relation("BookingRequester")
+  decidedBookings    Booking[]           @relation("BookingDecider")
+  absences           Absence[]
+  servicePreferences ServicePreference[]
+
+  offeredSwaps    SwapRequest[] @relation("SwapOrigin")
+  acceptedSwaps   SwapRequest[] @relation("SwapReplacement")
+  swapInvitations SwapOffer[]
+
+  @@index([lastName, firstName])
+  @@index([email])
+  @@index([campusId, archivedAt])
+}
+
+model Relationship {
+  id         String           @id @default(uuid())
+  sourceId   String
+  targetId   String
+  kind       RelationshipKind
+  archivedAt DateTime?
+  source     Person           @relation("RelationSource", fields: [sourceId], references: [id])
+  target     Person           @relation("RelationTarget", fields: [targetId], references: [id])
+
+  @@unique([sourceId, targetId, kind])
+}
+
+model UserAccount {
+  id                String              @id @default(uuid())
+  personId          String              @unique
+  email             String              @unique
+  passwordHash      String
+  verifiedForAccess Boolean             @default(true)
+  totpSecret        String?
+  totpPending       String?
+  totpStep          BigInt?
+  archivedAt        DateTime?
+  person            Person              @relation(fields: [personId], references: [id])
+  sessions          Session[]
+  views             SavedView[]
+  calendarFeeds     CalendarFeedToken[]
+}
+
+model Session {
+  id        String      @id @default(uuid())
+  digest    String      @unique
+  accountId String
+  expiresAt DateTime
+  revokedAt DateTime?
+  account   UserAccount @relation(fields: [accountId], references: [id])
+
+  @@index([accountId, revokedAt])
+}
+
+model AccountToken {
+  id                    String    @id @default(uuid())
+  digest                String    @unique
+  email                 String
+  personId              String
+  kind                  TokenKind
+  issuedByAccessManager Boolean   @default(false)
+  createdAt             DateTime  @default(now())
+  expiresAt             DateTime
+  usedAt                DateTime?
+  revokedAt             DateTime?
+  person                Person    @relation(fields: [personId], references: [id])
+
+  @@index([personId, kind, createdAt])
+}
+
+model RecoveryCode {
+  id       String    @id @default(uuid())
+  personId String
+  digest   String    @unique
+  usedAt   DateTime?
+  person   Person    @relation(fields: [personId], references: [id])
+}
+
+model RateBucket {
+  id        String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model GroupType {
+  id      String       @id @default(uuid())
+  name    String       @unique
+  purpose GroupPurpose
+  roles   GroupRole[]
+  groups  Group[]
+}
+
+model GroupRole {
+  id          String       @id @default(uuid())
+  name        String
+  typeId      String
+  type        GroupType    @relation(fields: [typeId], references: [id])
+  memberships Membership[]
+  grants      Grant[]
+
+  @@unique([typeId, name])
+}
+
+model Group {
+  id          String             @id @default(uuid())
+  name        String
+  typeId      String
+  campusId    String?
+  parentId    String?
+  state       GroupState         @default(DRAFT)
+  type        GroupType          @relation(fields: [typeId], references: [id])
+  campus      Campus?            @relation(fields: [campusId], references: [id])
+  parent      Group?             @relation("Hierarchy", fields: [parentId], references: [id])
+  children    Group[]            @relation("Hierarchy")
+  states      GroupStateChange[]
+  memberships Membership[]
+  grants      Grant[]
+  services    Service[]
+
+  approvingResources Resource[]
+
+  @@index([campusId])
+}
+
+model GroupStateChange {
+  id      String     @id @default(uuid())
+  groupId String
+  state   GroupState
+  from    DateTime
+  group   Group      @relation(fields: [groupId], references: [id])
+
+  @@index([groupId, from])
+}
+
+model Membership {
+  id         String          @id @default(uuid())
+  groupId    String
+  personId   String
+  roleId     String
+  state      MembershipState
+  validFrom  DateTime
+  validTo    DateTime?
+  archivedAt DateTime?
+  group      Group           @relation(fields: [groupId], references: [id])
+  person     Person          @relation(fields: [personId], references: [id])
+  role       GroupRole       @relation(fields: [roleId], references: [id])
+
+  @@index([personId, validFrom, validTo])
+  @@index([groupId, validFrom, validTo])
+}
+
+enum EventGroupColor {
+  GREEN
+  BLUE
+  PURPLE
+  ORANGE
+  TEAL
+  PINK
+  RED
+  OCHRE
+  INDIGO
+}
+
+model EventGroup {
+  id          String              @id @default(uuid())
+  name        String
+  campusId    String
+  color       EventGroupColor     @default(GREEN)
+  description String              @default("")
+  archivedAt  DateTime?
+  campus      Campus              @relation(fields: [campusId], references: [id])
+  events      Event[]
+  series      AppointmentSeries[]
+
+  templates EventTemplate[]
+
+  swapNeedsApproval Boolean @default(false)
+
+  calendarFeeds CalendarFeedToken[]
+
+  @@unique([campusId, name])
+}
+
+model Bundle {
+  id         String           @id @default(uuid())
+  name       String           @unique
+  entries    Json
+  archivedAt DateTime?
+  grants     Grant[]
+  revisions  BundleRevision[]
+}
+
+model BundleRevision {
+  id       String   @id @default(uuid())
+  bundleId String
+  name     String
+  entries  Json
+  from     DateTime @default(now())
+  bundle   Bundle   @relation(fields: [bundleId], references: [id])
+
+  @@index([bundleId, from])
+}
+
+model Grant {
+  id          String     @id @default(uuid())
+  recipientId String
+  roleId      String?
+  bundleId    String?
+  permission  String?
+  level       Int?
+  scope       ScopeKind
+  scopeId     String?
+  createdAt   DateTime   @default(now())
+  archivedAt  DateTime?
+  recipient   Group      @relation(fields: [recipientId], references: [id])
+  role        GroupRole? @relation(fields: [roleId], references: [id])
+  bundle      Bundle?    @relation(fields: [bundleId], references: [id])
+
+  @@index([recipientId, archivedAt])
+}
+
+model SavedView {
+  id         String      @id @default(uuid())
+  name       String
+  accountId  String
+  filters    Json
+  columns    String[]
+  archivedAt DateTime?
+  account    UserAccount @relation(fields: [accountId], references: [id])
+
+  @@unique([accountId, name])
+}
+
+model Venue {
+  id           String              @id @default(uuid())
+  name         String
+  room         String?
+  address      String?
+  campusId     String
+  archivedAt   DateTime?
+  campus       Campus              @relation(fields: [campusId], references: [id])
+  appointments Appointment[]
+  series       AppointmentSeries[]
+
+  resources Resource[]
+  templates EventTemplate[]
+
+  @@unique([campusId, name])
+}
+
+model AppointmentSeries {
+  id           String        @id @default(uuid())
+  eventGroupId String
+  venueId      String
+  title        String
+  rule         Json
+  endsBefore   DateTime?     @db.Date
+  eventGroup   EventGroup    @relation(fields: [eventGroupId], references: [id])
+  venue        Venue         @relation(fields: [venueId], references: [id])
+  appointments Appointment[]
+  skips        SeriesSkip[]
+
+  templateId String?
+  template   EventTemplate? @relation(fields: [templateId], references: [id])
+
+  @@index([eventGroupId, endsBefore])
+}
+
+model SeriesSkip {
+  id       String            @id @default(uuid())
+  seriesId String
+  date     DateTime          @db.Date
+  series   AppointmentSeries @relation(fields: [seriesId], references: [id])
+
+  @@unique([seriesId, date])
+}
+
+model Appointment {
+  id              String             @id @default(uuid())
+  title           String
+  startsAt        DateTime
+  endsAt          DateTime
+  venueId         String
+  revision        Int                @default(0)
+  scheduleVersion Int                @default(0)
+  seriesId        String?
+  occurrenceDate  DateTime?          @db.Date
+  detached        Boolean            @default(false)
+  archivedAt      DateTime?
+  venue           Venue              @relation(fields: [venueId], references: [id])
+  event           Event?
+  series          AppointmentSeries? @relation(fields: [seriesId], references: [id])
+
+  bookings Booking[]
+
+  @@unique([seriesId, occurrenceDate])
+  @@index([startsAt, endsAt])
+}
+
+model Event {
+  id            String           @id @default(uuid())
+  appointmentId String           @unique
+  eventGroupId  String
+  archivedAt    DateTime?
+  appointment   Appointment      @relation(fields: [appointmentId], references: [id])
+  eventGroup    EventGroup       @relation(fields: [eventGroupId], references: [id])
+  positions     Position[]
+  customData    EventCustomData?
+  agenda        EventAgenda?
+
+  bookings      Booking[]
+  changeNotices ChangeNotice[]
+  outboxEvents  EventOutbox[]
+
+  @@index([eventGroupId, archivedAt])
+}
+
+model EventType {
+  id             String            @id @default(uuid())
+  name           String            @unique
+  entryLabel     String
+  entriesEnabled Boolean           @default(true)
+  agendaBlocks   Json              @default("[]")
+  agendaTemplate Json              @default("[]")
+  eventFields    Json
+  entryFields    Json
+  revision       Int               @default(0)
+  records        EventCustomData[]
+  eventTemplates EventTemplate[]
+}
+
+model EventCustomData {
+  id       String             @id @default(uuid())
+  eventId  String             @unique
+  typeId   String?
+  values   Json               @default("{}")
+  revision Int                @default(0)
+  event    Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  type     EventType?         @relation(fields: [typeId], references: [id], onDelete: Restrict)
+  entries  EventCustomEntry[]
+
+  @@index([typeId])
+}
+
+model EventCustomEntry {
+  id         String          @id @default(uuid())
+  dataId     String
+  title      String
+  values     Json
+  revision   Int             @default(0)
+  createdAt  DateTime        @default(now())
+  archivedAt DateTime?
+  data       EventCustomData @relation(fields: [dataId], references: [id], onDelete: Restrict)
+
+  @@index([dataId, archivedAt, createdAt, id])
+}
+
+model ServiceCategory {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  archivedAt DateTime?
+  services   Service[]
+}
+
+model Service {
+  id         String          @id @default(uuid())
+  name       String
+  categoryId String
+  teamId     String
+  archivedAt DateTime?
+  category   ServiceCategory @relation(fields: [categoryId], references: [id])
+  team       Group           @relation(fields: [teamId], references: [id])
+  positions  Position[]
+
+  preferences ServicePreference[]
+
+  @@unique([categoryId, name])
+}
+
+model Position {
+  id         String              @id @default(uuid())
+  eventId    String
+  serviceId  String
+  number     Int
+  state      PositionState       @default(OPEN)
+  archivedAt DateTime?
+  event      Event               @relation(fields: [eventId], references: [id])
+  service    Service             @relation(fields: [serviceId], references: [id])
+  attempts   AssignmentAttempt[]
+
+  swaps SwapRequest[]
+
+  @@unique([eventId, serviceId, number])
+}
+
+model AssignmentAttempt {
+  id           String        @id @default(uuid())
+  positionId   String
+  personId     String
+  state        PositionState @default(REQUESTED)
+  digest       String        @unique
+  expiresAt    DateTime
+  requestedAt  DateTime      @default(now())
+  answeredAt   DateTime?
+  reminderAt   DateTime
+  remindedAt   DateTime?
+  reconfirm    Boolean       @default(false)
+  supersededAt DateTime?
+  position     Position      @relation(fields: [positionId], references: [id])
+  person       Person        @relation(fields: [personId], references: [id])
+
+  proposedSwaps SwapRequest[]
+
+  @@index([positionId, requestedAt])
+  @@index([personId, state])
+  @@index([state, remindedAt, reminderAt])
+}
+
+model OutboundMail {
+  id         String    @id @default(uuid())
+  key        String    @unique
+  encrypted  String
+  createdAt  DateTime  @default(now())
+  sentAt     DateTime?
+  queuedAt   DateTime?
+  canceledAt DateTime?
+  failedAt   DateTime?
+  attemptId  String?
+
+  @@index([queuedAt, sentAt])
+}
+
+model MailTemplate {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  subject    String
+  text       String
+  archivedAt DateTime?
+}
+
+enum DocumentFileKind {
+  PDF
+  COVER
+}
+
+model DocumentSeries {
+  id        String     @id @default(uuid())
+  slug      String     @unique
+  name      String
+  documents Document[]
+}
+
+model Document {
+  id          String          @id @default(uuid())
+  title       String
+  issueDate   DateTime        @db.Date
+  createdAt   DateTime        @default(now())
+  publishedAt DateTime?
+  seriesId    String?
+  series      DocumentSeries? @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  files       DocumentFile[]
+
+  @@index([seriesId, issueDate, createdAt, id])
+}
+
+model DocumentFile {
+  id         String           @id @default(uuid())
+  documentId String
+  kind       DocumentFileKind
+  mediaType  String
+  size       Int
+  checksum   String
+  content    Bytes
+  document   Document         @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@unique([documentId, kind])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  actorId   String?
+  at        DateTime @default(now())
+  model     String
+  recordId  String
+  operation String
+  before    Json?
+  after     Json?
+
+  @@index([model, recordId, at])
+}
+
+model Song {
+  id       String                   @id @default(uuid())
+  digest   String                   @unique
+  fileName String
+  title    String
+  author   String
+  melody   String
+  lyrics   String
+  content  Bytes
+  search   Unsupported("tsvector")?
+
+  arrangements SongArrangement[]
+
+  @@index([search], type: Gin)
+  @@index([title, id])
+}
+
+model EventAgenda {
+  id       String @id @default(uuid())
+  eventId  String @unique
+  revision Int
+  items    Json
+  event    Event  @relation(fields: [eventId], references: [id])
+
+  @@index([items(ops: JsonbPathOps)], type: Gin)
+}
+
+enum ResourceKind {
+  ROOM
+  VEHICLE
+  EQUIPMENT
+}
+
+enum ResourceMode {
+  DIRECT
+  APPROVAL
+}
+
+enum BookingState {
+  REQUESTED
+  CONFIRMED
+  REJECTED
+  CANCELED
+}
+
+enum BookingOrigin {
+  MANUAL
+  VENUE
+  TEMPLATE
+}
+
+model Resource {
+  id              String       @id @default(uuid())
+  name            String
+  kind            ResourceKind
+  mode            ResourceMode
+  campusId        String
+  approvalGroupId String?
+  venueId         String?
+  archivedAt      DateTime?
+  campus          Campus       @relation(fields: [campusId], references: [id])
+  approvalGroup   Group?       @relation(fields: [approvalGroupId], references: [id])
+  venue           Venue?       @relation(fields: [venueId], references: [id])
+  bookings        Booking[]
+
+  @@index([campusId, kind, archivedAt])
+}
+
+model Booking {
+  id            String        @id @default(uuid())
+  resourceId    String
+  appointmentId String?
+  eventId       String?
+  startsAt      DateTime      @db.Timestamptz(3)
+  endsAt        DateTime      @db.Timestamptz(3)
+  status        BookingState
+  origin        BookingOrigin @default(MANUAL)
+  requestedById String?
+  decidedById   String?
+  decidedAt     DateTime?
+  reason        String?
+  resource      Resource      @relation(fields: [resourceId], references: [id])
+  appointment   Appointment?  @relation(fields: [appointmentId], references: [id])
+  event         Event?        @relation(fields: [eventId], references: [id])
+  requestedBy   Person?       @relation("BookingRequester", fields: [requestedById], references: [id])
+  decidedBy     Person?       @relation("BookingDecider", fields: [decidedById], references: [id])
+
+  @@index([eventId, status])
+  @@index([appointmentId, status])
+  @@index([resourceId, startsAt, endsAt])
+}
+
+model EventTemplate {
+  id              String              @id @default(uuid())
+  name            String
+  eventGroupId    String
+  eventTypeId     String
+  venueId         String
+  durationMinutes Int
+  services        Json
+  resourceIds     String[]
+  archivedAt      DateTime?
+  eventGroup      EventGroup          @relation(fields: [eventGroupId], references: [id])
+  venue           Venue               @relation(fields: [venueId], references: [id])
+  eventType       EventType           @relation(fields: [eventTypeId], references: [id])
+  series          AppointmentSeries[]
+
+  @@index([eventGroupId, archivedAt])
+}
+
+enum ServicePreferenceKind {
+  PREFERRED
+  RELUCTANT
+}
+
+model Absence {
+  id         String    @id @default(uuid())
+  personId   String
+  from       DateTime  @db.Date
+  through    DateTime  @db.Date
+  reason     String?
+  archivedAt DateTime?
+  person     Person    @relation(fields: [personId], references: [id])
+
+  @@index([personId, from, through])
+}
+
+model ServicePreference {
+  id           String                 @id @default(uuid())
+  personId     String
+  serviceId    String
+  preference   ServicePreferenceKind?
+  monthlyLimit Int?
+  person       Person                 @relation(fields: [personId], references: [id])
+  service      Service                @relation(fields: [serviceId], references: [id])
+
+  @@unique([personId, serviceId])
+}
+
+model ChangeNotice {
+  id        String   @id @default(uuid())
+  eventId   String
+  revision  Int
+  previous  Json
+  next      Json
+  reconfirm Boolean  @default(false)
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id])
+
+  @@unique([eventId, revision])
+}
+
+model EventOutbox {
+  id        String   @id @default(uuid())
+  eventId   String
+  revision  Int
+  name      String
+  payload   Json
+  createdAt DateTime @default(now())
+  event     Event    @relation(fields: [eventId], references: [id])
+
+  @@unique([eventId, revision, name])
+}
+
+enum SwapStatus {
+  OFFERED
+  AWAITING_APPROVAL
+  ACCEPTED
+  DECLINED
+  EXPIRED
+  CANCELED
+}
+
+enum SwapAnswer {
+  ACCEPTED
+  DECLINED
+}
+
+model SwapRequest {
+  id               String            @id @default(uuid())
+  positionId       String
+  sourceAttemptId  String
+  offeredById      String
+  replacementId    String?
+  proposedPersonId String?
+  needsApproval    Boolean
+  status           SwapStatus        @default(OFFERED)
+  createdAt        DateTime          @default(now())
+  expiresAt        DateTime
+  decidedAt        DateTime?
+  position         Position          @relation(fields: [positionId], references: [id])
+  sourceAttempt    AssignmentAttempt @relation(fields: [sourceAttemptId], references: [id])
+  offeredBy        Person            @relation("SwapOrigin", fields: [offeredById], references: [id])
+  replacement      Person?           @relation("SwapReplacement", fields: [replacementId], references: [id])
+  offers           SwapOffer[]
+
+  @@index([status, expiresAt])
+  @@index([offeredById, createdAt])
+}
+
+model SwapOffer {
+  id         String      @id @default(uuid())
+  swapId     String
+  personId   String
+  digest     String      @unique
+  answer     SwapAnswer?
+  answeredAt DateTime?
+  swap       SwapRequest @relation(fields: [swapId], references: [id])
+  person     Person      @relation(fields: [personId], references: [id])
+
+  @@unique([swapId, personId])
+  @@index([personId, answeredAt])
+}
+
+model SongArrangement {
+  id                String    @id @default(uuid())
+  songId            String
+  name              String
+  defaultKey        String
+  songBeamerVariant String?
+  verseOrder        Json?
+  score             Bytes?
+  scoreSize         Int?
+  scoreChecksum     String?
+  archivedAt        DateTime?
+  song              Song      @relation(fields: [songId], references: [id])
+
+  @@index([songId, archivedAt])
+}
+
+model CalendarFeedToken {
+  id           String      @id @default(uuid())
+  personId     String
+  accountId    String
+  eventGroupId String?
+  digest       String      @unique
+  createdAt    DateTime    @default(now())
+  revokedAt    DateTime?
+  account      UserAccount @relation(fields: [accountId], references: [id])
+  eventGroup   EventGroup? @relation(fields: [eventGroupId], references: [id], onDelete: Restrict)
+
+  @@index([accountId, revokedAt])
+}

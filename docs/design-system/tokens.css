@@ -1,0 +1,137 @@
+/* Gemeindeplanung — generated from tokens.json */
+:root, [data-theme="light"] {
+  --forest-900: #12352f; /* Sidebar-Hintergrund. Die Markenfarbe, an der man die App erkennt. */
+  --forest-800: #17463b; /* Logo-Kachel in der Sidebar (weißes christliches Kreuz), Text von 'Zugesagt'-Badges auf success-bg (8,3:1). */
+  --forest-700: #28564a; /* Aktiver Navigationspunkt auf forest-900. */
+  --primary: #175847; /* Primäre Buttons, aktiver Segment-Tab, Rahmen und Text von Outline-Buttons, Links (Event-Titel, Namen in Tabellen, Breadcrumb). Weißer Text darauf (8,6:1). */
+  --ink: #142a24; /* Überschriften und Fließtext auf surface und bg. */
+  --ink-muted: #52675f; /* Untertitel, Tabellen- und Wochentags-Köpfe, Leerzustände ('Keine Einträge vorhanden.'), Nebeninfos. 5,7:1 auf bg-subtle. */
+  --on-dark: #ffffff; /* Text und Icons auf forest-900 / forest-700 / primary. */
+  --on-dark-muted: #bbd3c6; /* Sekundärtext in der Sidebar (z. B. 'Gemeinde' unter dem App-Namen). */
+  --bg: #f6f7f4; /* Seitenhintergrund des Inhaltsbereichs. */
+  --surface: #ffffff; /* Karten, Topbar, Kalenderzellen, Eingabefelder. */
+  --bg-subtle: #f3f7f2; /* Kalenderköpfe. */
+  --bg-today: #f1f8ee; /* Hervorhebung des heutigen Tages im Kalender. */
+  --neutral-100: #f5f5f5; /* Inaktives Segment im Umschalter (Woche/Monat). */
+  --border: #dce4dc; /* Haarlinien: Karten, Kalenderraster, Topbar-Unterkante. */
+  --border-control: #b7c7bd; /* Rahmen von Select und Eingabefeldern. */
+  --event-blue: #2560a5; /* Akzentstreifen eines Termins der Kategorie Gebäude/Raum. 5,4:1 auf event-blue-bg. */
+  --event-blue-bg: #e5ecf4; /* Hintergrund eines Termin-Chips (Kategorie Gebäude/Raum). */
+  --warning-bg: #fff0d9; /* Badge 'Offen' und Zähler-Pill ('1 offen') im Seitenkopf. Text warning-ink. */
+  --warning-ink: #7b4410; /* Text auf warning-bg und warning-surface (7,2:1). */
+  --warning-surface: #fffaf0; /* Fläche einer unbesetzten Dienstplan-Position (Slot 'Offen'), mit Rahmen warning-bg. */
+  --success-bg: #e6f1e8; /* Badge 'Zugesagt' / 'Aktiv'. Text forest-800. */
+  --focus: #227b61; /* Fokusring (2px) um Buttons, Felder und Navigationspunkte. 5,2:1 auf surface; auf forest-900 nur 2,6:1 – in der Sidebar unter 3:1, aus der Quelle übernommen, prüfen. */
+  --overlay: rgba(0,0,0,0.4); /* Abdunklung hinter Dialogen. */
+  --shadow-segment: 0 1px 2px rgba(20,42,36,0.12); /* Leichter Schatten unter dem Segment-Umschalter. */
+}
+:root {
+  --space-1: 4px; /* Abstand Icon–Text, enge Gruppen. */
+  --space-2: 8px; /* Lücke zwischen Buttons, Padding in Termin-Chips. */
+  --space-3: 12px; /* Padding von Navigationspunkten, Zellen-Padding. */
+  --space-4: 16px; /* Sidebar-Innenabstand, Abstand Toolbar–Raster. */
+  --space-5: 20px; /* Karten-Padding. */
+  --space-8: 32px; /* Abstand Seitenkopf–Karte. */
+  --space-12: 48px; /* Seitenränder des Inhaltsbereichs. */
+  --radius-sm: 4px; /* Termin-Chips. */
+  --radius-md: 6px; /* Buttons, Select, Segment-Umschalter, Logo-Kachel. */
+  --radius-lg: 8px; /* Aktiver Navigationspunkt, Kalenderraster. */
+  --radius-xl: 12px; /* Karten. */
+  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --text-page-title: 800 44px/48px var(--font-sans); /* Seitentitel, einmal pro Seite. */
+  --text-period: 700 20px/28px var(--font-sans); /* Angezeigter Zeitraum in der Kalender-Toolbar. */
+  --text-brand: 700 15px/20px var(--font-sans); /* App-Name in der Sidebar. */
+  --text-detail-title: 800 40px/44px var(--font-sans); /* Titel einer Detailseite (Name des Datensatzes), unter dem Breadcrumb. */
+  --text-section-title: 700 20px/28px var(--font-sans); /* Überschrift einer Abschnitts-Karte, Dialogtitel. */
+  --text-body: 400 15px/22px var(--font-sans); /* Fließtext, Untertitel. */
+  --text-nav: 600 15px/20px var(--font-sans); /* Navigationspunkte. */
+  --text-label: 700 14px/20px var(--font-sans); /* Buttons, Segment-Tabs, Tagesnummern. */
+  --text-small: 400 13px/18px var(--font-sans); /* Nebeninfo in Termin-Chips. */
+  --text-caption: 400 12px/16px var(--font-sans); /* Kleinster Text, z. B. Mandant unter dem App-Namen. */
+  --text-field-label: 600 15px/20px var(--font-sans); /* Beschriftung über Formularfeldern und Detail-Feldern. */
+  --text-table-head: 700 13px/18px var(--font-sans); /* Spaltenköpfe von Tabellen, in ink-muted. */
+}
+.page-title {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.period {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.brand {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.detail-title {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.section-title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.nav {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.field-label {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.table-head {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+}

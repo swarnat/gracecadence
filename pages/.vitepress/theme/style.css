@@ -1,0 +1,21 @@
+:root {
+  --vp-font-family-base: var(--font-sans);
+}
+:root:not(.dark) {
+  --vp-c-brand-1: var(--primary);
+  --vp-c-brand-2: var(--forest-700);
+  --vp-c-brand-3: var(--primary);
+  --vp-c-brand-soft: var(--success-bg);
+  --vp-c-bg: var(--surface);
+  --vp-c-bg-alt: var(--bg);
+  --vp-c-bg-soft: var(--bg-subtle);
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--ink-muted);
+  --vp-c-divider: var(--border);
+}
+:root.dark {
+  --vp-c-brand-1: var(--on-dark-muted);
+  --vp-c-brand-2: var(--success-bg);
+  --vp-c-brand-3: var(--forest-700);
+  --vp-c-brand-soft: color-mix(in srgb, var(--forest-700) 40%, transparent);
+}

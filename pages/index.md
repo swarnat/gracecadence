@@ -1,0 +1,14 @@
+# Gemeindeplanung
+
+Mit der Gemeindeplanung organisierst du Termine, besetzt Dienste und verwaltest Personen und Gruppen deiner Gemeinde.
+
+- [Konto und eigene Dienste](./einstieg.md) – Einladung annehmen, anmelden und auf Dienstanfragen antworten.
+- [Kalender und Dienstplanung](./planung.md) – Veranstaltungen anlegen, Dienstbedarf festlegen und Personen anfragen.
+- [Ressourcen](./ressourcen.md) – Belegungen prüfen, Ressourcen buchen und Anfragen freigeben.
+- [Personen, Gruppen und Rechte](./verwaltung.md) – Gemeindekartei pflegen, Mitgliedschaften verwalten und Nachrichten verschicken.
+- [Lieddatenbank](./lieder.md) – SongBeamer-Dateien importieren, durchsuchen und herunterladen.
+- [Dokumente veröffentlichen](./dokumente.md) – PDFs hochladen und Ausgaben einer Serie teilen.
+
+Welche Menüpunkte, Daten und Aktionen dir zur Verfügung stehen, hängt von den Berechtigungen deines Kontos ab. Wenn dir ein benötigter Bereich fehlt, wende dich an die zuständige Rechteverwaltung deiner Gemeinde.
+
+Auf kleinen Bildschirmen öffnest du die Navigation über **Menü** in der Kopfleiste. Auf größeren Bildschirmen findest du sie links neben dem Inhalt.

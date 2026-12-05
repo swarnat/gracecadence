@@ -1,0 +1,200 @@
+import { z } from "zod";
+import {
+  date,
+  email,
+  id,
+  instant,
+  longText,
+  name,
+  shortText,
+} from "./scalars.js";
+
+export const personFields = {
+  firstName: 1,
+  lastName: 1,
+  campusId: 2,
+  statusId: 2,
+  birthDate: 2,
+  email: 3,
+  phone: 3,
+  address: 3,
+  leaderNote: 4,
+  officeNote: 5,
+} as const;
+export type PersonField = keyof typeof personFields;
+
+export const personInput = z.object({
+  firstName: name,
+  lastName: name,
+  email: email.nullable().optional(),
+  phone: shortText.nullable().optional(),
+  address: shortText.nullable().optional(),
+  birthDate: date.nullable().optional(),
+  leaderNote: longText.nullable().optional(),
+  officeNote: longText.nullable().optional(),
+  campusId: id.nullable().optional(),
+  statusId: id.nullable().optional(),
+});
+
+export const personPatch = personInput.partial();
+
+export const relationKind = z.enum(["SPOUSE", "PARENT", "CHILD"]);
+
+export const relationshipInput = z.object({ targetId: id, kind: relationKind });
+
+export const invitation = z.object({
+  email: z.string(),
+  state: z.enum([
+    "OPEN",
+    "ACCEPTED",
+    "EXPIRED",
+    "FAILED",
+    "VERIFICATION_REQUIRED",
+  ]),
+  requiresVerification: z.boolean().optional(),
+  createdAt: instant.nullable(),
+  expiresAt: instant.nullable(),
+});
+
+export const personCommand = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("people.create.v1"), input: personInput }),
+  z.object({
+    name: z.literal("people.update.v1"),
+    personId: id,
+    input: personPatch,
+  }),
+  z.object({ name: z.literal("people.archive.v1"), personId: id }),
+  z.object({ name: z.literal("people.restore.v1"), personId: id }),
+]);
+
+export const relationshipCommand = z.discriminatedUnion("name", [
+  z.object({
+    name: z.literal("people.add-relationship.v1"),
+    personId: id,
+    input: relationshipInput,
+  }),
+  z.object({
+    name: z.literal("people.archive-relationship.v1"),
+    personId: id,
+    relationshipId: id,
+  }),
+]);
+
+export const sendInvitationCommand = z.object({
+  name: z.literal("people.send-invitation.v1"),
+  personId: id,
+});
+
+export const getInvitationQuery = z.object({
+  name: z.literal("people.get-invitation.v1"),
+  personId: id,
+});
+
+export type PersonCommand = z.infer<typeof personCommand>;
+export type PersonInput = z.infer<typeof personInput>;
+export type PersonPatch = z.infer<typeof personPatch>;
+export type RelationshipCommand = z.infer<typeof relationshipCommand>;
+export type Invitation = z.infer<typeof invitation>;
+export type SendInvitationCommand = z.infer<typeof sendInvitationCommand>;
+export type GetInvitationQuery = z.infer<typeof getInvitationQuery>;
+
+export const personField = z.enum(
+  Object.keys(personFields) as [
+    keyof typeof personFields,
+    ...(keyof typeof personFields)[],
+  ],
+);
+
+export const importPreviewInput = z.object({
+  csv: z.string().min(1).max(500000),
+});
+export const mapping = z.partialRecord(personField, z.string().max(200));
+export const importInput = importPreviewInput.extend({ mapping });
+export const importCommit = importInput.extend({
+  rows: z.array(z.number().int().positive()).max(1000),
+});
+export const importPreview = z.object({
+  headers: z.array(z.string()),
+  rows: z.array(
+    z.object({
+      row: z.number(),
+      values: z.partialRecord(personField, z.string().nullable()),
+      valid: z.boolean(),
+      duplicates: z.array(z.string()),
+    }),
+  ),
+});
+export const imported = z.object({ count: z.number().int() });
+
+export const importPeopleCommand = z.object({
+  name: z.literal("people.import-csv.v1"),
+  input: importCommit,
+});
+export const previewPeopleImportQuery = z.object({
+  name: z.literal("people.preview-import.v1"),
+  input: importInput,
+});
+export type ImportPeopleCommand = z.infer<typeof importPeopleCommand>;
+export type PreviewPeopleImportQuery = z.infer<typeof previewPeopleImportQuery>;
+export type PersonImportPreview = z.infer<typeof importPreview>;
+
+const boolQuery = z.enum(["true", "false"]).optional();
+export const peopleQuery = z.object({
+  q: z.string().trim().max(200).optional(),
+  campusId: id.optional(),
+  statusId: id.optional(),
+  groupId: id.optional(),
+  archived: boolQuery,
+});
+
+export const viewInput = z.object({
+  name,
+  filters: peopleQuery,
+  columns: z.array(personField).max(10),
+});
+export const savedView = viewInput.extend({ id });
+
+export const mergeInput = z.object({
+  sourceId: id,
+  takeFromSource: z.array(personField).max(10),
+});
+
+export const mergePeopleCommand = z.object({
+  name: z.literal("people.merge-duplicates.v1"),
+  personId: id,
+  input: mergeInput,
+});
+
+export const personViewCommand = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("people.save-view.v1"), input: viewInput }),
+  z.object({ name: z.literal("people.archive-view.v1"), viewId: id }),
+]);
+
+export const peopleQueries = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("people.search.v1"), filter: peopleQuery }),
+  z.object({ name: z.literal("people.get-details.v1"), personId: id }),
+  z.object({ name: z.literal("people.get-activity.v1"), personId: id }),
+  z.object({ name: z.literal("people.get-history.v1"), personId: id }),
+  z.object({ name: z.literal("people.export-csv.v1"), filter: peopleQuery }),
+  z.object({
+    name: z.literal("people.list-mail-recipients.v1"),
+    groupId: id.optional(),
+    q: z.string().max(200).optional(),
+  }),
+  z.object({ name: z.literal("people.list-views.v1") }),
+]);
+
+export type MergePeopleCommand = z.infer<typeof mergePeopleCommand>;
+export type PersonViewCommand = z.infer<typeof personViewCommand>;
+export type PersonViewInput = z.infer<typeof viewInput>;
+export type PeopleQuery = z.infer<typeof peopleQueries>;
+
+export const person = personInput.extend({
+  id,
+  archivedAt: instant.nullable(),
+});
+export const personLabel = person.pick({
+  id: true,
+  firstName: true,
+  lastName: true,
+});

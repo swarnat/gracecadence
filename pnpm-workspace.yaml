@@ -1,0 +1,15 @@
+packages:
+  - apps/*
+  - packages/*
+onlyBuiltDependencies:
+  - "@nestjs/core"
+  - "@prisma/client"
+  - "@prisma/engines"
+  - argon2
+  - esbuild
+  - prisma
+overrides:
+  "@prisma/config>deepmerge-ts": ^8.0.2
+  "@prisma/config>effect": ^3.22.1
+  "testcontainers>dockerode": ^5.0.1
+  "archiver-utils>glob": ^14.0.6

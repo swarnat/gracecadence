@@ -1,0 +1,29 @@
+<!-- @dsCard height=288 -->
+<div class="cv">
+<svg class="band" viewBox="0 0 960 112" width="960" height="112" aria-hidden="true">
+<!--
+blocks: forest-900 400x112, primary 240x112, forest-700 144x112, bg-today 112x112, event-blue 64x112 (sum 960)
+arrangement: top-band skeleton (name too wide for the 440px zone) — strip of unequal bands, flush, square corners except the tint (radius-xl)
+pattern: grid of Latin crosses (literal motif: the Christian cross in the logo tile, repeated like a planning grid) cut in bg-today on forest-900, 24 units
+scales: pitch 48 x 32 (space-12, space-8), stem 20 (space-5), bar 12 (space-3) at a third, stroke 2, radius-xl on the tint
+-->
+<rect class="f9" x="0" y="0" width="400" height="112"/>
+<rect class="pr" x="400" y="0" width="240" height="112"/>
+<rect class="f7" x="640" y="0" width="144" height="112"/>
+<rect class="td" x="784" y="0" width="112" height="112"/>
+<rect class="eb" x="896" y="0" width="64" height="112"/>
+
+<path class="cut" d="M32 12v20M26 18h12"/><path class="cut" d="M32 44v20M26 50h12"/><path class="cut" d="M32 76v20M26 82h12"/><path class="cut" d="M80 12v20M74 18h12"/><path class="cut" d="M80 44v20M74 50h12"/><path class="cut" d="M80 76v20M74 82h12"/><path class="cut" d="M128 12v20M122 18h12"/><path class="cut" d="M128 44v20M122 50h12"/><path class="cut" d="M128 76v20M122 82h12"/><path class="cut" d="M176 12v20M170 18h12"/><path class="cut" d="M176 44v20M170 50h12"/><path class="cut" d="M176 76v20M170 82h12"/><path class="cut" d="M224 12v20M218 18h12"/><path class="cut" d="M224 44v20M218 50h12"/><path class="cut" d="M224 76v20M218 82h12"/><path class="cut" d="M272 12v20M266 18h12"/><path class="cut" d="M272 44v20M266 50h12"/><path class="cut" d="M272 76v20M266 82h12"/><path class="cut" d="M320 12v20M314 18h12"/><path class="cut" d="M320 44v20M314 50h12"/><path class="cut" d="M320 76v20M314 82h12"/><path class="cut" d="M368 12v20M362 18h12"/><path class="cut" d="M368 44v20M362 50h12"/><path class="cut" d="M368 76v20M362 82h12"/></svg>
+<div class="txt"><div class="name">Gemeindeplanung</div><div class="tag">Termine und Gottesdienste im Überblick</div></div>
+</div>
+<style>
+body{margin:0}
+.cv{width:960px;height:288px;background:var(--bg);position:relative;font-family:var(--font-sans);overflow:hidden}
+.band{display:block}
+.f9{fill:var(--forest-900)} .pr{fill:var(--primary)} .f7{fill:var(--forest-700)} .td{fill:var(--bg-today)} .eb{fill:var(--event-blue)}
+.cut{stroke:var(--bg-today);stroke-width:2;fill:none}
+.txt{position:absolute;left:48px;bottom:40px;max-width:640px}
+.name{font-size:64px;line-height:.95;font-weight:800;letter-spacing:-0.02em;color:var(--ink)}
+.tag{font-size:14px;line-height:20px;color:var(--ink-muted);margin-top:12px}
+</style>
+<script></script>

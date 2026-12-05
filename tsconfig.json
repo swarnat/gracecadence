@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node"]
+  },
+  "include": [
+    "playwright.config.ts",
+    "tests/fixture.ts",
+    "pages/.vitepress/config.mts",
+    "pages/.vitepress/theme/**/*.ts"
+  ]
+}

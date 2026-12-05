@@ -1,0 +1,136 @@
+import { UseCaseError } from "@gemeinde/foundation";
+
+export type Field = {
+  id: string;
+  label: string;
+  kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+  required: boolean;
+  inList: boolean;
+  archived: boolean;
+  options: string[];
+};
+export type Values = Record<string, string | number | boolean>;
+
+function validDate(value: unknown): boolean {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+    return false;
+  const date = new Date(value + "T00:00:00.000Z");
+  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value;
+}
+
+export function updateFields(
+  fields: Field[],
+  previous: Field[],
+  otherScope: Field[],
+) {
+  const byId = new Map(previous.map((field) => [field.id, field]));
+  const otherIds = new Set(otherScope.map((field) => field.id));
+  const seen = new Set<string>();
+  for (const field of fields) {
+    const old = byId.get(field.id);
+    if (seen.has(field.id) || otherIds.has(field.id))
+      throw new UseCaseError(
+        "invalid",
+        "Ein Feld darf nur einmal und nur in einem Bereich vorkommen.",
+      );
+    if (old && old.kind !== field.kind)
+      throw new UseCaseError(
+        "invalid",
+        `Der Datentyp von „${field.label}“ ist fest. Lege bei Bedarf ein neues Feld an.`,
+      );
+    if (field.kind === "CHOICE") {
+      if (
+        !field.options.length ||
+        new Set(field.options).size !== field.options.length
+      )
+        throw new UseCaseError(
+          "invalid",
+          `Gib für „${field.label}“ eindeutige Auswahloptionen an.`,
+        );
+    } else if (field.options.length) {
+      throw new UseCaseError(
+        "invalid",
+        "Auswahloptionen sind nur für Auswahlfelder möglich.",
+      );
+    }
+    seen.add(field.id);
+  }
+  // Keep field IDs and their original types readable after a field is hidden.
+  const result = [
+    ...fields,
+    ...previous
+      .filter((field) => !seen.has(field.id))
+      .map((field) => ({ ...field, archived: true })),
+  ];
+  if (result.filter((field) => !field.archived).length > 30)
+    throw new UseCaseError(
+      "invalid",
+      "Es sind bis zu 30 Felder je Bereich möglich.",
+    );
+  return result;
+}
+
+export function validateValues(
+  fields: Field[],
+  input: Record<string, Values[string] | null>,
+  previous: Values,
+): Values {
+  const active = fields.filter((field) => !field.archived);
+  const known = new Map(fields.map((field) => [field.id, field]));
+  if (
+    Object.entries(input).some(([id, value]) => {
+      const field = known.get(id);
+      return !field || (field.archived && value !== null);
+    })
+  )
+    throw new UseCaseError(
+      "invalid",
+      "Ein übermitteltes Feld ist in dieser Struktur nicht aktiv.",
+    );
+  const values = new Map(Object.entries(previous));
+  for (const [id, value] of Object.entries(input))
+    if (value === null) values.delete(id);
+  for (const field of active) {
+    const raw = input[field.id];
+    const value = typeof raw === "string" ? raw.trim() : raw;
+    if (value == null || value === "") {
+      if (field.required)
+        throw new UseCaseError(
+          "invalid",
+          `„${field.label}“ ist ein Pflichtfeld.`,
+        );
+      values.delete(field.id);
+      continue;
+    }
+    const valid = (() => {
+      switch (field.kind) {
+        case "TEXT":
+          return (
+            typeof value === "string" &&
+            value.length <= 300 &&
+            !/[\r\n]/.test(value)
+          );
+        case "NOTE":
+          return typeof value === "string" && value.length <= 5000;
+        case "NUMBER":
+          return typeof value === "number" && Math.abs(value) <= 1e12;
+        case "DATE":
+          return validDate(value);
+        case "YES_NO":
+          return typeof value === "boolean";
+        case "CHOICE":
+          return (
+            typeof value === "string" &&
+            (field.options.includes(value) || value === previous[field.id])
+          );
+      }
+    })();
+    if (!valid)
+      throw new UseCaseError(
+        "invalid",
+        `„${field.label}“ enthält einen ungültigen Wert.`,
+      );
+    values.set(field.id, value);
+  }
+  return Object.fromEntries(values);
+}

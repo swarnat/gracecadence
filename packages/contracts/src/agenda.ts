@@ -1,0 +1,107 @@
+import { z } from "zod";
+import { songQuery } from "./songs.js";
+import { id, name, longText, revision } from "./scalars.js";
+
+export const agendaTask = z.object({ title: name, personId: id.nullable() });
+export const agendaSong = z.object({
+  id,
+  arrangement: z.string().trim().max(150),
+  arrangementId: id.nullable().optional(),
+  key: z.string().trim().max(30),
+});
+export const agendaItem = z
+  .object({
+    id,
+    title: name,
+    duration: z.number().int().min(0).max(720),
+    notes: longText,
+    tasks: agendaTask.array().max(20),
+    song: agendaSong.nullable(),
+    serviceId: id.nullable().optional(),
+    teamId: id.nullable().optional(),
+  })
+  .refine(
+    (item) => !(item.serviceId && item.teamId),
+    "Wähle einen Dienst oder ein Team.",
+  );
+export const agendaItems = agendaItem
+  .array()
+  .max(100)
+  .refine(
+    (items) => new Set(items.map((item) => item.id)).size === items.length,
+    "Programmpunkte müssen eindeutige IDs haben.",
+  );
+export const agendaTemplate = z
+  .object({
+    title: agendaItem.shape.title,
+    duration: agendaItem.shape.duration,
+    notes: agendaItem.shape.notes,
+    teamId: id.nullable(),
+  })
+  .array()
+  .max(100);
+export type AgendaTemplate = z.infer<typeof agendaTemplate>;
+
+export const agendaInput = z.object({ revision, items: agendaItems });
+export const saveAgendaCommand = z.object({
+  name: z.literal("agenda.save.v1"),
+  eventId: id,
+  input: agendaInput,
+});
+export type SaveAgendaCommand = z.infer<typeof saveAgendaCommand>;
+
+export const agendaQueries = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("agenda.get.v1"), eventId: id }),
+  z.object({
+    name: z.literal("agenda.search-songs.v1"),
+    eventId: id,
+    filter: songQuery,
+  }),
+  z.object({
+    name: z.literal("agenda.get-linked-song.v1"),
+    eventId: id,
+    songId: id,
+  }),
+  z.object({ name: z.literal("agenda.list-my-tasks.v1") }),
+]);
+export type AgendaQuery = z.infer<typeof agendaQueries>;
+
+export const reassignAgendaPersonCommand = z.object({
+  name: z.literal("agenda.reassign-person.v1"),
+  fromPersonId: id,
+  toPersonId: id,
+});
+export type ReassignAgendaPersonCommand = z.infer<
+  typeof reassignAgendaPersonCommand
+>;
+
+export type AgendaChangeTask = {
+  personId: string;
+  title: string;
+  email: string | null;
+};
+export type AgendaChangeTasks = (
+  eventId: string,
+) => Promise<AgendaChangeTask[]>;
+
+export const agendaArrangementQueries = {
+  list: z.object({
+    name: z.literal("agenda.list-arrangements.v1"),
+    eventId: id,
+    songId: id,
+  }),
+  songBeamer: z.object({
+    name: z.literal("agenda.download-arrangement-songbeamer.v1"),
+    eventId: id,
+    arrangementId: id,
+  }),
+  score: z.object({
+    name: z.literal("agenda.download-arrangement-score.v1"),
+    eventId: id,
+    arrangementId: id,
+  }),
+};
+export const exportSongBeamerQuery = z.object({
+  name: z.literal("agenda.export-songbeamer.v1"),
+  eventId: id,
+});

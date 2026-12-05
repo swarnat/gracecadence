@@ -1,0 +1,51 @@
+# Personen, Gruppen und Rechte
+
+## Personen erfassen und einladen
+
+Unter **Personen** suchst du nach Namen oder freigegebenen Kontaktdaten. Passe die sichtbaren **Spalten** und Filter an und verwende **Ansicht speichern**, wenn du dieselbe Auswahl erneut brauchst. Gespeicherte Ansichten gehören zu deinem Konto. Speichere eine Ansicht unter demselben Namen, um ihre Spalten und Filter zu aktualisieren.
+
+- Über **Person anlegen** erfasst du einen Datensatz. Seine Detailansicht erreichst du über den Namen. Unter **Kontoeinladung** siehst du, ob schon eine Einladung verschickt wurde. Für eine Person mit hinterlegter E-Mail-Adresse kannst du dort die erste Einladung senden. Vor dem Zustellen prüft die Anwendung, ob der Link noch gültig ist und zur aktuellen E-Mail-Adresse passt.
+- Über **CSV importieren** kannst du mehrere Datensätze übernehmen. Ordne die Spalten zu, prüfe die Vorschau auf Fehler und mögliche Dubletten und wähle die zu importierenden Zeilen aus. Beim Import werden die ausgewählten Zeilen gemeinsam übernommen. Schlägt eine Zeile fehl, kannst du die Auswahl oder die Datei korrigieren und den Import erneut starten.
+- Über **CSV exportieren** lädst du die Personenliste mit den aktuellen Filtern als UTF-8-Datei mit Semikolon-Trennzeichen herunter. Beim erneuten Import entfernt die Anwendung den für Tabellenprogramme gesetzten Schutz vor einer internationalen Telefonnummer. Öffne **Dubletten zusammenführen** bei der Person, die du behalten möchtest. Wähle die zweite Person und die Felder aus, die du übernehmen möchtest. Mitgliedschaften, Dienste und Ablaufaufgaben werden dem verbleibenden Datensatz zugeordnet. Wenn sich Zeiten derselben Gruppenmitgliedschaft überschneiden, gelten im gemeinsamen Zeitraum die Einträge der Person, die du behältst. Eine aktive Mitgliedschaft hat dabei Vorrang vor einem Austrittseintrag. Freie Zeiträume werden aus der anderen Mitgliedschaft ergänzt. Scheitert die Zusammenführung, bleiben beide Datensätze mit ihren bisherigen Zuordnungen bestehen. Wenn beide Personen ein Konto haben oder für denselben kommenden Dienst eingeteilt sind, kläre zuerst die Kontozuordnung oder Besetzung.
+
+Über **Bearbeiten** änderst du die Felder, für die du Schreibrechte hast. Bei einem Standortwechsel brauchst du die Berechtigung am bisherigen und am neuen Standort. Nach einer Änderung der E-Mail-Adresse kannst du unter **Kontoeinladung** eine neue Einladung versenden, solange noch kein Konto besteht.
+
+Wenn du eine Person archivierst, werden ihre laufenden Anmeldungen beendet und künftige Dienstpositionen wieder freigegeben. Nach dem Reaktivieren kann sich die Person erneut anmelden.
+
+Unter **Familie und Beziehungen** kannst du über **Beziehung hinzufügen** eine Beziehung eintragen. Du brauchst Bearbeitungsrechte für beide Personen.
+
+Unter **Verlauf → Anzeigen** siehst du die Änderungen an den Personendaten, für die du Leserechte hast. Das **Audit-Log** unter **Verwaltung** zeigt die letzten 200 Einträge und erfordert sowohl Zugriff auf das Audit-Log als auch die globale Lesestufe 5 für Personen.
+
+## Gruppen und Mitgliedschaften pflegen
+
+Lege unter **Gruppen** ein **Team**, eine **Benutzergruppe** oder eine **Sonstige Gruppe** an. Teams stellen die Mitglieder für Dienstanfragen. Über Benutzergruppen vergibst du Berechtigungen.
+
+Öffne die Gruppe und wähle **Mitglied hinzufügen**. Wähle die Person, die Rolle und den Beginn der Mitgliedschaft. Mit **Stichtag** prüfst du, wer an einem bestimmten Tag zur Gruppe gehört. Über **Austritt erfassen** beendest du eine Mitgliedschaft ab dem angegebenen Datum. Wenn du einen früheren Zeitraum ergänzt, reicht er höchstens bis zum Beginn einer bereits erfassten späteren Änderung. Das Enddatum muss nach dem Beginn liegen. Nach einem befristeten Abschnitt gilt eine zuvor länger laufende Rolle und Mitgliedschaft weiter. Beim Hinzufügen müssen dir die Person und die über diese Gruppe zugänglichen Personendaten bereits freigegeben sein. Die Mitgliedschaftshistorie zeigt archivierte Personen nur mit dem Recht zum Archivieren von Personen.
+
+Die Mitglieder einer **Benutzergruppe** können die Rechte dieser Gruppe erhalten. Zum Ändern ihrer Mitgliedschaften brauchst du zusätzlich **Rechteverwaltung**. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
+
+## Rechte vergeben und prüfen
+
+Unter **Rollen und Rechte → Rechtefreigaben** wählst du **Recht vergeben**. Gib die empfangende Benutzergruppe an und wähle ein **Einzelrecht** oder ein **Rollenbündel**. Je nach Recht gilt die Freigabe global oder für eine bestimmte Gruppe, Eventgruppe oder einen Standort.
+
+Mit dem globalen Recht **Rollen und Rechte verwalten** auf Stufe 5 bist du Administrator. Damit erhältst du automatisch alle Anwendungsrechte global auf Stufe 5, einschließlich der Rechte für neue Funktionen. Das gilt auch für bestehende Administratorkonten. Über **Zugriff erklären** kannst du prüfen, aus welcher Benutzergruppe die Freigabe stammt.
+
+Beim Bearbeiten einer Rechtefreigabe wird die bisherige Freigabe beendet und eine neue angelegt. Archivierst du ein Rollenbündel, werden die zugehörigen Freigaben beendet. Wenn du das Bündel später reaktivierst, kannst du es erneut vergeben.
+
+Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Berechtigung hat. Mit **Person simulieren** kannst du die Oberfläche mit den Rechten dieser Person schreibgeschützt ansehen.
+
+Bei einer frischen Installation enthält das Rollenbündel **Büro** Rechte für die Verwaltung, Buchung und Freigabe von Ressourcen sowie für Abwesenheiten. **Leitung** enthält Rechte für den Diensttausch, das Buchen von Ressourcen und die Pflege von Abwesenheiten. Für die Pflege im eigenen Team lässt sich **Abwesenheiten pflegen** als Einzelrecht für die Gruppe vergeben. **Mitglied** enthält die Rechte für den Diensttausch und das Anzeigen von Ressourcen. Bei bestehenden Installationen prüfst und ergänzt du die Rechte in den vorhandenen Bündeln.
+
+Benutzergruppen und deren Mitgliedschaften sind der Rechteverwaltung vorbehalten. Mindestens ein aktives Konto muss die globale Rechteverwaltung behalten. Standortbezogene Rechte eines archivierten Standorts sind inaktiv. Beim Reaktivieren eines Rollenbündels legst du die benötigten Freigaben neu an.
+
+## E-Mails verschicken
+
+Öffne **Nachrichten**, filtere bei Bedarf nach Gruppe oder Name und markiere die Empfänger. Wähle optional eine Vorlage und prüfe Betreff und Nachricht. Mit **E-Mail einplanen** übergibst du die Nachricht zum Versand. Die Anwendung prüft die gesamte Empfängerauswahl beim Einplanen erneut. Platzhalter für Felder, die du nicht sehen darfst, bleiben in der versendeten Nachricht leer. Unter **Mailvorlagen** kannst du mit der entsprechenden Berechtigung wiederkehrende Texte pflegen.
+
+Pro Konto können je Stunde bis zu 1.000 Empfänger von Rundmails ausgewählt werden. Im Personenprofil erscheint bei einer endgültig fehlgeschlagenen Einladung **Versand fehlgeschlagen**. Prüfe die Adresse und sende die Einladung erneut.
+
+## Gemeindeeinstellungen und Stammdaten
+
+Unter **Verwaltung → Gemeindeeinstellungen** änderst du den Gemeindenamen und die Zeit bis zur Erinnerung an eine Dienstanfrage. Unter **Standorte** und **Personenstatus** kannst du Einträge anlegen, umbenennen, archivieren und reaktivieren. Archivierte Einträge verschwinden aus Auswahllisten. Ein Standort lässt sich archivieren, sobald seine aktiven Eventgruppen archiviert sind.
+
+Unter **Gemeindeeinstellungen** siehst du die Zahl der E-Mails mit endgültigem Versandfehler in den letzten 24 Stunden.

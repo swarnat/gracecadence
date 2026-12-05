@@ -1,0 +1,46 @@
+# Konto und eigene Dienste
+
+## Konto aktivieren und anmelden
+
+1. Öffne den Einladungslink aus der E-Mail deiner Gemeinde. Er ist sieben Tage lang gültig.
+2. Vergib ein Passwort mit der im Formular angezeigten Mindestlänge und klicke auf **Einladung annehmen**.
+3. Melde dich mit deiner E-Mail-Adresse und dem neuen Passwort an.
+
+Wenn du dein Passwort vergessen hast, wähle auf der Anmeldeseite **Passwort vergessen?**. Gib deine E-Mail-Adresse ein und klicke auf **Link anfordern**. Über den Link in der E-Mail kannst du ein neues Passwort vergeben. Die Mindestlänge steht auch in diesem Formular und wird für deine Gemeinde eingestellt. Der Link ist eine Stunde lang gültig. Sobald du dein Passwort geändert hast, enden deine bisherigen Anmeldesitzungen. Wenn du die Zwei-Faktor-Anmeldung aktiviert hast, brauchst du sie auch bei der nächsten Anmeldung.
+
+Erscheint bei einer vorübergehenden Verbindungsstörung **Erneut versuchen**, kannst du damit die bestehende Sitzung erneut prüfen. Ist die Sitzung abgelaufen, führt dich die Anwendung zur Anmeldung zurück.
+
+## Zwei-Faktor-Anmeldung einrichten
+
+1. Öffne **Mein Konto**, gib dein aktuelles Passwort ein und wähle **Zweiten Faktor einrichten**.
+2. Füge den Einrichtungsschlüssel in deiner Authenticator-App hinzu oder verwende **In Authenticator öffnen**.
+3. Gib innerhalb von zehn Minuten in derselben Sitzung den sechsstelligen Code ein und klicke auf **Aktivieren**.
+4. Bewahre die angezeigten Wiederherstellungscodes sicher auf. Du kannst jeden Code einmal für die Anmeldung verwenden. Durch die Aktivierung enden deine anderen Anmeldesitzungen.
+
+Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und einen Authenticator- oder Wiederherstellungscode ein und wählst **Deaktivieren**. Dadurch enden deine anderen Anmeldesitzungen und die übrigen Wiederherstellungscodes verfallen.
+
+Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder übertrage den Einrichtungsschlüssel. Beim Bestätigen akzeptiert der Bestätigungscode auch eine Schreibweise mit Leerzeichen. Mit **Abbrechen** schließt du die Einrichtung. Nach dem Aktivieren kannst du die einmalig angezeigten Wiederherstellungscodes über **Codes herunterladen** sichern.
+
+## Auf Dienstanfragen antworten
+
+Unter **Meine Dienste** siehst du deine bevorstehenden Einsätze mit Zeit, Ort und Status. Mit dem Recht **Auf eigene Dienstanfragen antworten** wählst du bei einer offenen Anfrage **Zusagen** oder **Absagen**. Wenn du einen zugesagten Einsatz abgeben musst, kannst du ihn dort absagen, solange die Aktion angezeigt wird. Die Ansicht aktualisiert deine Einsätze automatisch, wenn sich während deiner Anmeldung etwas ändert.
+
+Du kannst auch den einmaligen Antwortlink in der Anfrage-E-Mail öffnen und ohne Anmeldung direkt auf die Anfrage antworten.
+
+## Abwesenheiten und Dienstpräferenzen
+
+Wähle unter **Meine Dienste → Abwesenheiten** **Abwesenheit eintragen**. Gib **Von** und **Bis einschließlich** sowie optional einen **Grund** ein. Über **Bearbeiten** und **Abwesenheit löschen** änderst du deine Einträge. Wer **Abwesenheiten pflegen** für deinen Standort oder dein Team hat, kann den Zeitraum auch in deinem Personenprofil pflegen. Den Grund siehst du selbst sowie Personen mit der Lesestufe **Leiterdetails** im passenden Geltungsbereich.
+
+Unter **Dienstpräferenzen** wählst du für einen Dienst in deinem Team **Bevorzugt**, **Ungern** oder **Keine Präferenz**. Optional gibst du **Max. Einsätze pro Monat** an. In der Personenauswahl für Dienstanfragen stehen verfügbare und bevorzugte Personen zuerst. Abwesenheit und erreichte Monatsgrenze erscheinen als Hinweise. Die Anzeige für die letzten acht Wochen zählt Zusagen. Sowohl diese Zahl als auch der Hinweis zur Monatsgrenze berücksichtigen nur Events, für die die planende Person Dienste lesen oder verwalten darf.
+
+## Einen Dienst tauschen
+
+Für einen eigenen zugesagten Einsatz wählst du unter **Meine Dienste** **Tausch anbieten**. Mit **Ersatzperson** wählst du ein verfügbares Teammitglied oder **Ganzes Team**. Dafür brauchst du **Diensttausch verwalten** für die Eventgruppe. Bis zur Entscheidung bleibst du eingeteilt und siehst **Tausch ausstehend**. Die angefragte Person kann über den E-Mail-Link oder unter **Meine Dienste** **Tausch annehmen** oder **Tausch ablehnen**. Nach Annahme wird die Einteilung übertragen. Beide Personen erhalten eine Bestätigung per E-Mail.
+
+Ist unter **Verwaltung → Eventgruppen** **Tausch braucht Freigabe der Leitung** aktiv, erscheint am Event **Tausche zur Freigabe**. Wer dort **Dienstbedarf und Besetzung verwalten** darf, wählt **Tausch freigeben** oder **Tausch ablehnen**. Bei Ablehnung oder Ablauf bleibt die ursprüngliche Einteilung bestehen.
+
+Wird ein Event mit **Erneute Bestätigung anfordern** verlegt, gilt dies auch für Dienste mit **Tausch ausstehend**: Der offene Tausch wird aufgehoben und seine bisherigen Antwortlinks werden ungültig. Die ursprüngliche Person bleibt für den Platz angefragt und erhält einen neuen Bestätigungslink samt neuer Antwortfrist. Bis zu ihrer Antwort steht der Dienst auf **Erneute Bestätigung ausstehend**, nicht auf zugesagt. Die frühere Zusage bleibt in der Historie erhalten; erst eine neue Zusage bestätigt den geänderten Termin. Bei Absage oder Ablauf der neuen Anfrage wird der Platz frei.
+
+## Kalender abonnieren
+
+Unter **Meine Dienste → Kalenderabonnements** enthält ein persönliches Abonnement deine Dienste und Ablaufaufgaben. Klicke **Abonnement erstellen** und kopiere den **Abonnement-Link** in die Abonnement-Funktion deiner Kalender-App. Der Link wird beim Erstellen angezeigt. Über **Widerrufen** deaktivierst du ihn. Behandle den Link wie einen privaten Zugang. Terminänderungen werden übernommen, sobald deine Kalender-App den Feed erneut abruft.

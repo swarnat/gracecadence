@@ -1,0 +1,103 @@
+{
+  "manifestVersion": 3,
+  "name": "Gemeindeplanung",
+  "namespace": "Gemeindeplanung",
+  "files": [
+    "components/Badge/README.md",
+    "components/Button/README.md",
+    "components/CalendarEvent/README.md",
+    "components/DataTable/README.md",
+    "components/DetailFields/README.md",
+    "components/Dialog/README.md",
+    "components/FilterBar/README.md",
+    "components/FormField/README.md",
+    "components/PageHeader/README.md",
+    "components/SectionCard/README.md",
+    "components/SegmentedControl/README.md",
+    "components/Select/README.md",
+    "components/ShiftSlot/README.md",
+    "components/Sidebar/README.md",
+    "components/WeekCalendar/README.md",
+    "components/bundle.css",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Badge",
+      "group": "Status",
+      "summary": "Kleine Pille für einen Status oder Zähler."
+    },
+    {
+      "name": "Button",
+      "group": "Aktionen",
+      "summary": "Buttons lösen Aktionen aus; pro Seite oder Dialog höchstens ein primärer Button."
+    },
+    {
+      "name": "CalendarEvent",
+      "group": "Kalender",
+      "summary": "Ein Termin im Kalenderraster: Uhrzeit, Kategorie, verlinkter Titel und eine Nebenzeile."
+    },
+    {
+      "name": "DataTable",
+      "group": "Listen",
+      "summary": "Tabelle in einer Karte für Listen von Datensätzen (Personen, Mitglieder, Dienstplan)."
+    },
+    {
+      "name": "DetailFields",
+      "group": "Details",
+      "summary": "Die Stammdaten eines Datensatzes als Label-über-Wert-Raster (dl) in der ersten Karte einer Detailseite."
+    },
+    {
+      "name": "Dialog",
+      "group": "Overlays",
+      "summary": "Modales Formular für kurze Bearbeitungen, ohne die Seite zu verlassen."
+    },
+    {
+      "name": "FilterBar",
+      "group": "Listen",
+      "summary": "Eigene Karte über einer Liste mit allen Filtern; die Ergebnisse folgen in einer zweiten Karte."
+    },
+    {
+      "name": "FormField",
+      "group": "Eingaben",
+      "summary": "Ein beschriftetes Eingabefeld: Label (field-label) über dem Feld, Abstand space-2."
+    },
+    {
+      "name": "PageHeader",
+      "group": "Seitenaufbau",
+      "summary": "Kopf jeder Seite: Titel und Untertitel (Liste) bzw."
+    },
+    {
+      "name": "SectionCard",
+      "group": "Details",
+      "summary": "Eine Karte pro Abschnitt einer Detailseite: Titel links, eine Aktion rechts, Inhalt darunter."
+    },
+    {
+      "name": "SegmentedControl",
+      "group": "Eingaben",
+      "summary": "Schaltet zwischen eng verwandten Ansichten um (Woche / Monat)."
+    },
+    {
+      "name": "Select",
+      "group": "Eingaben",
+      "summary": "Natives Auswahlfeld für Filter wie „Alle Eventgruppen“."
+    },
+    {
+      "name": "ShiftSlot",
+      "group": "Dienstplan",
+      "summary": "Eine Position im Dienstplan (Zelle Event × Dienstkategorie): offen oder mit Person besetzt."
+    },
+    {
+      "name": "Sidebar",
+      "group": "Navigation",
+      "summary": "Die feste, dunkelgrüne Hauptnavigation links mit Kreuz-Kachel, App-Name, Mandant und Navigationspunkten."
+    },
+    {
+      "name": "WeekCalendar",
+      "group": "Kalender",
+      "summary": "Wochenraster Mo–So in einer Karte, mit Toolbar zum Blättern und Zeitraum-Anzeige."
+    }
+  ],
+  "assetGroups": []
+}

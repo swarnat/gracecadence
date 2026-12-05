@@ -1,0 +1,16 @@
+<!-- @dsCard group="Kalender" height=300 width=960 subtitle="Wochenansicht" -->
+<div class="gp-root" style="padding:16px;background:var(--bg)">
+ <div class="gp-card">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+   <button class="gp-btn gp-btn--icon" aria-label="Zurück">‹</button><button class="gp-btn gp-btn--icon" aria-label="Weiter">›</button>
+   <button class="gp-btn gp-btn--ghost">Heute</button><strong style="font-size:20px;line-height:28px">23.–29. November 2026</strong>
+  </div>
+  <div class="gp-week" id="w"></div>
+ </div>
+</div>
+<script>
+var w=document.getElementById('w'),d=['Mo','Di','Mi','Do','Fr','Sa','So'],h='';
+d.forEach(function(x){h+='<div class="gp-week__head">'+x+'</div>'});
+for(var i=0;i<7;i++){h+='<div class="gp-week__day'+(i==6?' gp-week__day--today':'')+'"><span class="gp-week__num">'+(23+i)+'</span>'+(i==6?'<div class="gp-event"><span class="gp-event__time">10:00</span> · Gebäude<a class="gp-event__title" href="#">Test</a><span class="gp-event__sub">Test 2</span></div>':'')+'</div>'}
+w.innerHTML=h;
+</script>

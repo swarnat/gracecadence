@@ -1,0 +1,48 @@
+{
+  "$schema": "https://unpkg.com/knip@5.88.1/schema.json",
+  "workspaces": {
+    ".": {
+      "entry": [
+        "scripts/**/*.test.mjs",
+        "pages/.vitepress/config.mts",
+        "pages/.vitepress/theme/index.ts",
+      ],
+      "project": [
+        "*.mjs",
+        "*.ts",
+        "scripts/**/*.mjs",
+        "tests/**/*.ts",
+        "pages/.vitepress/**/*.{ts,mts}",
+      ],
+      "ignoreDependencies": ["@vue/compiler-sfc"],
+    },
+    "apps/api": {
+      "entry": [
+        "src/{main,seed,openapi}.ts",
+        "src/**/*.test.ts",
+        "test/**/*.test.ts",
+      ],
+      "project": ["src/**/*.ts", "test/**/*.ts"],
+    },
+    "apps/web": {
+      "entry": ["src/**/*.test.ts", "public/sw.js"],
+      "project": ["src/**/*.{ts,vue}", "public/**/*.js"],
+      "ignore": ["src/api.generated.ts"],
+    },
+    "packages/backend": {
+      "entry": ["src/modules/*/public.ts", "src/**/*.test.ts"],
+      "project": ["src/**/*.ts"],
+    },
+    "packages/contracts": {
+      "entry": ["src/*.ts", "!src/permission-catalog.ts"],
+      "project": ["src/**/*.ts"],
+    },
+    "packages/foundation": {
+      "project": ["src/**/*.ts"],
+    },
+    "packages/shared": {
+      "entry": ["src/**/*.test.ts"],
+      "project": ["src/**/*.ts"],
+    },
+  },
+}

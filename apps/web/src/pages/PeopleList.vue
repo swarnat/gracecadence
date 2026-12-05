@@ -1,0 +1,361 @@
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { useRouter } from "vue-router";
+import { dto, personFields, type PersonField } from "@gemeinde/shared";
+import type { z } from "zod";
+import { api, result } from "../api";
+import { useSession } from "../session";
+import { useTask } from "../task";
+import Feedback from "../components/Feedback.vue";
+import ImportDialog from "../components/ImportDialog.vue";
+import PageHeading from "../components/PageHeading.vue";
+import PersonFields from "../components/PersonFields.vue";
+
+type Row = z.infer<typeof dto.person>;
+const session = useSession();
+const router = useRouter();
+const { error, busy, notice, run } = useTask();
+const directory = ref<z.infer<typeof dto.directory>>();
+const groups = ref<z.infer<typeof dto.group>[]>([]);
+const people = ref<Row[]>([]);
+const views = ref<z.infer<typeof dto.savedView>[]>([]);
+const filters = ref<z.infer<typeof dto.peopleQuery>>({});
+const selectedView = ref("");
+const columns = ref<PersonField[]>([
+  "firstName",
+  "lastName",
+  "email",
+  "campusId",
+  "statusId",
+]);
+const search = ref("");
+const savedName = ref("");
+const create = ref(false);
+const importing = ref(false);
+const form = ref<Partial<Record<PersonField, string | null>>>({});
+const write = computed(() => !session.actor?.simulation);
+const fields = Object.keys(personFields) as PersonField[];
+const allowedColumns = computed(() =>
+  fields.filter((field) => session.has("person.read", personFields[field])),
+);
+const editFields = computed(() =>
+  fields.filter((field) => session.has("person.edit", personFields[field])),
+);
+const chosenColumns = computed(() =>
+  columns.value.filter((field) => allowedColumns.value.includes(field)),
+);
+const showName = computed(
+  () =>
+    !chosenColumns.value.includes("firstName") &&
+    !chosenColumns.value.includes("lastName"),
+);
+
+let queryId = 0;
+async function load() {
+  const version = ++queryId;
+  const query = filters.value;
+  const rows = await result(api.GET("/api/people", { params: { query } }));
+  if (version === queryId) people.value = rows;
+}
+void run(async () => {
+  const [info, visibleGroups, saved] = await Promise.all([
+    result(api.GET("/api/directory")),
+    result(api.GET("/api/groups")),
+    result(api.GET("/api/people/views")),
+  ]);
+  directory.value = info;
+  groups.value = visibleGroups;
+  views.value = saved;
+  await load();
+});
+watch(
+  filters,
+  () => {
+    void run(load);
+  },
+  { deep: true },
+);
+
+function display(row: Row, field: PersonField) {
+  if (field === "campusId")
+    return directory.value?.campuses.find((item) => item.id === row.campusId)
+      ?.name;
+  if (field === "statusId")
+    return directory.value?.statuses.find((item) => item.id === row.statusId)
+      ?.name;
+  return row[field] ?? "";
+}
+function chooseView() {
+  const view = views.value.find((item) => item.id === selectedView.value);
+  if (!view) return;
+  filters.value = { ...view.filters };
+  search.value = view.filters.q ?? "";
+  columns.value = [...view.columns];
+  savedName.value = view.name;
+}
+function saveView() {
+  return run(async () => {
+    const view = await result(
+      api.POST("/api/people/views", {
+        body: {
+          name: savedName.value,
+          columns: columns.value,
+          filters: filters.value,
+        },
+      }),
+    );
+    views.value = await result(api.GET("/api/people/views"));
+    selectedView.value = view.id;
+  }, "common.saved");
+}
+function archiveView() {
+  return run(async () => {
+    await result(
+      api.PATCH("/api/people/views/{id}/archive", {
+        params: { path: { id: selectedView.value } },
+      }),
+    );
+    selectedView.value = "";
+    savedName.value = "";
+    views.value = await result(api.GET("/api/people/views"));
+  }, "common.saved");
+}
+function save() {
+  return run(async () => {
+    const body = dto.personInput.parse(
+      Object.fromEntries(
+        Object.entries(form.value).map(([field, value]) => [
+          field,
+          value || null,
+        ]),
+      ),
+    );
+    const row = await result(api.POST("/api/people", { body }));
+    create.value = false;
+    await router.push("/personen/" + row.id);
+  });
+}
+function download() {
+  return run(async () => {
+    const text = await result(
+      api.GET("/api/people/export.csv", {
+        params: { query: filters.value },
+        parseAs: "text",
+      }),
+    );
+    const url = URL.createObjectURL(
+      new Blob([text], { type: "text/csv;charset=utf-8" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "personen.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+}
+</script>
+
+<template>
+  <PageHeading :title="$t('person.title')" :summary="$t('person.summary')">
+    <q-btn
+      v-if="session.has('person.export')"
+      outline
+      no-caps
+      color="primary"
+      :label="$t('person.export')"
+      @click="download"
+    />
+    <q-btn
+      v-if="write && session.has('person.import')"
+      outline
+      no-caps
+      color="primary"
+      :label="$t('person.import')"
+      @click="importing = true"
+    />
+    <q-btn
+      v-if="write && session.has('person.edit')"
+      color="primary"
+      no-caps
+      :label="$t('person.new')"
+      @click="
+        form = {};
+        create = true;
+      "
+    />
+  </PageHeading>
+  <div class="stack">
+    <Feedback :error="error" :busy="busy" :notice="notice" />
+    <section class="panel stack">
+      <form class="stack" @submit.prevent="filters.q = search || undefined">
+        <div class="gp-filter">
+          <label class="field"
+            >{{ $t("person.search") }} <input v-model="search" type="search"
+          /></label>
+          <label v-if="allowedColumns.includes('campusId')" class="field"
+            >{{ $t("person.campusId") }}
+            <select v-model="filters.campusId">
+              <option :value="undefined">{{ $t("common.all") }}</option>
+              <option
+                v-for="item in directory?.campuses"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.name }}
+              </option>
+            </select>
+          </label>
+          <label v-if="allowedColumns.includes('statusId')" class="field"
+            >{{ $t("person.statusId") }}
+            <select v-model="filters.statusId">
+              <option :value="undefined">{{ $t("common.all") }}</option>
+              <option
+                v-for="item in directory?.statuses"
+                :key="item.id"
+                :value="item.id"
+              >
+                {{ item.name }}
+              </option>
+            </select>
+          </label>
+          <label v-if="groups.length" class="field"
+            >{{ $t("nav.groups") }}
+            <select v-model="filters.groupId">
+              <option :value="undefined">{{ $t("common.all") }}</option>
+              <option v-for="item in groups" :key="item.id" :value="item.id">
+                {{ item.name }}
+              </option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <q-btn
+            color="primary"
+            outline
+            type="submit"
+            no-caps
+            :label="$t('common.search')"
+          />
+          <label v-if="session.has('person.archive')" class="check"
+            ><input
+              v-model="filters.archived"
+              type="checkbox"
+              true-value="true"
+              false-value="false"
+            />
+            {{ $t("person.showArchive") }}</label
+          >
+        </div>
+      </form>
+      <details>
+        <summary>{{ $t("person.fields") }} · {{ $t("person.view") }}</summary>
+        <div class="stack" style="margin-top: 12px">
+          <div class="actions">
+            <label v-for="field in allowedColumns" :key="field" class="check"
+              ><input v-model="columns" type="checkbox" :value="field" />
+              {{ $t("person." + field) }}</label
+            >
+          </div>
+          <div class="fields">
+            <label class="field"
+              >{{ $t("person.view") }}
+              <select v-model="selectedView" @change="chooseView">
+                <option value="">{{ $t("common.none") }}</option>
+                <option v-for="view in views" :key="view.id" :value="view.id">
+                  {{ view.name }}
+                </option>
+              </select></label
+            >
+            <label v-if="write" class="field"
+              >{{ $t("person.viewName") }} <input v-model="savedName"
+            /></label>
+          </div>
+          <div v-if="write" class="actions">
+            <q-btn
+              color="primary"
+              outline
+              no-caps
+              :disable="!savedName || busy"
+              :label="$t('person.saveView')"
+              @click="saveView"
+            /><q-btn
+              v-if="selectedView"
+              flat
+              no-caps
+              :label="$t('common.archive')"
+              @click="archiveView"
+            />
+          </div>
+        </div>
+      </details>
+    </section>
+    <section class="panel table-scroll">
+      <p v-if="!people.length && !busy" class="muted">
+        {{ $t("common.empty") }}
+      </p>
+      <table v-else>
+        <thead>
+          <tr>
+            <th v-if="showName">{{ $t("common.name") }}</th>
+            <th v-for="field in chosenColumns" :key="field">
+              {{ $t("person." + field) }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in people" :key="row.id">
+            <td v-if="showName">
+              <RouterLink :to="'/personen/' + row.id"
+                >{{ row.firstName }} {{ row.lastName }}</RouterLink
+              >
+            </td>
+            <td v-for="field in chosenColumns" :key="field">
+              <RouterLink
+                v-if="field === 'firstName' || field === 'lastName'"
+                :to="'/personen/' + row.id"
+                >{{ display(row, field) }}</RouterLink
+              >
+              <span v-else>{{ display(row, field) }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <q-dialog v-model="create">
+    <q-card class="dialog-panel">
+      <form class="stack" @submit.prevent="save">
+        <h2>{{ $t("person.new") }}</h2>
+        <Feedback :error="error" :busy="busy" />
+        <PersonFields
+          v-model="form"
+          :fields="editFields"
+          :campuses="directory?.campuses ?? []"
+          :statuses="directory?.statuses ?? []"
+        />
+        <div class="actions">
+          <q-btn
+            type="submit"
+            no-caps
+            color="primary"
+            :label="$t('common.save')"
+            :disable="busy"
+          /><q-btn
+            flat
+            no-caps
+            :label="$t('common.cancel')"
+            @click="create = false"
+          />
+        </div>
+      </form>
+    </q-card>
+  </q-dialog>
+  <q-dialog v-model="importing"
+    ><ImportDialog
+      @cancel="importing = false"
+      @saved="
+        importing = false;
+        run(load, 'person.imported');
+      "
+  /></q-dialog>
+</template>

@@ -1,0 +1,19 @@
+# Ressourcen
+
+Unter **Ressourcen** siehst du die Belegung von Räumen, Fahrzeugen und Technik. Mit **Tag** oder **Woche** und dem Datumsfeld wählst du den Zeitraum. Du kannst nach **Standort** und **Art** filtern. Die Liste zeigt **Angefragt** und **Bestätigt** als unterschiedliche Status. Sie ist auch auf dem Smartphone verfügbar. Mit **Ressourcen sehen** erscheinen die Ressourcen des freigegebenen Standorts.
+
+## Ressourcen verwalten
+
+Das Rollenbündel **Ressourcenmanager** bündelt **Ressourcen sehen**, **Ressourcen buchen**, **Buchungen freigeben** und **Ressourcen verwalten**. Es steht nach der Installation oder dem Update unter **Rollen und Rechte** bereit. Wähle dort **Rechtefreigaben → Recht vergeben**, um das Bündel einer Benutzergruppe für einen Standort oder global zuzuweisen.
+
+Wähle **Ressource anlegen**, gib Name, Standort und Art an und bestimme die **Buchungsart**. Ressourcen mit **Direkt buchbar** werden bei freiem Zeitraum sofort bestätigt. Wähle bei **Mit Zustimmung** eine **Freigebende Gruppe**. Bei einem Raum kannst du einen **Verknüpften Veranstaltungsort** am selben Standort auswählen. Ein Event an diesem Ort erhält den Raum automatisch. Bei Überschneidungen entsteht eine Anfrage. Die Ressourcen aus einer Eventvorlage werden angefragt.
+
+Die Aktionen **Bearbeiten** und **Archivieren** stehen mit **Ressourcen verwalten** am Standort zur Verfügung. Erledige offene und künftige Buchungen vor dem Archivieren.
+
+## Buchen und freigeben
+
+1. Öffne **Ressource buchen**, wähle die Ressource und gib **Beginn** und **Ende** ein. Dafür brauchst du **Ressourcen buchen** am Standort.
+2. Mit **Verfügbarkeit prüfen** siehst du, ob bereits eine bestätigte Buchung in diesem Zeitraum liegt. Über **Buchung absenden** wird ein freier Zeitraum für direkt buchbare Ressourcen bestätigt. Bei Überschneidungen oder bei **Mit Zustimmung** wird eine Anfrage gespeichert.
+3. Mit **Buchungen freigeben** für die zuständige Gruppe oder den Standort öffnest du **Offene Buchungsanfragen**. Die Filter **Standort** und **Art** gelten auch für diese Freigabeansicht; ein zusätzliches Recht **Ressourcen sehen** ist dafür nicht erforderlich. Wähle **Buchung bestätigen** oder **Buchung ablehnen**. Bei einer Ablehnung gibst du eine **Begründung** ein. Die anfragende Person erhält die Entscheidung per E-Mail. Wird dieselbe Ressource gleichzeitig für überlappende Zeiträume bestätigt, erhält nur eine Anfrage eine Zusage. Bei der anderen erscheint die Meldung „Die Ressource ist in diesem Zeitraum bereits belegt.“ Diese Anfrage bleibt **Angefragt**. Du kannst sie mit **Buchung ablehnen** und einer **Begründung** abschließen.
+
+Auf der Eventseite findest du die zugehörigen Einträge unter **Ressourcenbuchungen**. Wenn ein Event verlegt wird, prüft die Anwendung die Ressourcen für den neuen Zeitraum. Eine bestätigte Buchung mit neuem Konflikt wird zur Anfrage.

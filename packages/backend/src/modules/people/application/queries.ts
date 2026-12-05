@@ -1,0 +1,262 @@
+import {
+  personFields,
+  type PeopleQuery,
+  type PersonField,
+  type PersonInput,
+} from "@gemeinde/contracts/people";
+import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assert,
+  find,
+  type Actor,
+  type PersonScope,
+  type PersonState,
+} from "./people.js";
+
+type Query<Name extends PeopleQuery["name"]> = Extract<
+  PeopleQuery,
+  { name: Name }
+>;
+export type PeopleFilter = Query<"people.search.v1">["filter"];
+const fields = Object.keys(personFields) as PersonField[];
+type PersonLabel = { id: string; firstName: string; lastName: string };
+type Relationship = {
+  id: string;
+  person: PersonLabel;
+  kind: "SPOUSE" | "PARENT" | "CHILD";
+};
+const inverse = { SPOUSE: "SPOUSE", PARENT: "CHILD", CHILD: "PARENT" } as const;
+
+type VisiblePerson = PersonLabel & { archivedAt: Date | null };
+type VisibleRow = PersonState;
+interface SearchPort<Person extends VisibleRow, View extends VisiblePerson> {
+  loadGroup(id: string): Promise<PersonScope | null>;
+  search(
+    filters: PeopleFilter,
+    access: "person.read" | "person.export",
+    level: number,
+  ): Promise<Person[]>;
+  view(person: Person, level: number): View;
+}
+
+function level(
+  actor: Actor,
+  person: PersonScope,
+  permission: "person.read" | "person.edit" | "person.export" = "person.read",
+) {
+  return (
+    [5, 4, 3, 2, 1].find((classification) =>
+      actor.allows(permission, person, classification),
+    ) ?? 0
+  );
+}
+
+async function search<Person extends VisibleRow, View extends VisiblePerson>(
+  actor: Actor,
+  filter: PeopleFilter,
+  port: SearchPort<Person, View>,
+  permission: "person.read" | "person.export" = "person.read",
+  minimum = 1,
+) {
+  if (filter.archived === "true") assert(actor, "person.archive");
+  if (filter.groupId) {
+    const group = await port.loadGroup(filter.groupId);
+    if (!group) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+    assert(actor, "group.read", group);
+  }
+  return port.search(filter, permission, minimum);
+}
+
+export async function searchPeople<
+  Person extends VisibleRow,
+  View extends VisiblePerson,
+>(
+  query: Query<"people.search.v1">,
+  actor: Actor,
+  port: SearchPort<Person, View>,
+) {
+  return (await search(actor, query.filter, port)).flatMap((person) => {
+    const visible = level(actor, person);
+    return visible ? [port.view(person, visible)] : [];
+  });
+}
+
+export async function getPersonDetails<
+  Person extends VisibleRow,
+  View extends VisiblePerson,
+>(
+  query: Query<"people.get-details.v1">,
+  actor: Actor,
+  port: {
+    loadPerson(id: string): Promise<Person | null>;
+    relationships(id: string): Promise<
+      {
+        id: string;
+        source: PersonLabel;
+        target: PersonLabel;
+        kind: Relationship["kind"];
+      }[]
+    >;
+    hasUserMembership(id: string): Promise<boolean>;
+    view(person: Person, classification: number): View;
+  },
+) {
+  const { personId } = query;
+  const person = await find(port, actor, personId);
+  const visible = level(actor, person);
+  const relationships = visible < 2 ? [] : await port.relationships(personId);
+  const editable = person.archivedAt ? 0 : level(actor, person, "person.edit");
+  const canManageIdentity =
+    actor.allows("access.manage") || !(await port.hasUserMembership(personId));
+  return {
+    ...port.view(person, visible),
+    relationships: relationships.map((link): Relationship =>
+      link.source.id === personId
+        ? { id: link.id, person: link.target, kind: link.kind }
+        : { id: link.id, person: link.source, kind: inverse[link.kind] },
+    ),
+    editableFields: fields.filter(
+      (field) =>
+        personFields[field] <= Math.min(editable, visible) &&
+        (field !== "email" || canManageIdentity),
+    ),
+    canInvite:
+      canManageIdentity &&
+      !person.archivedAt &&
+      visible >= 3 &&
+      actor.allows("person.invite", person),
+    canArchive:
+      canManageIdentity &&
+      !person.mergedIntoId &&
+      actor.allows("person.archive"),
+  };
+}
+
+export async function getPersonActivity<Activity>(
+  query: Query<"people.get-activity.v1">,
+  actor: Actor,
+  port: {
+    loadPerson(id: string): Promise<PersonState | null>;
+    activity(id: string): Promise<Activity>;
+  },
+) {
+  await find(port, actor, query.personId);
+  return port.activity(query.personId);
+}
+
+type AuditEntry = { actorId: string | null; before: unknown; after: unknown };
+export async function getPersonHistory<Audit extends AuditEntry>(
+  query: Query<"people.get-history.v1">,
+  actor: Actor,
+  port: {
+    loadPerson(id: string): Promise<PersonState | null>;
+    audit(id: string): Promise<Audit[]>;
+    visibleAuthors(ids: string[]): Promise<PersonLabel[]>;
+  },
+) {
+  const person = await find(port, actor, query.personId);
+  const visible = level(actor, person);
+  const audit = await port.audit(query.personId);
+  const ids = [
+    ...new Set(
+      audit.flatMap((event) => (event.actorId ? [event.actorId] : [])),
+    ),
+  ];
+  const names = new Map(
+    (await port.visibleAuthors(ids)).map((author) => [
+      author.id,
+      author.firstName + " " + author.lastName,
+    ]),
+  );
+  function hide(data: unknown) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return null;
+    return Object.fromEntries(
+      Object.entries(data).filter(
+        ([field]) =>
+          field === "archivedAt" ||
+          (Object.hasOwn(personFields, field) &&
+            personFields[field as PersonField] <= visible),
+      ),
+    );
+  }
+  return audit
+    .map((event) => ({
+      ...event,
+      actorId: event.actorId && names.has(event.actorId) ? event.actorId : null,
+      actorHidden: !!event.actorId && !names.has(event.actorId),
+      actor: event.actorId ? names.get(event.actorId) : undefined,
+      before: hide(event.before),
+      after: hide(event.after),
+    }))
+    .filter(
+      (event) => JSON.stringify(event.before) !== JSON.stringify(event.after),
+    );
+}
+
+function csvCell(value: PersonInput[PersonField] | undefined) {
+  let text = value ?? "";
+  if (/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text)) text = "'" + text;
+  return '"' + text.replaceAll('"', '""') + '"';
+}
+
+export async function exportPeopleCsv<
+  Person extends VisibleRow,
+  View extends VisiblePerson,
+>(
+  query: Query<"people.export-csv.v1">,
+  actor: Actor,
+  canExport: boolean,
+  port: SearchPort<Person, View>,
+) {
+  if (!canExport) throw new UseCaseError("forbidden", "Forbidden");
+  const records = (
+    await search(actor, query.filter, port, "person.export")
+  ).flatMap((person) => {
+    const visible = Math.min(
+      level(actor, person),
+      level(actor, person, "person.export"),
+    );
+    return visible ? [port.view(person, visible)] : [];
+  });
+  const columns = fields.filter((field) =>
+    records.some((record) => Object.hasOwn(record, field)),
+  );
+  return (
+    "\uFEFF" +
+    [
+      columns.map(csvCell).join(";"),
+      ...records.map((row) =>
+        columns
+          .map((field) => csvCell((row as Partial<PersonInput>)[field]))
+          .join(";"),
+      ),
+    ].join("\r\n")
+  );
+}
+
+export async function listMailRecipients<
+  Person extends VisibleRow,
+  View extends VisiblePerson,
+>(
+  query: Query<"people.list-mail-recipients.v1">,
+  actor: Actor,
+  port: SearchPort<Person, View>,
+) {
+  const { groupId, q } = query;
+  const people = await search(actor, { groupId, q }, port, "person.read", 3);
+  return people.flatMap((person) => {
+    const visible = level(actor, person);
+    if (!person.email || visible < 3 || !actor.allows("mail.send", person))
+      return [];
+    const { id, firstName, lastName, email } = person;
+    return [
+      {
+        id,
+        firstName,
+        lastName,
+        email,
+        fields: port.view(person, visible),
+      },
+    ];
+  });
+}

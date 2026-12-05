@@ -1,0 +1,145 @@
+import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
+import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { dto } from "@gemeinde/shared";
+import {
+  availability,
+  bookingDecisionInput,
+  bookingInput,
+  bookingListFilter,
+  bookingView,
+  resourceInput,
+  resourceOptions,
+  resourcesFilter,
+  resourceView,
+  type BookingDecision,
+  type BookingInput,
+  type BookingListFilter,
+  type ResourceInput,
+  type ResourcesFilter,
+} from "@gemeinde/contracts/resources";
+import type { Actor } from "./access";
+import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
+import { Contract, Current, Input } from "./http";
+import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
+
+@ApiTags("Ressourcen")
+@ApiCookieAuth("gemeinde_session")
+@Controller("api/resources")
+export class ResourcesController {
+  constructor(
+    @Inject(COMMAND_REGISTRY) private readonly commands: CommandRegistry,
+    @Inject(QUERY_REGISTRY) private readonly queries: QueryRegistry,
+  ) {}
+
+  @Get("options")
+  @Contract({
+    response: resourceOptions,
+    summary: "Auswahl für Ressourcenstammdaten",
+  })
+  options(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "resources.options.v1" });
+  }
+
+  @Get()
+  @Contract({
+    query: resourcesFilter,
+    response: resourceView.array(),
+    summary: "Ressourcen nach Standort und Art auflisten",
+  })
+  list(@Current() actor: Actor, @Input("query") filter: ResourcesFilter) {
+    return this.queries.execute(actor, { name: "resources.list.v1", filter });
+  }
+  @Post()
+  @Contract({
+    body: resourceInput,
+    response: resourceView,
+    code: 201,
+    summary: "Ressource anlegen",
+  })
+  add(@Current() actor: Actor, @Input("body") input: ResourceInput) {
+    return this.commands.execute(actor, { name: "resources.create.v1", input });
+  }
+  @Patch(":id")
+  @Contract({
+    params: dto.idParam,
+    body: resourceInput,
+    response: resourceView,
+    summary: "Ressource bearbeiten",
+  })
+  update(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+    @Input("body") input: ResourceInput,
+  ) {
+    return this.commands.execute(actor, {
+      name: "resources.update.v1",
+      resourceId: params.id,
+      input,
+    });
+  }
+  @Patch(":id/archive")
+  @Contract({
+    params: dto.idParam,
+    response: resourceView,
+    summary: "Ressource archivieren",
+  })
+  archive(@Current() actor: Actor, @Input("params") params: { id: string }) {
+    return this.commands.execute(actor, {
+      name: "resources.archive.v1",
+      resourceId: params.id,
+    });
+  }
+  @Get("bookings")
+  @Contract({
+    query: bookingListFilter,
+    response: bookingView.array(),
+    summary: "Buchungen und Anfragen im Zeitraum",
+  })
+  bookings(@Current() actor: Actor, @Input("query") filter: BookingListFilter) {
+    return this.queries.execute(actor, {
+      name: "resources.bookings.v1",
+      filter,
+    });
+  }
+  @Post("availability")
+  @Contract({
+    body: bookingInput,
+    response: availability,
+    code: 200,
+    summary: "Buchungskonflikte vor dem Absenden prüfen",
+  })
+  check(@Current() actor: Actor, @Input("body") input: BookingInput) {
+    return this.queries.execute(actor, {
+      name: "resources.check-availability.v1",
+      input,
+    });
+  }
+  @Post("bookings")
+  @Contract({
+    body: bookingInput,
+    response: bookingView,
+    code: 201,
+    summary: "Ressource buchen oder anfragen",
+  })
+  book(@Current() actor: Actor, @Input("body") input: BookingInput) {
+    return this.commands.execute(actor, { name: "resources.book.v1", input });
+  }
+  @Patch("bookings/:id")
+  @Contract({
+    params: dto.idParam,
+    body: bookingDecisionInput,
+    response: bookingView,
+    summary: "Buchung bestätigen oder ablehnen",
+  })
+  decide(
+    @Current() actor: Actor,
+    @Input("params") params: { id: string },
+    @Input("body") input: BookingDecision,
+  ) {
+    return this.commands.execute(actor, {
+      name: "resources.decide.v1",
+      bookingId: params.id,
+      input,
+    });
+  }
+}

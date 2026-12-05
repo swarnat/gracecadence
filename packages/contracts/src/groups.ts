@@ -1,0 +1,96 @@
+import { z } from "zod";
+import { personLabel } from "./people.js";
+import { date, id, name } from "./scalars.js";
+
+export const groupState = z.enum(["DRAFT", "ACTIVE", "ENDED", "ARCHIVED"]);
+export const memberState = z.enum(["ACTIVE", "PENDING", "LEFT"]);
+export const groupPurpose = z.enum(["TEAM", "USER", "OTHER"]);
+
+export const role = z.object({ id, name, typeId: id });
+export const groupTypeInput = z.object({
+  name,
+  purpose: groupPurpose,
+  roles: z.array(name).min(1).max(25),
+});
+export const groupType = z.object({
+  id,
+  name,
+  purpose: groupPurpose,
+  roles: z.array(role),
+});
+export const groupInput = z.object({
+  name,
+  typeId: id,
+  campusId: id.nullable().optional(),
+  parentId: id.nullable().optional(),
+  state: groupState,
+});
+export const group = groupInput.extend({
+  id,
+  type: groupType,
+  canEdit: z.boolean(),
+  canManageMembers: z.boolean(),
+});
+export const memberInput = z.object({
+  personId: id,
+  roleId: id,
+  state: memberState,
+  validFrom: date,
+  validTo: date.nullable().optional(),
+});
+export const member = memberInput.extend({
+  id,
+  person: personLabel,
+  role: role,
+});
+export const atQuery = z.object({ at: date.optional() });
+
+export const saveGroupTypeCommand = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("group-types.create.v1"), input: groupTypeInput }),
+  z.object({
+    name: z.literal("group-types.update.v1"),
+    groupTypeId: id,
+    input: groupTypeInput,
+  }),
+]);
+export const saveGroupCommand = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("groups.create.v1"), input: groupInput }),
+  z.object({
+    name: z.literal("groups.update.v1"),
+    groupId: id,
+    input: groupInput,
+  }),
+]);
+export const recordMembershipCommand = z.object({
+  name: z.literal("memberships.record-period.v1"),
+  groupId: id,
+  input: memberInput,
+});
+export const groupQueries = z.discriminatedUnion("name", [
+  z.object({ name: z.literal("group-types.list.v1") }),
+  z.object({ name: z.literal("groups.list-visible.v1") }),
+  z.object({
+    name: z.literal("memberships.list-at-date.v1"),
+    groupId: id,
+    ...atQuery.shape,
+  }),
+  z.object({ name: z.literal("memberships.list-history.v1"), groupId: id }),
+]);
+
+export type SaveGroupTypeCommand = z.infer<typeof saveGroupTypeCommand>;
+export type SaveGroupCommand = z.infer<typeof saveGroupCommand>;
+export type RecordMembershipCommand = z.infer<typeof recordMembershipCommand>;
+export type GroupQuery = z.infer<typeof groupQueries>;
+export type GroupTypeInput = z.infer<typeof groupTypeInput>;
+export type GroupInput = z.infer<typeof groupInput>;
+export type MemberInput = z.infer<typeof memberInput>;
+
+export const transferMembershipsCommand = z.object({
+  name: z.literal("memberships.transfer-person.v1"),
+  fromPersonId: id,
+  toPersonId: id,
+  archivedAt: z.date(),
+});
+export type TransferMembershipsCommand = z.infer<
+  typeof transferMembershipsCommand
+>;

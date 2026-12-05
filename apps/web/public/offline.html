@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gemeindeplanung offline</title>
+  <style>
+    /* Local fallbacks for the offline page, which is cached on its own. */
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 16px;
+      box-sizing: border-box;
+      background: #f6f7f4;
+      color: #142a24;
+      font:
+        400 15px/22px "Segoe UI",
+        system-ui,
+        -apple-system,
+        "Helvetica Neue",
+        Arial,
+        sans-serif;
+    }
+    main {
+      width: min(100%, 440px);
+      padding: 20px;
+      box-sizing: border-box;
+      background: #fff;
+      border: 1px solid #dce4dc;
+      border-radius: 12px;
+    }
+    img {
+      border-radius: 8px;
+    }
+    h1 {
+      margin: 8px 0;
+      font-size: 32px;
+      line-height: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 16px;
+      color: #52675f;
+    }
+    a {
+      color: #175847;
+      font-weight: 700;
+      text-underline-offset: 2px;
+    }
+    a:focus-visible {
+      outline: 2px solid #227b61;
+      outline-offset: 2px;
+    }
+  </style>
+  <main>
+    <img src="/icon-192.png" width="42" height="42" alt="" />
+    <h1>Du bist offline</h1>
+    <p>
+      Verbinde dich mit dem Internet, um deine aktuellen Termine und Dienste zu
+      sehen.
+    </p>
+    <a href="/">Erneut versuchen</a>
+  </main>
+</html>

@@ -1,0 +1,23 @@
+import { defineConfig } from "vitepress";
+
+export default defineConfig({
+  lang: "de-DE",
+  title: "Gemeindeplanung",
+  description: "Benutzerhandbuch für die Gemeindeplanung",
+  themeConfig: {
+    sidebar: [
+      { text: "Übersicht", link: "/" },
+      { text: "Konto und eigene Dienste", link: "/einstieg" },
+      { text: "Kalender und Dienstplanung", link: "/planung" },
+      { text: "Ressourcen", link: "/ressourcen" },
+      { text: "Personen, Gruppen und Rechte", link: "/verwaltung" },
+      { text: "Lieddatenbank", link: "/lieder" },
+      { text: "Dokumente veröffentlichen", link: "/dokumente" },
+    ],
+    outline: { label: "Auf dieser Seite" },
+    sidebarMenuLabel: "Menü",
+    returnToTopLabel: "Nach oben",
+    darkModeSwitchLabel: "Darstellung",
+    docFooter: { prev: "Zurück", next: "Weiter" },
+  },
+});
