@@ -40,4 +40,9 @@ export {
   type AvailabilityStore,
 } from "./application/availability.js";
 export { requestDeadline } from "./domain/assignment.js";
-export { swapApproval, swapResponse } from "./domain/swap.js";
+export {
+  swapApproval,
+  swapPossible,
+  swapResponse,
+  type SwapTarget,
+} from "./domain/swap.js";

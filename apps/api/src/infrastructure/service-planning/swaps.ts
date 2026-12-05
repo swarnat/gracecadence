@@ -1,6 +1,10 @@
 import { createHmac, randomUUID } from "node:crypto";
 import { UseCaseError } from "@gemeinde/foundation";
-import { swapApproval, swapResponse } from "@gemeinde/backend/service-planning";
+import {
+  swapApproval,
+  swapPossible,
+  swapResponse,
+} from "@gemeinde/backend/service-planning";
 import type {
   SwapAnswer,
   SwapView,
@@ -63,20 +67,26 @@ function view(swap: Swap, canRespond = false): SwapView {
     canRespond,
   };
 }
-function valid(swap: Swap, now: Date) {
-  const { position, sourceAttempt } = swap;
-  const { event } = position;
-  return !(
+type SwapPosition = NonNullable<
+  Awaited<ReturnType<typeof findAssignablePosition>>
+>;
+const swapTarget = (
+  position: Pick<SwapPosition, "state" | "archivedAt" | "event">,
+  attempt: { state: string; supersededAt: Date | null },
+) => ({
+  attemptState: attempt.state,
+  superseded: !!attempt.supersededAt,
+  positionState: position.state,
+  archived: !!(
     position.archivedAt ||
-    event.archivedAt ||
-    event.eventGroup.archivedAt ||
-    event.appointment.archivedAt ||
-    event.appointment.startsAt <= now ||
-    sourceAttempt.supersededAt ||
-    sourceAttempt.state !== "ACCEPTED" ||
-    position.state !== "SWAP_PENDING"
-  );
-}
+    position.event.archivedAt ||
+    position.event.eventGroup.archivedAt ||
+    position.event.appointment.archivedAt
+  ),
+  startsAt: position.event.appointment.startsAt,
+});
+const valid = (swap: Swap, now: Date) =>
+  swapPossible(swapTarget(swap.position, swap.sourceAttempt), now, "pending");
 
 export function createSwapUseCases(
   db: Database,
@@ -272,12 +282,8 @@ export function createSwapUseCases(
   return {
     candidates: async (actor, id) => {
       const tx = db.readClient("service-planning");
-      const { position } = await positionForOwner(tx, actor, id);
-      if (
-        position.state !== "ACCEPTED" ||
-        position.event.appointment.startsAt <= new Date()
-      )
-        return [];
+      const { position, source } = await positionForOwner(tx, actor, id);
+      if (!swapPossible(swapTarget(position, source), new Date())) return [];
       const people = await tx.person.findMany({
         where: { ...candidateFilter(position), id: { not: actor.personId } },
         orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
@@ -288,10 +294,7 @@ export function createSwapUseCases(
       write(actor, async (tx) => {
         const { position, source } = await positionForOwner(tx, actor, id);
         const now = new Date();
-        if (
-          position.state !== "ACCEPTED" ||
-          position.event.appointment.startsAt <= now
-        )
+        if (!swapPossible(swapTarget(position, source), now))
           throw new UseCaseError(
             "conflict",
             "Für diesen Dienst ist derzeit kein Tausch möglich.",
