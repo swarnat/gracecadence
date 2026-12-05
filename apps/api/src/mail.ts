@@ -28,7 +28,7 @@ type Message = {
 
 type ScheduledAppointment = Appointment & { venue: Venue };
 
-export type MailRecipient = Pick<Message, "to" | "recipientId">;
+type MailRecipient = Pick<Message, "to" | "recipientId">;
 type DeliveryCheck = (
   key: string,
   message: MailRecipient,

@@ -9,7 +9,7 @@ export type MailKind<Field extends string> = {
   parse(key: string): Record<Field, string> | null;
 };
 
-export function mailKind<const Field extends string>(
+function mailKind<const Field extends string>(
   prefix: string,
   fields: readonly Field[],
 ): MailKind<Field> {
