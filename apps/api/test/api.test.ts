@@ -5225,6 +5225,54 @@ CsvFehlstandort,Import,${randomUUID()}`;
   });
 
   // Run the mail-producing stress case after tests that wait for individual messages.
+  it("begrenzt die Simulation auf eigene Rechte und widerruft Abos beim Passwort-Reset", async () => {
+    const simulator = await person("Simulantin");
+    const plain = await person("Ohnerechte");
+    const simulators = await group("Simulation delegiert", "USER");
+    await member(
+      simulators.id,
+      simulator.id,
+      requireFixture(simulators.roles[0]).id,
+    );
+    await grant(simulators.id, "access.simulate");
+    await invite(simulator.id, "simulantin@example.test");
+    const browser = await login("simulantin@example.test");
+    const admin = await office.json<{ personId: string }>("/api/auth/me");
+
+    const elevated = await browser.call("/api/auth/me", "GET", undefined, {
+      "x-simulate-person": admin.personId,
+    });
+    expect(elevated.status).toBe(403);
+    const lower = await browser.call("/api/auth/me", "GET", undefined, {
+      "x-simulate-person": plain.id,
+    });
+    expect(lower.status).toBe(200);
+    expect(await lower.json()).toMatchObject({ simulation: true });
+
+    const feed = await browser.add<{ id: string; url: string }>(
+      "/api/calendar/feeds",
+      {
+        eventGroupId: null,
+      },
+    );
+    const path = new URL(feed.url).pathname;
+    expect((await client().call(path)).status).toBe(200);
+    await client().add("/api/auth/reset-request", {
+      email: "simulantin@example.test",
+    });
+    await client().add("/api/auth/reset", {
+      token: tokenFrom(
+        await mailText(
+          env.mailUrl,
+          "simulantin@example.test",
+          "Passwort zurücksetzen",
+        ),
+      ),
+      password: "Neues-Simulationspasswort-1",
+    });
+    expect((await client().call(path)).status).toBe(404);
+  });
+
   it("meldet bei parallelen Freigaben überlappender Anfragen einen Buchungskonflikt", async () => {
     const campus = await office.add("/api/admin/directory/campuses", {
       name: "Parallele Freigaben",

@@ -6,16 +6,16 @@
 2. Vergib ein Passwort mit der im Formular angezeigten Mindestlänge und klicke auf **Einladung annehmen**.
 3. Melde dich mit deiner E-Mail-Adresse und dem neuen Passwort an.
 
-Wenn du dein Passwort vergessen hast, wähle auf der Anmeldeseite **Passwort vergessen?**. Gib deine E-Mail-Adresse ein und klicke auf **Link anfordern**. Über den Link in der E-Mail kannst du ein neues Passwort vergeben. Die Mindestlänge steht auch in diesem Formular und wird für deine Gemeinde eingestellt. Der Link ist eine Stunde lang gültig. Sobald du dein Passwort geändert hast, enden deine bisherigen Anmeldesitzungen. Wenn du die Zwei-Faktor-Anmeldung aktiviert hast, brauchst du sie auch bei der nächsten Anmeldung.
+Wenn du dein Passwort vergessen hast, wähle auf der Anmeldeseite **Passwort vergessen?**. Gib deine E-Mail-Adresse ein und klicke auf **Link anfordern**. Über den Link in der E-Mail kannst du ein neues Passwort vergeben. Die Mindestlänge steht auch in diesem Formular und wird für deine Gemeinde eingestellt. Der Link ist eine Stunde lang gültig. Sobald du dein Passwort geändert hast, enden deine bisherigen Anmeldesitzungen. Wenn du die Zwei-Faktor-Anmeldung aktiviert hast, brauchst du sie auch bei der nächsten Anmeldung. Ein Passwort-Reset widerruft außerdem deine Kalenderabonnements. Lege sie danach unter **Meine Dienste → Kalenderabonnements** neu an. Forderst du innerhalb einer Stunde mehr als fünf Links für dieselbe Adresse an, verschickt die Anwendung keine weiteren E-Mails. Verwende dann den zuletzt erhaltenen Link.
 
 Erscheint bei einer vorübergehenden Verbindungsstörung **Erneut versuchen**, kannst du damit die bestehende Sitzung erneut prüfen. Ist die Sitzung abgelaufen, führt dich die Anwendung zur Anmeldung zurück.
 
 ## Zwei-Faktor-Anmeldung einrichten
 
-1. Öffne **Mein Konto**, gib dein aktuelles Passwort ein und wähle **Zweiten Faktor einrichten**.
+1. Öffne **Mein Konto** (unten in der Navigation über deinen Namen), gib dein aktuelles Passwort ein und wähle **Zweiten Faktor einrichten**.
 2. Füge den Einrichtungsschlüssel in deiner Authenticator-App hinzu oder verwende **In Authenticator öffnen**.
 3. Gib innerhalb von zehn Minuten in derselben Sitzung den sechsstelligen Code ein und klicke auf **Aktivieren**.
-4. Bewahre die angezeigten Wiederherstellungscodes sicher auf. Du kannst jeden Code einmal für die Anmeldung verwenden. Durch die Aktivierung enden deine anderen Anmeldesitzungen.
+4. Bewahre die angezeigten Wiederherstellungscodes sicher auf. Du kannst jeden Code einmal für die Anmeldung verwenden. Durch die Aktivierung enden deine anderen Anmeldesitzungen. Nach zwölf Anmeldeversuchen mit richtigem Passwort innerhalb von 15 Minuten sperrt die Anwendung weitere Versuche für dein Konto bis zum Ende dieses Zeitraums. So lässt sich der zweite Faktor nicht durch Ausprobieren erraten.
 
 Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und einen Authenticator- oder Wiederherstellungscode ein und wählst **Deaktivieren**. Dadurch enden deine anderen Anmeldesitzungen und die übrigen Wiederherstellungscodes verfallen.
 
@@ -23,7 +23,7 @@ Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder üb
 
 ## Auf Dienstanfragen antworten
 
-Unter **Meine Dienste** siehst du deine bevorstehenden Einsätze mit Zeit, Ort und Status. Mit dem Recht **Auf eigene Dienstanfragen antworten** wählst du bei einer offenen Anfrage **Zusagen** oder **Absagen**. Wenn du einen zugesagten Einsatz abgeben musst, kannst du ihn dort absagen, solange die Aktion angezeigt wird. Die Ansicht aktualisiert deine Einsätze automatisch, wenn sich während deiner Anmeldung etwas ändert.
+Unter **Meine Dienste** siehst du deine bevorstehenden Einsätze mit Zeit, Ort und Status. Mit dem Recht **Auf eigene Dienstanfragen antworten** wählst du bei einer offenen Anfrage **Zusagen** oder **Absagen**. Wenn du einen zugesagten Einsatz abgeben musst, kannst du ihn dort absagen, solange die Aktion angezeigt wird. Die Ansicht aktualisiert deine Einsätze automatisch, wenn sich während deiner Anmeldung etwas ändert. Schlägt die automatische Aktualisierung fehl, erscheint ein Hinweis, dass die Übersicht eventuell nicht aktuell ist. Er verschwindet nach der nächsten erfolgreichen Aktualisierung. Bei mehr als fünf gleichzeitig geöffneten Fenstern mit **Meine Dienste** aktualisieren sich weitere Fenster nur noch etwa alle 15 Sekunden.
 
 Du kannst auch den einmaligen Antwortlink in der Anfrage-E-Mail öffnen und ohne Anmeldung direkt auf die Anfrage antworten.
 
@@ -43,4 +43,4 @@ Wird ein Event mit **Erneute Bestätigung anfordern** verlegt, gilt dies auch f�
 
 ## Kalender abonnieren
 
-Unter **Meine Dienste → Kalenderabonnements** enthält ein persönliches Abonnement deine Dienste und Ablaufaufgaben. Klicke **Abonnement erstellen** und kopiere den **Abonnement-Link** in die Abonnement-Funktion deiner Kalender-App. Der Link wird beim Erstellen angezeigt. Über **Widerrufen** deaktivierst du ihn. Behandle den Link wie einen privaten Zugang. Terminänderungen werden übernommen, sobald deine Kalender-App den Feed erneut abruft.
+Unter **Meine Dienste → Kalenderabonnements** enthält ein persönliches Abonnement deine Dienste und Ablaufaufgaben. Klicke **Abonnement erstellen** und kopiere den **Abonnement-Link** in die Abonnement-Funktion deiner Kalender-App. Der Link wird beim Erstellen angezeigt. Über **Widerrufen** deaktivierst du ihn. Ein Passwort-Reset oder der Entzug deines Zugangs widerruft alle Abonnements automatisch. Behandle den Link wie einen privaten Zugang. Terminänderungen werden übernommen, sobald deine Kalender-App den Feed erneut abruft.

@@ -2,6 +2,8 @@ import { z } from "zod";
 import { songQuery } from "./songs.js";
 import { id, name, longText, revision } from "./scalars.js";
 
+/** Most program items in an agenda or an agenda template. */
+export const agendaItemLimit = 100;
 export const agendaTask = z.object({ title: name, personId: id.nullable() });
 export const agendaSong = z.object({
   id,
@@ -26,7 +28,7 @@ export const agendaItem = z
   );
 export const agendaItems = agendaItem
   .array()
-  .max(100)
+  .max(agendaItemLimit)
   .refine(
     (items) => new Set(items.map((item) => item.id)).size === items.length,
     "Programmpunkte müssen eindeutige IDs haben.",
@@ -39,7 +41,7 @@ export const agendaTemplate = z
     teamId: id.nullable(),
   })
   .array()
-  .max(100);
+  .max(agendaItemLimit);
 export type AgendaTemplate = z.infer<typeof agendaTemplate>;
 
 export const agendaInput = z.object({ revision, items: agendaItems });

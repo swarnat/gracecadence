@@ -1,0 +1,30 @@
+type Right = {
+  permission: string;
+  level: number;
+  scope: { kind: string; id?: string };
+};
+
+function covers(held: Right, required: Right) {
+  return (
+    held.permission === required.permission &&
+    held.level >= required.level &&
+    (held.scope.kind === "GLOBAL" ||
+      (held.scope.kind === required.scope.kind &&
+        !!held.scope.id &&
+        held.scope.id === required.scope.id))
+  );
+}
+
+/**
+ * A simulation may only show rights the simulating person holds as well:
+ * every simulated right must be covered by an own right with the same
+ * permission, at least the same level and the same or global scope.
+ */
+export function maySimulate(
+  own: readonly Right[],
+  simulated: readonly Right[],
+) {
+  return simulated.every((required) =>
+    own.some((held) => covers(held, required)),
+  );
+}

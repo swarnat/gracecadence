@@ -9,6 +9,7 @@ onlyBuiltDependencies:
   - esbuild
   - prisma
 overrides:
+  "cross-env>cross-spawn": ^7.1.2
   "@prisma/config>deepmerge-ts": ^8.0.2
   "@prisma/config>effect": ^3.22.1
   "testcontainers>dockerode": ^5.0.1

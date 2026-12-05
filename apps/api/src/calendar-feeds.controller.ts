@@ -18,7 +18,14 @@ import { dto } from "@gemeinde/shared";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
-import { Contract, Current, Input, Public, type AppRequest } from "./http";
+import {
+  clientAddress,
+  Contract,
+  Current,
+  Input,
+  Public,
+  type AppRequest,
+} from "./http";
 import {
   PUBLIC_QUERY_REGISTRY,
   QUERY_REGISTRY,
@@ -91,7 +98,7 @@ export class CalendarFeedsController {
   ) {
     return calendarFile(
       await this.publicQueries.execute(
-        { ip: req.ip },
+        { ip: clientAddress(req) },
         { name: "calendar.feeds.read.v1", token },
       ),
     );

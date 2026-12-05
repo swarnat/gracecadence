@@ -99,21 +99,32 @@ function respondSwap(id: string, answer: "ACCEPTED" | "DECLINED") {
     await load();
   }, "service.answered");
 }
+// Background updates must not interrupt with errors, but the page tells
+// that it may show an old state until the next successful update.
+const stale = ref(false);
+function update() {
+  void load().then(
+    () => (stale.value = false),
+    () => (stale.value = true),
+  );
+}
 function refresh() {
-  if (!busy.value && !publicResponse) void run(load);
+  if (!busy.value && !publicResponse)
+    void run(async () => {
+      await load();
+      stale.value = false;
+    });
 }
 onMounted(() => {
   void run(load);
   if (!publicResponse) {
     if (!session.actor?.simulation) {
       stream = new EventSource("/api/my-services/updates");
-      stream.onmessage = () => {
-        void load().catch(() => undefined);
-      };
+      stream.onmessage = update;
     }
     window.addEventListener("focus", refresh);
     timer = setInterval(() => {
-      if (!document.hidden && !busy.value) void load().catch(() => undefined);
+      if (!document.hidden && !busy.value) update();
     }, 15000);
   }
 });
@@ -162,6 +173,9 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
   </PageHeading>
   <div class="stack">
     <Feedback :error="error" :busy="busy" :notice="notice" />
+    <p v-if="stale && !error" class="muted" role="status">
+      {{ $t("service.stale") }}
+    </p>
     <section v-if="!publicResponse && swaps.length" class="panel stack">
       <h2>{{ $t("swap.title") }}</h2>
       <article v-for="entry in swaps" :key="entry.id" class="toolbar">

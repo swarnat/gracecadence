@@ -3,6 +3,7 @@ import { QItem, QItemLabel, QItemSection, QList, QMenu } from "quasar";
 import { computed, ref, shallowRef } from "vue";
 import { useRoute } from "vue-router";
 import {
+  agendaItemLimit,
   agendaTimeline,
   arrangementSongBeamerFileName,
   dto,
@@ -167,7 +168,7 @@ function addBlock(point: Preset) {
   if (
     !plan.value?.canEdit ||
     !rows ||
-    rows.length >= 100 ||
+    rows.length >= agendaItemLimit ||
     blockRestriction(point)
   )
     return;
@@ -591,7 +592,7 @@ function print() {
           color="primary"
           no-caps
           label="Programmpunkt hinzufügen"
-          :disable="draft.length >= 100"
+          :disable="draft.length >= agendaItemLimit"
           @click="add"
         />
         <q-btn
@@ -599,7 +600,7 @@ function print() {
           outline
           color="primary"
           no-caps
-          :disable="busy || draft.length >= 100"
+          :disable="busy || draft.length >= agendaItemLimit"
         >
           <span class="row items-center q-gutter-x-sm">
             <span aria-hidden="true">+</span
@@ -790,8 +791,8 @@ function print() {
   overflow-wrap: anywhere;
 }
 .agenda-warning {
-  background: var(--warning-bg);
-  color: var(--warning-ink);
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 @media print {
   .agenda-list .panel {

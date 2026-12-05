@@ -267,23 +267,23 @@ function upload(id: string) {
   overflow-wrap: anywhere;
 }
 .original-verse-order {
-  background: var(--bg-subtle);
+  background: var(--surface-2);
   border-radius: var(--radius-md);
   padding: var(--space-3);
 }
 .original-verse-order h4 {
-  font: var(--text-field-label);
+  font: var(--type-label);
   margin: 0 0 var(--space-1);
 }
 .original-order-warning {
-  color: var(--warning-ink);
+  color: var(--warning);
   margin-top: var(--space-1);
 }
 .song-arrangement {
   display: grid;
   min-width: 0;
   gap: var(--space-2);
-  border-block-start: 1px solid var(--border);
+  border-block-start: 1px solid var(--line);
   padding-block-start: var(--space-3);
 }
 .song-arrangement input[type="file"] {

@@ -32,7 +32,7 @@ Mit dem globalen Recht **Rollen und Rechte verwalten** auf Stufe 5 bist du Admin
 
 Beim Bearbeiten einer Rechtefreigabe wird die bisherige Freigabe beendet und eine neue angelegt. Archivierst du ein Rollenbündel, werden die zugehörigen Freigaben beendet. Wenn du das Bündel später reaktivierst, kannst du es erneut vergeben.
 
-Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Berechtigung hat. Mit **Person simulieren** kannst du die Oberfläche mit den Rechten dieser Person schreibgeschützt ansehen.
+Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Berechtigung hat. Mit **Person simulieren** kannst du die Oberfläche mit den Rechten dieser Person schreibgeschützt ansehen. Simulieren kannst du nur Personen, deren Rechte du selbst mindestens in derselben Stufe und für denselben oder einen globalen Geltungsbereich hast. Hat die Person weitergehende Rechte, lehnt die Anwendung die Simulation ab.
 
 Bei einer frischen Installation enthält das Rollenbündel **Büro** Rechte für die Verwaltung, Buchung und Freigabe von Ressourcen sowie für Abwesenheiten. **Leitung** enthält Rechte für den Diensttausch, das Buchen von Ressourcen und die Pflege von Abwesenheiten. Für die Pflege im eigenen Team lässt sich **Abwesenheiten pflegen** als Einzelrecht für die Gruppe vergeben. **Mitglied** enthält die Rechte für den Diensttausch und das Anzeigen von Ressourcen. Bei bestehenden Installationen prüfst und ergänzt du die Rechte in den vorhandenen Bündeln.
 
@@ -46,6 +46,17 @@ Pro Konto können je Stunde bis zu 1.000 Empfänger von Rundmails ausgewählt we
 
 ## Gemeindeeinstellungen und Stammdaten
 
-Unter **Verwaltung → Gemeindeeinstellungen** änderst du den Gemeindenamen und die Zeit bis zur Erinnerung an eine Dienstanfrage. Unter **Standorte** und **Personenstatus** kannst du Einträge anlegen, umbenennen, archivieren und reaktivieren. Archivierte Einträge verschwinden aus Auswahllisten. Ein Standort lässt sich archivieren, sobald seine aktiven Eventgruppen archiviert sind.
+**Verwaltung** ist in Bereiche gegliedert. Links wählst du **Allgemein**, **Standorte**, **Orte und Räume**, **Eventgruppen**, **Dienstkategorien**, **Dienste**, **Gruppentypen und Rollen**, **Personenstatus**, **Audit-Log** oder **Veranstaltungstypen**; auf dem Handy stehen die Bereiche als Reihe über dem Inhalt. Du siehst nur die Bereiche, für die du ein Recht hast. Neben einem Bereich steht die Zahl seiner aktiven Einträge.
 
-Unter **Gemeindeeinstellungen** siehst du die Zahl der E-Mails mit endgültigem Versandfehler in den letzten 24 Stunden.
+Ein Warnsymbol (Dreieck mit Ausrufezeichen) neben einem Bereich zeigt, dass dort etwas fehlt oder geprüft werden sollte. Öffnest du den Bereich, erklärt ein Hinweis oben, was fehlt, und verlinkt bei Bedarf den Bereich, in dem du es nachholst. Ein Hinweis erscheint zum Beispiel, wenn
+
+- es noch keinen aktiven Standort, keinen Ort, keine Eventgruppe, keine Dienstkategorie oder keinen Dienst gibt,
+- für den Standort einer Eventgruppe noch kein Ort angelegt ist – die Eventgruppe zeigt dann **Kein Ort am Standort**,
+- zum Anlegen von Diensten ein Team oder ein Gruppentyp der Kategorie **Team** fehlt,
+- in den letzten 24 Stunden E-Mails endgültig nicht zugestellt werden konnten.
+
+Sobald der fehlende Eintrag angelegt ist, verschwinden Symbol und Hinweis.
+
+Unter **Verwaltung → Allgemein** änderst du den Gemeindenamen und die Zeit bis zur Erinnerung an eine Dienstanfrage. Unter **Standorte** und **Personenstatus** kannst du Einträge anlegen, umbenennen, archivieren und reaktivieren. Archivierte Einträge verschwinden aus Auswahllisten. Ein Standort lässt sich archivieren, sobald seine aktiven Eventgruppen archiviert sind.
+
+Unter **Allgemein** siehst du die Zahl der E-Mails mit endgültigem Versandfehler in den letzten 24 Stunden.

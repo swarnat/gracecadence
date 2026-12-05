@@ -4,7 +4,7 @@ import { email, id, instant, token } from "./scalars.js";
 
 const passwordMaxLength = 128;
 export const password = z.string().min(1).max(passwordMaxLength);
-export const passwordMinimum = z.number().int().min(1).max(passwordMaxLength);
+export const passwordMinimum = z.number().int().min(8).max(passwordMaxLength);
 export const passwordPolicy = z.object({ minLength: passwordMinimum });
 export const actor = z.object({
   personId: id,

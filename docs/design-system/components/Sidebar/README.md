@@ -1,8 +1,9 @@
 # Sidebar
-Die feste, dunkelgrüne Hauptnavigation links mit Kreuz-Kachel, App-Name, Mandant und Navigationspunkten.
+Die feste, helle Hauptnavigation links: Kreuz-Kachel, App-Name, Mandant und nach Aufgaben gruppierte Navigationspunkte.
 
-- Hintergrund `forest-900`, aktiver Punkt `forest-700` mit `aria-current="page"`, Hover `forest-800`, Tastaturfokus 2 px `focus`.
-- Logo: weißes christliches (lateinisches) Kreuz auf `forest-800`, 42 px, `radius-lg`. Im Preview als SVG nachgezeichnet, bis die Originaldatei vorliegt.
-- Reihenfolge im Produkt: Kalender, Dienstplan, Meine Dienste, Personen, Gruppen, Nachrichten, Dokumente, Lieddatenbank, Verwaltung, Rollen und Rechte, Mein Konto.
-- Unten: Name der angemeldeten Person und „Abmelden“.
-- Die Glyphen vor den Punkten sind Platzhalter; der Konsument liefert die Icons (16 px, einfarbig `on-dark`).
+- Fläche `surface`, rechts eine Linie `line`, Breite 232 px.
+- Logo: weißes christliches (lateinisches) Kreuz auf `primary`, 32 px, `radius-lg`; daneben App-Name (`body-strong`) und Mandant (12 px, `text-3`).
+- Gruppen mit Überschrift (12 · 600, `text-3`): **Planen** (Kalender, Eventgruppen, Dienstplan, Meine Dienste, Ressourcen), **Gemeinde** (Personen, Gruppen, Nachrichten, Dokumente, Lieddatenbank), **Administration** (Verwaltung, Rollen und Rechte).
+- Punkte 36 px hoch, `radius-md`, Text `text` 500. Aktiv: Fläche `primary-soft`, Text `primary-hover` 600, `aria-current="page"`. Hover `surface-2`. Zähler offener Anfragen als `danger`-Pille rechts.
+- Unten über einer Linie: Initialen-Avatar (`primary-soft` / `primary-hover`), Name und „Mein Konto“, darunter „Abmelden“.
+- Unter 820 px wird die Sidebar zur ausklappbaren Leiste über `overlay`.

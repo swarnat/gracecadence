@@ -1,58 +1,86 @@
-# Gemeindeplanung
+# Kompass – Designsystem Gemeindeplanung
 
-Plattform, mit der Gemeinden Veranstaltungen planen – vor allem Gottesdienste, dazu Dienstpläne, Personen, Gruppen, Lieder und Dokumente. Die meisten Seiten sind **Listen** (Personen, Gruppen, Dienstplan) und **Detailseiten** (eine Person, eine Gruppe). Ruhig, klar und vertrauenswürdig: ein tiefes Waldgrün trägt die Marke, der Inhalt steht auf hellem, leicht grünstichigem Grund.
+Plattform, mit der Gemeinden Veranstaltungen planen – vor allem Gottesdienste, dazu Dienstpläne, Personen, Gruppen, Lieder und Dokumente. Die meisten Seiten sind **Listen** (Personen, Gruppen, Dienstplan) und **Detailseiten** (eine Person, ein Event). Kompass ist ruhig, klar und dicht: neutrale graue Flächen, ein Tintenblau für Handeln und Auswahl, Inter mit tabellarischen Ziffern.
 
-> Grundlage: Screenshots von Kalender, Dienstplan, Personen (Liste und Detail) und Gruppen mit Dialog (29. 11. 2026). Farben sind gemessene Pixelwerte; Schriftgrößen, Abstände und Radien sind daraus abgeschätzt. Die Schrift ist nicht bestätigt (siehe Typografie).
+> Quelle: Claude-Design-Canvas „Kompass – Designsystem Gemeindeplanung“ (05.12.2026) mit Grundlagen, Komponenten und den Beispielseiten Kalender, Personen, Event anlegen und Verwaltung. Werte stehen in `tokens.json` und `tokens.css`; die Referenz liegt in `api/tokens.md`.
+
+## Prinzipien – in dieser Rangfolge
+
+1. **Effizienz** – häufige Aufgaben in möglichst wenigen Schritten, für Büro und Ehrenamt: Anlegen im Kontext, dichte Listen, sinnvolle Vorbelegungen (der Ort folgt der Eventgruppe).
+2. **Verständlichkeit** – klare Sprache, feste Muster, sichtbarer Status: ein Begriff pro Sache (Termin, Event, Dienst), eine Primäraktion pro Ansicht rechts oben, leere Felder sagen, was fehlt und wie man es behebt, Navigation nach Aufgaben gruppiert.
+3. **Erreichbarkeit** – mit Maus, Tastatur, Screenreader und Handy: Kontrast ≥ 4,5 : 1 für Text und ≥ 3 : 1 für Ränder, sichtbarer Fokus, Status nie nur über Farbe, Zielflächen ≥ 40 px (Touch ≥ 44 px).
 
 ## Inhalt & Tonalität
 
-- **Sprache:** Deutsch, Sie-neutral und sachlich. Labels sind Substantive („Kalender“, „Dienstplan“, „Lieddatenbank“), Aktionen Verb-Phrasen im Infinitiv („Event anlegen“, „Einzeltermin anlegen“, „Abmelden“).
+- **Sprache:** Deutsch, du-Form, sachlich. Labels sind Substantive („Kalender“, „Dienstplan“), Aktionen Verb-Phrasen („Event anlegen“, „Abmelden“), nie in Großbuchstaben.
 - **Untertitel** erklären eine Seite in einer Zeile: „Termine und Gottesdienste im Überblick“.
-- **Datum & Zeit** deutsch: „Sonntag, 29. November 2026“, Zeiträume mit Halbgeviertstrich „23.–29. November 2026“, Uhrzeit 24 h „10:00“. Wochentage im Raster zweistellig: Mo Di Mi Do Fr Sa So – Woche beginnt am Montag.
-- Leere Felder zeigen einen Geviertstrich „—“, leere Abschnitte einen Satz in `ink-muted`: „Keine Einträge vorhanden.“
-- Status als Partizip/Adjektiv im Badge: „Offen“, „Zugesagt“, „Aktiv“; Zähler kleingeschrieben „1 offen“.
-- Datumsfelder im Formular `TT.MM.JJJJ`, Platzhalter „tt.mm.jjjj“; Zeitpunkte „05.12.2026, 10:00“.
+- **Datum & Zeit** deutsch: „Samstag, 5. Dezember 2026“, Zeiträume „30. Nov – 6. Dez 2026“, Uhrzeit 24 h „10:00“. Wochentage zweistellig (Mo … So), Woche beginnt am Montag. Formularfelder `TT.MM.JJJJ`.
+- Leere Felder zeigen „—“, leere Abschnitte einen Satz, was fehlt, und eine Aktion.
+- Status als Wort im Badge: „Zugesagt“, „Angefragt“, „Abgesagt“, „Unbesetzt“.
 - Keine Emojis, kein Ausrufezeichen in der UI.
 
 ## Visuelle Grundlagen
 
-- **Layout:** feste Sidebar (`forest-900`, ca. 238 px) links, darüber nichts; rechts eine weiße Topbar mit Mandant („Gemeinde“) und Datum, darunter der Inhalt auf `bg` mit Seitenkopf (Titel `page-title`, Untertitel `body` in `ink-muted`) und rechts den Seitenaktionen.
-- **Karten:** `surface` mit 1 px `border`, `radius-xl`, Padding `space-5`. Keine Schatten außer dem dezenten `shadow-segment`.
-- **Linien statt Flächen:** Raster und Gliederung entstehen durch `border`-Haarlinien und `bg-subtle`-Köpfe.
-- **Farbe sparsam:** `primary` nur für Aktionen und den aktiven Zustand. Status „heute“ wird mit `bg-today` getönt, nicht mit Farbe beschriftet.
-- **Termine** sind Chips mit 3 px Akzentstreifen links in der Kategoriefarbe (`event-blue` auf `event-blue-bg` für Gebäude/Raum). Weitere Kategorien folgen demselben Muster: Streifen in voller Farbe, Fläche als helle Tönung.
-
-## Seitenmuster
-
-**Listenseite** (Personen, Gruppen): Seitenkopf mit Titel + Untertitel links, Aktionen rechts (Outline-Buttons, ganz rechts ein primärer „… anlegen“). Darunter eine **Filter-Karte**: Felder in einem 4-Spalten-Raster mit Label darüber, darunter „Suchen“ (Outline) und Optionen als Checkbox. Darunter die **Tabellen-Karte**: Kopfzeile `table-head` in `ink-muted`, Zeilen durch `border`-Haarlinien getrennt, Primärspalten (Vor-/Nachname) als Links in `primary`, unterstrichen.
-
-**Detailseite** (Person): Breadcrumb-Link zur Liste über dem Titel (`detail-title`), Aktionen rechts daneben („Bearbeiten“ primär, „Archivieren“ Outline). Darunter gestapelte **Abschnitts-Karten**, Abstand `space-8`: zuerst ein Feld-Raster (5 Spalten, Label `field-label` über Wert, leer = „—“), dann Abschnitte mit `section-title` links und einer Aktion rechts; einklappbare Abschnitte („Verlauf“) zeigen rechts nur eine Text-Aktion „Anzeigen“.
-
-**Matrix** (Dienstplan): Zeilen = Events, Spalten = Dienstkategorien („Gottesdienst · Predigt“). Jede Zelle hält Positions-Karten: besetzt (weiß, Badge „Zugesagt“, Name) oder offen (`warning-surface`, Badge „Offen“, Outline-Button „Person anfragen“ über die volle Breite).
-
-**Dialog:** weiße Fläche über `overlay`, Titel `section-title`, Felder zweispaltig, unten links „Speichern“ (primär) und „Abbrechen“ (Text-Button).
-
-## Farben – Regeln
-
-| Vordergrund | Grund | Kontrast |
-|---|---|---|
-| `ink` | `surface` / `bg` | ≥ 14:1 |
-| `ink-muted` | `bg-subtle` | 5,7:1 |
-| `on-dark` | `forest-900` / `forest-700` / `primary` | ≥ 7:1 |
-| `on-dark-muted` | `forest-900` | 8,2:1 |
-| `ink` | `event-blue-bg` | 12:1 |
-| `warning-ink` | `warning-bg` | 7,2:1 |
-| `forest-800` | `success-bg` | 8,3:1 |
-| `focus` | `forest-900` | 2,6:1 – unter 3:1, aus der Quelle übernommen, prüfen |
+- **Layout:** helle Sidebar (`surface`, 232 px, Linie `line`) links mit Gruppen *Planen*, *Gemeinde*, *Administration*; rechts eine weiße Topbar (56 px) mit Mandant und Datum; darunter der Inhalt auf `bg` über die volle Breite mit 24 px Rand.
+- **Farbe:** Neutral für Flächen, Text und Linien. `primary` (#2346C8) steht ausschließlich für Handeln und Auswahl, nie für Dekoration. Status immer mit Wort und Punkt/Icon: Erfolg `success`, Warnung `warning` (textfähiges Braun, kein Gelb), Fehler `danger`, Info `primary-hover`.
+- **Eventgruppen** haben eine Kategoriefarbe (`group-1` … `group-6`). Sie markiert nur – Punkt und helle Fläche –, der Text bleibt `text`.
+- **Karten:** `surface`, 1 px `line`, `radius-xl`, Padding `space-5`, kein Schatten. Schatten nur für Menüs (`shadow-1`), Dialoge, Seitenpanel und Toasts (`shadow-2`).
+- **Dichte:** Standard 40 px (Formulare, Buttons), dicht 32 px (Filterleisten, Toolbars), Tabellenzeilen 44 px.
+- **Fokus:** 2 px `focus` mit 2 px Abstand, nur bei Tastaturbedienung (`:focus-visible`). Eingabefelder zeigen den Fokus als 2-px-Rand in `primary`.
 
 ## Typografie
 
-Eine Familie (`sans`). Im Screenshot sieht die Schrift wie Segoe UI (Windows-Systemschrift) aus – bitte bestätigen oder die tatsächliche Webfont nachreichen. Überschriften sehr fett (800) mit leicht negativer Laufweite; Bedienelemente 600–700; Text 400.
+Eine Familie: **Inter** (variabel, selbst gehostet über `@fontsource-variable/inter`, keine Anfrage an Google), tabellarische Ziffern an. Stile als Tokens `--type-*`:
+
+| Token | Wert | Verwendung |
+|---|---|---|
+| `display` | 30/38 · 700 | große Einstiege |
+| `page-title` | 24/32 · 700 | Seitentitel |
+| `title-2` | 20/28 · 600 | Abschnitts-Karten, Zeitraum im Kalender |
+| `title-3` | 16/24 · 600 | Unterabschnitte, Dialogtitel |
+| `body` | 14/20 · 400 | Standard |
+| `body-strong` | 14/20 · 600 | Buttons, Navigation, Namen |
+| `label` | 13/18 · 600 | Feldbeschriftungen |
+| `small` | 13/18 · 400 | Metadaten, Tabellen |
+| `caption` | 12/16 · 500 | Hilfetexte, Badges |
+| `table-head` | 12/16 · 600 | Spaltenköpfe |
+
+## Seitenmuster
+
+**Listenseite** (Personen, Gruppen): Seitenkopf mit Titel und Untertitel links, sekundäre Aktionen und ganz rechts die primäre „… anlegen“. Darunter Filter (Karte oder dichte Leiste), dann die Tabellen-Karte mit grauem Kopf (`surface-2`) und Namen als fette Links in `text`.
+
+**Detailseite** (Person, Event): Breadcrumb über dem Titel, Aktionen rechts. Darunter Abschnitts-Karten mit `space-4` Abstand; Stammdaten als Label-über-Wert-Raster.
+
+**Matrix** (Dienstplan): Zeilen = Events, Spalten = Dienstkategorien. Positionen besetzt (weiß, „Zugesagt“) oder offen (`warning-soft`, „Offen“, „Person anfragen“).
+
+**Dialog:** weiße Fläche über `overlay`, `radius-2xl`, `shadow-2`; Aktionen rechts unten, „Abbrechen“ ruhig links neben der Hauptaktion.
+
+## Farben – Kontraste
+
+| Vordergrund | Grund | Kontrast |
+|---|---|---|
+| `text` | `surface` | 17,8 : 1 |
+| `text-2` | `surface` | 7,8 : 1 |
+| `text-3` | `surface` | 5,6 : 1 |
+| `line-strong` (Ränder) | `surface` | 3,1 : 1 |
+| `on-primary` | `primary` | 7,6 : 1 |
+| `primary-hover` | `primary-soft` | 8,7 : 1 |
+| `success` | `success-soft` | 6,2 : 1 |
+| `warning` | `warning-soft` | 6,1 : 1 |
+| `danger` | `danger-soft` | 5,7 : 1 |
+
+## Quasar
+
+`apps/web/src/style.css` übersetzt Kompass auf Quasar: `--q-primary` = `primary`, `--q-positive` = `success`, `--q-negative` = `danger`, `--q-warning` = `warning`. Buttons `no-caps`, ohne Schatten; `outline` wird zum sekundären Button (Rahmen `line-strong`, Text `text`), `flat` zum ruhigen Button in `primary`. Der Ansichtsumschalter (`q-btn-toggle.segmented-control`) zeigt das aktive Segment weiß auf `surface-2`.
 
 ## Komponenten
 
-Button (primär / Outline / Icon / Text), Sidebar, PageHeader mit Breadcrumb, FormField (Text, Datum, Select, Checkbox), FilterBar, DataTable, DetailFields, SectionCard, Badge, ShiftSlot (Dienstplan-Position), Dialog, SegmentedControl, Select, CalendarEvent, WeekCalendar. Klassen in `components/bundle.css`, Präfix `gp-`; Werte immer über Tokens (`var(--primary)`), nie als Hex.
+Button, Sidebar, PageHeader, FormField, FilterBar, DataTable, DetailFields, SectionCard, Badge, ShiftSlot, Dialog, SegmentedControl, Select, CalendarEvent, WeekCalendar. Klassen in `components/bundle.css`, Präfix `gp-`; Werte immer über Tokens (`var(--primary)`), nie als Hex.
 
 ## Ikonografie
 
-Kleine, einfarbige Linien-/Glyphen-Icons (ca. 16 px) links in jedem Navigationspunkt, in `on-dark`. Die Original-Icons liegen nicht vor; noch kein Icon-Satz hinterlegt. Das Zeichen ist ein **christliches (lateinisches) Kreuz**, weiß auf einer quadratischen `forest-800`-Kachel (42 px, `radius-lg`), daneben der App-Name in `brand` und der Mandant in `caption`/`on-dark-muted`. Eine Logodatei liegt nicht vor; die Sidebar-Vorschau zeichnet das Kreuz als einfache SVG-Form nach (Querbalken im oberen Drittel). Für die Originaldatei bitte die SVG nachreichen.
+Einfarbige Linien-Icons (18 px) links in jedem Navigationspunkt, in `text-2`, beim aktiven Punkt in `primary-hover`. Ein Icon-Satz ist noch nicht hinterlegt; die App nutzt vorerst Glyphen. Das Zeichen ist ein **christliches (lateinisches) Kreuz**, weiß auf einer quadratischen `primary`-Kachel (32 px, `radius-lg`), daneben der App-Name und der Mandant.
+
+## Noch nicht umgesetzt
+
+Der Canvas zeigt Muster, die über eine Umgestaltung hinausgehen und als eigene Funktionen geplant werden müssen: globale Suche und Befehle mit Strg + K, ein Seitenpanel zum Anlegen von Events, gespeicherte Ansichten als Tabs, Massenaktionen in Tabellen, Toasts mit „Rückgängig“, Zähler offener Anfragen in der Navigation und Initialen-Stapel bei Diensten.

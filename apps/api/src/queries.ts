@@ -36,7 +36,7 @@ import {
 } from "@gemeinde/contracts/accounts";
 import type { CalendarFeedUseCases } from "./account-reads";
 import { UseCaseError } from "@gemeinde/foundation";
-import { concatMap, takeUntil, takeWhile, timer } from "rxjs";
+import { concatMap, defer, finalize, takeUntil, takeWhile, timer } from "rxjs";
 import type { Actor } from "./access";
 import type { PersonalServiceUpdates } from "./personal-service-updates";
 import { createOperationRegistry, registerOperation } from "./command-registry";
@@ -56,10 +56,14 @@ import type { ArrangementUseCases, SongUseCases } from "./song-use-cases";
 import type { AdministrationUseCases } from "./administration-use-cases";
 import type { AccessUseCases } from "./access-use-cases";
 import type { MessagingUseCases } from "./messaging-use-cases";
-import type { Auth } from "./auth";
+import { linkAttempts, type Auth } from "./auth";
 
 export const QUERY_REGISTRY = Symbol("query registry");
 export type QueryRegistry = ReturnType<typeof createQueries>;
+
+// Each open stream costs a socket and a session check per change.
+const streamsPerAccount = 5;
+const openStreams = new Map<string, number>();
 
 async function watchAssignments(
   actor: Actor,
@@ -70,11 +74,25 @@ async function watchAssignments(
     auth.isCurrentSession({ name: "accounts.check-session.v1" }, actor);
   if (!(await sessionIsCurrent()))
     throw new UseCaseError("unauthorized", "Bitte melde dich an.");
-  return personalUpdates.forPerson(actor.personId).pipe(
-    concatMap(async (update) => ((await sessionIsCurrent()) ? update : null)),
-    takeWhile((update) => update !== null),
-    takeUntil(timer(300000)),
-  );
+  const key = actor.accountId;
+  if ((openStreams.get(key) ?? 0) >= streamsPerAccount)
+    throw new UseCaseError(
+      "rate_limited",
+      "Zu viele geöffnete Ansichten. Schließe andere Fenster und lade neu.",
+    );
+  return defer(() => {
+    openStreams.set(key, (openStreams.get(key) ?? 0) + 1);
+    return personalUpdates.forPerson(actor.personId).pipe(
+      concatMap(async (update) => ((await sessionIsCurrent()) ? update : null)),
+      takeWhile((update) => update !== null),
+      takeUntil(timer(300000)),
+      finalize(() => {
+        const count = (openStreams.get(key) ?? 1) - 1;
+        if (count > 0) openStreams.set(key, count);
+        else openStreams.delete(key);
+      }),
+    );
+  });
 }
 
 export function createQueries(
@@ -528,8 +546,8 @@ export function createPublicQueries(
         async (context: PublicQueryContext, { token }) => {
           await auth.rateLimit(
             "service-swap-link:" + (context.ip ?? ""),
-            90,
-            900000,
+            linkAttempts.limit,
+            linkAttempts.windowMs,
           );
           return swaps.previewLink(token);
         },
@@ -567,8 +585,8 @@ export function createPublicQueries(
         async (context: { ip?: string }, { token }) => {
           await auth.rateLimit(
             "service-link:" + (context.ip ?? ""),
-            90,
-            900000,
+            linkAttempts.limit,
+            linkAttempts.windowMs,
           );
           return services.previewLink(token);
         },

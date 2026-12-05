@@ -21,6 +21,7 @@ import {
   type PersonIdentity,
   type SessionIdentity,
 } from "../domain/account.js";
+import { maySimulate } from "../domain/simulation.js";
 import type { AccountPorts } from "./ports.js";
 import { consumeFactor } from "./totp.js";
 import { input } from "./input.js";
@@ -70,6 +71,10 @@ export function sessions(port: AccountPorts) {
       const account = await port.read.accountByEmail(email);
       const valid = await port.verifyPassword(account?.passwordHash, password);
       if (!valid || !usableAccount(account)) denied();
+      // Only reachable with the correct password: second-factor guesses share
+      // one limit per account, independent of the client address.
+      if (account.totpSecret)
+        await port.rateLimit("login-factor:" + account.id, 12, attemptWindow);
 
       const raw = port.token();
       await port.write(account.personId, async (tx) => {
@@ -128,6 +133,11 @@ export function sessions(port: AccountPorts) {
         original.sessionId,
         true,
       );
+      if (!maySimulate(original.rights, simulated.rights))
+        throw new UseCaseError(
+          "forbidden",
+          "Diese Person hat Rechte, die du selbst nicht hast. Die Simulation ist daher nicht möglich.",
+        );
       return { ...simulated, accountId: original.accountId };
     },
   };

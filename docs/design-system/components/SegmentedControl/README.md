@@ -1,4 +1,4 @@
 # SegmentedControl
-Schaltet zwischen eng verwandten Ansichten um (Woche / Monat).
+Schaltet zwischen eng verwandten Ansichten um (Woche / Monat / Liste).
 
-Aktives Segment `primary` mit `on-dark`, inaktive `neutral-100`. Eine separate Ansicht („Liste“) steht daneben als Outline-Button. Zustand über `aria-pressed`.
+Eine Gruppe auf `surface-2` mit 3 px Innenabstand und `radius-lg`. Aktives Segment weiß mit `shadow-segment` und Text `text`, inaktive transparent mit `text-2`. Höhe 30–34 px, Schrift 13 · 600. Zustand über `aria-pressed`.

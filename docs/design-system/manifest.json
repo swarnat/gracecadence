@@ -1,6 +1,6 @@
 {
   "manifestVersion": 3,
-  "name": "Gemeindeplanung",
+  "name": "Kompass",
   "namespace": "Gemeindeplanung",
   "files": [
     "components/Badge/README.md",
@@ -36,7 +36,7 @@
     {
       "name": "CalendarEvent",
       "group": "Kalender",
-      "summary": "Ein Termin im Kalenderraster: Uhrzeit, Kategorie, verlinkter Titel und eine Nebenzeile."
+      "summary": "Ein Termin im Kalenderraster: Farbpunkt und Uhrzeit, Titel und eine Nebenzeile."
     },
     {
       "name": "DataTable",
@@ -91,7 +91,7 @@
     {
       "name": "Sidebar",
       "group": "Navigation",
-      "summary": "Die feste, dunkelgrüne Hauptnavigation links mit Kreuz-Kachel, App-Name, Mandant und Navigationspunkten."
+      "summary": "Die feste, helle Hauptnavigation links mit Kreuz-Kachel, App-Name, Mandant und nach Aufgaben gruppierten Navigationspunkten."
     },
     {
       "name": "WeekCalendar",

@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from "node:timers/promises";
+import { UseCaseError } from "@gemeinde/foundation";
 import {
   QUERY_REGISTRY,
   type QueryRegistry,
@@ -16,6 +18,7 @@ import type { Response } from "express";
 import type { z } from "zod";
 import { type Actor } from "./access";
 import {
+  clientAddress,
   Contract,
   Current,
   Input,
@@ -25,6 +28,7 @@ import {
 } from "./http";
 import { AppConfig, COOKIE } from "./config";
 
+const failedSignInDuration = 1000;
 @ApiTags("Konto")
 @ApiCookieAuth(COOKIE)
 @Controller("api/auth")
@@ -52,13 +56,24 @@ export class AuthController {
     @Req() req: AppRequest,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { session, maxAge } = await this.credentials.execute(
-      {
-        ip: req.ip ?? "",
-        previousToken: sessionCookie(req, this.config.sessionCookie),
-      },
-      { name: "accounts.sign-in.v1", credentials: data },
-    );
+    const started = performance.now();
+    const { session, maxAge } = await this.credentials
+      .execute(
+        {
+          ip: clientAddress(req),
+          previousToken: sessionCookie(req, this.config.sessionCookie),
+        },
+        { name: "accounts.sign-in.v1", credentials: data },
+      )
+      .catch(async (error: unknown) => {
+        // Every rejected sign-in takes the same minimum time, so the response
+        // time does not reveal a correct password of an account with 2FA.
+        if (error instanceof UseCaseError && error.code === "unauthorized")
+          await sleep(
+            Math.max(0, failedSignInDuration - (performance.now() - started)),
+          );
+        throw error;
+      });
     res.cookie(this.config.sessionCookie, session, {
       ...this.cookieOptions(),
       maxAge,
@@ -75,7 +90,7 @@ export class AuthController {
   ) {
     await this.credentials.execute(
       {
-        ip: req.ip ?? "",
+        ip: clientAddress(req),
         previousToken: sessionCookie(req, this.config.sessionCookie),
       },
       { name: "accounts.sign-out.v1" },
@@ -123,7 +138,7 @@ export class AuthController {
     @Req() req: AppRequest,
   ) {
     await this.credentials.execute(
-      { ip: req.ip ?? "" },
+      { ip: clientAddress(req) },
       { name: "accounts.request-password-reset.v1", input: body },
     );
     return { ok: true };
@@ -142,7 +157,7 @@ export class AuthController {
     @Req() req: AppRequest,
   ) {
     await this.credentials.execute(
-      { ip: req.ip ?? "" },
+      { ip: clientAddress(req) },
       { name: "accounts.reset-password.v1", input: body },
     );
     return { ok: true };
@@ -161,7 +176,7 @@ export class AuthController {
     @Req() req: AppRequest,
   ) {
     await this.credentials.execute(
-      { ip: req.ip ?? "" },
+      { ip: clientAddress(req) },
       { name: "accounts.accept-invitation.v1", input: body },
     );
     return { ok: true };

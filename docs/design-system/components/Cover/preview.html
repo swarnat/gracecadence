@@ -2,9 +2,9 @@
 <div class="cv">
 <svg class="band" viewBox="0 0 960 112" width="960" height="112" aria-hidden="true">
 <!--
-blocks: forest-900 400x112, primary 240x112, forest-700 144x112, bg-today 112x112, event-blue 64x112 (sum 960)
+blocks: primary-hover 400x112, primary 240x112, group-2 144x112, primary-tint 112x112, group-1 64x112 (sum 960)
 arrangement: top-band skeleton (name too wide for the 440px zone) — strip of unequal bands, flush, square corners except the tint (radius-xl)
-pattern: grid of Latin crosses (literal motif: the Christian cross in the logo tile, repeated like a planning grid) cut in bg-today on forest-900, 24 units
+pattern: grid of Latin crosses (literal motif: the Christian cross in the logo tile, repeated like a planning grid) cut in primary-tint on primary-hover, 24 units
 scales: pitch 48 x 32 (space-12, space-8), stem 20 (space-5), bar 12 (space-3) at a third, stroke 2, radius-xl on the tint
 -->
 <rect class="f9" x="0" y="0" width="400" height="112"/>
@@ -20,10 +20,10 @@ scales: pitch 48 x 32 (space-12, space-8), stem 20 (space-5), bar 12 (space-3) a
 body{margin:0}
 .cv{width:960px;height:288px;background:var(--bg);position:relative;font-family:var(--font-sans);overflow:hidden}
 .band{display:block}
-.f9{fill:var(--forest-900)} .pr{fill:var(--primary)} .f7{fill:var(--forest-700)} .td{fill:var(--bg-today)} .eb{fill:var(--event-blue)}
-.cut{stroke:var(--bg-today);stroke-width:2;fill:none}
+.f9{fill:var(--primary-hover)} .pr{fill:var(--primary)} .f7{fill:var(--group-2)} .td{fill:var(--primary-tint)} .eb{fill:var(--group-1)}
+.cut{stroke:var(--primary-tint);stroke-width:2;fill:none}
 .txt{position:absolute;left:48px;bottom:40px;max-width:640px}
-.name{font-size:64px;line-height:.95;font-weight:800;letter-spacing:-0.02em;color:var(--ink)}
-.tag{font-size:14px;line-height:20px;color:var(--ink-muted);margin-top:12px}
+.name{font-size:64px;line-height:.95;font-weight:700;letter-spacing:-0.02em;color:var(--text)}
+.tag{font-size:14px;line-height:20px;color:var(--text-2);margin-top:12px}
 </style>
 <script></script>

@@ -1,5 +1,4 @@
 import { createHash } from "node:crypto";
-import { PDFDocument } from "pdf-lib";
 import {
   arrangementSongBeamerFile,
   authorizeArrangementWrite,
@@ -16,6 +15,7 @@ import type { Prisma } from "@prisma/client";
 import { allows, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
+import { inspectPdf } from "../../pdf-inspection";
 import { verifyWriteActor } from "../../security";
 import type { ArrangementUseCases } from "../../song-use-cases";
 
@@ -61,15 +61,9 @@ async function scoreData(content: Uint8Array) {
       "too_large",
       "Die Notendatei darf höchstens 5 MiB groß sein.",
     );
-  try {
-    const pdf = await PDFDocument.load(content, { updateMetadata: false });
-    if (!pdf.getPageCount()) throw new Error("PDF ohne Seiten");
-  } catch {
-    throw new UseCaseError(
-      "invalid",
-      "Wähle eine lesbare PDF-Datei mit mindestens einer Seite.",
-    );
-  }
+  // Same structure check as for documents: rejects scripts, launch actions
+  // and embedded files besides unreadable or empty files.
+  await inspectPdf(content);
   return {
     score: new Uint8Array(content),
     scoreSize: content.byteLength,

@@ -11,4 +11,10 @@ Mit der Gemeindeplanung organisierst du Termine, besetzt Dienste und verwaltest 
 
 Welche Menüpunkte, Daten und Aktionen dir zur Verfügung stehen, hängt von den Berechtigungen deines Kontos ab. Wenn dir ein benötigter Bereich fehlt, wende dich an die zuständige Rechteverwaltung deiner Gemeinde.
 
-Auf kleinen Bildschirmen öffnest du die Navigation über **Menü** in der Kopfleiste. Auf größeren Bildschirmen findest du sie links neben dem Inhalt.
+Auf kleinen Bildschirmen öffnest du die Navigation über **Menü** in der Kopfleiste. Auf größeren Bildschirmen findest du sie links neben dem Inhalt. Die Menüpunkte sind in drei Gruppen geordnet:
+
+- **Planen:** Kalender, Eventgruppen, Dienstplan, Meine Dienste und Ressourcen.
+- **Gemeinde:** Personen, Gruppen, Nachrichten, Dokumente und Lieddatenbank.
+- **Administration:** Verwaltung sowie Rollen und Rechte.
+
+Eine Gruppe erscheint nur, wenn du mindestens einen ihrer Bereiche öffnen darfst. **Mein Konto** erreichst du unten in der Navigation über deinen Namen, darunter steht **Abmelden**.

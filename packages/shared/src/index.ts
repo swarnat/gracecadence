@@ -3,3 +3,4 @@ export * from "./calendar.js";
 export * as dto from "./contracts.js";
 export * from "./agenda.js";
 export { arrangementSongBeamerFileName } from "@gemeinde/contracts/songs";
+export { agendaItemLimit } from "@gemeinde/contracts/agenda";

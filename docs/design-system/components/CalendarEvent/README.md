@@ -1,4 +1,4 @@
 # CalendarEvent
-Ein Termin im Kalenderraster: Uhrzeit, Kategorie, verlinkter Titel und eine Nebenzeile.
+Ein Termin im Kalenderraster: Uhrzeit, Titel und eine Nebenzeile.
 
-Zeile 1: Uhrzeit fett · Kategorie. Zeile 2: Titel als Link in `primary`. Zeile 3: Ort/Beschreibung in `ink-muted`, `small`. Akzentstreifen 3 px in der Kategoriefarbe (`event-blue`), Fläche in deren Tönung (`event-blue-bg`).
+Farbe markiert nur: ein 8-px-Quadrat in der Eventgruppenfarbe vor der Uhrzeit und eine helle Fläche in deren Tönung (`group-n-soft`, Rahmen etwas kräftiger). Der Text bleibt immer `text` – so ist jeder Termin lesbar, egal welche Farbe die Gruppe hat. Zeile 1: Uhrzeit fett in `text`, Rest `text-2`, 12 px. Zeile 2: Titel 13 px · 600. Zeile 3: Ort in `text-2`, 12 px. Radius `radius-md`. Entwürfe: weiße Fläche mit gestricheltem Rahmen `line-strong`; fehlende Angaben in `warning`.

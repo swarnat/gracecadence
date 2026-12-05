@@ -694,10 +694,7 @@ test("M2 · Bedarf, Antworten ohne Login, Ersatz und aktuelle persönliche Einsa
   const tile = page
     .locator(".calendar-event")
     .filter({ hasText: "Sonntagsgottesdienst M2" });
-  await expect(originalDay.locator(tile)).toHaveCSS(
-    "border-left-color",
-    "rgb(36, 112, 82)",
-  );
+  await expect(originalDay.locator(tile)).toHaveCSS("--event-color", "#17663e");
   await originalDay.locator(tile).dragTo(destination);
   await page
     .getByRole("dialog")
@@ -731,6 +728,10 @@ test("M2 · Bedarf, Antworten ohne Login, Ersatz und aktuelle persönliche Einsa
     eventGroupId: youth.id,
   });
   await page.getByRole("link", { name: "Verwaltung", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Einstellungsbereiche" })
+    .getByRole("link", { name: /^Eventgruppen/ })
+    .click();
   const eventGroups = page.getByRole("region", { name: "Eventgruppen" });
   await eventGroups
     .locator(".toolbar")
@@ -772,19 +773,13 @@ test("M2 · Bedarf, Antworten ohne Login, Ersatz und aktuelle persönliche Einsa
         .getByRole("button", { name: "Nächster Zeitraum" })
         .click();
     await expect(youthTile).toHaveAttribute("draggable", "false");
-    await expect(youthTile).toHaveCSS("border-left-color", "rgb(37, 96, 165)");
-    await expect(sundayTile).toHaveCSS(
-      "border-left-color",
-      "rgb(121, 81, 167)",
-    );
+    await expect(youthTile).toHaveCSS("--event-color", "#2346c8");
+    await expect(sundayTile).toHaveCSS("--event-color", "#5b3fc4");
     await leaderPage
       .getByRole("button", { name: "Monat", exact: true })
       .click();
     await expect(youthTile).toBeVisible();
-    await expect(sundayTile).toHaveCSS(
-      "border-left-color",
-      "rgb(121, 81, 167)",
-    );
+    await expect(sundayTile).toHaveCSS("--event-color", "#5b3fc4");
     await leaderPage.getByLabel("Eventgruppe filtern").selectOption(youth.id);
     await expect(
       leaderPage.getByRole("link", { name: "Sonntagsgottesdienst M2" }),

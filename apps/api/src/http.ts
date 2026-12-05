@@ -30,6 +30,7 @@ type SchemaObject = Exclude<
 import type { Request, Response } from "express";
 import { UseCaseError } from "@gemeinde/foundation";
 import { Prisma } from "@prisma/client";
+import { isIPv6 } from "node:net";
 import { z } from "zod";
 import type { Actor } from "./access";
 import type { Permission, Target } from "@gemeinde/shared";
@@ -143,6 +144,45 @@ export type AppRequest = Request & {
   actor?: Actor;
   input?: { body: unknown; params: unknown; query: unknown };
 };
+
+function expandIpv6(address: string) {
+  const [head = "", tail] = address.split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const missing = tail === undefined ? 0 : 8 - left.length - right.length;
+  return [...left, ...Array<string>(missing).fill("0"), ...right];
+}
+
+/**
+ * Client address for rate limits. IPv6 clients usually control a whole /64,
+ * so they share one key per /64 network.
+ */
+export function clientAddress(req: Pick<Request, "ip">) {
+  const address = (req.ip ?? "").replace(/%.*$/, "");
+  const mapped = /^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i.exec(address);
+  if (mapped?.[1]) return mapped[1];
+  if (isIPv6(address))
+    return (
+      expandIpv6(address.toLowerCase())
+        .slice(0, 4)
+        .map((part) => part.replace(/^0+(?=.)/, ""))
+        .join(":") + "::/64"
+    );
+  return address;
+}
+
+/**
+ * Content-Disposition for a download: a fixed ASCII fallback plus the
+ * percent-encoded real name (RFC 6266/5987), so no file name reaches the
+ * header unencoded.
+ */
+export function attachment(fileName: string, fallback: string) {
+  const encoded = encodeURIComponent(fileName).replace(
+    /['()*]/g,
+    (character) => "%" + character.charCodeAt(0).toString(16),
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
 
 export function sessionCookie(req: AppRequest, key: string) {
   const cookies: unknown = req.cookies;

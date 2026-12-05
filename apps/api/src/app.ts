@@ -127,6 +127,13 @@ import { createAssignmentWorker } from "./infrastructure/service-planning/assign
 import { PlanningController } from "./planning.controller";
 import { Security, WriteAuthorization, verifyWriteActor } from "./security";
 
+const AGENDA_CHANGE_TASKS = Symbol("agenda change tasks");
+const ASSIGNMENT_CHANGE_PREVIEW = Symbol("assignment change preview");
+const EVENT_RESOURCE_BOOKINGS = Symbol("event resource bookings");
+const RESOURCES = Symbol("resource use cases");
+const ASSIGNMENT_WORKER = Symbol("assignment worker");
+const SERIES_WORKER = Symbol("series worker");
+
 @Controller()
 class HealthController {
   @Public()
@@ -179,12 +186,12 @@ class HealthController {
       useFactory: createArrangementUseCases,
     },
     {
-      provide: createAgendaChangeTasks,
+      provide: AGENDA_CHANGE_TASKS,
       inject: [Database],
       useFactory: createAgendaChangeTasks,
     },
     {
-      provide: createAssignmentChangePreview,
+      provide: ASSIGNMENT_CHANGE_PREVIEW,
       inject: [Database],
       useFactory: createAssignmentChangePreview,
     },
@@ -226,12 +233,12 @@ class HealthController {
       },
     },
     {
-      provide: createEventResourceBookings,
+      provide: EVENT_RESOURCE_BOOKINGS,
       inject: [Database],
       useFactory: createEventResourceBookings,
     },
     {
-      provide: createResources,
+      provide: RESOURCES,
       inject: [Database, Auth, Access, Mail],
       useFactory: (db: Database, auth: Auth, access: Access, mail: Mail) =>
         createResources(db, {
@@ -308,13 +315,13 @@ class HealthController {
       useFactory: createServicePlanningQueries,
     },
     {
-      provide: createAssignmentWorker,
+      provide: ASSIGNMENT_WORKER,
       inject: [Database, Mail],
       useFactory: createAssignmentWorker,
     },
     {
-      provide: createSeriesWorker,
-      inject: [Database, Mail, createEventResourceBookings, TEMPLATE_EFFECTS],
+      provide: SERIES_WORKER,
+      inject: [Database, Mail, EVENT_RESOURCE_BOOKINGS, TEMPLATE_EFFECTS],
       useFactory: createSeriesWorker,
     },
     {
@@ -335,7 +342,7 @@ class HealthController {
     },
     {
       provide: APPOINTMENT_COMMANDS,
-      inject: [Database, Auth, Access, createEventResourceBookings],
+      inject: [Database, Auth, Access, EVENT_RESOURCE_BOOKINGS],
       useFactory: createAppointmentCommands,
     },
     {
@@ -363,10 +370,10 @@ class HealthController {
         AppConfig,
         PersonalServiceUpdates,
         EVENT_ASSIGNMENT_RECONCILIATION,
-        createEventResourceBookings,
+        EVENT_RESOURCE_BOOKINGS,
         TEMPLATE_EFFECTS,
-        createAgendaChangeTasks,
-        createAssignmentChangePreview,
+        AGENDA_CHANGE_TASKS,
+        ASSIGNMENT_CHANGE_PREVIEW,
       ],
       useFactory: createEventCommands,
     },
@@ -417,7 +424,7 @@ class HealthController {
         MESSAGING_USE_CASES,
         ADMINISTRATION_USE_CASES,
         Auth,
-        createResources,
+        RESOURCES,
         TEMPLATE_USE_CASES,
         AVAILABILITY_USE_CASES,
         SWAP_USE_CASES,
@@ -443,7 +450,7 @@ class HealthController {
         MESSAGING_USE_CASES,
         Auth,
         PersonalServiceUpdates,
-        createResources,
+        RESOURCES,
         TEMPLATE_USE_CASES,
         AVAILABILITY_USE_CASES,
         EVENT_COMMANDS,

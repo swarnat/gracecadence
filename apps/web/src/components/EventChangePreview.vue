@@ -121,6 +121,6 @@ watch(
 </template>
 <style scoped>
 .warning-text {
-  color: var(--warning-ink);
+  color: var(--warning);
 }
 </style>

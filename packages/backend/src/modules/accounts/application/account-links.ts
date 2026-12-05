@@ -141,7 +141,15 @@ export function accountLinks(port: AccountPorts) {
     ) {
       const { email } = input(requestPasswordResetCommand, command).input;
       await port.rateLimit("reset-ip:" + ip, 20, resetLinkAge);
-      await port.rateLimit("reset-address:" + email, 5, resetLinkAge);
+      // Over the address limit, the request is dropped silently. Strangers
+      // cannot block a reset with visible errors or flood the inbox.
+      try {
+        await port.rateLimit("reset-address:" + email, 5, resetLinkAge);
+      } catch (error) {
+        if (error instanceof UseCaseError && error.code === "rate_limited")
+          return;
+        throw error;
+      }
       await port.write(null, async (tx) => {
         const account = await tx.accountByEmail(email);
         if (usableAccount(account))

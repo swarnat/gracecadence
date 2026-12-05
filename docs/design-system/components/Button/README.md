@@ -1,10 +1,12 @@
 # Button
-Buttons lösen Aktionen aus; pro Seite oder Dialog höchstens ein primärer Button.
+Buttons lösen Aktionen aus; pro Ansicht genau eine Primäraktion, rechts oben.
 
-- `gp-btn--primary`: Hauptaktion („Person anlegen“, „Bearbeiten“, „Speichern“). Im Seitenkopf rechts außen; auf Detailseiten links vor „Archivieren“.
-- `gp-btn--outline`: Nebenaktionen („CSV exportieren“, „Suchen“, „Beziehung hinzufügen“, „Person anfragen“), Lücke `space-2`.
-- `gp-btn--icon`: 36 px für Blättern (‹ ›); immer mit `aria-label`.
-- `gp-btn--text`: leise Aktionen ohne Rahmen – „Abbrechen“, „Anzeigen“, Zeilenaktionen in Tabellen („Mitgliedschaft bearbeiten“, „Austritt erfassen“), „Heute“.
+- `gp-btn--primary`: Hauptaktion („Event anlegen“, „Speichern“) in `primary`, Hover `primary-hover`, Text `on-primary`.
+- `gp-btn--outline`: sekundär („CSV exportieren“, „Suchen“) – weiß, Rahmen `line-strong`, Text `text`.
+- `gp-btn--text` / `gp-btn--ghost`: ruhig („Abbrechen“, „Bearbeiten“ in Tabellenzeilen), Text `primary`, ohne Rahmen.
+- `gp-btn--danger`: destruktiv („Archivieren“), Rahmen und Text `danger`, nur mit Bestätigung.
+- `gp-btn--icon`: 40 × 40 für Blättern (‹ ›), immer mit `aria-label`.
+- `gp-btn--dense`: 32 px für Toolbars und Filterleisten.
 - `gp-btn--block`: volle Breite, z. B. in einer Dienstplan-Position.
 
-Beschriftung: Infinitiv-Phrase, kein Ausrufezeichen. Der Konsument liefert Label und Handler.
+Höhe 40 px, `radius-md`, Schrift `body-strong`, nie Großbuchstaben. Gesperrte Buttons (`surface-2`, Text `text-3`) erklären per Hinweistext, warum. Beim Laden bleibt die Breite stabil. Quasar: `q-btn unelevated no-caps`.

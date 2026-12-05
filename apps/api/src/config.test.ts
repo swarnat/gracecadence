@@ -62,7 +62,7 @@ describe("Passwort-Mindestlänge", () => {
     expect(passwordMinimumSetting.parse("10")).toBe(10);
   });
 
-  it.each(["0", "129", "12.5", "ungültig"])(
+  it.each(["0", "7", "129", "12.5", "ungültig"])(
     "weist die ungültige Einstellung %s ab",
     (value) => {
       expect(passwordMinimumSetting.safeParse(value).success).toBe(false);

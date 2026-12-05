@@ -505,7 +505,7 @@ function documentBase(entry: Document) {
   max-width: min(100%, 8rem);
   max-height: 11rem;
   object-fit: contain;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 0.3rem;
 }
 .latest-panel h2,

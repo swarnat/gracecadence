@@ -89,6 +89,13 @@ async function revokeAccountSessions(
     },
     data: { revokedAt },
   });
+  // A full revocation (password reset, identity change) also ends calendar
+  // subscriptions that a former session may have created.
+  if (!except)
+    await tx.calendarFeedToken.updateMany({
+      where: { accountId, revokedAt: null },
+      data: { revokedAt },
+    });
 }
 
 export function accountTransaction(
@@ -204,6 +211,10 @@ export function identityChangeTransaction(
     },
     async revokePersonSessions(personId, revokedAt) {
       await tx.session.updateMany({
+        where: { account: { personId }, revokedAt: null },
+        data: { revokedAt },
+      });
+      await tx.calendarFeedToken.updateMany({
         where: { account: { personId }, revokedAt: null },
         data: { revokedAt },
       });

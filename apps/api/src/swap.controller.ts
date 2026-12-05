@@ -16,7 +16,14 @@ import {
   CREDENTIAL_COMMANDS,
   type CredentialCommands,
 } from "./credential-commands";
-import { Contract, Current, Input, Public, type AppRequest } from "./http";
+import {
+  clientAddress,
+  Contract,
+  Current,
+  Input,
+  Public,
+  type AppRequest,
+} from "./http";
 import {
   PUBLIC_QUERY_REGISTRY,
   QUERY_REGISTRY,
@@ -135,7 +142,7 @@ export class SwapController {
   })
   preview(@Req() req: AppRequest, @Input("body") { token }: { token: string }) {
     return this.publicQueries.execute(
-      { ip: req.ip },
+      { ip: clientAddress(req) },
       { name: "service.swap.preview-link.v1", token },
     );
   }
@@ -152,7 +159,7 @@ export class SwapController {
     @Input("body") { token, answer }: { token: string; answer: SwapAnswer },
   ) {
     return this.credentials.execute(
-      { ip: req.ip ?? "" },
+      { ip: clientAddress(req) },
       { name: "service.swap.respond-link.v1", token, answer },
     );
   }

@@ -597,13 +597,13 @@ function decide(booking: Booking, status: "CONFIRMED" | "REJECTED") {
 </template>
 <style scoped>
 .resource-booking {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--line);
   padding-top: var(--space-2);
 }
 .resource-week {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
 }
 .resource-day {
@@ -612,7 +612,7 @@ function decide(booking: Booking, status: "CONFIRMED" | "REJECTED") {
   overflow-wrap: anywhere;
 }
 .resource-day + .resource-day {
-  border-inline-start: 1px solid var(--border);
+  border-inline-start: 1px solid var(--line);
 }
 @media (max-width: 820px) {
   .resource-week {

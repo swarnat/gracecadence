@@ -318,7 +318,21 @@ export class Mail implements OnModuleInit, BeforeApplicationShutdown {
         from: env.MAIL_FROM,
         messageId: "<" + id + "@" + new URL(env.APP_URL).hostname + ">",
       });
-    } catch {
+    } catch (error) {
+      // Only technical codes: SMTP responses may contain addresses.
+      const details =
+        error && typeof error === "object"
+          ? {
+              code: "code" in error ? error.code : undefined,
+              responseCode:
+                "responseCode" in error ? error.responseCode : undefined,
+            }
+          : {};
+      this.logger.warn({
+        message: "SMTP-Zustellung fehlgeschlagen.",
+        id,
+        ...details,
+      });
       throw new Error("SMTP-Zustellung fehlgeschlagen.");
     }
     await this.db.writeOwned("mail", null, (tx) =>

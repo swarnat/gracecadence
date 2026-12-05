@@ -7,6 +7,21 @@ import vue from "eslint-plugin-vue";
 
 const typed = ["**/*.{ts,cts,mts,vue}"];
 
+// Dependency-cruiser cannot follow computed imports.
+const staticImports = [
+  {
+    selector: "ImportExpression[source.type!='Literal']",
+    message:
+      "Verwende einen statisch auflösbaren Import für die Architekturprüfung.",
+  },
+  {
+    selector:
+      "CallExpression[callee.name='require'] > :first-child:not(Literal)",
+    message:
+      "Verwende einen statisch auflösbaren Import für die Architekturprüfung.",
+  },
+];
+
 export default [
   {
     ignores: [
@@ -66,25 +81,10 @@ export default [
       "packages/backend/src/**/*.ts",
       "packages/foundation/src/**/*.ts",
       "packages/contracts/src/**/*.ts",
-      "apps/api/src/infrastructure/agenda/**/*.ts",
+      "apps/api/src/**/*.ts",
       "apps/web/src/**/*.{ts,vue}",
     ],
-    rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector: "ImportExpression[source.type!='Literal']",
-          message:
-            "Verwende einen statisch auflösbaren Import für die Architekturprüfung.",
-        },
-        {
-          selector:
-            "CallExpression[callee.name='require'] > :first-child:not(Literal)",
-          message:
-            "Verwende einen statisch auflösbaren Import für die Architekturprüfung.",
-        },
-      ],
-    },
+    rules: { "no-restricted-syntax": ["error", ...staticImports] },
   },
   {
     files: [
@@ -93,8 +93,10 @@ export default [
       "apps/api/src/people-store.ts",
     ],
     rules: {
+      // Repeats staticImports: a later block replaces the whole rule.
       "no-restricted-syntax": [
         "error",
+        ...staticImports,
         {
           selector:
             "MemberExpression:matches([object.property.name=/^(membership|assignmentAttempt|position)$/], [object.property.value=/^(membership|assignmentAttempt|position)$/]):matches([property.name=/^(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)$/], [property.value=/^(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)$/])",

@@ -1,4 +1,4 @@
 # WeekCalendar
-Wochenraster Mo–So in einer Karte, mit Toolbar zum Blättern und Zeitraum-Anzeige.
+Wochen- oder Monatsraster Mo–So in einer Karte, mit Toolbar zum Blättern und Zeitraum-Anzeige.
 
-Köpfe `bg-subtle` / `ink-muted`, Zellen durch `border`-Haarlinien getrennt, heutiger Tag `bg-today`. Termine als CalendarEvent untereinander, Abstand `space-2`. Rechts in der Toolbar: SegmentedControl, „Liste“, Select.
+Karte mit `radius-xl`. Köpfe weiß mit Wochentag 12 · 600 in `text-3`, Tageszahl 18 · 600. Spalten durch `surface-2`-Linien getrennt, heutiger Tag `primary-tint` mit Tageszahl in `primary-hover`. Tage außerhalb des Monats auf `bg` in `text-3`. Termine als CalendarEvent untereinander. Toolbar: Blättern (‹ › Heute), Zeitraum `title-2`, rechts SegmentedControl, „Liste“ und Select.

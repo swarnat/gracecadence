@@ -1,7 +1,8 @@
 # DataTable
 Tabelle in einer Karte für Listen von Datensätzen (Personen, Mitglieder, Dienstplan).
 
-- Kopf `table-head` in `ink-muted`, darunter eine `border`-Linie; Zeilen durch Haarlinien getrennt, kein Zebra, kein Hover-Fill nötig.
-- Die identifizierenden Spalten sind Links (`gp-link`) zur Detailseite.
-- Zeilenaktionen rechts als Text-Buttons („Mitgliedschaft bearbeiten“, „Austritt erfassen“).
-- Leere Zellen bleiben leer; in Detail-Kontexten „—“. Datumswerte in Tabellen erscheinen derzeit als ISO (2026-11-29) – vereinheitlichen auf TT.MM.JJJJ empfohlen.
+- Kopf auf `surface-2`, Schrift `table-head` in `text-2`, Höhe 36 px. Zeilen 44 px, durch `line` getrennt, Schrift 13/18.
+- Identifizierende Spalten (Name) sind Links in `text`, 600, ohne Unterstreichung; Hover `primary-hover` mit Unterstreichung.
+- Zeilenaktionen rechts als ruhige Buttons in `primary` („Bearbeiten“).
+- Ausgewählte Zeilen `primary-tint`; eine Massenaktionsleiste auf `primary-soft` erscheint über dem Kopf.
+- Leere Zellen „—“ in `text-3`. Datumswerte TT.MM.JJJJ.

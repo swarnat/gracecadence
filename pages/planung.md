@@ -26,7 +26,7 @@ Unter **Gruppen** verwaltest du **Teams** für die Dienstbesetzung und **Benutze
 
 1. Falls noch kein passendes Team existiert, wähle **Gruppen → Gruppe anlegen**, gib dem Team einen Namen, wähle einen Gruppentyp der Kategorie **Team** und klicke auf **Speichern**.
 2. Öffne **Verwaltung → Dienstkategorien**. Falls die passende Kategorie fehlt, gib ihren Namen ein und klicke auf **Anlegen**.
-3. Scrolle in **Verwaltung** zum Abschnitt **Dienste**. Gib im Formular den **Namen** ein, wähle die **Dienstkategorie** und das **Zugehörige Team**. Klicke auf **Anlegen**.
+3. Öffne **Verwaltung → Dienste**. Gib im Formular den **Namen** ein, wähle die **Dienstkategorie** und das **Zugehörige Team**. Klicke auf **Anlegen**.
 
 Ein Hinweis unter **Dienste** zeigt dir, wenn eine Voraussetzung für das Formular fehlt. Du brauchst das globale Recht **Dienstkatalog verwalten**, mindestens eine nicht archivierte Dienstkategorie und ein unter **Gruppen** für dich sichtbares, nicht archiviertes Team. Beende gegebenenfalls eine laufende Personensimulation.
 
