@@ -116,7 +116,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 
 | ID   | Schwere | Kurzbeschreibung                                                                      | Status |
 | ---- | ------- | ------------------------------------------------------------------------------------- | ------ |
-| W-01 | hoch    | Fachregeln und Rechteprüfungen liegen in Adaptern unter `apps/api/src/infrastructure` | offen  |
+| W-01 | hoch    | Fachregeln und Rechteprüfungen liegen in Adaptern unter `apps/api/src/infrastructure` | teilweise |
 | W-02 | hoch    | Ableitung von Fähigkeiten aus Rechten ist über Adapter und `app.ts` kopiert           | offen  |
 | W-03 | hoch    | `mail.ts` kennt über Schlüsselpräfixe die Regeln von vier Modulen                     | offen  |
 | W-04 | hoch    | Use-Case-Ports liefern Prisma-Zeilentypen als API-Antwort                             | offen  |
@@ -145,6 +145,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
   - `infrastructure/songs/arrangements.ts`, `infrastructure/accounts/calendar-feeds.ts`, `infrastructure/event-data/use-cases.ts`
 - **Problem:** Diese Dateien enthalten Rechteprüfung, Gültigkeitsregeln und Zustandsübergänge. Die Tauschregel steht in zwei abweichenden Fassungen in `swaps.ts` und `assignment-workflow.ts`. Ohne Prisma lässt sich nichts davon testen.
 - **Behebung:** Modulweise in `packages/backend` verschieben, beginnend mit der Dienstplanung. Dafür eine Domain-Funktion `swapEligibility(...)` für beide Aufrufer und einen Application-Use-Case hinter einem Store-Port anlegen.
+- **Stand:** Der Diensttausch ist umgezogen. `swapPossible(...)` in `service-planning/domain/swap.ts` ist die einzige Tauschregel und wird von Tausch und „Meine Dienste“ genutzt. Die Use Cases (Kandidaten, Vorschlag, Antwort per Sitzung oder Link, Freigabe, Ablauf, eigene und offene Tausche) liegen in `service-planning/application/swaps.ts` hinter den Ports `SwapReadPort` und `SwapPort`; der Adapter `infrastructure/service-planning/swaps.ts` liefert nur noch Prisma-Zugriffe, Mails und Ansicht. Offen sind Zuteilungsablauf, Arrangements, Kalender-Feeds und Eventdaten.
 
 ### W-02: Kopierte Ableitung von Fähigkeiten aus Rechten
 
