@@ -36,6 +36,7 @@ import type { PersonalServiceUpdates } from "../../personal-service-updates";
 import { verifyWriteActor } from "../../security";
 import type { EventAssignmentReconciliation } from "../../service-planning-command";
 import { seriesStore } from "./series";
+import { scheduleCanceledMail, scheduleMail } from "../../mail-kinds";
 
 function eventTransaction(
   tx: Pick<
@@ -206,7 +207,11 @@ export function createEventCommands(
       const answerLinks = reconfirmIds?.map((id) => mail.serviceLink(id));
       const canceled = !!appointment.archivedAt;
       await mail.enqueue(
-        `${canceled ? "schedule-canceled" : "schedule"}:${id}:${appointment.scheduleVersion}:${personId}`,
+        (canceled ? scheduleCanceledMail : scheduleMail).key({
+          eventId: id,
+          version: appointment.scheduleVersion,
+          personId,
+        }),
         {
           to: email,
           recipientId: personId,

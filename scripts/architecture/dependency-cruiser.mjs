@@ -10,6 +10,7 @@ const transitions = {
     "config",
     "database",
     "mail",
+    "mail-kinds",
     "primitives",
   ],
   songs: [
@@ -75,6 +76,7 @@ const transitions = {
     "event-query",
     "event-view",
     "mail",
+    "mail-kinds",
     "personal-service-updates",
     "planning-catalog-command",
     "security",
@@ -119,6 +121,7 @@ const transitions = {
     "database",
     "event-view",
     "mail",
+    "mail-kinds",
     "personal-service-updates",
     "primitives",
     "security",

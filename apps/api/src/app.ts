@@ -35,7 +35,13 @@ import { createMessagingUseCases } from "./infrastructure/messaging/use-cases";
 import { AdminController } from "./admin.controller";
 import { APPOINTMENT_COMMANDS } from "./appointment-command";
 import { Auth } from "./auth";
-import { ACCOUNT_READS, CALENDAR_FEEDS } from "./account-reads";
+import {
+  ACCOUNT_READS,
+  CALENDAR_FEEDS,
+  type AccountReads,
+} from "./account-reads";
+import { accountLinkMail } from "./mail-kinds";
+import { registerScheduleMailChecks } from "./infrastructure/events/schedule-mail";
 import { CalendarFeedsController } from "./calendar-feeds.controller";
 import { createCalendarFeeds } from "./infrastructure/accounts/calendar-feeds";
 import { createAccountReads } from "./infrastructure/accounts/account-reads";
@@ -70,7 +76,10 @@ import { createTemplateDemand } from "./infrastructure/service-planning/template
 import { createTemplateType } from "./infrastructure/event-data/template-type";
 import { createAgendaChangeTasks } from "./infrastructure/agenda/change-tasks";
 import { createAssignmentChangePreview } from "./infrastructure/service-planning/change-preview";
-import { createSwapUseCases } from "./infrastructure/service-planning/swaps";
+import {
+  createSwapUseCases,
+  registerSwapMailCheck,
+} from "./infrastructure/service-planning/swaps";
 import { SwapController } from "./swap.controller";
 import { EVENT_DATA_USE_CASES } from "./event-data-use-cases";
 import { createEventDataUseCases } from "./infrastructure/event-data/use-cases";
@@ -145,6 +154,8 @@ class HealthController {
   }
 }
 
+const MAIL_DELIVERY_CHECKS = Symbol("mail delivery checks");
+
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true })],
   controllers: [
@@ -168,6 +179,21 @@ class HealthController {
     AppConfig,
     Mail,
     Access,
+    {
+      // Each module decides whether its queued mails are still current.
+      provide: MAIL_DELIVERY_CHECKS,
+      inject: [Database, Mail, ACCOUNT_READS],
+      useFactory: (db: Database, mail: Mail, accounts: AccountReads) => {
+        mail.registerDeliveryCheck(
+          accountLinkMail,
+          ({ tokenId }, { to }, now) =>
+            accounts.mayDeliverLink(tokenId, to, now),
+        );
+        registerScheduleMailChecks(db, mail);
+        registerSwapMailCheck(db, mail);
+        return true;
+      },
+    },
     {
       provide: CALENDAR_FEEDS,
       inject: [Database, Access, AppConfig, Auth],

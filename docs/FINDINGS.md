@@ -118,7 +118,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 | ---- | ------- | ------------------------------------------------------------------------------------- | ------ |
 | W-01 | hoch    | Fachregeln und Rechteprüfungen liegen in Adaptern unter `apps/api/src/infrastructure` | teilweise |
 | W-02 | hoch    | Ableitung von Fähigkeiten aus Rechten ist über Adapter und `app.ts` kopiert           | teilweise |
-| W-03 | hoch    | `mail.ts` kennt über Schlüsselpräfixe die Regeln von vier Modulen                     | offen  |
+| W-03 | hoch    | `mail.ts` kennt über Schlüsselpräfixe die Regeln von vier Modulen                     | behoben |
 | W-04 | hoch    | Use-Case-Ports liefern Prisma-Zeilentypen als API-Antwort                             | offen  |
 | W-05 | mittel  | Übergangskanten der Architekturprüfung ohne Grund und Abbaukriterium                  | offen  |
 | W-06 | mittel  | Dokumentierte Ordnerstruktur weicht vom Code ab                                       | offen  |
@@ -164,6 +164,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 - **Ort:** `apps/api/src/mail.ts:332-470` (`mayDeliver`, `currentServiceMessage`)
 - **Problem:** Das Modul erkennt die Herkunft einer Mail an Schlüsselpräfixen wie `account:`, `schedule:` und `swap:offer:`. Danach liest es Tabellen fremder Module. Wird ein Schlüsselformat umbenannt, stellt die Anwendung die betroffenen Mails stillschweigend nicht mehr zu.
 - **Behebung:** Mailarten typisieren. Jedes Modul registriert seinen Zustellprüfer im Composition Root.
+- **Stand:** `apps/api/src/mail-kinds.ts` beschreibt die Mailarten Konto-Link, Terminänderung, Terminabsage und Tauschangebot; dieselbe Art baut und zerlegt den Schlüssel. `Mail.registerDeliveryCheck(...)` nimmt die Prüfer auf, registriert in `app.ts`: Konten über `AccountReads`, Termine in `infrastructure/events/schedule-mail.ts` im Lesekontext `events`, Tauschangebote in `infrastructure/service-planning/swaps.ts`. Ein Schlüssel mit bekanntem Präfix, der nicht zerlegt werden kann, wird nicht zugestellt. `mail.ts` liest keine Tausch-, Ablaufplan- oder Buchungstabellen mehr; die Lesefreigaben sind entsprechend umgezogen.
 
 ### W-04: Prisma-Typen in Ports
 

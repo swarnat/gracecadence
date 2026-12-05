@@ -1,6 +1,5 @@
 import { randomUUID } from "node:crypto";
 import {
-  Inject,
   Injectable,
   Logger,
   OnModuleInit,
@@ -9,9 +8,9 @@ import {
 import { fromPrisma, PgBoss } from "pg-boss";
 import nodemailer from "nodemailer";
 import type { Appointment, OutboundMail, Venue } from "@prisma/client";
-import { ACCOUNT_READS, type AccountReads } from "./account-reads";
 import { AppConfig } from "./config";
 import { Database } from "./database";
+import type { MailKind } from "./mail-kinds";
 import { seal, serviceResponseToken, unseal } from "./primitives";
 
 const MAIL = "gemeinde-mail";
@@ -28,6 +27,13 @@ type Message = {
 };
 
 type ScheduledAppointment = Appointment & { venue: Venue };
+
+export type MailRecipient = Pick<Message, "to" | "recipientId">;
+type DeliveryCheck = (
+  key: string,
+  message: MailRecipient,
+  now: Date,
+) => Promise<boolean> | null;
 
 const scheduleFormat = new Intl.DateTimeFormat("de-DE", {
   dateStyle: "full",
@@ -68,8 +74,29 @@ export class Mail implements OnModuleInit, BeforeApplicationShutdown {
   constructor(
     private readonly config: AppConfig,
     private readonly db: Database,
-    @Inject(ACCOUNT_READS) private readonly accounts: AccountReads,
   ) {}
+
+  private readonly deliveryChecks: DeliveryCheck[] = [];
+
+  /**
+   * A module decides whether a queued mail of its kind is still current. Mails
+   * of other kinds are delivered while their recipient is active.
+   */
+  registerDeliveryCheck<Field extends string>(
+    kind: MailKind<Field>,
+    check: (
+      parts: Record<Field, string>,
+      recipient: MailRecipient,
+      now: Date,
+    ) => Promise<boolean>,
+  ) {
+    this.deliveryChecks.push((key, message, now) => {
+      const parts = kind.parse(key);
+      if (parts) return check(parts, message, now);
+      // A key of this kind that does not parse is never delivered.
+      return key.startsWith(kind.prefix + ":") ? Promise.resolve(false) : null;
+    });
+  }
 
   async onModuleInit() {
     const env = this.config.env;
@@ -389,109 +416,12 @@ export class Mail implements OnModuleInit, BeforeApplicationShutdown {
   }
 
   private async mayDeliver(mail: OutboundMail, message: Message) {
-    const db = this.db.readClient("mail");
     const now = new Date();
-    if (mail.key.startsWith("account:"))
-      return this.accounts.mayDeliverLink(
-        mail.key.slice("account:".length),
-        message.to,
-        now,
-      );
-    if (
-      mail.key.startsWith("schedule:") ||
-      mail.key.startsWith("schedule-canceled:")
-    ) {
-      const canceled = mail.key.startsWith("schedule-canceled:");
-      const [, eventId, version, personId] = mail.key.split(":");
-      const scheduleVersion = Number(version);
-      if (
-        !eventId ||
-        !personId ||
-        !version ||
-        !Number.isSafeInteger(scheduleVersion)
-      )
-        return false;
-      const event = await db.event.findFirst({
-        where: {
-          id: eventId,
-          archivedAt: canceled ? { not: null } : null,
-          eventGroup: { archivedAt: null },
-          appointment: {
-            archivedAt: canceled ? { not: null } : null,
-            scheduleVersion,
-            endsAt: { gt: now },
-          },
-        },
-        select: { id: true },
-      });
-      if (!event) return false;
-      const person = await db.person.findFirst({
-        where: { id: personId, archivedAt: null, email: message.to },
-        select: { id: true },
-      });
-      if (!person) return false;
-      const [service, agenda, booking] = await Promise.all([
-        db.assignmentAttempt.findFirst({
-          where: {
-            personId,
-            supersededAt: null,
-            OR: [
-              { state: { in: ["ACCEPTED", "SWAP_PENDING"] } },
-              { state: "REQUESTED", expiresAt: { gt: now } },
-            ],
-            position: {
-              eventId,
-              archivedAt: null,
-              event: {
-                archivedAt: null,
-                eventGroup: { archivedAt: null },
-                appointment: {
-                  archivedAt: null,
-                  scheduleVersion,
-                  endsAt: { gt: now },
-                },
-              },
-            },
-          },
-          select: { id: true },
-        }),
-        db.eventAgenda.findFirst({
-          where: {
-            eventId,
-            items: { array_contains: [{ tasks: [{ personId }] }] },
-          },
-          select: { id: true },
-        }),
-        db.booking.findFirst({
-          where: { eventId, requestedById: personId },
-          select: { id: true },
-        }),
-      ]);
-      return !!((!canceled && service) || agenda || booking);
+    for (const check of this.deliveryChecks) {
+      const result = check(mail.key, message, now);
+      if (result) return result;
     }
-    if (mail.key.startsWith("swap:offer:")) {
-      return !!(await db.swapOffer.findFirst({
-        where: {
-          id: mail.key.slice("swap:offer:".length),
-          answer: null,
-          person: { archivedAt: null, email: message.to },
-          swap: {
-            status: "OFFERED",
-            expiresAt: { gt: now },
-            position: {
-              state: "SWAP_PENDING",
-              archivedAt: null,
-              event: {
-                archivedAt: null,
-                eventGroup: { archivedAt: null },
-                appointment: { archivedAt: null, startsAt: { gt: now } },
-              },
-            },
-          },
-        },
-        select: { id: true },
-      }));
-    }
+    const db = this.db.readClient("mail");
     // The recipient is also present in the keys of messages queued by older versions.
     const personId =
       message.recipientId ??

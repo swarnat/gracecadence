@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 import { hasUserMembership } from "../../access";
 import type { Database } from "../../database";
 import type { Mail } from "../../mail";
+import { accountLinkMail } from "../../mail-kinds";
 
 export function accountReader(
   read: <T>(query: (tx: Prisma.TransactionClient) => Promise<T>) => Promise<T>,
@@ -151,7 +152,7 @@ export function accountTransaction(
         ? "Einladung zur Gemeindeplanung"
         : "Passwort zurücksetzen";
       const url = mail.link(invite ? "/einladung" : "/passwort", raw);
-      await mail.enqueue("account:" + token.id, {
+      await mail.enqueue(accountLinkMail.key({ tokenId: token.id }), {
         to: link.email,
         subject,
         text: subject + "\n\n" + url,

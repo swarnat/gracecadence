@@ -36,6 +36,7 @@ import {
   findAssignablePosition,
 } from "../../service-planning-store";
 import type { SwapUseCases } from "../../service-planning-command";
+import { swapOfferMail } from "../../mail-kinds";
 
 const open = ["OFFERED", "AWAITING_APPROVAL"] as const;
 const include = {
@@ -269,7 +270,7 @@ export function createSwapUseCases(
           },
         });
         if (person.email)
-          await mail.enqueue(`swap:offer:${id}`, {
+          await mail.enqueue(swapOfferMail.key({ offerId: id }), {
             to: person.email,
             recipientId: person.id,
             subject: "Diensttausch: " + swap.row.position.service.name,
@@ -389,4 +390,33 @@ export function createSwapUseCases(
       ).map((swap) => view(swap)),
     expire: (id) => expireSwap(id, port(null)),
   };
+}
+
+/** A swap offer is mailed while it is unanswered and the swap still open. */
+export function registerSwapMailCheck(db: Database, mail: Mail) {
+  mail.registerDeliveryCheck(
+    swapOfferMail,
+    async ({ offerId }, { to }, now) =>
+      !!(await db.readClient("service-planning").swapOffer.findFirst({
+        where: {
+          id: offerId,
+          answer: null,
+          person: { archivedAt: null, email: to },
+          swap: {
+            status: "OFFERED",
+            expiresAt: { gt: now },
+            position: {
+              state: "SWAP_PENDING",
+              archivedAt: null,
+              event: {
+                archivedAt: null,
+                eventGroup: { archivedAt: null },
+                appointment: { archivedAt: null, startsAt: { gt: now } },
+              },
+            },
+          },
+        },
+        select: { id: true },
+      })),
+  );
 }
