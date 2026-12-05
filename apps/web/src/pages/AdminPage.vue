@@ -247,7 +247,12 @@ async function load({ resetSettings = false } = {}) {
       info.value = item;
       if (!eventGroup.value.campusId)
         eventGroup.value.campusId = eventCampuses.value[0]?.id ?? "";
-      if (!venue.value.campusId)
+      // A link from event planning names the campus that lacks a venue.
+      const requested = venueCampuses.value.find(
+        ({ id }) => id === route.query.standort,
+      );
+      if (requested && !venueId.value) venue.value.campusId = requested.id;
+      else if (!venue.value.campusId)
         venue.value.campusId = venueCampuses.value[0]?.id ?? "";
     }),
     session.can("settings.manage") &&

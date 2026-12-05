@@ -1546,3 +1546,37 @@ test("M4 · Vorlage, Raumkonflikt, deduplizierte Mail und Tausch im richtigen Ge
     await Promise.all(contexts.map((context) => context.close()));
   }
 });
+
+test("Event anlegen ohne Ort am Standort führt zu Verwaltung → Orte", async ({
+  page,
+}) => {
+  await login(page);
+  const office = page.request;
+  const campus = await post(office, "/api/admin/directory/campuses", {
+    name: "Ortloser Campus",
+  });
+  const group = await post(office, "/api/event-groups", {
+    name: "Ortlose Gottesdienste",
+    campusId: campus.id,
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Event anlegen" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Eventgruppe").selectOption(group.id);
+  await expect(
+    dialog.getByText(
+      "Am Standort dieser Eventgruppe ist noch kein Ort angelegt.",
+    ),
+  ).toBeVisible();
+  if (process.env.GEMEINDE_E2E_SHOTS)
+    await dialog.screenshot({
+      path: process.env.GEMEINDE_E2E_SHOTS + "/1.png",
+    });
+  await dialog
+    .getByRole("link", { name: "Ort in der Verwaltung anlegen" })
+    .click();
+  await expect(page).toHaveURL(/\/verwaltung\?bereich=orte&standort=/);
+  await expect(page.getByLabel("Standort")).toHaveValue(campus.id);
+  if (process.env.GEMEINDE_E2E_SHOTS)
+    await page.screenshot({ path: process.env.GEMEINDE_E2E_SHOTS + "/2.png" });
+});
