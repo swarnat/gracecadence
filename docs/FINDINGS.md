@@ -117,7 +117,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 | ID   | Schwere | Kurzbeschreibung                                                                      | Status |
 | ---- | ------- | ------------------------------------------------------------------------------------- | ------ |
 | W-01 | hoch    | Fachregeln und Rechteprüfungen liegen in Adaptern unter `apps/api/src/infrastructure` | teilweise |
-| W-02 | hoch    | Ableitung von Fähigkeiten aus Rechten ist über Adapter und `app.ts` kopiert           | offen  |
+| W-02 | hoch    | Ableitung von Fähigkeiten aus Rechten ist über Adapter und `app.ts` kopiert           | teilweise |
 | W-03 | hoch    | `mail.ts` kennt über Schlüsselpräfixe die Regeln von vier Modulen                     | offen  |
 | W-04 | hoch    | Use-Case-Ports liefern Prisma-Zeilentypen als API-Antwort                             | offen  |
 | W-05 | mittel  | Übergangskanten der Architekturprüfung ohne Grund und Abbaukriterium                  | offen  |
@@ -157,6 +157,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
   - `peopleActor` in `people-store.ts`
   - `app.ts:240-243`, `queries.ts:117`, `event-view.ts:46-67`
 - **Behebung:** Jedes Modul exportiert `capabilities(allows)` über seinen öffentlichen Einstiegspunkt.
+- **Stand:** `Principal` in `@gemeinde/foundation` ist die gemeinsame Form; `principal(actor)` in `access.ts` erzeugt sie einmal. Zugriff, Verwaltung, Lieder, Events (Bearbeiten, Kalender, Ressourcen-Buchung, Eventansicht), Personen und Diensttausch leiten ihre Fähigkeiten im Modul ab. Die Lieder-Rechtelisten liegen in `@gemeinde/contracts/songs`. Offen sind die übrigen direkten `allows(actor.rights, …)`-Aufrufe in Adaptern, etwa Ablaufplan, Mailvorlagen, Eventdaten, Dienstplanung und Kalender-Feeds; sie gehen mit W-01 modulweise mit.
 
 ### W-03: `mail.ts` als stringbasierter Knoten
 

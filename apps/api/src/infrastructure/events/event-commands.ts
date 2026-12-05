@@ -9,6 +9,8 @@ import {
   previewEventChange,
   type EventCommandPort,
   type EventTransaction,
+  calendarEditor,
+  eventEditor,
 } from "@gemeinde/backend/events";
 import { randomUUID } from "node:crypto";
 import type { EventResourceBookings } from "@gemeinde/contracts/resources";
@@ -17,7 +19,7 @@ import type { AgendaChangeTasks } from "@gemeinde/contracts/agenda";
 import type { AssignmentChangePreview } from "@gemeinde/contracts/service-planning";
 import { UseCaseError } from "@gemeinde/foundation";
 import type { Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { allows, principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { AppConfig } from "../../config";
 import type { Database } from "../../database";
@@ -246,23 +248,13 @@ export function createEventCommands(
         verifyWriteActor(auth, access, actor),
       ),
   });
-  const commandActor = (actor: Actor) => ({
-    simulation: actor.simulation,
-    canEdit: (target: ReturnType<typeof eventTarget>) =>
-      allows(actor.rights, "event.edit", target),
-  });
-  const seriesActor = (actor: Actor) => ({
-    simulation: actor.simulation,
-    canEdit: (target: ReturnType<typeof eventTarget>) =>
-      allows(actor.rights, "calendar.edit", target),
-  });
   const updateSchedule: EventCommands["updateSchedule"] = async (
     actor,
     command,
   ) => {
     const { event, changedPeople } = await updateEventSchedule(
       command,
-      commandActor(actor),
+      eventEditor(principal(actor)),
       port(actor),
     );
     db.afterCommit(() => updates.publish(new Set(changedPeople)));
@@ -280,8 +272,8 @@ export function createEventCommands(
         throw new UseCaseError("not_found", "Das Event wurde nicht gefunden.");
       const target = eventTarget(event);
       const editable = event.appointment.seriesId
-        ? seriesActor(actor).canEdit(target)
-        : commandActor(actor).canEdit(target);
+        ? calendarEditor(principal(actor)).canEdit(target)
+        : eventEditor(principal(actor)).canEdit(target);
       const validVenue =
         editable &&
         !!(await tx.venue.findFirst({
@@ -345,7 +337,7 @@ export function createEventCommands(
             rule,
             expectedRevision: event.appointment.revision,
           },
-          seriesActor(actor),
+          calendarEditor(principal(actor)),
           {
             ...store,
             save: (data, id) =>
@@ -398,7 +390,7 @@ export function createEventCommands(
         (tx) =>
           createSeries(
             input,
-            seriesActor(actor),
+            calendarEditor(principal(actor)),
             seriesStore(tx, bookings, templates, actor.personId),
             new Date(),
           ),
@@ -467,14 +459,19 @@ export function createEventCommands(
               );
             },
           });
-          return updateSeries(command, seriesActor(actor), store, now);
+          return updateSeries(
+            command,
+            calendarEditor(principal(actor)),
+            store,
+            now,
+          );
         },
         verifyWriteActor(auth, access, actor),
       ),
     async create(actor, command) {
       const event = await createEvent(
         command,
-        commandActor(actor),
+        eventEditor(principal(actor)),
         port(actor),
       );
       return serializeEvent(actor, event);
@@ -483,7 +480,7 @@ export function createEventCommands(
     async archive(actor, command) {
       const people = await archiveEvent(
         command,
-        commandActor(actor),
+        eventEditor(principal(actor)),
         port(actor),
       );
       db.afterCommit(() => updates.publish(new Set(people)));

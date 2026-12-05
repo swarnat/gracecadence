@@ -1,6 +1,12 @@
 import { z } from "zod";
 import { id, instant, name } from "./scalars.js";
 
+export const songWritePermissions = ["song.edit", "settings.manage"] as const;
+export const songReadPermissions = [
+  "song.read",
+  ...songWritePermissions,
+] as const;
+
 export const songQuery = z.object({
   q: z.string().trim().max(150).optional(),
   page: z.coerce.number().int().min(1).max(100_000).default(1),

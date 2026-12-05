@@ -1,16 +1,16 @@
 import {
+  accessActor,
   changeAccessGrant,
   changeRoleBundle,
   explainAccess,
   listAccessGrants,
   listRoleBundles,
-  type AccessActor,
   type BundleTransaction,
   type GrantTransaction,
 } from "@gemeinde/backend/access";
 import { permissionEntry } from "@gemeinde/contracts/access";
 import type { Bundle, Grant, Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { AccessUseCases } from "../../access-use-cases";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
@@ -127,42 +127,37 @@ export function createAccessUseCases(
       },
     };
   }
-  const accessActor = (actor: Actor): AccessActor => ({
-    simulation: actor.simulation,
-    canManage: allows(actor.rights, "access.manage"),
-    canExplain: allows(actor.rights, "access.simulate"),
-  });
   return {
     changeBundle: (actor, request) =>
       changeRoleBundle<Bundle>(
         request,
-        accessActor(actor),
+        accessActor(principal(actor)),
         port(actor, bundles),
       ),
     changeGrant: (actor, request) =>
       changeAccessGrant<Grant>(
         request,
-        accessActor(actor),
+        accessActor(principal(actor)),
         port(actor, grants),
       ),
     listBundles: (actor) =>
       listRoleBundles(
         { name: "role-bundles.list.v1" },
-        accessActor(actor),
+        accessActor(principal(actor)),
         () =>
           db.readClient("access").bundle.findMany({ orderBy: { name: "asc" } }),
       ),
     listGrants: (actor) =>
       listAccessGrants(
         { name: "access-grants.list.v1" },
-        accessActor(actor),
+        accessActor(principal(actor)),
         () =>
           db
             .readClient("access")
             .grant.findMany({ orderBy: { createdAt: "desc" } }),
       ),
     explain: (actor, request) =>
-      explainAccess(request, accessActor(actor), {
+      explainAccess(request, accessActor(principal(actor)), {
         async target(id, at) {
           const subject = await db.readClient("access").person.findUnique({
             where: { id },

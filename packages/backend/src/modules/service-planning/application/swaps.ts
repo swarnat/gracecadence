@@ -12,7 +12,7 @@ type Permission = "service.swap" | "service.assign";
 export type SwapActor = {
   personId: string;
   simulation: boolean;
-  allowed(permission: Permission, target: EventTarget): boolean;
+  allows(permission: Permission, target?: EventTarget): boolean;
 };
 
 /** An accepted position of the acting person, as seen when offering a swap. */
@@ -141,7 +141,7 @@ async function ownPosition<Swap extends SwapState, Candidate extends Person>(
 ) {
   const position = await tx.ownPosition(positionId, actor.personId);
   if (!position) throw missing();
-  if (!actor.allowed("service.swap", position.target)) throw forbidden();
+  if (!actor.allows("service.swap", position.target)) throw forbidden();
   if (!position.sourceAttemptId) throw forbidden();
   return { ...position, sourceAttemptId: position.sourceAttemptId };
 }
@@ -262,7 +262,7 @@ export async function respondToSwap<Swap extends SwapState>(
     );
     if (!offer) throw "token" in key ? gone() : forbidden();
     const { swap } = offer;
-    if ("actor" in key && !key.actor.allowed("service.swap", swap.target))
+    if ("actor" in key && !key.actor.allows("service.swap", swap.target))
       throw forbidden();
     const now = port.now();
     if (
@@ -330,7 +330,7 @@ export async function approveSwap<Swap extends SwapState>(
   return port.inTransaction(async (tx) => {
     const swap = await tx.loadSwap(swapId);
     if (!swap) throw missing();
-    if (!actor.allowed("service.assign", swap.target)) throw forbidden();
+    if (!actor.allows("service.assign", swap.target)) throw forbidden();
     const now = port.now();
     if (!swapApproval(swap.status, approve, swap.expiresAt, now)) return swap;
     return approve && swap.replacementId
@@ -359,7 +359,7 @@ export async function listMySwaps<Swap extends SwapState>(
 ) {
   return port.read(async (tx) =>
     (await tx.involving(actor.personId, port.now()))
-      .filter((swap) => actor.allowed("service.swap", swap.target))
+      .filter((swap) => actor.allows("service.swap", swap.target))
       .map((swap) => ({
         swap,
         canRespond:
@@ -377,7 +377,7 @@ export async function listSwapsAwaitingApproval<Swap extends SwapState>(
   return port.read(async (tx) => {
     const target = await tx.eventTarget(eventId);
     if (!target) throw missing();
-    if (!actor.allowed("service.assign", target)) throw forbidden();
+    if (!actor.allows("service.assign", target)) throw forbidden();
     return tx.awaitingApproval(eventId, port.now());
   });
 }

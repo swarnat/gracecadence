@@ -17,7 +17,7 @@ import {
 } from "@gemeinde/backend/service-planning";
 import type { SwapView } from "@gemeinde/contracts/service-planning";
 import type { Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { AppConfig } from "../../config";
 import type { Database, DatabaseReadClient } from "../../database";
@@ -95,9 +95,8 @@ function view({ row }: Swap, canRespond = false): SwapView {
   };
 }
 const swapActor = (actor: Actor): SwapActor => ({
+  ...principal(actor),
   personId: actor.personId,
-  simulation: actor.simulation,
-  allowed: (permission, target) => allows(actor.rights, permission, target),
 });
 
 type Candidate = SwapPerson & { firstName: string; lastName: string };

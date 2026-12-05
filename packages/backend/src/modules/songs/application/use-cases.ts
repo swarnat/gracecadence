@@ -7,8 +7,10 @@ import {
   type SongList,
   type SongQuery,
   type SongSummary,
+  songReadPermissions,
+  songWritePermissions,
 } from "@gemeinde/contracts/songs";
-import { UseCaseError } from "@gemeinde/foundation";
+import { UseCaseError, type Principal } from "@gemeinde/foundation";
 import { readSongBeamer } from "../domain/songbeamer.js";
 import { songSections } from "../domain/songbeamer-sections.js";
 
@@ -17,6 +19,16 @@ type Query<Name extends SongCatalogQuery["name"]> = Extract<
   { name: Name }
 >;
 type Actor = { simulation: boolean; canRead: boolean; canImport: boolean };
+type SongPermission = (typeof songReadPermissions)[number];
+
+/** Song capabilities: reading is enough for search and lyrics, writing imports. */
+export function songActor(principal: Principal<SongPermission>): Actor {
+  return {
+    simulation: principal.simulation,
+    canRead: songReadPermissions.some((p) => principal.allows(p)),
+    canImport: songWritePermissions.some((p) => principal.allows(p)),
+  };
+}
 export type SongToStore = Omit<
   ReturnType<typeof readSongBeamer>,
   "sections" | "originalVerseOrder"

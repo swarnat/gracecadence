@@ -42,11 +42,10 @@ export const documentPermissions = [
   "settings.manage",
 ] as const;
 
-export const songWritePermissions = ["song.edit", "settings.manage"] as const;
-export const songReadPermissions = [
-  "song.read",
-  ...songWritePermissions,
-] as const;
+export {
+  songReadPermissions,
+  songWritePermissions,
+} from "@gemeinde/contracts/songs";
 
 export { personFields, type PersonField } from "@gemeinde/contracts/people";
 

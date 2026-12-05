@@ -5,12 +5,21 @@ import {
   type DirectoryResource,
   type UpdateParishSettingsCommand,
 } from "@gemeinde/contracts/administration";
-import { UseCaseError } from "@gemeinde/foundation";
+import { UseCaseError, type Principal } from "@gemeinde/foundation";
 
 type AdministrationActor = {
   simulation: boolean;
   canManageSettings: boolean;
 };
+
+export function administrationActor(
+  principal: Principal<"settings.manage">,
+): AdministrationActor {
+  return {
+    simulation: principal.simulation,
+    canManageSettings: principal.allows("settings.manage"),
+  };
+}
 type Port<Tx> = { inTransaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> };
 export interface DirectoryTransaction<Entry> {
   create(resource: DirectoryResource, name: string): Promise<Entry>;

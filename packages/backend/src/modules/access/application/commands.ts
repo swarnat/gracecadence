@@ -8,7 +8,7 @@ import {
   type Permission,
   type ScopeKind,
 } from "@gemeinde/contracts/access";
-import { UseCaseError } from "@gemeinde/foundation";
+import { UseCaseError, type Principal } from "@gemeinde/foundation";
 import {
   checkScope,
   uniquePermissions,
@@ -20,6 +20,16 @@ export type AccessActor = {
   canManage: boolean;
   canExplain: boolean;
 };
+
+export function accessActor(
+  principal: Principal<"access.manage" | "access.simulate">,
+): AccessActor {
+  return {
+    simulation: principal.simulation,
+    canManage: principal.allows("access.manage"),
+    canExplain: principal.allows("access.simulate"),
+  };
+}
 type BundleContent = {
   name: string;
   entries: { permission: Permission; level?: number }[];

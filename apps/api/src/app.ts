@@ -1,3 +1,4 @@
+import { canEditEvent } from "@gemeinde/backend/events";
 import "reflect-metadata";
 import { Controller, Get, Logger, Module } from "@nestjs/common";
 import {
@@ -15,7 +16,7 @@ import express, { type Response, type Request } from "express";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { Contract, Public, Errors, HttpLogging } from "./http";
-import { Access, allows } from "./access";
+import { Access, allows, principal } from "./access";
 import {
   createEventResourceBookings,
   createResources,
@@ -245,8 +246,7 @@ class HealthController {
           verify: (actor) => verifyWriteActor(auth, access, actor),
           can: (actor, right, target) => allows(actor.rights, right, target),
           canEditEvent: (actor, target) =>
-            allows(actor.rights, "event.edit", target) ||
-            allows(actor.rights, "calendar.edit", target),
+            canEditEvent(principal(actor), target),
           notify: (key, message) => mail.enqueue(key, message),
         }),
     },

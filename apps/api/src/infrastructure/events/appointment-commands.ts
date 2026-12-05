@@ -4,10 +4,11 @@ import {
   updateStandaloneAppointment,
   type StandaloneAppointmentPort,
   type StandaloneAppointmentTransaction,
+  calendarEditor,
 } from "@gemeinde/backend/events";
 import type { EventResourceBookings } from "@gemeinde/contracts/resources";
 import type { Prisma, Venue } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type {
   AppointmentCommands,
   StandaloneAppointmentView,
@@ -88,17 +89,24 @@ export function createAppointmentCommands(
         verifyWriteActor(auth, access, actor),
       ),
   });
-  const commandActor = (actor: Actor) => ({
-    simulation: actor.simulation,
-    canEdit: ({ campusId }: { campusId: string }) =>
-      allows(actor.rights, "calendar.edit", { campusId }),
-  });
   return {
     create: (actor, command) =>
-      createStandaloneAppointment(command, commandActor(actor), port(actor)),
+      createStandaloneAppointment(
+        command,
+        calendarEditor(principal(actor)),
+        port(actor),
+      ),
     update: (actor, command) =>
-      updateStandaloneAppointment(command, commandActor(actor), port(actor)),
+      updateStandaloneAppointment(
+        command,
+        calendarEditor(principal(actor)),
+        port(actor),
+      ),
     archive: (actor, command) =>
-      archiveStandaloneAppointment(command, commandActor(actor), port(actor)),
+      archiveStandaloneAppointment(
+        command,
+        calendarEditor(principal(actor)),
+        port(actor),
+      ),
   };
 }

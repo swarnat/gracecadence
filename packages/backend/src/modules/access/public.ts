@@ -1,6 +1,7 @@
 export {
   changeAccessGrant,
   changeRoleBundle,
+  accessActor,
   type AccessActor,
   type BundleTransaction,
   type GrantTransaction,
