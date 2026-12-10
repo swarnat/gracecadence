@@ -164,13 +164,13 @@ function restore() {
   display: grid;
   gap: var(--space-2);
   min-inline-size: 0;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   margin: 0;
   padding: var(--space-2) var(--space-3) var(--space-1);
 }
 legend {
-  font: var(--text-field-label);
+  font: var(--type-label);
   padding-inline: var(--space-1);
 }
 .song-order-editor p {
@@ -207,11 +207,11 @@ legend {
   border-radius: var(--radius-md);
 }
 .song-order-entries li:nth-child(odd) {
-  background: var(--bg-subtle);
+  background: var(--surface-2);
 }
 .song-order-number {
-  color: var(--ink-muted);
-  font: var(--text-small);
+  color: var(--text-2);
+  font: var(--type-small);
   text-align: end;
 }
 .song-order-label {
@@ -220,17 +220,17 @@ legend {
 }
 .song-order-buttons {
   display: flex;
-  color: var(--ink-muted);
+  color: var(--text-2);
 }
 .song-order-warning {
-  color: var(--warning-ink);
-  font: var(--text-caption);
+  color: var(--warning);
+  font: var(--type-caption);
   margin-inline-start: var(--space-1);
 }
 .song-order-footer {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  color: var(--ink-muted);
+  color: var(--text-2);
 }
 </style>

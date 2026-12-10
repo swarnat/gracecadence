@@ -1,12 +1,23 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { UseCaseError } from "@gemeinde/foundation";
-import { swapApproval, swapResponse } from "@gemeinde/backend/service-planning";
-import type {
-  SwapAnswer,
-  SwapView,
-} from "@gemeinde/contracts/service-planning";
+import {
+  approveSwap,
+  expireSwap,
+  listMySwaps,
+  listSwapCandidates,
+  listSwapsAwaitingApproval,
+  previewSwapLink,
+  proposeSwap,
+  respondToSwap,
+  type SwapActor,
+  type SwapPerson,
+  type SwapPort,
+  type SwapReader,
+  type SwapState,
+  type SwapTransaction,
+} from "@gemeinde/backend/service-planning";
+import type { SwapView } from "@gemeinde/contracts/service-planning";
 import type { Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { AppConfig } from "../../config";
 import type { Database, DatabaseReadClient } from "../../database";
@@ -25,6 +36,7 @@ import {
   findAssignablePosition,
 } from "../../service-planning-store";
 import type { SwapUseCases } from "../../service-planning-command";
+import { swapOfferMail } from "../../mail-kinds";
 
 const open = ["OFFERED", "AWAITING_APPROVAL"] as const;
 const include = {
@@ -36,46 +48,187 @@ const include = {
   },
   sourceAttempt: true,
 } as const;
-type Swap = Prisma.SwapRequestGetPayload<{ include: typeof include }>;
+type Row = Prisma.SwapRequestGetPayload<{ include: typeof include }>;
+type Swap = SwapState & { row: Row };
 type Tx = Prisma.TransactionClient;
-const missing = () =>
-  new UseCaseError("not_found", "Der Diensttausch wurde nicht gefunden.");
-const forbidden = () =>
-  new UseCaseError(
-    "forbidden",
-    "Für diesen Diensttausch fehlt die Berechtigung.",
-  );
-const gone = () =>
-  new UseCaseError("gone", "Dieses Tauschangebot ist nicht mehr verfügbar.");
-const canSwap = (actor: Actor, event: Swap["position"]["event"]) =>
-  allows(actor.rights, "service.swap", eventTarget(event));
-function view(swap: Swap, canRespond = false): SwapView {
-  const {
-    position: { service, event },
-  } = swap;
+type PositionRow = NonNullable<
+  Awaited<ReturnType<typeof findAssignablePosition>>
+>;
+
+const facts = (
+  position: Pick<PositionRow, "state" | "archivedAt" | "event">,
+  attempt: { state: string; supersededAt: Date | null },
+) => ({
+  attemptState: attempt.state,
+  superseded: !!attempt.supersededAt,
+  positionState: position.state,
+  archived: !!(
+    position.archivedAt ||
+    position.event.archivedAt ||
+    position.event.eventGroup.archivedAt ||
+    position.event.appointment.archivedAt
+  ),
+  startsAt: position.event.appointment.startsAt,
+});
+const swapState = (row: Row): Swap => ({
+  id: row.id,
+  status: row.status,
+  positionId: row.positionId,
+  offeredById: row.offeredById,
+  replacementId: row.replacementId,
+  needsApproval: row.needsApproval,
+  expiresAt: row.expiresAt,
+  sourceAttemptId: row.sourceAttemptId,
+  target: eventTarget(row.position.event),
+  facts: facts(row.position, row.sourceAttempt),
+  row,
+});
+function view({ row }: Swap, canRespond = false): SwapView {
+  const { service, event } = row.position;
   return {
-    id: swap.id,
-    status: swap.status,
-    positionId: swap.positionId,
+    id: row.id,
+    status: row.status,
+    positionId: row.positionId,
     serviceName: service.name,
     eventTitle: event.appointment.title,
     startsAt: event.appointment.startsAt.toISOString(),
     canRespond,
   };
 }
-function valid(swap: Swap, now: Date) {
-  const { position, sourceAttempt } = swap;
-  const { event } = position;
-  return !(
-    position.archivedAt ||
-    event.archivedAt ||
-    event.eventGroup.archivedAt ||
-    event.appointment.archivedAt ||
-    event.appointment.startsAt <= now ||
-    sourceAttempt.supersededAt ||
-    sourceAttempt.state !== "ACCEPTED" ||
-    position.state !== "SWAP_PENDING"
-  );
+const swapActor = (actor: Actor): SwapActor => ({
+  ...principal(actor),
+  personId: actor.personId,
+});
+
+type Candidate = SwapPerson & { firstName: string; lastName: string };
+const positionInclude = {
+  service: { select: { name: true } },
+  event: { include: eventScheduleInclude },
+} as const;
+
+function reader(client: DatabaseReadClient): SwapReader<Swap, Candidate> {
+  const position = (id: string) => findAssignablePosition(client, id);
+  /** The position regardless of archiving; the swap rule judges that. */
+  const anyPosition = (id: string) =>
+    client.position.findUnique({ where: { id }, include: positionInclude });
+  return {
+    async ownPosition(id, personId) {
+      const found = await position(id);
+      if (!found) return null;
+      const source = await client.assignmentAttempt.findFirst({
+        where: {
+          positionId: id,
+          personId,
+          state: "ACCEPTED",
+          supersededAt: null,
+        },
+      });
+      return {
+        target: eventTarget(found.event),
+        facts: facts(found, source ?? { state: "NONE", supersededAt: null }),
+        startsAt: found.event.appointment.startsAt,
+        needsApproval: found.event.eventGroup.swapNeedsApproval,
+        sourceAttemptId: source?.id ?? null,
+      };
+    },
+    async candidates(id, { only, exclude }) {
+      const found = await position(id);
+      if (!found) return [];
+      return client.person.findMany({
+        where: {
+          ...candidateFilter(found),
+          id: only ?? { not: exclude },
+        },
+        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+        select: { id: true, email: true, firstName: true, lastName: true },
+      });
+    },
+    async isCandidate(id, personId) {
+      const found = await anyPosition(id);
+      return (
+        !!found &&
+        !!(await client.person.findFirst({
+          where: { id: personId, ...candidateFilter(found) },
+          select: { id: true },
+        }))
+      );
+    },
+    async isEligibleMember(id, personId) {
+      const found = await anyPosition(id);
+      return (
+        !!found &&
+        !!(await client.membership.findFirst({
+          where: {
+            personId,
+            ...eligibleMembership(found),
+            person: { archivedAt: null },
+          },
+          select: { id: true },
+        }))
+      );
+    },
+    async loadSwap(id) {
+      const row = await client.swapRequest.findUnique({
+        where: { id },
+        include,
+      });
+      return row && swapState(row);
+    },
+    async loadOffer(key) {
+      const offer = await client.swapOffer.findUnique({
+        where:
+          "token" in key
+            ? { digest: digest(key.token) }
+            : { swapId_personId: key },
+        include: { swap: { include } },
+      });
+      return (
+        offer && {
+          id: offer.id,
+          personId: offer.personId,
+          answer: offer.answer,
+          swap: swapState(offer.swap),
+        }
+      );
+    },
+    openOffers: (swapId) =>
+      client.swapOffer.count({ where: { swapId, answer: null } }),
+    async involving(personId, now) {
+      const rows = await client.swapRequest.findMany({
+        where: {
+          expiresAt: { gt: now },
+          status: { in: [...open] },
+          position: { event: activeEvents, archivedAt: null },
+          OR: [
+            { offeredById: personId },
+            { offers: { some: { personId, answer: null } } },
+            { replacementId: personId },
+          ],
+        },
+        include,
+        orderBy: { createdAt: "desc" },
+      });
+      return rows.map(swapState);
+    },
+    async eventTarget(id) {
+      const event = await client.event.findFirst({
+        where: { id, ...activeEvents },
+        include: eventScheduleInclude,
+      });
+      return event && eventTarget(event);
+    },
+    async awaitingApproval(eventId, now) {
+      const rows = await client.swapRequest.findMany({
+        where: {
+          position: { eventId, archivedAt: null },
+          status: "AWAITING_APPROVAL",
+          expiresAt: { gt: now },
+        },
+        include,
+      });
+      return rows.map(swapState);
+    },
+  };
 }
 
 export function createSwapUseCases(
@@ -86,375 +239,184 @@ export function createSwapUseCases(
   mail: Mail,
   updates: PersonalServiceUpdates,
 ): SwapUseCases {
-  const after = (...people: string[]) =>
-    db.afterCommit(() => updates.publish(new Set(people)));
   const tokenFor = (id: string) =>
     createHmac("sha256", config.env.APP_SECRET)
       .update("service-swap:" + id)
       .digest("base64url");
-  const write = <T>(actor: Actor, work: (tx: Tx) => Promise<T>) => {
-    if (actor.simulation) throw forbidden();
-    return db.writeOwned(
-      "service-planning",
-      actor.personId,
-      work,
-      verifyWriteActor(auth, access, actor),
-    );
-  };
-  async function positionForOwner(
-    tx: DatabaseReadClient,
-    actor: Actor,
-    id: string,
-  ) {
-    const position = await findAssignablePosition(tx, id);
-    if (!position) throw missing();
-    if (!canSwap(actor, position.event)) throw forbidden();
-    const source = await tx.assignmentAttempt.findFirst({
-      where: {
-        positionId: id,
-        personId: actor.personId,
-        state: "ACCEPTED",
-        supersededAt: null,
+
+  function transaction(tx: Tx): SwapTransaction<Swap> {
+    const update = async (
+      id: string,
+      data: Prisma.SwapRequestUncheckedUpdateInput,
+    ) =>
+      swapState(await tx.swapRequest.update({ where: { id }, data, include }));
+    return {
+      ...reader(tx),
+      async createSwap(input) {
+        return swapState(await tx.swapRequest.create({ data: input, include }));
       },
-    });
-    if (!source) throw forbidden();
-    return { position, source };
-  }
-  async function close(
-    tx: Tx,
-    swap: Swap,
-    status: "DECLINED" | "EXPIRED" | "CANCELED",
-    now: Date,
-  ) {
-    const result = await tx.swapRequest.update({
-      where: { id: swap.id },
-      data: { status, decidedAt: now },
-      include,
-    });
-    if (
-      swap.position.state === "SWAP_PENDING" &&
-      swap.sourceAttempt.state === "ACCEPTED" &&
-      !swap.sourceAttempt.supersededAt
-    )
-      await tx.position.update({
-        where: { id: swap.positionId },
-        data: { state: "ACCEPTED" },
-      });
-    after(
-      swap.offeredById,
-      ...(swap.replacementId ? [swap.replacementId] : []),
-    );
-    return result;
-  }
-  async function transfer(tx: Tx, swap: Swap, personId: string, now: Date) {
-    if (!valid(swap, now)) throw gone();
-    if (
-      !(await tx.person.findFirst({
-        where: { id: personId, ...candidateFilter(swap.position) },
-        select: { id: true },
-      }))
-    )
-      throw forbidden();
-    await tx.assignmentAttempt.update({
-      where: { id: swap.sourceAttemptId },
-      data: { supersededAt: now },
-    });
-    const id = randomUUID();
-    await tx.assignmentAttempt.create({
-      data: {
-        id,
-        positionId: swap.positionId,
-        personId,
-        state: "ACCEPTED",
-        requestedAt: now,
-        answeredAt: now,
-        expiresAt: swap.expiresAt,
-        reminderAt: swap.expiresAt,
-        digest: digest(serviceResponseToken(config.env.APP_SECRET, id)),
+      async setPositionState(id, state) {
+        await tx.position.update({ where: { id }, data: { state } });
       },
-    });
-    await tx.position.update({
-      where: { id: swap.positionId },
-      data: { state: "ACCEPTED" },
-    });
-    const result = await tx.swapRequest.update({
-      where: { id: swap.id },
-      data: { status: "ACCEPTED", replacementId: personId, decidedAt: now },
-      include,
-    });
-    const people = await tx.person.findMany({
-      where: { id: { in: [swap.offeredById, personId] }, archivedAt: null },
-      select: { id: true, email: true },
-    });
-    for (const person of people)
-      if (person.email)
-        await mail.enqueue(`swap:confirmation:${swap.id}:${person.id}`, {
-          to: person.email,
-          recipientId: person.id,
-          subject: "Diensttausch bestätigt: " + swap.position.service.name,
-          text:
-            "Der Tausch für „" +
-            swap.position.event.appointment.title +
-            "“ ist bestätigt.\n\n" +
-            new URL("/meine-dienste", config.env.APP_URL).href,
+      async offer(swap, person) {
+        const id = randomUUID();
+        const token = tokenFor(id);
+        await tx.swapOffer.create({
+          data: {
+            id,
+            swapId: swap.id,
+            personId: person.id,
+            digest: digest(token),
+          },
         });
-    after(swap.offeredById, personId);
-    return result;
+        if (person.email)
+          await mail.enqueue(swapOfferMail.key({ offerId: id }), {
+            to: person.email,
+            recipientId: person.id,
+            subject: "Diensttausch: " + swap.row.position.service.name,
+            text:
+              "Kannst du den Dienst für „" +
+              swap.row.position.event.appointment.title +
+              "“ übernehmen?\n\n" +
+              mail.link("/tausch-antwort", token),
+          });
+      },
+      scheduleExpiry: (swapId, at) => mail.scheduleSwap(swapId, at),
+      async answerOffer(id, answer, answeredAt) {
+        await tx.swapOffer.update({
+          where: { id },
+          data: { answer, answeredAt },
+        });
+      },
+      updateSwap: (id, data) =>
+        update(id, {
+          status: data.status as Row["status"],
+          replacementId: data.replacementId,
+          decidedAt: data.decidedAt,
+        }),
+      async transferAssignment(swap, personId, now) {
+        await tx.assignmentAttempt.update({
+          where: { id: swap.sourceAttemptId },
+          data: { supersededAt: now },
+        });
+        const id = randomUUID();
+        await tx.assignmentAttempt.create({
+          data: {
+            id,
+            positionId: swap.positionId,
+            personId,
+            state: "ACCEPTED",
+            requestedAt: now,
+            answeredAt: now,
+            expiresAt: swap.expiresAt,
+            reminderAt: swap.expiresAt,
+            digest: digest(serviceResponseToken(config.env.APP_SECRET, id)),
+          },
+        });
+      },
+      async confirmTransfer(swap, personIds) {
+        const people = await tx.person.findMany({
+          where: { id: { in: personIds }, archivedAt: null },
+          select: { id: true, email: true },
+        });
+        for (const person of people)
+          if (person.email)
+            await mail.enqueue(`swap:confirmation:${swap.id}:${person.id}`, {
+              to: person.email,
+              recipientId: person.id,
+              subject:
+                "Diensttausch bestätigt: " + swap.row.position.service.name,
+              text:
+                "Der Tausch für „" +
+                swap.row.position.event.appointment.title +
+                "“ ist bestätigt.\n\n" +
+                new URL("/meine-dienste", config.env.APP_URL).href,
+            });
+      },
+      attribute: (personId) => db.attribute(personId),
+      notify: (...people) =>
+        db.afterCommit(() => updates.publish(new Set(people))),
+    };
   }
-  async function respond(
-    tx: Tx,
-    key: { id: string; actor: Actor } | { token: string },
-    answer: SwapAnswer,
-  ) {
-    const offer = await tx.swapOffer.findUnique({
-      where:
-        "token" in key
-          ? { digest: digest(key.token) }
-          : {
-              swapId_personId: { swapId: key.id, personId: key.actor.personId },
-            },
-      include: { swap: { include } },
-    });
-    if (!offer) throw "token" in key ? gone() : forbidden();
-    const swap = offer.swap;
-    if ("actor" in key && !canSwap(key.actor, swap.position.event))
-      throw forbidden();
-    const now = new Date();
-    if (
-      !swapResponse(
-        { ...offer, status: swap.status, expiresAt: swap.expiresAt },
-        answer,
-        now,
-      )
-    )
-      return view(swap);
-    if (
-      !valid(swap, now) ||
-      !(await tx.membership.findFirst({
-        where: {
-          personId: offer.personId,
-          ...eligibleMembership(swap.position),
-          person: { archivedAt: null },
-        },
-        select: { id: true },
-      }))
-    )
-      throw gone();
-    await tx.swapOffer.update({
-      where: { id: offer.id },
-      data: { answer, answeredAt: now },
-    });
-    db.attribute(offer.personId);
-    if (answer === "ACCEPTED") {
-      if (
-        !(await tx.person.findFirst({
-          where: { id: offer.personId, ...candidateFilter(swap.position) },
-          select: { id: true },
-        }))
-      )
-        throw forbidden();
-      if (!swap.needsApproval)
-        return view(await transfer(tx, swap, offer.personId, now));
-      const waiting = await tx.swapRequest.update({
-        where: { id: swap.id },
-        data: { status: "AWAITING_APPROVAL", replacementId: offer.personId },
-        include,
-      });
-      after(swap.offeredById, offer.personId);
-      return view(waiting);
-    }
-    const waiting = await tx.swapOffer.count({
-      where: { swapId: swap.id, answer: null },
-    });
-    after(offer.personId);
-    return view(waiting ? swap : await close(tx, swap, "DECLINED", now));
-  }
+
+  const now = () => new Date();
+  const read = <T>(work: (reader: SwapReader<Swap, Candidate>) => Promise<T>) =>
+    work(reader(db.readClient("service-planning")));
+  const port = (actor: Actor | null): SwapPort<Swap> => ({
+    now,
+    read,
+    inTransaction: (work) =>
+      db.writeOwned(
+        "service-planning",
+        actor?.personId ?? null,
+        (tx) => work(transaction(tx)),
+        actor ? verifyWriteActor(auth, access, actor) : undefined,
+      ),
+  });
+
   return {
-    candidates: async (actor, id) => {
-      const tx = db.readClient("service-planning");
-      const { position } = await positionForOwner(tx, actor, id);
-      if (
-        position.state !== "ACCEPTED" ||
-        position.event.appointment.startsAt <= new Date()
-      )
-        return [];
-      const people = await tx.person.findMany({
-        where: { ...candidateFilter(position), id: { not: actor.personId } },
-        orderBy: [{ lastName: "asc" }, { firstName: "asc" }],
+    async candidates(actor, id) {
+      const people = await listSwapCandidates(swapActor(actor), id, {
+        now,
+        read,
       });
       return people.map(personLabel);
     },
-    propose: (actor, id, personId) =>
-      write(actor, async (tx) => {
-        const { position, source } = await positionForOwner(tx, actor, id);
-        const now = new Date();
-        if (
-          position.state !== "ACCEPTED" ||
-          position.event.appointment.startsAt <= now
-        )
-          throw new UseCaseError(
-            "conflict",
-            "Für diesen Dienst ist derzeit kein Tausch möglich.",
-          );
-        const people = await tx.person.findMany({
-          where: {
-            ...candidateFilter(position),
-            id: personId ?? { not: actor.personId },
-          },
-          select: { id: true, email: true },
-        });
-        if (!people.length || personId === actor.personId) throw forbidden();
-        const expiresAt = new Date(
-          Math.min(+position.event.appointment.startsAt, +now + 7 * 86400000),
-        );
-        const swap = await tx.swapRequest.create({
-          data: {
-            positionId: id,
-            sourceAttemptId: source.id,
-            offeredById: actor.personId,
-            proposedPersonId: personId,
-            needsApproval: position.event.eventGroup.swapNeedsApproval,
-            expiresAt,
-          },
-          include,
-        });
-        await tx.position.update({
-          where: { id },
-          data: { state: "SWAP_PENDING" },
-        });
-        for (const person of people) {
-          const offerId = randomUUID();
-          const token = tokenFor(offerId);
-          await tx.swapOffer.create({
-            data: {
-              id: offerId,
-              swapId: swap.id,
-              personId: person.id,
-              digest: digest(token),
-            },
-          });
-          if (person.email)
-            await mail.enqueue(`swap:offer:${offerId}`, {
-              to: person.email,
-              recipientId: person.id,
-              subject: "Diensttausch: " + position.service.name,
-              text:
-                "Kannst du den Dienst für „" +
-                position.event.appointment.title +
-                "“ übernehmen?\n\n" +
-                mail.link("/tausch-antwort", token),
-            });
-        }
-        await mail.scheduleSwap(swap.id, expiresAt);
-        after(actor.personId, ...people.map(({ id }) => id));
-        return view(swap);
-      }),
-    respond: (actor, id, answer) =>
-      write(actor, (tx) => respond(tx, { id, actor }, answer)),
-    respondLink: (token, answer) =>
-      db.writeOwned("service-planning", null, (tx) =>
-        respond(tx, { token }, answer),
+    propose: async (actor, id, personId) =>
+      view(await proposeSwap(swapActor(actor), id, personId, port(actor))),
+    respond: async (actor, swapId, answer) =>
+      view(
+        await respondToSwap(
+          { swapId, actor: swapActor(actor) },
+          answer,
+          port(actor),
+        ),
       ),
+    respondLink: async (token, answer) =>
+      view(await respondToSwap({ token }, answer, port(null))),
     async previewLink(token) {
-      const offer = await db
-        .readClient("service-planning")
-        .swapOffer.findUnique({
-          where: { digest: digest(token) },
-          include: { swap: { include } },
-        });
-      const now = new Date();
-      if (
-        !offer ||
-        offer.swap.expiresAt <= now ||
-        (!offer.answer && !valid(offer.swap, now))
-      )
-        throw gone();
-      return view(offer.swap, !offer.answer && offer.swap.status === "OFFERED");
+      const { swap, canRespond } = await previewSwapLink(token, { now, read });
+      return view(swap, canRespond);
     },
-    approve: (actor, id, approve) =>
-      write(actor, async (tx) => {
-        const swap = await tx.swapRequest.findUnique({
-          where: { id },
-          include,
-        });
-        if (!swap) throw missing();
-        if (
-          !allows(
-            actor.rights,
-            "service.assign",
-            eventTarget(swap.position.event),
-          )
-        )
-          throw forbidden();
-        const now = new Date();
-        if (!swapApproval(swap.status, approve, swap.expiresAt, now))
-          return view(swap);
-        return view(
-          approve && swap.replacementId
-            ? await transfer(tx, swap, swap.replacementId, now)
-            : await close(tx, swap, "DECLINED", now),
-        );
-      }),
-    async mine(actor) {
-      const swaps = await db
-        .readClient("service-planning")
-        .swapRequest.findMany({
-          where: {
-            expiresAt: { gt: new Date() },
-            status: { in: [...open] },
-            position: { event: activeEvents, archivedAt: null },
-            OR: [
-              { offeredById: actor.personId },
-              { offers: { some: { personId: actor.personId, answer: null } } },
-              { replacementId: actor.personId },
-            ],
-          },
-          include,
-          orderBy: { createdAt: "desc" },
-        });
-      return swaps
-        .filter((swap) => canSwap(actor, swap.position.event))
-        .map((swap) =>
-          view(
-            swap,
-            swap.offeredById !== actor.personId && swap.status === "OFFERED",
-          ),
-        );
-    },
-    async pending(actor, id) {
-      const tx = db.readClient("service-planning");
-      const event = await tx.event.findFirst({
-        where: { id, ...activeEvents },
-        include: eventScheduleInclude,
-      });
-      if (!event) throw missing();
-      if (!allows(actor.rights, "service.assign", eventTarget(event)))
-        throw forbidden();
-      return (
-        await tx.swapRequest.findMany({
-          where: {
-            position: { eventId: id, archivedAt: null },
-            status: "AWAITING_APPROVAL",
-            expiresAt: { gt: new Date() },
-          },
-          include,
-        })
-      ).map((row) => view(row));
-    },
-    async expire(id) {
-      await db.writeOwned("service-planning", null, async (tx) => {
-        const swap = await tx.swapRequest.findUnique({
-          where: { id },
-          include,
-        });
-        const now = new Date();
-        if (
-          swap &&
-          open.some((state) => state === swap.status) &&
-          swap.expiresAt <= now
-        )
-          await close(tx, swap, "EXPIRED", now);
-      });
-    },
+    approve: async (actor, swapId, approve) =>
+      view(await approveSwap(swapActor(actor), swapId, approve, port(actor))),
+    mine: async (actor) =>
+      (await listMySwaps(swapActor(actor), { now, read })).map(
+        ({ swap, canRespond }) => view(swap, canRespond),
+      ),
+    pending: async (actor, id) =>
+      (
+        await listSwapsAwaitingApproval(swapActor(actor), id, { now, read })
+      ).map((swap) => view(swap)),
+    expire: (id) => expireSwap(id, port(null)),
   };
+}
+
+/** A swap offer is mailed while it is unanswered and the swap still open. */
+export function registerSwapMailCheck(db: Database, mail: Mail) {
+  mail.registerDeliveryCheck(
+    swapOfferMail,
+    async ({ offerId }, { to }, now) =>
+      !!(await db.readClient("service-planning").swapOffer.findFirst({
+        where: {
+          id: offerId,
+          answer: null,
+          person: { archivedAt: null, email: to },
+          swap: {
+            status: "OFFERED",
+            expiresAt: { gt: now },
+            position: {
+              state: "SWAP_PENDING",
+              archivedAt: null,
+              event: {
+                archivedAt: null,
+                eventGroup: { archivedAt: null },
+                appointment: { archivedAt: null, startsAt: { gt: now } },
+              },
+            },
+          },
+        },
+        select: { id: true },
+      })),
+  );
 }

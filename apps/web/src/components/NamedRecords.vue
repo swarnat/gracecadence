@@ -2,7 +2,7 @@
 import { ref } from "vue";
 type Named = { id: string; name: string; archivedAt: string | null };
 defineProps<{
-  title: string;
+  title?: string;
   records: Named[];
   writable: boolean;
   busy: boolean;
@@ -21,8 +21,8 @@ function save() {
 </script>
 
 <template>
-  <section class="panel stack">
-    <h2>{{ title }}</h2>
+  <section :class="title ? 'panel stack' : 'stack'">
+    <h2 v-if="title">{{ title }}</h2>
     <p v-if="!records.length" class="muted">{{ $t("common.empty") }}</p>
     <div v-for="item in records" :key="item.id" class="toolbar">
       <span

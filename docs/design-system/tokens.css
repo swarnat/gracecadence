@@ -1,137 +1,72 @@
-/* Gemeindeplanung — generated from tokens.json */
+/* Kompass – Designsystem Gemeindeplanung. Generated from tokens.json. */
 :root, [data-theme="light"] {
-  --forest-900: #12352f; /* Sidebar-Hintergrund. Die Markenfarbe, an der man die App erkennt. */
-  --forest-800: #17463b; /* Logo-Kachel in der Sidebar (weißes christliches Kreuz), Text von 'Zugesagt'-Badges auf success-bg (8,3:1). */
-  --forest-700: #28564a; /* Aktiver Navigationspunkt auf forest-900. */
-  --primary: #175847; /* Primäre Buttons, aktiver Segment-Tab, Rahmen und Text von Outline-Buttons, Links (Event-Titel, Namen in Tabellen, Breadcrumb). Weißer Text darauf (8,6:1). */
-  --ink: #142a24; /* Überschriften und Fließtext auf surface und bg. */
-  --ink-muted: #52675f; /* Untertitel, Tabellen- und Wochentags-Köpfe, Leerzustände ('Keine Einträge vorhanden.'), Nebeninfos. 5,7:1 auf bg-subtle. */
-  --on-dark: #ffffff; /* Text und Icons auf forest-900 / forest-700 / primary. */
-  --on-dark-muted: #bbd3c6; /* Sekundärtext in der Sidebar (z. B. 'Gemeinde' unter dem App-Namen). */
-  --bg: #f6f7f4; /* Seitenhintergrund des Inhaltsbereichs. */
-  --surface: #ffffff; /* Karten, Topbar, Kalenderzellen, Eingabefelder. */
-  --bg-subtle: #f3f7f2; /* Kalenderköpfe. */
-  --bg-today: #f1f8ee; /* Hervorhebung des heutigen Tages im Kalender. */
-  --neutral-100: #f5f5f5; /* Inaktives Segment im Umschalter (Woche/Monat). */
-  --border: #dce4dc; /* Haarlinien: Karten, Kalenderraster, Topbar-Unterkante. */
-  --border-control: #b7c7bd; /* Rahmen von Select und Eingabefeldern. */
-  --event-blue: #2560a5; /* Akzentstreifen eines Termins der Kategorie Gebäude/Raum. 5,4:1 auf event-blue-bg. */
-  --event-blue-bg: #e5ecf4; /* Hintergrund eines Termin-Chips (Kategorie Gebäude/Raum). */
-  --warning-bg: #fff0d9; /* Badge 'Offen' und Zähler-Pill ('1 offen') im Seitenkopf. Text warning-ink. */
-  --warning-ink: #7b4410; /* Text auf warning-bg und warning-surface (7,2:1). */
-  --warning-surface: #fffaf0; /* Fläche einer unbesetzten Dienstplan-Position (Slot 'Offen'), mit Rahmen warning-bg. */
-  --success-bg: #e6f1e8; /* Badge 'Zugesagt' / 'Aktiv'. Text forest-800. */
-  --focus: #227b61; /* Fokusring (2px) um Buttons, Felder und Navigationspunkte. 5,2:1 auf surface; auf forest-900 nur 2,6:1 – in der Sidebar unter 3:1, aus der Quelle übernommen, prüfen. */
-  --overlay: rgba(0,0,0,0.4); /* Abdunklung hinter Dialogen. */
-  --shadow-segment: 0 1px 2px rgba(20,42,36,0.12); /* Leichter Schatten unter dem Segment-Umschalter. */
+  --bg: #f5f6f8; /* Seitenhintergrund des Inhaltsbereichs. */
+  --surface: #ffffff; /* Karten, Sidebar, Topbar, Eingabefelder, Kalenderzellen. */
+  --surface-2: #eef0f3; /* Tabellenköpfe, Grund des Ansichtsumschalters, Zähler, Menü-Hover, Kalender-Hilfslinien. */
+  --primary-tint: #f7f9fe; /* Heute-Spalte im Kalender, ausgewählte Tabellenzeilen. */
+  --text: #14181f; /* Überschriften, Fließtext, Termintitel. 17,8:1 auf surface. */
+  --text-2: #4a5363; /* Sekundärtext: Untertitel, Spaltenköpfe, Nebenzeilen. 7,8:1 auf surface. */
+  --text-3: #5e6878; /* Tertiärtext: Metadaten, Hilfetexte, Uhrzeiten im Raster. 5,6:1 auf surface, 4,9:1 auf surface-2. */
+  --on-primary: #ffffff; /* Text und Icons auf primary, danger und inverse. */
+  --line: #dde1e7; /* Haarlinien: Karten, Tabellenzeilen, Topbar und Sidebar. */
+  --line-muted: #c3c9d2; /* Gestrichelte Leerzustände, Tastenkürzel, Rahmen der Suche in der Topbar. */
+  --line-strong: #8b94a3; /* Rahmen von Eingabefeldern und sekundären Buttons. 3,1:1 auf surface. */
+  --primary: #2346c8; /* Handeln und Auswahl: primärer Button, Links, Fokus, aktiver Tab. Weiß darauf 7,6:1. Nie zur Dekoration. */
+  --primary-hover: #1b379f; /* Hover des primären Buttons, Text des aktiven Navigationspunkts und von Info-Hinweisen. 8,7:1 auf primary-soft. */
+  --primary-soft: #e9eefc; /* Aktiver Navigationspunkt, ausgewählter Filter, Info-Fläche, Avatar-Grund. */
+  --primary-200: #bfcdf6; /* Rahmen ausgewählter Filter und hervorgehobener Karten. */
+  --focus: #2346c8; /* Fokusring (2 px) bei Tastaturbedienung, mit 2 px Abstand. */
+  --success: #17663e; /* Erfolg: Text und Icon, z. B. 'Zugesagt'. 6,2:1 auf success-soft. */
+  --success-soft: #e6f4ec; /* Fläche von Erfolgs-Badges und -Hinweisen. */
+  --warning: #8a4b00; /* Warnung: Text und Icon, z. B. 'Angefragt', 'Ort fehlt'. 6,1:1 auf warning-soft. Kein Gelb. */
+  --warning-soft: #fdf1e1; /* Fläche von Warn-Badges, -Hinweisen und offenen Dienstplan-Positionen. */
+  --danger: #b3261e; /* Fehler und Destruktives: Fehlertext, Archivieren, Zähler offener Anfragen. 5,7:1 auf danger-soft. */
+  --danger-soft: #fcebea; /* Fläche von Fehlerhinweisen und 'Abgesagt'-Badges. */
+  --inverse: #14181f; /* Grund von Toasts. */
+  --group-1: #2346c8; /* Eventgruppe 1 (z. B. Gottesdienste): Punkt und Markierung. */
+  --group-1-soft: #e9eefc; /* Fläche eines Termins der Eventgruppe 1. Text bleibt text. */
+  --group-2: #5b3fc4; /* Eventgruppe 2 (z. B. Rüstzeit). */
+  --group-2-soft: #efebfb; /* Fläche der Eventgruppe 2. */
+  --group-3: #0f7a6e; /* Eventgruppe 3 (z. B. Jugend). */
+  --group-3-soft: #e3f3f1; /* Fläche der Eventgruppe 3. */
+  --group-4: #c2410c; /* Eventgruppe 4 (z. B. Kirchenmusik). */
+  --group-4-soft: #fcede5; /* Fläche der Eventgruppe 4. */
+  --group-5: #a6337a; /* Eventgruppe 5 (z. B. Gemeindeleben). */
+  --group-5-soft: #f8e8f2; /* Fläche der Eventgruppe 5. */
+  --group-6: #17663e; /* Eventgruppe 6 (z. B. Kinder). */
+  --group-6-soft: #e6f4ec; /* Fläche der Eventgruppe 6. */
+  --overlay: rgba(20,24,31,0.45); /* Abdunklung hinter Dialogen und der mobilen Navigation. */
+  --shadow-segment: 0 1px 2px rgba(20,24,31,0.12); /* Aktives Segment im Ansichtsumschalter. */
+  --shadow-1: 0 1px 2px rgba(20,24,31,0.06), 0 4px 12px rgba(20,24,31,0.08); /* Menüs und Auswahllisten. */
+  --shadow-2: 0 8px 32px rgba(20,24,31,0.18); /* Dialoge, Seitenpanel, Toasts. */
 }
 :root {
   --space-1: 4px; /* Abstand Icon–Text, enge Gruppen. */
-  --space-2: 8px; /* Lücke zwischen Buttons, Padding in Termin-Chips. */
-  --space-3: 12px; /* Padding von Navigationspunkten, Zellen-Padding. */
-  --space-4: 16px; /* Sidebar-Innenabstand, Abstand Toolbar–Raster. */
+  --space-2: 8px; /* Lücke zwischen Buttons und Chips. */
+  --space-3: 12px; /* Zellen-Padding, Feldabstände. */
+  --space-4: 16px; /* Abstand zwischen Seitenblöcken. */
   --space-5: 20px; /* Karten-Padding. */
-  --space-8: 32px; /* Abstand Seitenkopf–Karte. */
-  --space-12: 48px; /* Seitenränder des Inhaltsbereichs. */
-  --radius-sm: 4px; /* Termin-Chips. */
-  --radius-md: 6px; /* Buttons, Select, Segment-Umschalter, Logo-Kachel. */
-  --radius-lg: 8px; /* Aktiver Navigationspunkt, Kalenderraster. */
+  --space-6: 24px; /* Seitenränder des Inhaltsbereichs. */
+  --space-8: 32px; /* Große Abstände zwischen Abschnitten. */
+  --space-10: 40px; /* Standardhöhe von Buttons und Feldern. */
+  --space-12: 48px; /* Seitenränder auf großen Flächen. */
+  --space-16: 64px; /* Abstände auf Einstiegsseiten. */
+  --radius-sm: 4px; /* Checkboxen, Tastenkürzel, Menüeinträge. */
+  --radius-md: 6px; /* Buttons, Felder, Termin-Chips, Navigationspunkte. */
+  --radius-lg: 8px; /* Hinweise, Menüs, Ansichtsumschalter, Tabellenrahmen. */
   --radius-xl: 12px; /* Karten. */
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --text-page-title: 800 44px/48px var(--font-sans); /* Seitentitel, einmal pro Seite. */
-  --text-period: 700 20px/28px var(--font-sans); /* Angezeigter Zeitraum in der Kalender-Toolbar. */
-  --text-brand: 700 15px/20px var(--font-sans); /* App-Name in der Sidebar. */
-  --text-detail-title: 800 40px/44px var(--font-sans); /* Titel einer Detailseite (Name des Datensatzes), unter dem Breadcrumb. */
-  --text-section-title: 700 20px/28px var(--font-sans); /* Überschrift einer Abschnitts-Karte, Dialogtitel. */
-  --text-body: 400 15px/22px var(--font-sans); /* Fließtext, Untertitel. */
-  --text-nav: 600 15px/20px var(--font-sans); /* Navigationspunkte. */
-  --text-label: 700 14px/20px var(--font-sans); /* Buttons, Segment-Tabs, Tagesnummern. */
-  --text-small: 400 13px/18px var(--font-sans); /* Nebeninfo in Termin-Chips. */
-  --text-caption: 400 12px/16px var(--font-sans); /* Kleinster Text, z. B. Mandant unter dem App-Namen. */
-  --text-field-label: 600 15px/20px var(--font-sans); /* Beschriftung über Formularfeldern und Detail-Feldern. */
-  --text-table-head: 700 13px/18px var(--font-sans); /* Spaltenköpfe von Tabellen, in ink-muted. */
-}
-.page-title {
-  font-family: var(--font-sans);
-  font-size: 44px;
-  line-height: 48px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.period {
-  font-family: var(--font-sans);
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.brand {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.detail-title {
-  font-family: var(--font-sans);
-  font-size: 40px;
-  line-height: 44px;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.section-title {
-  font-family: var(--font-sans);
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.body {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 22px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-.nav {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-.label {
-  font-family: var(--font-sans);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 700;
-  letter-spacing: 0;
-}
-.small {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-.caption {
-  font-family: var(--font-sans);
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 400;
-  letter-spacing: 0;
-}
-.field-label {
-  font-family: var(--font-sans);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 600;
-  letter-spacing: 0;
-}
-.table-head {
-  font-family: var(--font-sans);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 700;
-  letter-spacing: 0;
+  --radius-2xl: 14px; /* Dialoge. */
+  --radius-full: 999px; /* Badges, Avatare, Zähler. */
+  --font-sans: "Inter Variable", Inter, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  --type-display: 700 30px/38px var(--font-sans); /* Große Einstiege, z. B. Anmeldeseite. */
+  --type-page-title: 700 24px/32px var(--font-sans); /* Seitentitel, einmal pro Seite. */
+  --type-title-2: 600 20px/28px var(--font-sans); /* Überschrift einer Abschnitts-Karte, Dialogtitel, Zeitraum im Kalender. */
+  --type-title-3: 600 16px/24px var(--font-sans); /* Unterabschnitte, Titel in Karten. */
+  --type-body: 400 14px/20px var(--font-sans); /* Fließtext, Tabellen, Eingaben. */
+  --type-body-strong: 600 14px/20px var(--font-sans); /* Buttons, Navigation, Namen. */
+  --type-label: 600 13px/18px var(--font-sans); /* Beschriftung über Formularfeldern und Detail-Feldern. */
+  --type-small: 400 13px/18px var(--font-sans); /* Metadaten, Nebenzeilen, Termin-Chips. */
+  --type-caption: 500 12px/16px var(--font-sans); /* Hilfetexte, Badges, Sidebar-Gruppen. */
+  --type-table-head: 600 12px/16px var(--font-sans); /* Spaltenköpfe von Tabellen, in text-2 auf surface-2. */
 }

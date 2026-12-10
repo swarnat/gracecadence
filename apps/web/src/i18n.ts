@@ -18,6 +18,9 @@ const de = {
     songs: "Lieddatenbank",
     resources: "Ressourcen",
     account: "Mein Konto",
+    plan_group: "Planen",
+    parish_group: "Gemeinde",
+    admin_group: "Administration",
   },
   common: {
     add: "Anlegen",
@@ -237,7 +240,9 @@ const de = {
     ends: "Ende",
     venue: "Ort",
     group: "Eventgruppe",
-    noVenue: "Für diese Auswahl ist noch kein Ort hinterlegt.",
+    noVenue: "Am Standort dieser Eventgruppe ist noch kein Ort angelegt.",
+    addVenue: "Ort in der Verwaltung anlegen",
+    askForVenue: "Bitte wende dich an die Verwaltung.",
     timeInvalid: "Wähle eine gültige Uhrzeit in Europe/Berlin.",
     appointments: "Einzeltermine",
     event: "Event",
@@ -276,6 +281,8 @@ const de = {
     decline: "Absagen",
     answered: "Rückmeldung gespeichert",
     noMine: "Du hast derzeit keine bevorstehenden Einsätze.",
+    stale:
+      "Die Übersicht konnte gerade nicht aktualisiert werden und ist eventuell nicht aktuell.",
     login: "Zur Einsatzübersicht",
     eventDetails: "Event öffnen",
     previous: "Vorheriger Zeitraum",
@@ -419,6 +426,44 @@ const de = {
     operation: "Änderung",
     actor: "Akteur",
     show: "Anzeigen",
+    general: "Allgemein",
+    areas: "Einstellungsbereiche",
+    eventTypes: "Veranstaltungstypen",
+    needsAttention: "Bitte prüfen",
+    goTo: "Zu {area}",
+    noVenue: "Kein Ort am Standort",
+    about: {
+      allgemein: "Name der Gemeinde und Erinnerungen an Dienstanfragen.",
+      standorte:
+        "Kirchorte oder Gemeindeteile. Eventgruppen, Orte und Personen gehören zu einem Standort.",
+      orte: "Räume und Adressen, an denen Termine stattfinden.",
+      eventgruppen:
+        "Bündeln Termine. Standort, Kalenderfarbe und Tauschregel gelten für alle Events der Gruppe.",
+      dienstkategorien:
+        "Ordnen Dienste im Dienstplan, etwa Musik oder Technik.",
+      dienste: "Aufgaben im Dienstplan, jeweils mit Kategorie und Team.",
+      gruppentypen: "Arten von Gruppen und die Rollen ihrer Mitglieder.",
+      personenstatus: "Kennzeichnungen für Personen in der Gemeindekartei.",
+      audit: "Die letzten 200 Änderungen an Daten der Gemeinde.",
+    },
+    warn: {
+      mail: "{count} E-Mails konnten in den letzten 24 Stunden nicht zugestellt werden. Prüfe die Adressen unter Nachrichten.",
+      campus:
+        "Es gibt noch keinen aktiven Standort. Eventgruppen und Orte brauchen einen Standort.",
+      venue:
+        "Es gibt noch keinen Ort. Termine brauchen einen Ort, an dem sie stattfinden.",
+      eventGroup:
+        "Es gibt noch keine Eventgruppe. Events lassen sich erst mit einer Eventgruppe anlegen.",
+      eventGroupVenue:
+        "Für {campuses} gibt es noch keinen Ort. Events dieser Eventgruppen können noch nicht geplant werden.",
+      category:
+        "Es gibt noch keine aktive Dienstkategorie. Dienste brauchen eine Kategorie.",
+      team: "Es gibt noch kein sichtbares, nicht archiviertes Team. Dienste brauchen ein zugehöriges Team.",
+      service:
+        "Es gibt noch keinen Dienst. Ohne Dienste lässt sich kein Dienstbedarf festlegen.",
+      teamType:
+        "Es gibt keinen Gruppentyp der Kategorie Team. Teams für Dienste brauchen einen solchen Typ.",
+    },
   },
   access: {
     title: "Rollen und Rechte",

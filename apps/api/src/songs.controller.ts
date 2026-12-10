@@ -28,7 +28,7 @@ import {
 } from "@gemeinde/shared";
 import type { z } from "zod";
 import type { Actor } from "./access";
-import { Contract, Current, Input, Require } from "./http";
+import { attachment, Contract, Current, Input, Require } from "./http";
 
 type IdParam = z.infer<typeof dto.idParam>;
 const arrangementParams = dto.idParam.extend({ arrangementId: dto.id });
@@ -160,7 +160,7 @@ export class SongsController {
     });
     return new StreamableFile(file.content, {
       type: "application/octet-stream",
-      disposition: `attachment; filename="${file.fileName}"`,
+      disposition: attachment(file.fileName, "lied.sng"),
     });
   }
 
@@ -261,13 +261,9 @@ export class SongsController {
       name: "songs.download-original.v1",
       songId: id,
     });
-    const name = encodeURIComponent(song.fileName).replace(
-      /['()*]/g,
-      (character) => "%" + character.charCodeAt(0).toString(16),
-    );
     return new StreamableFile(song.content, {
       type: "application/octet-stream",
-      disposition: `attachment; filename="lied.sng"; filename*=UTF-8''${name}`,
+      disposition: attachment(song.fileName, "lied.sng"),
     });
   }
 }

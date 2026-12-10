@@ -3,6 +3,7 @@ import {
   listPersonalAssignments,
   previewAssignmentLink,
   runAssignmentJob,
+  swapPossible,
   type AssignmentJobTransaction,
   type AssignmentKey,
 } from "@gemeinde/backend/service-planning";
@@ -87,7 +88,10 @@ async function loadAssignment(
 
 function personalService(
   record: {
-    assignment: Pick<AttemptRow, "id" | "position" | "reconfirm"> & {
+    assignment: Pick<
+      AttemptRow,
+      "id" | "position" | "reconfirm" | "supersededAt"
+    > & {
       state: AttemptRow["state"];
     };
     canRespond: boolean;
@@ -95,7 +99,7 @@ function personalService(
   actor?: Actor,
 ) {
   const {
-    assignment: { id, position, state, reconfirm },
+    assignment: { id, position, state, reconfirm, supersededAt },
     canRespond,
   } = record;
   const { appointment, eventGroup } = position.event;
@@ -112,9 +116,21 @@ function personalService(
     canSwap:
       !!actor &&
       !actor.simulation &&
-      state === "ACCEPTED" &&
-      position.state === "ACCEPTED" &&
-      appointment.startsAt > new Date() &&
+      swapPossible(
+        {
+          attemptState: state,
+          superseded: !!supersededAt,
+          positionState: position.state,
+          archived: !!(
+            position.archivedAt ||
+            position.event.archivedAt ||
+            eventGroup.archivedAt ||
+            appointment.archivedAt
+          ),
+          startsAt: appointment.startsAt,
+        },
+        new Date(),
+      ) &&
       allows(actor.rights, "service.swap", eventTarget(position.event)),
     event: {
       appointment,

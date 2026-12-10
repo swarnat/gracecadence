@@ -3783,6 +3783,52 @@ describe("API auf PostgreSQL und Mailpit", () => {
     ).toBe(400);
   });
 
+  it("meldet eine gesperrte Zwei-Faktor-Anmeldung wie eine fehlgeschlagene Anmeldung", async () => {
+    const email = "faktorsperre@example.test";
+    const user = await person("Faktorsperre", email);
+    await invite(user.id, email);
+    const browser = await login(email);
+    const account = await env.db.userAccount.findUniqueOrThrow({
+      where: { personId: user.id },
+    });
+    const { secret } = await browser.json<{ secret: string }>(
+      "/api/auth/totp/setup",
+      "POST",
+      { password: PASSWORD },
+    );
+    const otp = new TOTP({ secret: Secret.fromBase32(secret), period: 30 });
+    const { codes } = await browser.json<{ codes: string[] }>(
+      "/api/auth/totp/confirm",
+      "POST",
+      { code: otp.generate() },
+    );
+    const windowMs = 15 * 60_000;
+    const window = Math.floor(Date.now() / windowMs);
+    await env.db.rateBucket.createMany({
+      data: [window, window + 1].map((period) => ({
+        id: digest(`login-factor:${account.id}:${period}`),
+        count: 12,
+        expiresAt: new Date((period + 1) * windowMs),
+      })),
+    });
+    const code = requireFixture(codes[0]);
+    const wrongPassword = await client().call("/api/auth/login", "POST", {
+      email,
+      password: "Falsches Passwort",
+      code,
+    });
+    const blockedFactor = await client().call("/api/auth/login", "POST", {
+      email,
+      password: PASSWORD,
+      code,
+    });
+
+    expect(wrongPassword.status).toBe(401);
+    expect(blockedFactor.status).toBe(wrongPassword.status);
+    expect(await blockedFactor.json()).toEqual(await wrongPassword.json());
+    expect(blockedFactor.headers.has("set-cookie")).toBe(false);
+  });
+
   it("wendet Feldstufen und Gruppenrechte in Profil, Suche, CSV, Historie und Kommunikation an", async () => {
     const campus = await office.add("/api/admin/directory/campuses", {
       name: "Nord",
@@ -5225,6 +5271,54 @@ CsvFehlstandort,Import,${randomUUID()}`;
   });
 
   // Run the mail-producing stress case after tests that wait for individual messages.
+  it("begrenzt die Simulation auf eigene Rechte und widerruft Abos beim Passwort-Reset", async () => {
+    const simulator = await person("Simulantin");
+    const plain = await person("Ohnerechte");
+    const simulators = await group("Simulation delegiert", "USER");
+    await member(
+      simulators.id,
+      simulator.id,
+      requireFixture(simulators.roles[0]).id,
+    );
+    await grant(simulators.id, "access.simulate");
+    await invite(simulator.id, "simulantin@example.test");
+    const browser = await login("simulantin@example.test");
+    const admin = await office.json<{ personId: string }>("/api/auth/me");
+
+    const elevated = await browser.call("/api/auth/me", "GET", undefined, {
+      "x-simulate-person": admin.personId,
+    });
+    expect(elevated.status).toBe(403);
+    const lower = await browser.call("/api/auth/me", "GET", undefined, {
+      "x-simulate-person": plain.id,
+    });
+    expect(lower.status).toBe(200);
+    expect(await lower.json()).toMatchObject({ simulation: true });
+
+    const feed = await browser.add<{ id: string; url: string }>(
+      "/api/calendar/feeds",
+      {
+        eventGroupId: null,
+      },
+    );
+    const path = new URL(feed.url).pathname;
+    expect((await client().call(path)).status).toBe(200);
+    await client().add("/api/auth/reset-request", {
+      email: "simulantin@example.test",
+    });
+    await client().add("/api/auth/reset", {
+      token: tokenFrom(
+        await mailText(
+          env.mailUrl,
+          "simulantin@example.test",
+          "Passwort zurücksetzen",
+        ),
+      ),
+      password: "Neues-Simulationspasswort-1",
+    });
+    expect((await client().call(path)).status).toBe(404);
+  });
+
   it("meldet bei parallelen Freigaben überlappender Anfragen einen Buchungskonflikt", async () => {
     const campus = await office.add("/api/admin/directory/campuses", {
       name: "Parallele Freigaben",

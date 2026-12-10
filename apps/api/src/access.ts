@@ -1,4 +1,4 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { UseCaseError, type Principal } from "@gemeinde/foundation";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import { resolveEffectivePermissions } from "@gemeinde/backend/access";
 import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
@@ -25,6 +25,15 @@ import {
 
 export type Effective = z.infer<typeof dto.effective>;
 export type Actor = AccountActor;
+
+/** The actor in the form the application layer checks permissions with. */
+export function principal(actor: Actor): Principal<Permission, Target> {
+  return {
+    simulation: actor.simulation,
+    allows: (permission, target, level) =>
+      allows(actor.rights, permission, target, level),
+  };
+}
 
 export function allows(
   rights: Effective[],

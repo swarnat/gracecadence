@@ -7,6 +7,7 @@ import type { Prisma } from "@prisma/client";
 import { hasUserMembership } from "../../access";
 import type { Database } from "../../database";
 import type { Mail } from "../../mail";
+import { accountLinkMail } from "../../mail-kinds";
 
 export function accountReader(
   read: <T>(query: (tx: Prisma.TransactionClient) => Promise<T>) => Promise<T>,
@@ -89,6 +90,13 @@ async function revokeAccountSessions(
     },
     data: { revokedAt },
   });
+  // A full revocation (password reset, identity change) also ends calendar
+  // subscriptions that a former session may have created.
+  if (!except)
+    await tx.calendarFeedToken.updateMany({
+      where: { accountId, revokedAt: null },
+      data: { revokedAt },
+    });
 }
 
 export function accountTransaction(
@@ -144,7 +152,7 @@ export function accountTransaction(
         ? "Einladung zur Gemeindeplanung"
         : "Passwort zurücksetzen";
       const url = mail.link(invite ? "/einladung" : "/passwort", raw);
-      await mail.enqueue("account:" + token.id, {
+      await mail.enqueue(accountLinkMail.key({ tokenId: token.id }), {
         to: link.email,
         subject,
         text: subject + "\n\n" + url,
@@ -204,6 +212,10 @@ export function identityChangeTransaction(
     },
     async revokePersonSessions(personId, revokedAt) {
       await tx.session.updateMany({
+        where: { account: { personId }, revokedAt: null },
+        data: { revokedAt },
+      });
+      await tx.calendarFeedToken.updateMany({
         where: { account: { personId }, revokedAt: null },
         data: { revokedAt },
       });

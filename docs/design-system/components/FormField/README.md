@@ -1,7 +1,8 @@
 # FormField
-Ein beschriftetes Eingabefeld: Label (`field-label`) über dem Feld, Abstand `space-2`.
+Ein beschriftetes Eingabefeld: Label (`label`, 13/18 · 600) immer außen über dem Feld, Abstand 6 px.
 
-- Text, Datum und Auswahl teilen Höhe (ca. 42 px), Rahmen `border-control`, `radius-md`, Fokus 2 px `focus`.
-- Datum im Format TT.MM.JJJJ (natives Datumsfeld); ein offenes Ende heißt „Gültig bis (ausschließlich)“.
-- Auswahl: erste Option „Alle“ bzw. „Alle …“ für ungefiltert.
-- Checkbox mit Label rechts, Akzent `primary`.
+- Text, Datum und Auswahl sind 40 px hoch, Rahmen `line-strong`, `radius-md`, Schrift `body`.
+- Fokus: Rand 2 px `primary`, ohne Layoutsprung. Fehler: Rand 2 px `danger`, Meldung darunter in `danger` mit `aria-describedby`.
+- Hilfetext darunter 12/16 in `text-3`. Pflichtfelder mit `*` in `danger`.
+- Datum TT.MM.JJJJ; Datum und Uhrzeit als getrennte Felder.
+- Checkbox 16–20 px mit Label rechts, Akzent `primary`. Quasar: `q-input outlined stack-label`.

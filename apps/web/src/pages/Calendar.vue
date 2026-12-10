@@ -616,16 +616,17 @@ function confirmChange(reconfirm: boolean) {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 1px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  background: var(--border);
+  background: var(--surface-2);
 }
 .weekday {
-  padding: var(--space-2) var(--space-3);
-  background: var(--bg-subtle);
-  font: var(--text-label);
-  color: var(--ink-muted);
+  padding: 10px 10px 8px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  font: 600 12px/16px var(--font-sans);
+  color: var(--text-3);
 }
 .day {
   min-height: 150px;
@@ -637,29 +638,52 @@ function confirmChange(reconfirm: boolean) {
   min-height: 120px;
 }
 .day-heading {
-  font: var(--text-label);
+  font: 600 18px/24px var(--font-sans);
   margin-bottom: var(--space-1);
 }
 .day.today {
-  background: var(--bg-today);
+  background: var(--primary-tint);
+}
+.day.today .day-heading {
+  color: var(--primary-hover);
 }
 .day.out {
-  background: var(--neutral-100);
-  color: var(--ink-muted);
+  background: var(--bg);
+  color: var(--text-3);
 }
 .day.over {
-  outline: 2px solid var(--q-primary);
+  outline: 2px solid var(--primary);
   outline-offset: -2px;
 }
 .calendar-event {
-  --event-color: var(--event-blue);
-  border-radius: var(--radius-sm);
-  border-left: 3px solid var(--event-color);
-  background: var(--event-blue-bg);
-  background: color-mix(in srgb, var(--event-color) 12%, var(--surface));
-  padding: var(--space-2);
+  --event-color: var(--group-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--primary-200);
+  border-color: color-mix(in srgb, var(--event-color) 28%, var(--surface));
+  background: var(--group-1-soft);
+  background: color-mix(in srgb, var(--event-color) 10%, var(--surface));
+  color: var(--text);
+  padding: 6px 8px;
   margin-bottom: var(--space-1);
   overflow-wrap: anywhere;
+}
+.calendar-event > .small:first-child {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+.calendar-event > .small:first-child::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--event-color);
+}
+.calendar-event > .small:first-child strong {
+  color: var(--text);
 }
 .calendar-event.draggable {
   cursor: grab;
@@ -671,13 +695,17 @@ function confirmChange(reconfirm: boolean) {
 }
 .calendar-event a,
 .edit-single {
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+.calendar-event a:hover,
+.edit-single:hover {
+  text-decoration: underline;
 }
 .edit-single {
   border: 0;
   background: none;
-  color: var(--primary);
-  text-decoration: underline;
   padding: 0;
   text-align: left;
   cursor: pointer;

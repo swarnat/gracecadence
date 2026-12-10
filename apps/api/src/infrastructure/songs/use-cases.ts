@@ -4,10 +4,10 @@ import {
   getSongLyrics,
   importSongBeamer,
   searchSongCatalog,
+  songActor,
 } from "@gemeinde/backend/songs";
-import { songReadPermissions, songWritePermissions } from "@gemeinde/shared";
 import { Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { verifyWriteActor } from "../../security";
@@ -20,32 +20,23 @@ export function createSongUseCases(
   access: Access,
   lookup: AgendaSongLookup,
 ): SongUseCases {
-  const songActor = (actor: Actor) => ({
-    simulation: actor.simulation,
-    canRead: songReadPermissions.some((permission) =>
-      allows(actor.rights, permission),
-    ),
-    canImport: songWritePermissions.some((permission) =>
-      allows(actor.rights, permission),
-    ),
-  });
   return {
     search: (actor, filter) =>
       searchSongCatalog(
         { name: "songs.search.v1", filter },
-        songActor(actor),
+        songActor(principal(actor)),
         lookup.search.bind(lookup),
       ),
     detail: (actor, songId) =>
       getSongLyrics(
         { name: "songs.get-lyrics.v1", songId },
-        songActor(actor),
+        songActor(principal(actor)),
         lookup.detail.bind(lookup),
       ),
     download: (actor, songId) =>
       downloadSongOriginal(
         { name: "songs.download-original.v1", songId },
-        songActor(actor),
+        songActor(principal(actor)),
         (id) =>
           db.readClient("songs").song.findUnique({
             where: { id },
@@ -53,7 +44,7 @@ export function createSongUseCases(
           }),
       ),
     importSong: (actor, command) =>
-      importSongBeamer(command, songActor(actor), {
+      importSongBeamer(command, songActor(principal(actor)), {
         checksum: (bytes) => createHash("sha256").update(bytes).digest("hex"),
         async save(song) {
           try {

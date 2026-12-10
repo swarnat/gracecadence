@@ -6,7 +6,7 @@ import { arrangementView } from "@gemeinde/contracts/songs";
 import type { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
-import { Contract, Current, Input } from "./http";
+import { attachment, Contract, Current, Input } from "./http";
 
 type Id = z.infer<typeof dto.idParam>;
 type Agenda = z.infer<typeof dto.agendaInput>;
@@ -70,7 +70,7 @@ export class AgendaController {
     });
     return new StreamableFile(file.content, {
       type: "application/octet-stream",
-      disposition: `attachment; filename="${file.fileName}"`,
+      disposition: attachment(file.fileName, "lied.sng"),
     });
   }
 

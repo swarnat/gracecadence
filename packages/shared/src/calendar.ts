@@ -5,12 +5,12 @@ export {
 } from "@gemeinde/contracts/events";
 
 export const eventGroupColors = {
-  GREEN: "#247052",
-  BLUE: "#2560a5",
-  PURPLE: "#7951a7",
-  ORANGE: "#a54d1c",
-  TEAL: "#147b82",
-  PINK: "#a74077",
+  GREEN: "#17663e",
+  BLUE: "#2346c8",
+  PURPLE: "#5b3fc4",
+  ORANGE: "#c2410c",
+  TEAL: "#0f7a6e",
+  PINK: "#a6337a",
   RED: "#b23c41",
   OCHRE: "#8a6b16",
   INDIGO: "#4d52a5",

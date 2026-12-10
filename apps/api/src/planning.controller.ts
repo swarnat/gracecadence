@@ -23,6 +23,7 @@ import { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import {
+  clientAddress,
   Contract,
   Current,
   Input,
@@ -729,7 +730,7 @@ export class PlanningController {
     @Req() req: AppRequest,
   ) {
     return this.publicQueries.execute(
-      { ip: req.ip },
+      { ip: clientAddress(req) },
       { name: "service-assignments.preview-link.v1", token: data.token },
     );
   }
@@ -747,7 +748,7 @@ export class PlanningController {
     @Req() req: AppRequest,
   ) {
     return this.credentials.execute(
-      { ip: req.ip ?? "" },
+      { ip: clientAddress(req) },
       {
         name: "service-assignments.answer-link.v1",
         ...data,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { dto } from "@gemeinde/shared";
+import { agendaItemLimit, type dto } from "@gemeinde/shared";
 import type { z } from "zod";
 
 type Point = z.infer<typeof dto.eventType>["agendaTemplate"][number] & {
@@ -115,7 +115,7 @@ function moveAgendaPoint(index: number, offset: number) {
         outline
         no-caps
         :label="addLabel"
-        :disable="!writable || points.length >= 100"
+        :disable="!writable || points.length >= agendaItemLimit"
         @click="addAgendaPoint"
       />
     </div>

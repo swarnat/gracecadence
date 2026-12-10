@@ -5,9 +5,16 @@ import {
   listVisibleDirectory,
   updateParishSettings,
   type DirectoryTransaction,
+  administrationActor,
 } from "@gemeinde/backend/administration";
 import type { Campus, Prisma, Settings } from "@prisma/client";
-import { allows, scopesFor, type Access, type Actor } from "../../access";
+import {
+  allows,
+  principal,
+  scopesFor,
+  type Access,
+  type Actor,
+} from "../../access";
 import type { AdministrationUseCases } from "../../administration-use-cases";
 import type { AuditReads } from "../../audit-reads";
 import type { Auth } from "../../auth";
@@ -61,21 +68,17 @@ export function createAdministrationUseCases(
       },
     };
   }
-  const settingsActor = (actor: Actor) => ({
-    simulation: actor.simulation,
-    canManageSettings: allows(actor.rights, "settings.manage"),
-  });
   return {
     changeEntry: (actor, command) =>
       changeDirectoryEntry<Campus>(
         command,
-        settingsActor(actor),
+        administrationActor(principal(actor)),
         port(actor, directoryEntries),
       ),
     updateSettings: (actor, command) =>
       updateParishSettings<Settings>(
         command,
-        settingsActor(actor),
+        administrationActor(principal(actor)),
         port(actor, (tx) => ({
           save: (data) =>
             tx.settings.upsert({
@@ -129,7 +132,7 @@ export function createAdministrationUseCases(
     listEntries: (actor, resource) =>
       listDirectoryForManagement<Campus>(
         { name: "directory.list-for-management.v1", resource },
-        settingsActor(actor).canManageSettings,
+        administrationActor(principal(actor)).canManageSettings,
         (kind) =>
           kind === "campuses"
             ? db

@@ -23,6 +23,7 @@ import {
   accountTransaction,
   identityChangeTransaction,
 } from "./store";
+import { accountLinkMail } from "../../mail-kinds";
 
 const enrollment = z.object({
   secret: z.string(),
@@ -79,7 +80,8 @@ export function createAuth(
         execute(accountTransaction(db, tx, mail)),
       ),
     now: () => new Date(),
-    invitationDeliveryFailed: (id) => mail.failed("account:" + id),
+    invitationDeliveryFailed: (id) =>
+      mail.failed(accountLinkMail.key({ tokenId: id })),
     rateLimit,
     passwordMinimum: () => config.env.PASSWORD_MIN_LENGTH,
     hashPassword: (password) => hash(password),

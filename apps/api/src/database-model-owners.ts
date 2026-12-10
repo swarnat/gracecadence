@@ -149,6 +149,8 @@ const crossModuleReads: Partial<
     "Group",
     "Resource",
     "SwapRequest",
+    "EventAgenda",
+    "Booking",
   ],
   "event-data": [
     "Event",
@@ -168,10 +170,6 @@ const crossModuleReads: Partial<
     "Appointment",
     "Service",
     "Venue",
-    "EventAgenda",
-    "Booking",
-    "SwapOffer",
-    "SwapRequest",
   ],
   people: [
     "Group",

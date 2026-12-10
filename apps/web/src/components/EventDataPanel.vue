@@ -493,7 +493,7 @@ function changePage(next: number) {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--q-primary);
+  color: var(--primary);
   text-decoration: underline;
   cursor: pointer;
   text-align: left;

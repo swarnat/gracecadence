@@ -1,3 +1,4 @@
+import { canEditEvent } from "@gemeinde/backend/events";
 import "reflect-metadata";
 import { Controller, Get, Logger, Module } from "@nestjs/common";
 import {
@@ -15,7 +16,7 @@ import express, { type Response, type Request } from "express";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { Contract, Public, Errors, HttpLogging } from "./http";
-import { Access, allows } from "./access";
+import { Access, allows, principal } from "./access";
 import {
   createEventResourceBookings,
   createResources,
@@ -34,7 +35,13 @@ import { createMessagingUseCases } from "./infrastructure/messaging/use-cases";
 import { AdminController } from "./admin.controller";
 import { APPOINTMENT_COMMANDS } from "./appointment-command";
 import { Auth } from "./auth";
-import { ACCOUNT_READS, CALENDAR_FEEDS } from "./account-reads";
+import {
+  ACCOUNT_READS,
+  CALENDAR_FEEDS,
+  type AccountReads,
+} from "./account-reads";
+import { accountLinkMail } from "./mail-kinds";
+import { registerScheduleMailChecks } from "./infrastructure/events/schedule-mail";
 import { CalendarFeedsController } from "./calendar-feeds.controller";
 import { createCalendarFeeds } from "./infrastructure/accounts/calendar-feeds";
 import { createAccountReads } from "./infrastructure/accounts/account-reads";
@@ -69,7 +76,10 @@ import { createTemplateDemand } from "./infrastructure/service-planning/template
 import { createTemplateType } from "./infrastructure/event-data/template-type";
 import { createAgendaChangeTasks } from "./infrastructure/agenda/change-tasks";
 import { createAssignmentChangePreview } from "./infrastructure/service-planning/change-preview";
-import { createSwapUseCases } from "./infrastructure/service-planning/swaps";
+import {
+  createSwapUseCases,
+  registerSwapMailCheck,
+} from "./infrastructure/service-planning/swaps";
 import { SwapController } from "./swap.controller";
 import { EVENT_DATA_USE_CASES } from "./event-data-use-cases";
 import { createEventDataUseCases } from "./infrastructure/event-data/use-cases";
@@ -127,6 +137,13 @@ import { createAssignmentWorker } from "./infrastructure/service-planning/assign
 import { PlanningController } from "./planning.controller";
 import { Security, WriteAuthorization, verifyWriteActor } from "./security";
 
+const AGENDA_CHANGE_TASKS = Symbol("agenda change tasks");
+const ASSIGNMENT_CHANGE_PREVIEW = Symbol("assignment change preview");
+const EVENT_RESOURCE_BOOKINGS = Symbol("event resource bookings");
+const RESOURCES = Symbol("resource use cases");
+const ASSIGNMENT_WORKER = Symbol("assignment worker");
+const SERIES_WORKER = Symbol("series worker");
+
 @Controller()
 class HealthController {
   @Public()
@@ -136,6 +153,8 @@ class HealthController {
     return { status: "ok" };
   }
 }
+
+const MAIL_DELIVERY_CHECKS = Symbol("mail delivery checks");
 
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true })],
@@ -161,6 +180,21 @@ class HealthController {
     Mail,
     Access,
     {
+      // Each module decides whether its queued mails are still current.
+      provide: MAIL_DELIVERY_CHECKS,
+      inject: [Database, Mail, ACCOUNT_READS],
+      useFactory: (db: Database, mail: Mail, accounts: AccountReads) => {
+        mail.registerDeliveryCheck(
+          accountLinkMail,
+          ({ tokenId }, { to }, now) =>
+            accounts.mayDeliverLink(tokenId, to, now),
+        );
+        registerScheduleMailChecks(db, mail);
+        registerSwapMailCheck(db, mail);
+        return true;
+      },
+    },
+    {
       provide: CALENDAR_FEEDS,
       inject: [Database, Access, AppConfig, Auth],
       useFactory: (
@@ -179,12 +213,12 @@ class HealthController {
       useFactory: createArrangementUseCases,
     },
     {
-      provide: createAgendaChangeTasks,
+      provide: AGENDA_CHANGE_TASKS,
       inject: [Database],
       useFactory: createAgendaChangeTasks,
     },
     {
-      provide: createAssignmentChangePreview,
+      provide: ASSIGNMENT_CHANGE_PREVIEW,
       inject: [Database],
       useFactory: createAssignmentChangePreview,
     },
@@ -226,20 +260,19 @@ class HealthController {
       },
     },
     {
-      provide: createEventResourceBookings,
+      provide: EVENT_RESOURCE_BOOKINGS,
       inject: [Database],
       useFactory: createEventResourceBookings,
     },
     {
-      provide: createResources,
+      provide: RESOURCES,
       inject: [Database, Auth, Access, Mail],
       useFactory: (db: Database, auth: Auth, access: Access, mail: Mail) =>
         createResources(db, {
           verify: (actor) => verifyWriteActor(auth, access, actor),
           can: (actor, right, target) => allows(actor.rights, right, target),
           canEditEvent: (actor, target) =>
-            allows(actor.rights, "event.edit", target) ||
-            allows(actor.rights, "calendar.edit", target),
+            canEditEvent(principal(actor), target),
           notify: (key, message) => mail.enqueue(key, message),
         }),
     },
@@ -308,13 +341,13 @@ class HealthController {
       useFactory: createServicePlanningQueries,
     },
     {
-      provide: createAssignmentWorker,
+      provide: ASSIGNMENT_WORKER,
       inject: [Database, Mail],
       useFactory: createAssignmentWorker,
     },
     {
-      provide: createSeriesWorker,
-      inject: [Database, Mail, createEventResourceBookings, TEMPLATE_EFFECTS],
+      provide: SERIES_WORKER,
+      inject: [Database, Mail, EVENT_RESOURCE_BOOKINGS, TEMPLATE_EFFECTS],
       useFactory: createSeriesWorker,
     },
     {
@@ -335,7 +368,7 @@ class HealthController {
     },
     {
       provide: APPOINTMENT_COMMANDS,
-      inject: [Database, Auth, Access, createEventResourceBookings],
+      inject: [Database, Auth, Access, EVENT_RESOURCE_BOOKINGS],
       useFactory: createAppointmentCommands,
     },
     {
@@ -363,10 +396,10 @@ class HealthController {
         AppConfig,
         PersonalServiceUpdates,
         EVENT_ASSIGNMENT_RECONCILIATION,
-        createEventResourceBookings,
+        EVENT_RESOURCE_BOOKINGS,
         TEMPLATE_EFFECTS,
-        createAgendaChangeTasks,
-        createAssignmentChangePreview,
+        AGENDA_CHANGE_TASKS,
+        ASSIGNMENT_CHANGE_PREVIEW,
       ],
       useFactory: createEventCommands,
     },
@@ -417,7 +450,7 @@ class HealthController {
         MESSAGING_USE_CASES,
         ADMINISTRATION_USE_CASES,
         Auth,
-        createResources,
+        RESOURCES,
         TEMPLATE_USE_CASES,
         AVAILABILITY_USE_CASES,
         SWAP_USE_CASES,
@@ -443,7 +476,7 @@ class HealthController {
         MESSAGING_USE_CASES,
         Auth,
         PersonalServiceUpdates,
-        createResources,
+        RESOURCES,
         TEMPLATE_USE_CASES,
         AVAILABILITY_USE_CASES,
         EVENT_COMMANDS,

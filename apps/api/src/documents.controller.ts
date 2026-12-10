@@ -26,7 +26,15 @@ import { Writable } from "node:stream";
 import type { Request, Response } from "express";
 import type { z } from "zod";
 import type { Actor } from "./access";
-import { Contract, Current, Input, parseInput, Public, Require } from "./http";
+import {
+  clientAddress,
+  Contract,
+  Current,
+  Input,
+  parseInput,
+  Public,
+  Require,
+} from "./http";
 
 type DocumentUploads = Partial<
   Record<"pdf" | "cover", { buffer: Buffer<ArrayBuffer> }[]>
@@ -285,7 +293,10 @@ export class DocumentsController {
       response,
       file,
       this.publicQueries.execute(
-        { ip: request.ip, ifNoneMatch: request.get("If-None-Match") },
+        {
+          ip: clientAddress(request),
+          ifNoneMatch: request.get("If-None-Match"),
+        },
         { name: "documents.get-published-file.v1", documentId: id, file },
       ),
       "public, max-age=60, must-revalidate",
@@ -308,7 +319,10 @@ export class DocumentsController {
       response,
       file,
       this.publicQueries.execute(
-        { ip: request.ip, ifNoneMatch: request.get("If-None-Match") },
+        {
+          ip: clientAddress(request),
+          ifNoneMatch: request.get("If-None-Match"),
+        },
         { name: "document-series.get-latest-file.v1", slug: slug, file },
       ),
       "public, max-age=15, must-revalidate",

@@ -3,7 +3,7 @@ import type { PeopleActor } from "@gemeinde/backend/people";
 import type { PersonInput } from "@gemeinde/contracts/people";
 import type { Permission } from "@gemeinde/shared";
 import type { Person } from "@prisma/client";
-import { allows, type Actor } from "./access";
+import { allows, principal, type Actor } from "./access";
 import { activeMemberships, dateObject } from "./primitives";
 
 export const membershipSelect = {
@@ -51,9 +51,5 @@ export function loadPerson(db: DatabaseReadClient, id: string) {
 }
 
 export function peopleActor(actor: Actor): PeopleActor {
-  return {
-    simulation: actor.simulation,
-    allows: (permission, scope, level) =>
-      allows(actor.rights, permission, scope, level),
-  };
+  return principal(actor);
 }

@@ -239,7 +239,7 @@ if (canRead.value) void run(() => load(1));
   margin: 0;
 }
 .song-list li {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   padding: 0.5rem 0;
   overflow-wrap: anywhere;
 }

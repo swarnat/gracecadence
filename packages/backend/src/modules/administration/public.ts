@@ -1,5 +1,6 @@
 export {
   changeDirectoryEntry,
+  administrationActor,
   updateParishSettings,
   type DirectoryTransaction,
 } from "./application/commands.js";

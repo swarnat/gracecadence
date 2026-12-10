@@ -33,3 +33,32 @@ export function swapApproval(
     );
   return true;
 }
+
+/** The facts about an assignment that decide whether it can be swapped. */
+export type SwapTarget = {
+  attemptState: string;
+  superseded: boolean;
+  positionState: string;
+  /** Position, event, event group or appointment is archived. */
+  archived: boolean;
+  startsAt: Date;
+};
+
+/**
+ * One rule for both phases of a swap: an accepted, current assignment of a
+ * future, active event can be offered while the position is ACCEPTED, and an
+ * offered swap stays valid while the position is SWAP_PENDING.
+ */
+export function swapPossible(
+  target: SwapTarget,
+  now: Date,
+  phase: "offer" | "pending" = "offer",
+) {
+  return (
+    target.attemptState === "ACCEPTED" &&
+    !target.superseded &&
+    !target.archived &&
+    target.startsAt > now &&
+    target.positionState === (phase === "offer" ? "ACCEPTED" : "SWAP_PENDING")
+  );
+}

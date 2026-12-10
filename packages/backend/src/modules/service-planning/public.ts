@@ -39,5 +39,27 @@ export {
   compareAvailability,
   type AvailabilityStore,
 } from "./application/availability.js";
+export {
+  approveSwap,
+  expireSwap,
+  listMySwaps,
+  listSwapCandidates,
+  listSwapsAwaitingApproval,
+  previewSwapLink,
+  proposeSwap,
+  respondToSwap,
+  type OwnPosition,
+  type SwapActor,
+  type SwapPerson,
+  type SwapPort,
+  type SwapReader,
+  type SwapState,
+  type SwapTransaction,
+} from "./application/swaps.js";
 export { requestDeadline } from "./domain/assignment.js";
-export { swapApproval, swapResponse } from "./domain/swap.js";
+export {
+  swapApproval,
+  swapPossible,
+  swapResponse,
+  type SwapTarget,
+} from "./domain/swap.js";

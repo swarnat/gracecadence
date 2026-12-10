@@ -4,6 +4,7 @@ export {
   getSongLyrics,
   importSongBeamer,
   searchSongCatalog,
+  songActor,
   type SongToStore,
 } from "./application/use-cases.js";
 export {

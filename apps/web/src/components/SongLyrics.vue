@@ -27,7 +27,7 @@ defineProps<{ sections: SongDetail["sections"] }>();
   gap: var(--space-4);
 }
 .song-verse h4 {
-  font: var(--text-field-label);
+  font: var(--type-label);
   margin: 0 0 var(--space-1);
   overflow-wrap: anywhere;
 }

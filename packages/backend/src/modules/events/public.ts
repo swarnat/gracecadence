@@ -46,3 +46,9 @@ export {
 } from "./application/event-templates.js";
 export { previewEventChange } from "./application/preview-change.js";
 export { scheduleMoved } from "./domain/schedule.js";
+export {
+  calendarEditor,
+  canEditEvent,
+  eventCapabilities,
+  eventEditor,
+} from "./application/capabilities.js";

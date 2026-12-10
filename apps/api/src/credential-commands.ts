@@ -10,7 +10,7 @@ import {
   answerAssignmentCommand,
   swapCommands,
 } from "@gemeinde/contracts/service-planning";
-import type { Auth } from "./auth";
+import { linkAttempts, type Auth } from "./auth";
 import { createCommandRegistry, registerCommand } from "./command-registry";
 import type {
   ServicePlanningCommands,
@@ -32,7 +32,11 @@ export function createCredentialCommands(
       swapCommands.respondLink,
       [],
       async (context: CredentialContext, { token, answer }) => {
-        await auth.rateLimit("service-swap-link:" + context.ip, 90, 900000);
+        await auth.rateLimit(
+          "service-swap-link:" + context.ip,
+          linkAttempts.limit,
+          linkAttempts.windowMs,
+        );
         return swaps.respondLink(token, answer);
       },
     ),
@@ -75,7 +79,11 @@ export function createCredentialCommands(
       answerAssignmentCommand.options[1],
       [],
       async (context: CredentialContext, command) => {
-        await auth.rateLimit("service-link:" + context.ip, 90, 900000);
+        await auth.rateLimit(
+          "service-link:" + context.ip,
+          linkAttempts.limit,
+          linkAttempts.windowMs,
+        );
         return services.answerLink(command);
       },
     ),

@@ -694,10 +694,7 @@ test("M2 · Bedarf, Antworten ohne Login, Ersatz und aktuelle persönliche Einsa
   const tile = page
     .locator(".calendar-event")
     .filter({ hasText: "Sonntagsgottesdienst M2" });
-  await expect(originalDay.locator(tile)).toHaveCSS(
-    "border-left-color",
-    "rgb(36, 112, 82)",
-  );
+  await expect(originalDay.locator(tile)).toHaveCSS("--event-color", "#17663e");
   await originalDay.locator(tile).dragTo(destination);
   await page
     .getByRole("dialog")
@@ -731,6 +728,10 @@ test("M2 · Bedarf, Antworten ohne Login, Ersatz und aktuelle persönliche Einsa
     eventGroupId: youth.id,
   });
   await page.getByRole("link", { name: "Verwaltung", exact: true }).click();
+  await page
+    .getByRole("navigation", { name: "Einstellungsbereiche" })
+    .getByRole("link", { name: /^Eventgruppen/ })
+    .click();
   const eventGroups = page.getByRole("region", { name: "Eventgruppen" });
   await eventGroups
     .locator(".toolbar")
@@ -772,19 +773,13 @@ test("M2 · Bedarf, Antworten ohne Login, Ersatz und aktuelle persönliche Einsa
         .getByRole("button", { name: "Nächster Zeitraum" })
         .click();
     await expect(youthTile).toHaveAttribute("draggable", "false");
-    await expect(youthTile).toHaveCSS("border-left-color", "rgb(37, 96, 165)");
-    await expect(sundayTile).toHaveCSS(
-      "border-left-color",
-      "rgb(121, 81, 167)",
-    );
+    await expect(youthTile).toHaveCSS("--event-color", "#2346c8");
+    await expect(sundayTile).toHaveCSS("--event-color", "#5b3fc4");
     await leaderPage
       .getByRole("button", { name: "Monat", exact: true })
       .click();
     await expect(youthTile).toBeVisible();
-    await expect(sundayTile).toHaveCSS(
-      "border-left-color",
-      "rgb(121, 81, 167)",
-    );
+    await expect(sundayTile).toHaveCSS("--event-color", "#5b3fc4");
     await leaderPage.getByLabel("Eventgruppe filtern").selectOption(youth.id);
     await expect(
       leaderPage.getByRole("link", { name: "Sonntagsgottesdienst M2" }),
@@ -1550,4 +1545,38 @@ test("M4 · Vorlage, Raumkonflikt, deduplizierte Mail und Tausch im richtigen Ge
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
   }
+});
+
+test("Event anlegen ohne Ort am Standort führt zu Verwaltung → Orte", async ({
+  page,
+}) => {
+  await login(page);
+  const office = page.request;
+  const campus = await post(office, "/api/admin/directory/campuses", {
+    name: "Ortloser Campus",
+  });
+  const group = await post(office, "/api/event-groups", {
+    name: "Ortlose Gottesdienste",
+    campusId: campus.id,
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Event anlegen" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Eventgruppe").selectOption(group.id);
+  await expect(
+    dialog.getByText(
+      "Am Standort dieser Eventgruppe ist noch kein Ort angelegt.",
+    ),
+  ).toBeVisible();
+  if (process.env.GEMEINDE_E2E_SHOTS)
+    await dialog.screenshot({
+      path: process.env.GEMEINDE_E2E_SHOTS + "/1.png",
+    });
+  await dialog
+    .getByRole("link", { name: "Ort in der Verwaltung anlegen" })
+    .click();
+  await expect(page).toHaveURL(/\/verwaltung\?bereich=orte&standort=/);
+  await expect(page.getByLabel("Standort")).toHaveValue(campus.id);
+  if (process.env.GEMEINDE_E2E_SHOTS)
+    await page.screenshot({ path: process.env.GEMEINDE_E2E_SHOTS + "/2.png" });
 });

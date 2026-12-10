@@ -10,6 +10,7 @@ import {
 } from "quasar";
 import quasarDe from "quasar/lang/de";
 import "quasar/dist/quasar.css";
+import "@fontsource-variable/inter";
 import { createRouter, createWebHistory } from "vue-router";
 import App from "./App.vue";
 import { api } from "./api";

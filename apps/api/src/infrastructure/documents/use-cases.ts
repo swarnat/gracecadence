@@ -15,7 +15,7 @@ import type { Database } from "../../database";
 import type { DocumentUseCases, DocumentView } from "../../document-use-cases";
 import { dateObject } from "../../primitives";
 import { verifyWriteActor } from "../../security";
-import { inspectPdf } from "./pdf";
+import { inspectPdf } from "../../pdf-inspection";
 
 const documentSelect = {
   id: true,

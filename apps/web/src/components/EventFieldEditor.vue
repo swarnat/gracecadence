@@ -155,7 +155,7 @@ function move(index: number, direction: number) {
   font-weight: 700;
 }
 .field-definition {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--line);
   padding-bottom: 0.8rem;
 }
 .field-flags {
