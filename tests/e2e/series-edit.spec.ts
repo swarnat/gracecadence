@@ -1,8 +1,29 @@
 import { requireFixture } from "../fixture";
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import {
+  expect,
+  test,
+  type APIRequestContext,
+  type BrowserContext,
+} from "@playwright/test";
 import { ADMIN, PASSWORD } from "../../apps/api/test/environment";
 import { berlinDay, addDays, dayIndex } from "../../apps/web/src/date";
 const url = () => requireFixture(process.env.GEMEINDE_E2E_URL);
+
+let adminCookies: Awaited<ReturnType<BrowserContext["cookies"]>>;
+
+test.beforeAll(async ({ browser }) => {
+  const context = await browser.newContext();
+  try {
+    const response = await context.request.post(url() + "/api/auth/login", {
+      data: { email: ADMIN, password: PASSWORD },
+    });
+    await expect(response).toBeOK();
+    adminCookies = await context.cookies();
+  } finally {
+    await context.close();
+  }
+});
+
 async function post<T = { id: string }>(
   api: APIRequestContext,
   path: string,
@@ -14,11 +35,7 @@ async function post<T = { id: string }>(
 }
 for (const scope of ["following", "all", "single"] as const)
   test(`existing series rule editing: ${scope}`, async ({ page }) => {
-    await page.goto(url() + "/anmelden");
-    await page.getByLabel("E-Mail-Adresse").fill(ADMIN);
-    await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
-    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await expect(page).not.toHaveURL(/anmelden/);
+    await page.context().addCookies(adminCookies);
     const campus = await post(page.request, "/api/admin/directory/campuses", {
       name: `Edit series ${scope}`,
     });

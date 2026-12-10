@@ -12,6 +12,8 @@ Wenn du dein Passwort vergessen hast, wähle auf der Anmeldeseite **Passwort ver
 
 Erscheint bei einer vorübergehenden Verbindungsstörung **Erneut versuchen**, kannst du damit die bestehende Sitzung erneut prüfen. Ist die Sitzung abgelaufen, führt dich die Anwendung zur Anmeldung zurück.
 
+Erscheint bei der Anmeldung **Zu viele Versuche. Bitte warte einen Moment.**, warte bis zu 15 Minuten, bevor du es erneut versuchst. Auch erfolgreiche Anmeldungen zählen für dieses Limit.
+
 ## Zwei-Faktor-Anmeldung einrichten
 
 1. Öffne **Mein Konto** (unten in der Navigation über deinen Namen), gib dein aktuelles Passwort ein und wähle **Zweiten Faktor einrichten**.
