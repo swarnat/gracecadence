@@ -6,6 +6,8 @@
 2. Vergib ein Passwort mit der im Formular angezeigten Mindestlänge und klicke auf **Einladung annehmen**.
 3. Melde dich mit deiner E-Mail-Adresse und dem neuen Passwort an.
 
+Für neue Passwörter sind mindestens acht Zeichen erforderlich. Deine Gemeinde kann eine höhere Mindestlänge vorgeben.
+
 Wenn du dein Passwort vergessen hast, wähle auf der Anmeldeseite **Passwort vergessen?**. Gib deine E-Mail-Adresse ein und klicke auf **Link anfordern**. Über den Link in der E-Mail kannst du ein neues Passwort vergeben. Die Mindestlänge steht auch in diesem Formular und wird für deine Gemeinde eingestellt. Der Link ist eine Stunde lang gültig. Sobald du dein Passwort geändert hast, enden deine bisherigen Anmeldesitzungen. Wenn du die Zwei-Faktor-Anmeldung aktiviert hast, brauchst du sie auch bei der nächsten Anmeldung. Ein Passwort-Reset widerruft außerdem deine Kalenderabonnements. Lege sie danach unter **Meine Dienste → Kalenderabonnements** neu an. Forderst du innerhalb einer Stunde mehr als fünf Links für dieselbe Adresse an, verschickt die Anwendung keine weiteren E-Mails. Verwende dann den zuletzt erhaltenen Link.
 
 Erscheint bei einer vorübergehenden Verbindungsstörung **Erneut versuchen**, kannst du damit die bestehende Sitzung erneut prüfen. Ist die Sitzung abgelaufen, führt dich die Anwendung zur Anmeldung zurück.
