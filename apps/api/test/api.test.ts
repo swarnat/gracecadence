@@ -3783,6 +3783,52 @@ describe("API auf PostgreSQL und Mailpit", () => {
     ).toBe(400);
   });
 
+  it("meldet eine gesperrte Zwei-Faktor-Anmeldung wie eine fehlgeschlagene Anmeldung", async () => {
+    const email = "faktorsperre@example.test";
+    const user = await person("Faktorsperre", email);
+    await invite(user.id, email);
+    const browser = await login(email);
+    const account = await env.db.userAccount.findUniqueOrThrow({
+      where: { personId: user.id },
+    });
+    const { secret } = await browser.json<{ secret: string }>(
+      "/api/auth/totp/setup",
+      "POST",
+      { password: PASSWORD },
+    );
+    const otp = new TOTP({ secret: Secret.fromBase32(secret), period: 30 });
+    const { codes } = await browser.json<{ codes: string[] }>(
+      "/api/auth/totp/confirm",
+      "POST",
+      { code: otp.generate() },
+    );
+    const windowMs = 15 * 60_000;
+    const window = Math.floor(Date.now() / windowMs);
+    await env.db.rateBucket.createMany({
+      data: [window, window + 1].map((period) => ({
+        id: digest(`login-factor:${account.id}:${period}`),
+        count: 12,
+        expiresAt: new Date((period + 1) * windowMs),
+      })),
+    });
+    const code = requireFixture(codes[0]);
+    const wrongPassword = await client().call("/api/auth/login", "POST", {
+      email,
+      password: "Falsches Passwort",
+      code,
+    });
+    const blockedFactor = await client().call("/api/auth/login", "POST", {
+      email,
+      password: PASSWORD,
+      code,
+    });
+
+    expect(wrongPassword.status).toBe(401);
+    expect(blockedFactor.status).toBe(wrongPassword.status);
+    expect(await blockedFactor.json()).toEqual(await wrongPassword.json());
+    expect(blockedFactor.headers.has("set-cookie")).toBe(false);
+  });
+
   it("wendet Feldstufen und Gruppenrechte in Profil, Suche, CSV, Historie und Kommunikation an", async () => {
     const campus = await office.add("/api/admin/directory/campuses", {
       name: "Nord",

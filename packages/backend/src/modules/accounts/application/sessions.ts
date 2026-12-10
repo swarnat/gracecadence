@@ -73,8 +73,16 @@ export function sessions(port: AccountPorts) {
       if (!valid || !usableAccount(account)) denied();
       // Only reachable with the correct password: second-factor guesses share
       // one limit per account, independent of the client address.
-      if (account.totpSecret)
-        await port.rateLimit("login-factor:" + account.id, 12, attemptWindow);
+      // Use the ordinary sign-in failure to preserve its response and delay.
+      if (account.totpSecret) {
+        try {
+          await port.rateLimit("login-factor:" + account.id, 12, attemptWindow);
+        } catch (error) {
+          if (error instanceof UseCaseError && error.code === "rate_limited")
+            denied();
+          throw error;
+        }
+      }
 
       const raw = port.token();
       await port.write(account.personId, async (tx) => {

@@ -19,7 +19,9 @@ Erscheint bei der Anmeldung **Zu viele Versuche. Bitte warte einen Moment.**, wa
 1. Öffne **Mein Konto** (unten in der Navigation über deinen Namen), gib dein aktuelles Passwort ein und wähle **Zweiten Faktor einrichten**.
 2. Füge den Einrichtungsschlüssel in deiner Authenticator-App hinzu oder verwende **In Authenticator öffnen**.
 3. Gib innerhalb von zehn Minuten in derselben Sitzung den sechsstelligen Code ein und klicke auf **Aktivieren**.
-4. Bewahre die angezeigten Wiederherstellungscodes sicher auf. Du kannst jeden Code einmal für die Anmeldung verwenden. Durch die Aktivierung enden deine anderen Anmeldesitzungen. Nach zwölf Anmeldeversuchen mit richtigem Passwort innerhalb von 15 Minuten sperrt die Anwendung weitere Versuche für dein Konto bis zum Ende dieses Zeitraums. So lässt sich der zweite Faktor nicht durch Ausprobieren erraten.
+4. Bewahre die angezeigten Wiederherstellungscodes sicher auf. Du kannst jeden Code einmal für die Anmeldung verwenden. Durch die Aktivierung enden deine anderen Anmeldesitzungen.
+
+Nach zwölf Anmeldeversuchen mit richtigem Passwort innerhalb von 15 Minuten sperrt die Anwendung weitere Versuche für dein Konto bis zum Ende dieses Zeitraums. Während der Sperre erscheint auch mit einem gültigen Code **Anmeldung fehlgeschlagen. Prüfe E-Mail, Passwort und gegebenenfalls den zweiten Faktor.** Wenn du es mehrfach versucht hast, warte bis zu 15 Minuten und melde dich erneut an.
 
 Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und einen Authenticator- oder Wiederherstellungscode ein und wählst **Deaktivieren**. Dadurch enden deine anderen Anmeldesitzungen und die übrigen Wiederherstellungscodes verfallen.
 
