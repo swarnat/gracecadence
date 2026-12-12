@@ -10,7 +10,7 @@ import { useI18n } from "vue-i18n";
 import type { AgendaItem, AgendaResult } from "../../types";
 
 export type Preset = AgendaResult["blocks"][number];
-export type AgendaSong = NonNullable<AgendaItem["song"]>;
+type AgendaSong = NonNullable<AgendaItem["song"]>;
 type Arrangement = AgendaResult["arrangements"][number];
 
 const responsibilityKinds = ["service", "team"] as const;

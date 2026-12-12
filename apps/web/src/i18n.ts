@@ -1,4 +1,6 @@
+import { watch } from "vue";
 import { createI18n } from "vue-i18n";
+import { setDateLocale } from "./date";
 import { nav } from "./messages/nav";
 import { common } from "./messages/common";
 import { auth } from "./messages/auth";
@@ -61,3 +63,4 @@ export const i18n = createI18n({
   fallbackLocale: "de",
   messages: { de },
 });
+watch(i18n.global.locale, setDateLocale, { immediate: true });

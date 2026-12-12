@@ -59,10 +59,10 @@ export default defineConfig({
         functions: 6,
         lines: 11,
         "apps/web/src/**": {
-          statements: 1,
-          branches: 0,
-          functions: 1,
-          lines: 1,
+          statements: 8,
+          branches: 6,
+          functions: 7,
+          lines: 8,
         },
         "packages/backend/src/**": {
           statements: 20,

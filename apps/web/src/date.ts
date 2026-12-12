@@ -1,6 +1,9 @@
-import { i18n } from "./i18n";
-
 const zone = "Europe/Berlin";
+/** Display language; i18n.ts keeps it in sync with the vue-i18n locale. */
+let displayLocale = "de";
+export function setDateLocale(locale: string) {
+  displayLocale = locale;
+}
 /** ISO calendar days (YYYY-MM-DD) independent of the display language. */
 const dates = new Intl.DateTimeFormat("sv-SE", { timeZone: zone });
 const formats = {
@@ -18,7 +21,7 @@ const cache = new Map<string, Intl.DateTimeFormat>();
 const numbers = new Map<string, Intl.NumberFormat>();
 /** One cached formatter per display language and format, always in the parish time zone. */
 function formatter(format: Format) {
-  const locale = i18n.global.locale.value;
+  const locale = displayLocale;
   const key = locale + ":" + format;
   let cached = cache.get(key);
   if (!cached) {
@@ -33,7 +36,7 @@ function formatter(format: Format) {
 
 /** Number in the display language, for example "1.234,5". */
 export function formatNumber(value: number) {
-  const locale = i18n.global.locale.value;
+  const locale = displayLocale;
   let cached = numbers.get(locale);
   if (!cached) {
     cached = new Intl.NumberFormat(locale, { maximumSignificantDigits: 16 });
