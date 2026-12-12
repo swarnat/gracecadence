@@ -1,1 +1,1 @@
-export { agendaTimeline } from "@gemeinde/foundation";
+export { agendaTimeline } from "@gemeinde/contracts/agenda";

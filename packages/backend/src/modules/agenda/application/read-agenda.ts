@@ -1,4 +1,8 @@
-import type { AgendaQuery, AgendaTemplate } from "@gemeinde/contracts/agenda";
+import {
+  agendaTimeline,
+  type AgendaQuery,
+  type AgendaTemplate,
+} from "@gemeinde/contracts/agenda";
 import {
   arrangementSongBeamerFileName,
   type SongBeamerFile,
@@ -7,7 +11,7 @@ import {
   type SongQuery,
   type ArrangementView,
 } from "@gemeinde/contracts/songs";
-import { agendaTimeline, UseCaseError } from "@gemeinde/foundation";
+import { UseCaseError } from "@gemeinde/foundation";
 import { songBeamerSchedule } from "../domain/songbeamer-export.js";
 import type { AgendaItem } from "../domain/agenda.js";
 

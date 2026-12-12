@@ -27,4 +27,3 @@ export {
 } from "./time.js";
 export { pageWindow, slicePage } from "./pagination.js";
 export { keysOf } from "./objects.js";
-export { agendaTimeline } from "./agenda-timeline.js";
