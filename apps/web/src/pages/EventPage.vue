@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { agendaPermissions, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import { agendaPermissions } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { berlinDay, berlinTime, dateTime } from "../date";
 import Feedback from "../components/Feedback.vue";
@@ -14,24 +13,34 @@ import ScheduleForm from "../components/ScheduleForm.vue";
 import EventChangePreview from "../components/EventChangePreview.vue";
 import { useSession } from "../session";
 import { useTask } from "../task";
+import type {
+  BookingView,
+  EventDetail,
+  Position,
+  RecurrenceInput,
+  ScheduleInput,
+  SeriesScope,
+  Service,
+  SwapView,
+} from "../types";
 
 const id = String(useRoute().params.id);
 const router = useRouter();
 const session = useSession();
 const params = { path: { id } };
-const event = ref<z.infer<typeof dto.eventDetail>>();
-const catalog = ref<z.infer<typeof dto.service>[]>([]);
+const event = ref<EventDetail>();
+const catalog = ref<Service[]>([]);
 const serviceId = ref("");
 const count = ref(1);
 const editing = ref(false);
 const change = ref<{
-  schedule: z.infer<typeof dto.scheduleInput>;
-  scope?: z.infer<typeof dto.seriesScope>;
-  rule?: z.infer<typeof dto.recurrenceInput>;
+  schedule: ScheduleInput;
+  scope?: SeriesScope;
+  rule?: RecurrenceInput;
 }>();
-const bookings = ref<z.infer<typeof dto.bookingView>[]>([]);
-const swaps = ref<z.infer<typeof dto.swapView>[]>([]);
-const ask = ref<z.infer<typeof dto.position>>();
+const bookings = ref<BookingView[]>([]);
+const swaps = ref<SwapView[]>([]);
+const ask = ref<Position>();
 const asking = computed({
   get: () => !!ask.value,
   set: (open: boolean) => {
@@ -39,7 +48,7 @@ const asking = computed({
   },
 });
 const { run, error, busy, notice } = useTask();
-const writable = computed(() => !session.actor?.simulation);
+const writable = computed(() => !session.readOnly);
 const canReadCalendar = computed(
   () =>
     event.value &&
@@ -53,16 +62,13 @@ const canOpenAgenda = computed(() => {
   return (
     group &&
     (session.can("settings.manage") ||
-      agendaPermissions.some((right) =>
-        session.can(right, {
-          eventGroupId: group.id,
-          campusId: group.campusId,
-        }),
-      ))
+      session.canAny(agendaPermissions, {
+        eventGroupId: group.id,
+        campusId: group.campusId,
+      }))
   );
 });
 const groups = computed(() => {
-  type Position = z.infer<typeof dto.position>;
   const result = new Map<
     string,
     { service: Position["service"]; positions: Position[] }
@@ -124,11 +130,11 @@ function demand() {
   }, "common.saved");
 }
 function save(
-  schedule: z.infer<typeof dto.scheduleInput>,
+  schedule: ScheduleInput,
   _groupId?: string,
   options?: {
-    scope?: z.infer<typeof dto.seriesScope>;
-    rule?: z.infer<typeof dto.recurrenceInput>;
+    scope?: SeriesScope;
+    rule?: RecurrenceInput;
   },
 ) {
   const current = event.value?.appointment;
@@ -238,7 +244,7 @@ function withdraw(positionId: string) {
       label="Ablaufplan öffnen"
     />
     <a
-      v-if="canReadCalendar && !session.actor?.simulation"
+      v-if="canReadCalendar && !session.readOnly"
       :href="'/api/events/' + id + '/calendar.ics'"
       class="gp-btn gp-btn--outline"
       >{{ $t("feeds.download") }}</a

@@ -10,14 +10,18 @@ import {
   fromBerlin,
   noon,
 } from "../date";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import Feedback from "./Feedback.vue";
 import { useTask } from "../task";
 import { useSession } from "../session";
-
-type Schedule = z.infer<typeof dto.schedule>;
-type EventGroup = z.infer<typeof dto.eventGroup>;
+import type {
+  EventGroup,
+  EventTemplateView,
+  RecurrenceInput,
+  Schedule,
+  ScheduleInput,
+  SeriesScope,
+  Venue,
+} from "../types";
 const props = defineProps<{
   item?: Schedule;
   groups?: EventGroup[];
@@ -25,16 +29,16 @@ const props = defineProps<{
   day: string;
   heading: string;
   saving?: boolean;
-  proposed?: z.infer<typeof dto.scheduleInput>;
+  proposed?: ScheduleInput;
   recurrence?: boolean;
 }>();
 const emit = defineEmits<{
   save: [
-    data: z.infer<typeof dto.scheduleInput>,
+    data: ScheduleInput,
     groupId: string,
     series?: {
-      scope?: z.infer<typeof dto.seriesScope>;
-      rule?: z.infer<typeof dto.recurrenceInput>;
+      scope?: SeriesScope;
+      rule?: RecurrenceInput;
       templateId?: string;
     },
   ];
@@ -59,7 +63,7 @@ const ends = ref(
       : props.day + "T11:00",
 );
 const venueId = ref(props.item?.venueId ?? "");
-const venues = ref<z.infer<typeof dto.venue>[]>([]);
+const venues = ref<Venue[]>([]);
 const { run, error, busy } = useTask();
 const inputGroup = computed(() => props.groups && !props.item);
 const selectedGroup = computed(() =>
@@ -92,7 +96,7 @@ const seriesEnd = ref(
 );
 const count = ref(existingRule?.count ?? 4);
 const until = ref(existingRule?.until ?? "");
-const scope = ref<z.infer<typeof dto.seriesScope>>("single");
+const scope = ref<SeriesScope>("single");
 const editRule = computed(
   () => !!existingRule && !props.item.detached && scope.value !== "single",
 );
@@ -105,7 +109,7 @@ const ruleFields = () => ({
   until: seriesEnd.value === "date" ? until.value : undefined,
 });
 const initialRuleFields = JSON.stringify(ruleFields());
-const templates = ref<z.infer<typeof dto.eventTemplateView>[]>([]);
+const templates = ref<EventTemplateView[]>([]);
 const templateId = ref("");
 const weekdayNames = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 

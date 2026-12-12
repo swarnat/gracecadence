@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import PageHeading from "../components/PageHeading.vue";
 import PositionCard from "../components/PositionCard.vue";
@@ -11,15 +9,16 @@ import Feedback from "../components/Feedback.vue";
 import { addDays, berlinDay, dateTime, berlinMidnight } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
+import type { EventDetail, EventGroup, Position } from "../types";
 
 const session = useSession();
 const route = useRoute();
 const anchor = ref(berlinDay());
 const filter = ref("");
 const categoryId = ref("");
-const groups = ref<z.infer<typeof dto.eventGroup>[]>([]);
-const events = ref<z.infer<typeof dto.eventDetail>[]>([]);
-const ask = ref<z.infer<typeof dto.position>>();
+const groups = ref<EventGroup[]>([]);
+const events = ref<EventDetail[]>([]);
+const ask = ref<Position>();
 const asking = computed({
   get: () => !!ask.value,
   set: (value: boolean) => {
@@ -190,7 +189,7 @@ function withdraw(positionId: string) {
                   )"
                   :key="position.id"
                   :position="position"
-                  :writable="event.canAssign && !session.actor?.simulation"
+                  :writable="event.canAssign && !session.readOnly"
                   @request="ask = position"
                   @withdraw="withdraw(position.id)"
                 />

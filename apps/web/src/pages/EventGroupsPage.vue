@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { eventGroupColors, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import { eventGroupColors } from "@gemeinde/shared";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { useTask } from "../task";
+import type { EventGroup, NamedRecord } from "../types";
 
-const groups = ref<z.infer<typeof dto.eventGroup>[]>([]);
-const campuses = ref<z.infer<typeof dto.named>[]>([]);
+const groups = ref<EventGroup[]>([]);
+const campuses = ref<NamedRecord[]>([]);
 const search = ref("");
 const { run, busy, error } = useTask();
 const matches = computed(() => {

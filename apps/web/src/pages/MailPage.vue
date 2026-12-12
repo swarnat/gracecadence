@@ -1,32 +1,34 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
-
-type Template = z.infer<typeof dto.mailTemplate>;
+import type {
+  Group,
+  MailTemplate,
+  MailTemplateInput,
+  Recipient,
+} from "../types";
 const session = useSession();
 const { run, error, busy, notice } = useTask();
-const groups = ref<z.infer<typeof dto.group>[]>([]);
-const people = ref<z.infer<typeof dto.recipient>[]>([]);
-const templates = ref<Template[]>([]);
+const groups = ref<Group[]>([]);
+const people = ref<Recipient[]>([]);
+const templates = ref<MailTemplate[]>([]);
 const groupId = ref("");
 const search = ref("");
 const selected = ref<string[]>([]);
 const templateId = ref("");
 const subject = ref("");
 const message = ref("");
-const template = ref<z.infer<typeof dto.mailTemplateInput>>({
+const template = ref<MailTemplateInput>({
   name: "",
   subject: "",
   text: "",
 });
 const editTemplateId = ref("");
-const writable = computed(() => !session.actor?.simulation);
+const writable = computed(() => !session.readOnly);
 const placeholders = {
   first: "{{Vorname}}",
   last: "{{Nachname}}",
@@ -99,7 +101,7 @@ function chooseTemplate() {
   subject.value = item?.subject ?? "";
   message.value = item?.text ?? "";
 }
-function beginTemplate(item?: Template) {
+function beginTemplate(item?: MailTemplate) {
   editTemplateId.value = item?.id ?? "";
   template.value = item
     ? { name: item.name, subject: item.subject, text: item.text }

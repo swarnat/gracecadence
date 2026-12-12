@@ -8,7 +8,6 @@ import {
   arrangementSongBeamerFileName,
   dto,
 } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result, saveDownload } from "../api";
 import { berlinTime, dateTime } from "../date";
 import PageHeading from "../components/PageHeading.vue";
@@ -16,32 +15,34 @@ import Feedback from "../components/Feedback.vue";
 import SongLyrics from "../components/SongLyrics.vue";
 import { useSession } from "../session";
 import { useTask } from "../task";
-
-type Plan = z.infer<typeof dto.agendaResult>;
-type Item = z.infer<typeof dto.agendaItem>;
-type Song = z.infer<typeof dto.songSummary>;
+import type {
+  AgendaItem,
+  AgendaResult,
+  SongDetail,
+  SongSummary,
+} from "../types";
 const id = String(useRoute().params.id);
 const params = { path: { id } };
 const musicKeys: readonly string[] =
   dto.arrangementInput.shape.defaultKey.options;
 const session = useSession();
-const plan = shallowRef<Plan>();
-const draft = ref<Item[]>();
-const people = ref<Plan["people"]>([]);
+const plan = shallowRef<AgendaResult>();
+const draft = ref<AgendaItem[]>();
+const people = ref<AgendaResult["people"]>([]);
 const songTitles = ref<Record<string, string>>({});
-const arrangements = ref<Plan["arrangements"]>([]);
+const arrangements = ref<AgendaResult["arrangements"]>([]);
 const arrangementById = computed(
   () => new Map(arrangements.value.map((row) => [row.id, row])),
 );
-const songPoint = ref<Item>();
+const songPoint = ref<AgendaItem>();
 const songSearch = ref("");
-const matches = ref<Song[]>([]);
-const showingSong = ref<z.infer<typeof dto.songDetail>>();
+const matches = ref<SongSummary[]>([]);
+const showingSong = ref<SongDetail>();
 const { run, busy, error, notice } = useTask();
 const { run: runSong, busy: songBusy, error: songError } = useTask();
 const canChange = computed(
   () =>
-    !session.actor?.simulation &&
+    !session.readOnly &&
     (plan.value?.canEdit ||
       plan.value?.canAssign ||
       plan.value?.canChooseSongs),
@@ -77,14 +78,14 @@ const servicesById = computed(
   () => new Map(services.value.map((service) => [service.id, service])),
 );
 
-function teamName(item: Item) {
+function teamName(item: AgendaItem) {
   const id = item.serviceId
     ? servicesById.value.get(item.serviceId)?.teamId
     : item.teamId;
   return id ? teamsById.value.get(id) : undefined;
 }
 
-function responsibilityValue(item: Item) {
+function responsibilityValue(item: AgendaItem) {
   return item.serviceId
     ? "service:" + item.serviceId
     : item.teamId
@@ -92,13 +93,13 @@ function responsibilityValue(item: Item) {
       : "";
 }
 
-function changeResponsibility(item: Item, event: Event) {
+function changeResponsibility(item: AgendaItem, event: Event) {
   const [kind, id] = (event.target as HTMLSelectElement).value.split(":");
   item.serviceId = kind === "service" ? id : null;
   item.teamId = kind === "team" ? id : null;
 }
 
-function usePlan(data: Plan) {
+function usePlan(data: AgendaResult) {
   plan.value = data;
   people.value = data.people;
   arrangements.value = data.arrangements;
@@ -131,7 +132,7 @@ function edit() {
   });
 }
 
-type Preset = Plan["blocks"][number];
+type Preset = AgendaResult["blocks"][number];
 const choosingBlock = ref(false);
 const selectableTeamIds = computed(
   () =>
@@ -159,7 +160,7 @@ const templateBlocker = computed(() => {
     : "";
 });
 
-function draftPoint(point: Preset): Item {
+function draftPoint(point: Preset): AgendaItem {
   return { ...point, id: crypto.randomUUID(), tasks: [], song: null };
 }
 
@@ -236,14 +237,14 @@ function findSongs() {
   });
 }
 
-function choose(item: Item) {
+function choose(item: AgendaItem) {
   songSearch.value = "";
   matches.value = [];
   songPoint.value = item;
   void findSongs();
 }
 
-function selectSong(song: Song) {
+function selectSong(song: SongSummary) {
   const point = songPoint.value;
   if (!point) return;
   return runSong(async () => {
@@ -264,7 +265,7 @@ function selectSong(song: Song) {
   });
 }
 function setArrangement(
-  song: NonNullable<Item["song"]>,
+  song: NonNullable<AgendaItem["song"]>,
   arrangementId: string,
 ) {
   const arrangement = arrangementById.value.get(arrangementId);
@@ -273,7 +274,7 @@ function setArrangement(
   song.arrangementId = arrangement?.id ?? null;
   song.key = arrangement?.defaultKey ?? "";
 }
-function songInfo(song: NonNullable<Item["song"]>) {
+function songInfo(song: NonNullable<AgendaItem["song"]>) {
   const selected = arrangementById.value.get(song.arrangementId ?? "");
   return [selected?.name ?? song.arrangement, song.key || selected?.defaultKey]
     .filter(Boolean)
@@ -317,7 +318,7 @@ function print() {
     </template>
     <q-btn v-if="plan && !draft" flat no-caps label="Drucken" @click="print" />
     <a
-      v-if="plan && !draft && !session.actor?.simulation && plan.songs.length"
+      v-if="plan && !draft && !session.readOnly && plan.songs.length"
       :href="'/api/events/' + id + '/agenda/songbeamer.col'"
       class="gp-btn gp-btn--outline"
       >{{ $t("arrangements.export") }}</a
@@ -691,7 +692,7 @@ function print() {
           >
           <a
             v-if="
-              !session.actor?.simulation &&
+              !session.readOnly &&
               item.song.arrangementId &&
               arrangementById.get(item.song.arrangementId)?.hasScore
             "

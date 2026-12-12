@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
-
-type SongDetail = z.infer<typeof dto.songDetail>;
+import type { SongDetail } from "../types";
 
 defineProps<{ sections: SongDetail["sections"] }>();
 </script>

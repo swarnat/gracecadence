@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import { dateTime } from "../date";
 import { useTask } from "../task";
+import type { SwapView } from "../types";
 const token = new URLSearchParams(location.hash.slice(1)).get("token") ?? "";
-const entry = ref<z.infer<typeof dto.swapView>>();
+const entry = ref<SwapView>();
 const { run, busy, error } = useTask();
 void run(async () => {
   entry.value = await result(

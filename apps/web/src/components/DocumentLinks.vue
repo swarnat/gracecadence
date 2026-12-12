@@ -48,7 +48,7 @@ const files = computed(() => [
 .document-links > span {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 </style>

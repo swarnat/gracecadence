@@ -1,22 +1,23 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { eventGroupColors, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import { eventGroupColors } from "@gemeinde/shared";
 import { api, result } from "../api";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import CalendarFeeds from "../components/CalendarFeeds.vue";
 import EventTemplatePanel from "../components/EventTemplatePanel.vue";
 import { addDays, berlinDay, dateTime, berlinMidnight } from "../date";
+import { calendarPermissions } from "../permissions";
 import { useSession } from "../session";
 import { useTask } from "../task";
+import type { EventGroup, EventItem } from "../types";
 
 const route = useRoute();
 const session = useSession();
 const id = computed(() => String(route.params.id));
-const group = ref<z.infer<typeof dto.eventGroup>>();
-const events = ref<z.infer<typeof dto.eventItem>[]>([]);
+const group = ref<EventGroup>();
+const events = ref<EventItem[]>([]);
 const campus = ref("");
 const { run, error, busy } = useTask();
 const planningTarget = computed(() => ({
@@ -29,15 +30,7 @@ const canSeePlan = computed(
     session.can("service.assign", planningTarget.value),
 );
 const canSeeCalendar = computed(() =>
-  (
-    [
-      "calendar.read",
-      "event.read",
-      "event.edit",
-      "event.data.read",
-      "event.data.edit",
-    ] as const
-  ).some((permission) => session.can(permission, planningTarget.value)),
+  session.canAny(calendarPermissions, planningTarget.value),
 );
 
 watch(
@@ -125,13 +118,10 @@ watch(
       v-if="session.can('eventGroup.manage', planningTarget)"
       :key="group.id"
       :group-id="group.id"
-      :writable="!session.actor?.simulation"
+      :writable="!session.readOnly"
     />
     <CalendarFeeds
-      v-if="
-        !session.actor?.simulation &&
-        session.can('calendar.read', planningTarget)
-      "
+      v-if="!session.readOnly && session.can('calendar.read', planningTarget)"
       :key="group.id"
       :group-id="group.id"
     />

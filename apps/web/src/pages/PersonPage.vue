@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { keysOf } from "@gemeinde/foundation";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { dto, personFields, type PersonField } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { dateTime } from "../date";
 import { useSession } from "../session";
@@ -12,17 +12,26 @@ import AbsencePanel from "../components/AbsencePanel.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
 import AuditHistory from "../components/AuditHistory.vue";
+import type {
+  AuditEntry,
+  Directory,
+  Invitation,
+  Person,
+  PersonActivity,
+  PersonDetail,
+  RelationshipInput,
+} from "../types";
 
 const id = String(useRoute().params.id);
 const params = { path: { id } };
 const session = useSession();
 const { run, error, busy, notice } = useTask();
-const person = ref<z.infer<typeof dto.personDetail>>();
-const directory = ref<z.infer<typeof dto.directory>>();
-const invitation = ref<z.infer<typeof dto.invitation> | null>();
-const people = ref<z.infer<typeof dto.person>[]>([]);
-const history = ref<z.infer<typeof dto.audit>[]>();
-const activity = ref<z.infer<typeof dto.personActivity>>();
+const person = ref<PersonDetail>();
+const directory = ref<Directory>();
+const invitation = ref<Invitation | null>();
+const people = ref<Person[]>([]);
+const history = ref<AuditEntry[]>();
+const activity = ref<PersonActivity>();
 const dialog = ref<"" | "edit" | "relation" | "merge">("");
 const dialogOpen = computed({
   get: () => !!dialog.value,
@@ -31,7 +40,7 @@ const dialogOpen = computed({
   },
 });
 const form = ref<Partial<Record<PersonField, string | null>>>({});
-const relation = ref<z.infer<typeof dto.relationshipInput>>({
+const relation = ref<RelationshipInput>({
   targetId: "",
   kind: "PARENT",
 });
@@ -40,7 +49,7 @@ const selected = ref<PersonField[]>([]);
 const source = computed(() =>
   people.value.find((item) => item.id === sourceId.value),
 );
-const fields = Object.keys(personFields) as PersonField[];
+const fields = keysOf(personFields);
 const profileFields = computed(() =>
   fields.filter(
     (field) =>
@@ -60,7 +69,7 @@ const title = computed(() =>
     ? person.value.firstName + " " + person.value.lastName
     : undefined,
 );
-const write = computed(() => !session.actor?.simulation);
+const write = computed(() => !session.readOnly);
 const canLink = computed(
   () => person.value?.editableFields.includes("campusId") && write.value,
 );
@@ -184,10 +193,7 @@ async function showActivity() {
     api.GET("/api/people/{id}/activity", { params }),
   );
 }
-function display(
-  row: z.infer<typeof dto.person> | undefined,
-  field: PersonField,
-) {
+function display(row: Person | undefined, field: PersonField) {
   if (field === "campusId")
     return (
       directory.value?.campuses.find((item) => item.id === row?.campusId)

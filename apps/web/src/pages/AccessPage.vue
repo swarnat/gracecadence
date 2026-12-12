@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { keysOf } from "@gemeinde/foundation";
 import { computed, ref, watch } from "vue";
 import {
-  dto,
   fieldLevels,
   permissions,
   personFields,
@@ -10,34 +10,41 @@ import {
   type PersonField,
   type ScopeKind,
 } from "@gemeinde/shared";
-import type { z } from "zod";
 import { useRouter } from "vue-router";
 import { api, result } from "../api";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
-
-type Bundle = z.infer<typeof dto.bundle>;
-type Grant = z.infer<typeof dto.grant>;
+import type {
+  AccessExplanation,
+  Bundle,
+  BundleInput,
+  Directory,
+  EventGroup,
+  Grant,
+  GrantInput,
+  Group,
+  Person,
+} from "../types";
 const session = useSession();
 const router = useRouter();
 const { run, error, busy, notice } = useTask();
 const manage = computed(() => session.has("access.manage"));
 const simulate = computed(() => session.has("access.simulate"));
-const writable = computed(() => !session.actor?.simulation);
-const directory = ref<z.infer<typeof dto.directory>>();
-const groups = ref<z.infer<typeof dto.group>[]>([]);
-const eventGroups = ref<z.infer<typeof dto.eventGroup>[]>([]);
-const people = ref<z.infer<typeof dto.person>[]>([]);
+const writable = computed(() => !session.readOnly);
+const directory = ref<Directory>();
+const groups = ref<Group[]>([]);
+const eventGroups = ref<EventGroup[]>([]);
+const people = ref<Person[]>([]);
 const bundles = ref<Bundle[]>([]);
 const grants = ref<Grant[]>([]);
 const editBundle = ref(false);
 const editGrant = ref(false);
 const bundleId = ref("");
 const grantId = ref("");
-const bundle = ref<z.infer<typeof dto.bundleInput>>({ name: "", entries: [] });
-const grant = ref<z.infer<typeof dto.grantInput>>({
+const bundle = ref<BundleInput>({ name: "", entries: [] });
+const grant = ref<GrantInput>({
   recipientId: "",
   roleId: null,
   bundleId: null,
@@ -48,7 +55,7 @@ const grant = ref<z.infer<typeof dto.grantInput>>({
 });
 const single = ref(true);
 const bundlePermission = ref<Permission>("group.read");
-const explanation = ref<z.infer<typeof dto.explanation>>();
+const explanation = ref<AccessExplanation>();
 const personId = ref("");
 const targetPersonId = ref("");
 const selectedPermission = ref<Permission>("person.read");
@@ -57,8 +64,8 @@ const selectedScope = ref<ScopeKind>("GLOBAL");
 const selectedTarget = ref("");
 const at = ref("");
 const simulationId = ref("");
-const fields = Object.keys(personFields) as PersonField[];
-const keys = Object.keys(permissions).sort() as Permission[];
+const fields = keysOf(personFields);
+const keys = keysOf(permissions).sort();
 const assignableScopes = computed(() => {
   const entries = single.value
     ? grant.value.permission
@@ -256,7 +263,7 @@ function explain() {
 }
 function startSimulation() {
   return run(async () => {
-    await session.simulation(simulationId.value);
+    await session.simulate(simulationId.value);
     await router.push(
       session.has("person.read")
         ? "/personen"

@@ -1,20 +1,18 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { ApiError, api, result } from "../api";
 import { berlinDay } from "../date";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
-type Absence = z.infer<typeof dto.absenceView>;
+import type { AbsenceInput, AbsenceView } from "../types";
 const props = defineProps<{
   personId: string;
   writable: boolean;
   showReason: boolean;
 }>();
-const rows = ref<Absence[]>([]);
+const rows = ref<AbsenceView[]>([]);
 const visible = ref(false);
-const draft = ref<z.infer<typeof dto.absenceInput> & { id?: string }>();
+const draft = ref<AbsenceInput & { id?: string }>();
 const { run, busy, error, notice } = useTask();
 const params = () => ({ path: { id: props.personId } });
 async function load() {
@@ -29,7 +27,7 @@ async function load() {
   }
 }
 void run(load);
-function start(row?: Absence) {
+function start(row?: AbsenceView) {
   const today = berlinDay();
   draft.value = row ? { ...row } : { from: today, through: today, reason: "" };
 }

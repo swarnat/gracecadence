@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { EventField, FieldValue, FieldValues } from "../event-fields";
+import type { EventField, FieldValue, FieldValues } from "../types";
 
 const props = defineProps<{ fields: EventField[] }>();
 const values = defineModel<FieldValues>({ required: true });

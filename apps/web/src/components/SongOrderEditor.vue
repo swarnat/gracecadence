@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { dto } from "@gemeinde/shared";
-import type { z } from "zod";
-
-type SongDetail = z.infer<typeof dto.songDetail>;
+import type { SongDetail } from "../types";
 
 const props = defineProps<{ song: SongDetail }>();
 const order = defineModel<string[] | undefined>();
@@ -184,7 +182,7 @@ legend {
 .song-order-add select {
   flex: 1 1 auto;
   min-height: 32px;
-  padding-block: 2px;
+  padding-block: var(--space-1);
 }
 .song-order-add .q-btn {
   flex: none;

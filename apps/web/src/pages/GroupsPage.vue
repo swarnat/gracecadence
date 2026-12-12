@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { berlinDay } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
-
-type Group = z.infer<typeof dto.group>;
-type Member = z.infer<typeof dto.member>;
-type MemberInput = z.infer<typeof dto.memberInput>;
+import type {
+  Group,
+  GroupInput,
+  GroupType,
+  Member,
+  MemberInput,
+  NamedRecord,
+  PersonLabel,
+} from "../types";
 const session = useSession();
 const { run, error, busy, notice } = useTask();
 const groups = ref<Group[]>([]);
@@ -22,11 +26,11 @@ const group = computed(() =>
 const at = ref(berlinDay());
 const members = ref<Member[]>([]);
 const timeline = ref<Member[]>();
-const people = ref<z.infer<typeof dto.personLabel>[]>([]);
-const types = ref<z.infer<typeof dto.groupType>[]>([]);
-const campuses = ref<z.infer<typeof dto.named>[]>([]);
+const people = ref<PersonLabel[]>([]);
+const types = ref<GroupType[]>([]);
+const campuses = ref<NamedRecord[]>([]);
 const editingGroup = ref(false);
-const groupForm = ref<z.infer<typeof dto.groupInput>>({
+const groupForm = ref<GroupInput>({
   name: "",
   typeId: "",
   state: "ACTIVE",
@@ -43,7 +47,7 @@ const memberForm = ref<MemberInput>({
 });
 const leaving = ref(false);
 const fixedMember = ref(false);
-const writable = computed(() => !session.actor?.simulation);
+const writable = computed(() => !session.readOnly);
 const canCreate = computed(
   () =>
     writable.value &&

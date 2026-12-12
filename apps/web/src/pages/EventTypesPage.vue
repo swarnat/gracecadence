@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import AgendaPresetEditor from "../components/AgendaPresetEditor.vue";
 import EventFieldEditor from "../components/EventFieldEditor.vue";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
-import type { EventField, FieldDraft } from "../event-fields";
+import type { FieldDraft } from "../event-fields";
+import type { EventField } from "../types";
 import { useSession } from "../session";
 import { useTask } from "../task";
-
-type EventType = z.infer<typeof dto.eventType>;
+import type { EventType } from "../types";
 type TemplatePoint = EventType["agendaTemplate"][number] & { key: string };
 const agendaPoints = ref<TemplatePoint[]>([]);
 const agendaBlocks = ref<TemplatePoint[]>([]);
@@ -41,7 +39,7 @@ const savedIds = computed(() =>
   ].map(({ id }) => id),
 );
 const writable = computed(
-  () => permitted.value && !session.actor?.simulation && !busy.value,
+  () => permitted.value && !session.readOnly && !busy.value,
 );
 
 function draft({ options, ...field }: EventField): FieldDraft {
@@ -88,7 +86,7 @@ function refresh() {
     agendaTeams.value = teams;
     select(
       types.value.find((item) => item.id === id) ??
-        (session.actor?.simulation ? types.value[0] : undefined),
+        (session.readOnly ? types.value[0] : undefined),
     );
   });
 }
@@ -143,7 +141,7 @@ function save() {
       <label class="field"
         >Veranstaltungstyp
         <select :value="selected?.id ?? ''" :disabled="busy" @change="choose">
-          <option v-if="!session.actor?.simulation" value="">
+          <option v-if="!session.readOnly" value="">
             Neuer Veranstaltungstyp
           </option>
           <option v-for="type in types" :key="type.id" :value="type.id">
@@ -161,7 +159,7 @@ function save() {
       />
     </div>
     <form
-      v-if="!session.actor?.simulation || selected"
+      v-if="!session.readOnly || selected"
       class="stack"
       @submit.prevent="save"
     >
@@ -205,7 +203,7 @@ function save() {
         title="Ablaufplan-Vorlage"
         add-label="Vorlagenpunkt hinzufügen"
         :teams="agendaTeams"
-        :editable="!session.actor?.simulation"
+        :editable="!session.readOnly"
         :writable="writable"
         ordered
       />
@@ -214,10 +212,10 @@ function save() {
         title="Standardbausteine"
         add-label="Standardbaustein hinzufügen"
         :teams="agendaTeams"
-        :editable="!session.actor?.simulation"
+        :editable="!session.readOnly"
         :writable="writable"
       />
-      <div v-if="!session.actor?.simulation">
+      <div v-if="!session.readOnly">
         <q-btn
           unelevated
           no-caps

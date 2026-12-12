@@ -73,7 +73,8 @@ Neue Übergangskanten in `scripts/architecture/` brauchen einen Kommentar mit Be
 
 ## Oberfläche
 
-- Oberflächentexte stehen in `apps/web/src/i18n.ts` und werden mit `t()` oder `$t()` verwendet.
+- Oberflächentexte stehen in `apps/web/src/i18n.ts` und den dort eingebundenen Dateien unter `apps/web/src/messages/` und werden mit `t()` oder `$t()` verwendet. ESLint `vue/no-bare-strings-in-template` prüft die Templates.
+- DTO-Typen im Web kommen benannt aus `apps/web/src/types.ts`, nicht als `z.infer<…>` in Komponenten.
 - Verwende die Tokens und Komponentenvorgaben aus `docs/design-system/`. Abstände, Schrift und Farben kommen ausschließlich aus den Tokens. `!important` ist nicht zulässig. `pnpm style:verify` (Stylelint) prüft das.
 - Pflege anwendungsspezifische Anpassungen in `apps/web/src/style.css` oder in der jeweils betroffenen Komponente.
 - Eine Seite lädt nur die Daten, die sie anzeigt. Teile Seiten mit mehreren Bereichen in Unterseiten oder Komponenten.

@@ -4,12 +4,9 @@ import {
   permissions,
   type Permission,
   type Target,
-  type dto,
 } from "@gemeinde/shared";
 import { ApiError, api, result, simulateAs } from "./api";
-import type { z } from "zod";
-
-type Actor = z.infer<typeof dto.actor>;
+import type { Actor, Credentials } from "./types";
 
 export const useSession = defineStore("session", {
   state: () => ({
@@ -18,6 +15,10 @@ export const useSession = defineStore("session", {
     health: false,
     parishName: "",
   }),
+  getters: {
+    /** A simulated session only reads; every write control stays hidden. */
+    readOnly: (state) => !!state.actor?.simulation,
+  },
   actions: {
     async load() {
       try {
@@ -28,7 +29,7 @@ export const useSession = defineStore("session", {
       }
       this.loaded = true;
     },
-    async login(body: z.infer<typeof dto.credentials>) {
+    async login(body: Credentials) {
       await result(api.POST("/api/auth/login", { body }));
       await this.load();
     },
@@ -47,7 +48,7 @@ export const useSession = defineStore("session", {
       this.parishName = "";
       this.loaded = true;
     },
-    async simulation(id: string) {
+    async simulate(id: string) {
       simulateAs(id);
       try {
         await this.load();
@@ -77,6 +78,14 @@ export const useSession = defineStore("session", {
             matchesScope(right.scope, target),
         ) ?? false
       );
+    },
+    /** True when the actor holds any of the permissions for the target. */
+    canAny(list: readonly Permission[], target: Target = {}) {
+      return list.some((permission) => this.can(permission, target));
+    },
+    /** True when the actor holds any of the permissions in any scope. */
+    hasAny(list: readonly Permission[]) {
+      return list.some((permission) => this.has(permission));
     },
     async checkHealth() {
       try {

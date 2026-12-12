@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
-
-type Template = z.infer<typeof dto.eventTemplateView>;
+import type {
+  EventTemplateInput,
+  EventTemplateOptions,
+  EventTemplateView,
+} from "../types";
 const props = defineProps<{ groupId: string; writable: boolean }>();
-const entries = ref<Template[]>([]);
-const options = ref<z.infer<typeof dto.eventTemplateOptions>>();
-const form = ref<z.infer<typeof dto.eventTemplateInput> & { id?: string }>();
+const entries = ref<EventTemplateView[]>([]);
+const options = ref<EventTemplateOptions>();
+const form = ref<EventTemplateInput & { id?: string }>();
 const { run, busy, error, notice } = useTask();
 async function load() {
   entries.value = await result(
@@ -27,7 +28,7 @@ void run(async () => {
   );
   await load();
 });
-function open(entry?: Template) {
+function open(entry?: EventTemplateView) {
   form.value = entry
     ? {
         ...entry,

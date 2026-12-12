@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { dateTime } from "../date";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import type { CalendarFeedIssued, CalendarFeedView } from "../types";
 const props = defineProps<{ groupId?: string }>();
-const entries = ref<z.infer<typeof dto.calendarFeedView>[]>([]);
-const issued = ref<z.infer<typeof dto.calendarFeedIssued>>();
+const entries = ref<CalendarFeedView[]>([]);
+const issued = ref<CalendarFeedIssued>();
 const { run, busy, error, notice } = useTask();
 async function load() {
   entries.value = (await result(api.GET("/api/calendar/feeds"))).filter(

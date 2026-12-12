@@ -1,36 +1,27 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
-import {
-  activeValues,
-  displayFields,
-  displayValue,
-  type FieldValues,
-} from "../event-fields";
+import { activeValues, displayFields, displayValue } from "../event-fields";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import EventFieldInputs from "./EventFieldInputs.vue";
 import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
-
-type EventData = z.infer<typeof dto.eventData>;
-type Entry = z.infer<typeof dto.eventEntry>;
+import type { EventData, EventEntry, FieldValues } from "../types";
 const props = defineProps<{ eventId: string }>();
 const session = useSession();
 const params = { path: { id: props.eventId } };
 const { run, busy, error, notice } = useTask();
 const data = ref<EventData>();
 const selection = ref("");
-const entries = ref<Entry[]>([]);
+const entries = ref<EventEntry[]>([]);
 const page = ref(1);
 const hasMore = ref(false);
 const archived = ref(false);
 const title = ref("");
 const values = ref<FieldValues>({});
 const clearHidden = ref<string[]>([]);
-const focused = ref<Entry>();
+const focused = ref<EventEntry>();
 const mode = ref<"event" | "entry" | "detail">();
 const open = computed({
   get: () => !!mode.value,
@@ -39,9 +30,7 @@ const open = computed({
   },
 });
 const type = computed(() => data.value?.type);
-const editable = computed(
-  () => !!data.value?.canEdit && !session.actor?.simulation,
-);
+const editable = computed(() => !!data.value?.canEdit && !session.readOnly);
 const eventFields = computed(() => type.value?.eventFields ?? []);
 const visibleEventValues = computed(() =>
   displayFields(eventFields.value, data.value?.values ?? {}),
@@ -157,7 +146,7 @@ function openEntry(entryId: string) {
   });
 }
 
-function editEntry(entry?: Entry) {
+function editEntry(entry?: EventEntry) {
   error.value = "";
   focused.value = entry;
   title.value = entry?.title ?? "";

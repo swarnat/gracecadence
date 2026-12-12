@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 
 import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import type { AssignmentCandidate } from "../types";
 
 const props = defineProps<{ id: string; replacement: boolean }>();
 const emit = defineEmits<{ saved: []; cancel: [] }>();
-const people = ref<z.infer<typeof dto.assignmentCandidate>[]>([]);
+const people = ref<AssignmentCandidate[]>([]);
 const personId = ref("");
 const { run, error, busy } = useTask();
 void run(async () => {

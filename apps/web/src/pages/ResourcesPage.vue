@@ -2,7 +2,6 @@
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
@@ -14,36 +13,40 @@ import {
   dateTime,
   berlinMidnight,
   fromBerlin,
-  noon,
+  formatWeekday,
 } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
-
-type Resource = z.infer<typeof dto.resourceView>;
-type Booking = z.infer<typeof dto.bookingView>;
+import type {
+  BookingView,
+  ResourceInput,
+  ResourceKind,
+  ResourceOptions,
+  ResourceView,
+} from "../types";
 const { t } = useI18n();
 const session = useSession();
 const { run, busy, error, notice } = useTask();
-const owns = computed(() => !session.actor?.simulation);
+const owns = computed(() => !session.readOnly);
 const campus = ref("");
-const kind = ref<z.infer<typeof dto.resourceKind> | "">("");
+const kind = ref<ResourceKind | "">("");
 const day = ref(berlinDay());
 const week = ref(false);
 const approvals = ref(false);
-const resources = ref<Resource[]>([]);
-const managed = ref<Resource[]>([]);
-const bookable = ref<Resource[]>([]);
-const bookings = ref<Booking[]>([]);
+const resources = ref<ResourceView[]>([]);
+const managed = ref<ResourceView[]>([]);
+const bookable = ref<ResourceView[]>([]);
+const bookings = ref<BookingView[]>([]);
 const campuses = ref<{ id: string; name: string }[]>([]);
-const options = ref<z.infer<typeof dto.resourceOptions>>({
+const options = ref<ResourceOptions>({
   campuses: [],
   venues: [],
   groups: [],
 });
-const editing = ref<z.infer<typeof dto.resourceInput> & { id?: string }>();
+const editing = ref<ResourceInput & { id?: string }>();
 const book = ref<{ id: string; start: string; end: string }>();
 const availability = ref<boolean>();
-const deciding = ref<Booking>();
+const deciding = ref<BookingView>();
 const reason = ref("");
 const period = computed(() =>
   week.value
@@ -58,12 +61,6 @@ const activeRange = computed(() => ({
   endsAt: period.value.to,
 }));
 const weekDays = computed(() => calendarRange(day.value, false).days);
-const weekday = new Intl.DateTimeFormat("de-DE", {
-  weekday: "short",
-  day: "numeric",
-  month: "numeric",
-  timeZone: "UTC",
-});
 function bookingsOn(resourceId: string, date: string) {
   const start = berlinMidnight(date);
   const end = berlinMidnight(addDays(date, 1));
@@ -131,7 +128,7 @@ watch(
   },
 );
 
-function openResource(resource?: Resource) {
+function openResource(resource?: ResourceView) {
   editing.value = resource
     ? { ...resource }
     : {
@@ -200,7 +197,7 @@ function send() {
     await load();
   }, "common.saved");
 }
-function decide(booking: Booking, status: "CONFIRMED" | "REJECTED") {
+function decide(booking: BookingView, status: "CONFIRMED" | "REJECTED") {
   return run(async () => {
     await result(
       api.PATCH("/api/resources/bookings/{id}", {
@@ -365,7 +362,7 @@ function decide(booking: Booking, status: "CONFIRMED" | "REJECTED") {
               'resource-day--empty': !bookingsOn(resource.id, date).length,
             }"
           >
-            <h3>{{ weekday.format(noon(date)) }}</h3>
+            <h3>{{ formatWeekday(date) }}</h3>
             <div
               v-for="entry in bookingsOn(resource.id, date)"
               :key="entry.id"

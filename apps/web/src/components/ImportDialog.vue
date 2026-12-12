@@ -1,16 +1,17 @@
 <script setup lang="ts">
+import { keysOf } from "@gemeinde/foundation";
 import { computed, ref } from "vue";
 import { dto, personFields, type PersonField } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import type { ImportPreview } from "../types";
 
 const emit = defineEmits<{ saved: []; cancel: [] }>();
-const fields = Object.keys(personFields) as PersonField[];
+const fields = keysOf(personFields);
 const csv = ref("");
 const mapping = ref<Partial<Record<PersonField, string>>>({});
-const preview = ref<z.infer<typeof dto.importPreview>>();
+const preview = ref<ImportPreview>();
 const applied = ref("");
 const selected = ref<number[]>([]);
 const { run, error, busy } = useTask();

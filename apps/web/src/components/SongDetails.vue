@@ -1,14 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
-
-type SongDetail = z.infer<typeof dto.songDetail>;
+import type { SongDetail, SongDetailsInput } from "../types";
 type Draft = Omit<
-  z.infer<typeof dto.songDetailsInput>,
+  SongDetailsInput,
   "youtubeUrl" | "spotifyUrl" | "songSelectUrl"
 > & {
   youtubeUrl: string;

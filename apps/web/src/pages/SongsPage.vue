@@ -1,11 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import {
-  songReadPermissions,
-  songWritePermissions,
-  type dto,
-} from "@gemeinde/shared";
-import type { z } from "zod";
+import { songReadPermissions, songWritePermissions } from "@gemeinde/shared";
 import { api, result, saveDownload } from "../api";
 import Feedback from "../components/Feedback.vue";
 import SongArrangements from "../components/SongArrangements.vue";
@@ -14,25 +9,19 @@ import SongLyrics from "../components/SongLyrics.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { useSession } from "../session";
 import { useTask } from "../task";
-
-type Song = z.infer<typeof dto.songListItem>;
-type SongDetail = z.infer<typeof dto.songDetail>;
+import type { SongDetail, SongListItem, SongTag } from "../types";
 const session = useSession();
-const canRead = computed(() =>
-  songReadPermissions.some((permission) => session.can(permission)),
-);
+const canRead = computed(() => session.canAny(songReadPermissions));
 const canImport = computed(
-  () =>
-    !session.actor?.simulation &&
-    songWritePermissions.some((permission) => session.can(permission)),
+  () => !session.readOnly && session.canAny(songWritePermissions),
 );
 const { run, error, busy, notice } = useTask();
 const { run: runDetail, error: detailError, busy: detailBusy } = useTask();
-const songs = ref<Song[]>([]);
+const songs = ref<SongListItem[]>([]);
 const selectedSong = ref<SongDetail>();
 const search = ref("");
 const query = ref("");
-const tags = ref<z.infer<typeof dto.songTag>[]>([]);
+const tags = ref<SongTag[]>([]);
 const tag = ref("");
 const page = ref(1);
 const hasMore = ref(false);
@@ -99,7 +88,7 @@ function upload() {
   });
 }
 
-function preview(song: Song) {
+function preview(song: SongListItem) {
   selectedSong.value = undefined;
   return runDetail(async () => {
     selectedSong.value = await result(
@@ -108,7 +97,7 @@ function preview(song: Song) {
   });
 }
 
-function download(song: Song) {
+function download(song: SongListItem) {
   return run(async () => {
     const file = await result(
       api.GET("/api/songs/{id}/file", {
@@ -260,8 +249,8 @@ if (canRead.value) void run(() => Promise.all([load(1), loadTags()]).then());
             :key="selectedSong.id"
             class="song-lyrics-dialog__pane"
             :song="selectedSong"
-            :writable="!session.actor?.simulation && session.can('song.edit')"
-            :simulated="!!session.actor?.simulation"
+            :writable="!session.readOnly && session.can('song.edit')"
+            :simulated="session.readOnly"
             tabindex="0"
           />
         </div>
@@ -284,7 +273,7 @@ if (canRead.value) void run(() => Promise.all([load(1), loadTags()]).then());
 }
 .song-list > li {
   border-bottom: 1px solid var(--line);
-  padding: 0.5rem 0;
+  padding: var(--space-2) 0;
   overflow-wrap: anywhere;
 }
 .song-tags {

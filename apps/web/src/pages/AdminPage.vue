@@ -7,7 +7,6 @@ import {
   eventGroupColorOptions,
   eventGroupColors,
 } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useSession } from "../session";
 import { useTask } from "../task";
@@ -15,48 +14,63 @@ import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import NamedRecords from "../components/NamedRecords.vue";
 import AuditHistory from "../components/AuditHistory.vue";
+import type {
+  AuditEntry,
+  Directory,
+  EventGroup,
+  EventGroupInput,
+  Group,
+  GroupType,
+  GroupTypeInput,
+  NamedRecord,
+  Service,
+  ServiceInput,
+  Settings,
+  Venue,
+  VenueInput,
+} from "../types";
 
 type Resource = "campuses" | "person-statuses" | "service-categories";
 const session = useSession();
 const { run, error, busy, notice } = useTask();
-const writable = computed(() => !session.actor?.simulation);
-const settings = ref<z.infer<typeof dto.settings>>({
+const writable = computed(() => !session.readOnly);
+const settings = ref<Settings>({
   name: "",
   reminderHours: 48,
 });
-const info = ref<z.infer<typeof dto.directory>>();
+const info = ref<Directory>();
 const mailFailures = ref<number>();
-const names = ref<Record<Resource, z.infer<typeof dto.named>[]>>({
+const names = ref<Record<Resource, NamedRecord[]>>({
   campuses: [],
   "person-statuses": [],
   "service-categories": [],
 });
-const groupTypes = ref<z.infer<typeof dto.groupType>[]>([]);
-const groups = ref<z.infer<typeof dto.group>[]>([]);
-const venues = ref<z.infer<typeof dto.venue>[]>([]);
-const eventGroups = ref<z.infer<typeof dto.eventGroup>[]>([]);
-const services = ref<z.infer<typeof dto.service>[]>([]);
-const audit = ref<z.infer<typeof dto.audit>[]>();
+const groupTypes = ref<GroupType[]>([]);
+const groups = ref<Group[]>([]);
+const venues = ref<Venue[]>([]);
+const eventGroups = ref<EventGroup[]>([]);
+const services = ref<Service[]>([]);
+const audit = ref<AuditEntry[]>();
 const typeId = ref("");
-const type = ref<z.infer<typeof dto.groupTypeInput>>({
+const type = ref<GroupTypeInput>({
   name: "",
   purpose: "TEAM",
   roles: [""],
 });
 const eventGroupId = ref("");
-const eventGroup = ref<z.infer<typeof dto.eventGroupInput>>({
+const eventGroup = ref<EventGroupInput>({
   name: "",
   campusId: "",
 });
 const venueId = ref("");
-const venue = ref<z.infer<typeof dto.venueInput>>({
+const venue = ref<VenueInput>({
   name: "",
   campusId: "",
   room: "",
   address: "",
 });
 const serviceId = ref("");
-const service = ref<z.infer<typeof dto.serviceInput>>({
+const service = ref<ServiceInput>({
   name: "",
   categoryId: "",
   teamId: "",
@@ -958,17 +972,18 @@ function showAudit() {
   position: sticky;
   top: var(--space-4);
   display: grid;
-  gap: 2px;
+  gap: var(--space-1);
 }
 .admin-areas a {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   color: var(--text);
-  font: 500 14px/20px var(--font-sans);
+  font: var(--type-body);
+  font-weight: 500;
   text-decoration: none;
 }
 .admin-areas a:hover {
@@ -984,7 +999,8 @@ function showAudit() {
   min-width: 0;
 }
 .admin-areas__count {
-  font: 400 12px/16px var(--font-sans);
+  font: var(--type-caption);
+  font-weight: 400;
   color: var(--text-3);
 }
 .warn-icon {
@@ -993,20 +1009,19 @@ function showAudit() {
 }
 .admin-area__head {
   display: grid;
-  gap: 2px;
+  gap: var(--space-1);
 }
 .admin-warning {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   background: var(--warning-soft);
   color: var(--text);
 }
 .admin-warning svg {
   flex: none;
-  margin-top: 1px;
   color: var(--warning);
 }
 .admin-warning a {

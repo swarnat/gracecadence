@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { agendaItemLimit, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import { agendaItemLimit } from "@gemeinde/shared";
+import type { EventType } from "../types";
 
-type Point = z.infer<typeof dto.eventType>["agendaTemplate"][number] & {
+type Point = EventType["agendaTemplate"][number] & {
   key: string;
 };
 const props = defineProps<{

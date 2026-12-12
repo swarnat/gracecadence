@@ -1,0 +1,72 @@
+export const admin = {
+  title: "Verwaltung",
+  summary: "Stammdaten und Einstellungen der Gemeinde",
+  settings: "Gemeindeeinstellungen",
+  parish: "Gemeindename",
+  reminder: "Stunden bis zur Diensterinnerung",
+  campuses: "Standorte",
+  statuses: "Personenstatus",
+  rooms: "Orte und Räume",
+  room: "Raum",
+  address: "Adresse",
+  eventGroups: "Eventgruppen",
+  eventGroupColor: "Kalenderfarbe",
+  automaticColor: "Automatisch wählen",
+  eventGroupColors: {
+    GREEN: "Grün",
+    BLUE: "Blau",
+    PURPLE: "Violett",
+    ORANGE: "Orange",
+    TEAL: "Türkis",
+    PINK: "Pink",
+    RED: "Rot",
+    OCHRE: "Ocker",
+    INDIGO: "Indigo",
+  },
+  categories: "Dienstkategorien",
+  category: "Dienstkategorie",
+  services: "Dienste",
+  team: "Zugehöriges Team",
+  audit: "Audit-Log",
+  entity: "Objekt",
+  operation: "Änderung",
+  actor: "Akteur",
+  show: "Anzeigen",
+  general: "Allgemein",
+  areas: "Einstellungsbereiche",
+  eventTypes: "Veranstaltungstypen",
+  needsAttention: "Bitte prüfen",
+  goTo: "Zu {area}",
+  noVenue: "Kein Ort am Standort",
+  about: {
+    allgemein: "Name der Gemeinde und Erinnerungen an Dienstanfragen.",
+    standorte:
+      "Kirchorte oder Gemeindeteile. Eventgruppen, Orte und Personen gehören zu einem Standort.",
+    orte: "Räume und Adressen, an denen Termine stattfinden.",
+    eventgruppen:
+      "Bündeln Termine. Standort, Kalenderfarbe und Tauschregel gelten für alle Events der Gruppe.",
+    dienstkategorien: "Ordnen Dienste im Dienstplan, etwa Musik oder Technik.",
+    dienste: "Aufgaben im Dienstplan, jeweils mit Kategorie und Team.",
+    gruppentypen: "Arten von Gruppen und die Rollen ihrer Mitglieder.",
+    personenstatus: "Kennzeichnungen für Personen in der Gemeindekartei.",
+    audit: "Die letzten 200 Änderungen an Daten der Gemeinde.",
+  },
+  warn: {
+    mail: "{count} E-Mails konnten in den letzten 24 Stunden nicht zugestellt werden. Prüfe die Adressen unter Nachrichten.",
+    campus:
+      "Es gibt noch keinen aktiven Standort. Eventgruppen und Orte brauchen einen Standort.",
+    venue:
+      "Es gibt noch keinen Ort. Termine brauchen einen Ort, an dem sie stattfinden.",
+    eventGroup:
+      "Es gibt noch keine Eventgruppe. Events lassen sich erst mit einer Eventgruppe anlegen.",
+    eventGroupVenue:
+      "Für {campuses} gibt es noch keinen Ort. Events dieser Eventgruppen können noch nicht geplant werden.",
+    category:
+      "Es gibt noch keine aktive Dienstkategorie. Dienste brauchen eine Kategorie.",
+    team: "Es gibt noch kein sichtbares, nicht archiviertes Team. Dienste brauchen ein zugehöriges Team.",
+    service:
+      "Es gibt noch keinen Dienst. Ohne Dienste lässt sich kein Dienstbedarf festlegen.",
+    teamType:
+      "Es gibt keinen Gruppentyp der Kategorie Team. Teams für Dienste brauchen einen solchen Typ.",
+  },
+};

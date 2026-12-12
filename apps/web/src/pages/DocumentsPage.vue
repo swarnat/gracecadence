@@ -1,25 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { documentPermissions, dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
-import { berlinDay, noon } from "../date";
+import { berlinDay, formatDay } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import DocumentLinks from "../components/DocumentLinks.vue";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
-
-type Series = z.infer<typeof dto.documentSeries>;
-type Document = z.infer<typeof dto.documentItem>;
+import type { DocumentItem, DocumentSeries } from "../types";
 const session = useSession();
-const permitted = computed(() =>
-  documentPermissions.some((permission) => session.can(permission)),
-);
-const writable = computed(() => permitted.value && !session.actor?.simulation);
+const permitted = computed(() => session.canAny(documentPermissions));
+const writable = computed(() => permitted.value && !session.readOnly);
 const { run, error, busy, notice } = useTask();
-const series = ref<Series[]>([]);
-const documents = ref<Document[]>([]);
+const series = ref<DocumentSeries[]>([]);
+const documents = ref<DocumentItem[]>([]);
 const selection = ref("");
 const selected = computed(() =>
   series.value.find((entry) => entry.id === selection.value),
@@ -36,19 +31,15 @@ const seriesForm = ref<{ id?: string; name: string; slug: string }>();
 const showSeries = ref(false);
 const showDocument = ref(false);
 const documentForm = ref({ title: "", issueDate: "" });
-const editing = ref<Document>();
+const editing = ref<DocumentItem>();
 const pdf = ref<File>();
 const cover = ref<File>();
-const publication = ref<Document>();
+const publication = ref<DocumentItem>();
 const showPublication = ref(false);
 const dialogOpen = computed(
   () => showSeries.value || showDocument.value || showPublication.value,
 );
 const copyValue = ref("");
-const dateFormat = new Intl.DateTimeFormat("de-DE", {
-  dateStyle: "medium",
-  timeZone: "Europe/Berlin",
-});
 
 async function loadDocuments() {
   const seriesId = selection.value || undefined;
@@ -70,7 +61,7 @@ function chooseSeries(event: Event) {
   void run(loadDocuments);
 }
 
-function startSeries(entry?: Series) {
+function startSeries(entry?: DocumentSeries) {
   error.value = "";
   seriesForm.value = entry ? { ...entry } : { name: "", slug: "" };
   showSeries.value = true;
@@ -102,7 +93,7 @@ function saveSeries() {
   }, "common.saved");
 }
 
-function startDocument(entry?: Document) {
+function startDocument(entry?: DocumentItem) {
   error.value = "";
   editing.value = entry;
   documentForm.value = {
@@ -162,7 +153,7 @@ function saveDocument() {
   }, "common.saved");
 }
 
-function confirmPublication(entry: Document) {
+function confirmPublication(entry: DocumentItem) {
   error.value = "";
   publication.value = entry;
   showPublication.value = true;
@@ -194,7 +185,7 @@ async function copy(path: string) {
   }
 }
 
-function documentBase(entry: Document) {
+function documentBase(entry: DocumentItem) {
   return entry.publishedAt
     ? `/api/public/documents/${entry.id}`
     : `/api/documents/${entry.id}/files`;
@@ -265,9 +256,7 @@ function documentBase(entry: Document) {
         </div>
         <div v-if="latest">
           <strong>{{ latest.title }}</strong>
-          <span class="issue-date">{{
-            dateFormat.format(noon(latest.issueDate))
-          }}</span>
+          <span class="issue-date">{{ formatDay(latest.issueDate) }}</span>
         </div>
         <p v-else class="muted">
           Diese Serie hat noch keine veröffentlichte Ausgabe.
@@ -304,9 +293,7 @@ function documentBase(entry: Document) {
         <div class="document-row">
           <div>
             <h3>{{ entry.title }}</h3>
-            <span class="muted">{{
-              dateFormat.format(noon(entry.issueDate))
-            }}</span>
+            <span class="muted">{{ formatDay(entry.issueDate) }}</span>
           </div>
           <span class="pill" :class="{ REQUESTED: !entry.publishedAt }">{{
             entry.publishedAt ? "Veröffentlicht" : "Entwurf"
@@ -498,7 +485,7 @@ function documentBase(entry: Document) {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 1rem;
+  gap: var(--space-4);
   flex-wrap: wrap;
 }
 .latest-panel img {
@@ -514,6 +501,6 @@ function documentBase(entry: Document) {
   margin: 0;
 }
 .issue-date {
-  margin-left: 0.6rem;
+  margin-left: var(--space-2);
 }
 </style>

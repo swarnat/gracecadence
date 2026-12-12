@@ -1,11 +1,10 @@
 <script setup lang="ts">
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { computed } from "vue";
 import { dateTime } from "../date";
 import { positionHistory } from "../position-history";
+import type { Position } from "../types";
 const props = defineProps<{
-  position: z.infer<typeof dto.position>;
+  position: Position;
   writable: boolean;
   history?: boolean;
 }>();
@@ -78,13 +77,13 @@ const entries = computed(() => positionHistory(props.position));
   min-width: 155px;
 }
 .position-card details {
-  font-size: 0.88rem;
+  font: var(--type-body);
 }
 .position-card summary {
   cursor: pointer;
 }
 .position-card ul {
-  padding-left: 18px;
+  padding-left: var(--space-5);
   margin-bottom: 0;
 }
 </style>

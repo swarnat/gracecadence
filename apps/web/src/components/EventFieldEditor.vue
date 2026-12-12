@@ -147,18 +147,18 @@ function move(index: number, direction: number) {
 <style scoped>
 .field-editor {
   margin: 0;
-  margin-top: 0.45rem;
+  margin-top: var(--space-2);
 }
 .field-editor legend {
-  padding: 0 0.35rem;
-  font-size: 1.12rem;
+  padding: 0 var(--space-1);
+  font: var(--type-title-3);
   font-weight: 700;
 }
 .field-definition {
   border-bottom: 1px solid var(--line);
-  padding-bottom: 0.8rem;
+  padding-bottom: var(--space-3);
 }
 .field-flags {
-  gap: 1.2rem;
+  gap: var(--space-5);
 }
 </style>

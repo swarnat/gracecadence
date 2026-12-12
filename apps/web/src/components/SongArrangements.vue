@@ -1,20 +1,18 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from "vue";
 import { arrangementSongBeamerFileName, dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result, saveDownload } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import SongOrderEditor from "./SongOrderEditor.vue";
-type SongDetail = z.infer<typeof dto.songDetail>;
+import type { ArrangementInput, ArrangementView, SongDetail } from "../types";
 const props = defineProps<{
   song: SongDetail;
   writable: boolean;
   simulated: boolean;
 }>();
-type Arrangement = z.infer<typeof dto.arrangementView>;
-const rows = ref<Arrangement[]>([]);
-const edit = ref<z.infer<typeof dto.arrangementInput> & { id?: string }>();
+const rows = ref<ArrangementView[]>([]);
+const edit = ref<ArrangementInput & { id?: string }>();
 const variant = ref("");
 const nameField = useTemplateRef<HTMLInputElement>("nameField");
 const files = ref<Record<string, File | undefined>>({});
@@ -31,7 +29,7 @@ async function load() {
   );
 }
 void run(load);
-function open(row?: Arrangement) {
+function open(row?: ArrangementView) {
   if (row) {
     const { id, name, defaultKey, songBeamerVariant, verseOrder } = row;
     edit.value = {

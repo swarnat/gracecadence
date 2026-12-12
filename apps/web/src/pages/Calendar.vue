@@ -18,24 +18,31 @@ import {
   berlinMidnight,
   fromBerlin,
   noon,
+  formatDayRange,
+  formatMonth,
 } from "../date";
 import { useTask } from "../task";
+import { eventDataPermissions } from "../permissions";
 import { useSession } from "../session";
-import { eventGroupColors, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
-
-type Event = z.infer<typeof dto.eventItem>;
-type Appointment = z.infer<typeof dto.standalone>;
-type Schedule = z.infer<typeof dto.scheduleInput>;
+import { eventGroupColors } from "@gemeinde/shared";
+import type {
+  Appointment,
+  EventDataOverview,
+  EventGroup,
+  EventItem,
+  RecurrenceInput,
+  ScheduleInput,
+  SeriesScope,
+} from "../types";
 type SeriesOptions = {
-  scope?: z.infer<typeof dto.seriesScope>;
-  rule?: z.infer<typeof dto.recurrenceInput>;
+  scope?: SeriesScope;
+  rule?: RecurrenceInput;
   templateId?: string;
 };
 type Tile = {
   id: string;
-  appointment: Appointment | Event["appointment"];
-  event?: Event;
+  appointment: Appointment | EventItem["appointment"];
+  event?: EventItem;
   canEdit: boolean;
 };
 const { t } = useI18n();
@@ -48,10 +55,10 @@ const listMode = ref(false);
 const filter = ref("");
 const visibleGroups = ref<string[]>([]);
 const showAppointments = ref(true);
-const groups = ref<z.infer<typeof dto.eventGroup>[]>([]);
-const events = ref<Event[]>([]);
+const groups = ref<EventGroup[]>([]);
+const events = ref<EventItem[]>([]);
 const appointments = ref<Appointment[]>([]);
-const eventData = ref<z.infer<typeof dto.eventDataOverview>[]>([]);
+const eventData = ref<EventDataOverview[]>([]);
 const overview = computed(
   () => new Map(eventData.value.map((item) => [item.eventId, item.fields])),
 );
@@ -59,7 +66,7 @@ const dialog = ref<{
   kind: "event" | "appointment";
   day: string;
   tile?: Tile;
-  proposed?: Schedule;
+  proposed?: ScheduleInput;
 }>();
 const dialogVisible = computed({
   get: () => !!dialog.value,
@@ -72,14 +79,14 @@ const dialogVisible = computed({
 });
 const drag = ref<Tile>();
 const change = ref<{
-  schedule: Schedule;
+  schedule: ScheduleInput;
   scope?: SeriesOptions["scope"];
   rule?: SeriesOptions["rule"];
 }>();
 const over = ref("");
 const { run, error, busy, notice } = useTask();
 const range = computed(() => calendarRange(anchor.value, month.value));
-const write = computed(() => !session.actor?.simulation);
+const write = computed(() => !session.readOnly);
 const canEditSingle = computed(() =>
   session.actor?.rights.some(
     (right) =>
@@ -98,17 +105,8 @@ const currentFilter = computed(() =>
 );
 const title = computed(() =>
   month.value
-    ? new Intl.DateTimeFormat("de-DE", {
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }).format(noon(anchor.value))
-    : new Intl.DateTimeFormat("de-DE", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "UTC",
-      }).formatRange(noon(range.value.first), noon(range.value.last)),
+    ? formatMonth(anchor.value)
+    : formatDayRange(range.value.first, range.value.last),
 );
 const weekday = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const tiles = computed<Tile[]>(() =>
@@ -158,9 +156,7 @@ async function fetchRange() {
   };
   const showData =
     listMode.value &&
-    (session.can("settings.manage") ||
-      session.has("event.data.read") ||
-      session.has("event.data.edit"));
+    (session.can("settings.manage") || session.hasAny(eventDataPermissions));
   const [visible, singles, custom] = await Promise.all([
     result(api.GET("/api/events", { params: { query } })),
     result(api.GET("/api/appointments", { params: { query } })),
@@ -237,7 +233,7 @@ function drop(day: string) {
 
 const saving = ref(false);
 async function save(
-  body: Schedule,
+  body: ScheduleInput,
   eventGroupId: string,
   options?: SeriesOptions,
 ) {
@@ -614,18 +610,22 @@ function confirmChange(reconfirm: boolean) {
 }
 .calendar-grid {
   display: grid;
+
+  /* Grid lines between the days, not a spacing value. */
+  --grid-line: 1px;
+
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
+  gap: var(--grid-line);
   border: 1px solid var(--line);
   border-radius: var(--radius-xl);
   overflow: hidden;
   background: var(--surface-2);
 }
 .weekday {
-  padding: 10px 10px 8px;
+  padding: var(--space-3) var(--space-3) var(--space-2);
   background: var(--surface);
   border-bottom: 1px solid var(--line);
-  font: 600 12px/16px var(--font-sans);
+  font: var(--type-table-head);
   color: var(--text-3);
 }
 .day {
@@ -638,7 +638,7 @@ function confirmChange(reconfirm: boolean) {
   min-height: 120px;
 }
 .day-heading {
-  font: 600 18px/24px var(--font-sans);
+  font: var(--type-title-3);
   margin-bottom: var(--space-1);
 }
 .day.today {
@@ -663,16 +663,16 @@ function confirmChange(reconfirm: boolean) {
   background: var(--group-1-soft);
   background: color-mix(in srgb, var(--event-color) 10%, var(--surface));
   color: var(--text);
-  padding: 6px 8px;
+  padding: var(--space-2);
   margin-bottom: var(--space-1);
   overflow-wrap: anywhere;
 }
 .calendar-event > .small:first-child {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   color: var(--text-2);
-  font-size: 12px;
+  font: var(--type-caption);
 }
 .calendar-event > .small:first-child::before {
   content: "";

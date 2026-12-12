@@ -106,7 +106,7 @@ function disable() {
       />
       <q-btn flat no-caps :label="$t('common.close')" @click="codes = []" />
     </div>
-    <template v-if="!session.actor?.simulation">
+    <template v-if="!session.readOnly">
       <form
         v-if="!session.actor?.totpEnabled && !setup"
         class="stack"

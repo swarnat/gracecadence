@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { keysOf } from "@gemeinde/foundation";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { dto, personFields, type PersonField } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useSession } from "../session";
 import { useTask } from "../task";
@@ -10,16 +10,21 @@ import Feedback from "../components/Feedback.vue";
 import ImportDialog from "../components/ImportDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
-
-type Row = z.infer<typeof dto.person>;
+import type {
+  Directory,
+  Group,
+  PeopleQuery,
+  Person,
+  SavedView,
+} from "../types";
 const session = useSession();
 const router = useRouter();
 const { error, busy, notice, run } = useTask();
-const directory = ref<z.infer<typeof dto.directory>>();
-const groups = ref<z.infer<typeof dto.group>[]>([]);
-const people = ref<Row[]>([]);
-const views = ref<z.infer<typeof dto.savedView>[]>([]);
-const filters = ref<z.infer<typeof dto.peopleQuery>>({});
+const directory = ref<Directory>();
+const groups = ref<Group[]>([]);
+const people = ref<Person[]>([]);
+const views = ref<SavedView[]>([]);
+const filters = ref<PeopleQuery>({});
 const selectedView = ref("");
 const columns = ref<PersonField[]>([
   "firstName",
@@ -33,8 +38,8 @@ const savedName = ref("");
 const create = ref(false);
 const importing = ref(false);
 const form = ref<Partial<Record<PersonField, string | null>>>({});
-const write = computed(() => !session.actor?.simulation);
-const fields = Object.keys(personFields) as PersonField[];
+const write = computed(() => !session.readOnly);
+const fields = keysOf(personFields);
 const allowedColumns = computed(() =>
   fields.filter((field) => session.has("person.read", personFields[field])),
 );
@@ -76,7 +81,7 @@ watch(
   { deep: true },
 );
 
-function display(row: Row, field: PersonField) {
+function display(row: Person, field: PersonField) {
   if (field === "campusId")
     return directory.value?.campuses.find((item) => item.id === row.campusId)
       ?.name;
@@ -249,7 +254,7 @@ function download() {
       </form>
       <details>
         <summary>{{ $t("person.fields") }} · {{ $t("person.view") }}</summary>
-        <div class="stack" style="margin-top: 12px">
+        <div class="stack column-settings">
           <div class="actions">
             <label v-for="field in allowedColumns" :key="field" class="check"
               ><input v-model="columns" type="checkbox" :value="field" />
@@ -359,3 +364,9 @@ function download() {
       "
   /></q-dialog>
 </template>
+
+<style scoped>
+.column-settings {
+  margin-top: var(--space-3);
+}
+</style>

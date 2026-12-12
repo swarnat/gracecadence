@@ -1,0 +1,17 @@
+export const swap = {
+  title: "Diensttausch",
+  offer: "Tausch anbieten",
+  team: "Ganzes Team",
+  replacement: "Ersatzperson",
+  approve: "Tausch freigeben",
+  decline: "Tausch ablehnen",
+  accept: "Tausch annehmen",
+  needsApproval: "Tausch braucht Freigabe der Leitung",
+  pending: "Tausche zur Freigabe",
+  OFFERED: "Tausch ausstehend",
+  AWAITING_APPROVAL: "Freigabe ausstehend",
+  ACCEPTED: "Tausch bestätigt",
+  DECLINED: "Tausch abgelehnt",
+  EXPIRED: "Angebot abgelaufen",
+  CANCELED: "Tausch aufgehoben",
+};

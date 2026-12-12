@@ -1,21 +1,25 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { canReconfirm } from "../event-change-reconfirmation";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import type {
+  EventChangePreview,
+  RecurrenceInput,
+  ScheduleInput,
+  SeriesScope,
+} from "../types";
 
 const props = defineProps<{
   eventId: string;
-  schedule: z.infer<typeof dto.scheduleInput>;
+  schedule: ScheduleInput;
   saving: boolean;
-  scope?: z.infer<typeof dto.seriesScope>;
-  rule?: z.infer<typeof dto.recurrenceInput>;
+  scope?: SeriesScope;
+  rule?: RecurrenceInput;
 }>();
 const emit = defineEmits<{ confirm: [reconfirm: boolean]; cancel: [] }>();
-const changes = ref<z.infer<typeof dto.eventChangePreview>>();
+const changes = ref<EventChangePreview>();
 const reconfirm = ref(false);
 const { run, busy, error } = useTask();
 watch(

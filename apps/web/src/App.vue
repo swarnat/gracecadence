@@ -7,6 +7,9 @@ import {
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, result } from "./api";
+import { formatToday } from "./date";
+import { calendarPermissions } from "./permissions";
+import ConfirmDialog from "./components/ConfirmDialog.vue";
 import { useSession } from "./session";
 import { useTask } from "./task";
 
@@ -24,21 +27,14 @@ const links = computed(
         group: "plan",
         label: "nav.calendar",
         glyph: "▦",
-        show:
-          session.has("calendar.read") ||
-          session.has("event.read") ||
-          session.has("event.edit") ||
-          session.has("event.data.read") ||
-          session.has("event.data.edit"),
+        show: session.hasAny(calendarPermissions),
       },
       {
         to: "/eventgruppen",
         group: "plan",
         label: "nav.eventGroups",
         glyph: "▧",
-        show: eventGroupPermissions.some((permission) =>
-          session.has(permission),
-        ),
+        show: session.hasAny(eventGroupPermissions),
       },
       {
         to: "/dienstplan",
@@ -91,14 +87,14 @@ const links = computed(
         group: "parish",
         label: "nav.documents",
         glyph: "▧",
-        show: documentPermissions.some((permission) => session.can(permission)),
+        show: session.canAny(documentPermissions),
       },
       {
         to: "/lieder",
         group: "parish",
         label: "nav.songs",
         glyph: "♫",
-        show: songReadPermissions.some((permission) => session.can(permission)),
+        show: session.canAny(songReadPermissions),
       },
       {
         to: "/verwaltung",
@@ -139,6 +135,8 @@ const initials = computed(() =>
     .map((part) => part[0]?.toUpperCase())
     .join(""),
 );
+// Recomputed on navigation so a tab left open overnight shows the new day.
+const today = computed(() => route.path && formatToday());
 const publicPage = computed(() => route.meta.public === true);
 
 watch(
@@ -184,7 +182,7 @@ function logout() {
 
 function stop() {
   return run(async () => {
-    await session.simulation("");
+    await session.simulate("");
     await router.push("/rechte");
   });
 }
@@ -265,15 +263,10 @@ function stop() {
           @click="drawer = !drawer"
         />
         <span>{{ parish || $t("app") }}</span>
-        <span class="today">{{
-          new Intl.DateTimeFormat("de-DE", {
-            dateStyle: "full",
-            timeZone: "Europe/Berlin",
-          }).format(new Date())
-        }}</span>
+        <span class="today">{{ today }}</span>
       </header>
-      <div v-if="session.actor?.simulation" class="simulation-bar">
-        {{ $t("access.simulating", { name: session.actor.name }) }}
+      <div v-if="session.readOnly" class="simulation-bar">
+        {{ $t("access.simulating", { name: session.actor?.name }) }}
         <q-btn flat no-caps :label="$t('access.stop')" @click="stop" />
       </div>
       <main class="main">
@@ -290,14 +283,11 @@ function stop() {
         <RouterView
           v-else-if="session.actor"
           :key="
-            route.path +
-            ':' +
-            session.actor?.personId +
-            ':' +
-            session.actor?.simulation
+            route.path + ':' + session.actor?.personId + ':' + session.readOnly
           "
         />
       </main>
     </div>
   </div>
+  <ConfirmDialog />
 </template>
