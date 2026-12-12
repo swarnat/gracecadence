@@ -12,3 +12,4 @@ export {
 } from "./application/queries.js";
 
 export { resolveEffectivePermissions } from "./application/resolve-effective.js";
+export { preserveAccessManagers } from "./domain/access-managers.js";
