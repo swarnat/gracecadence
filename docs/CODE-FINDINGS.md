@@ -37,9 +37,9 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-02 | hoch    | Backend      | `Database` kennt Modulwissen; Audit-Regeln auf drei Mechanismen verteilt                  | offen  |
 | C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | offen  |
 | C-04 | hoch    | API/Backend  | Durchreich-Kette: Command-Name steht 4- bis 5-mal pro Aktion im Code                      | offen  |
-| C-05 | hoch    | Web          | `AdminPage.vue` (1.053 Zeilen) mit neun Bereichen und kopierter Anlege-/Speicherlogik    | offen  |
+| C-05 | hoch    | Web          | `AdminPage.vue` (1.053 Zeilen) mit neun Bereichen und kopierter Anlege-/Speicherlogik    | behoben |
 | C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | offen  |
-| C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | offen  |
+| C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | Web-Teil behoben |
 | C-08 | mittel  | Backend      | Fehler nach dem Commit (`afterCommit`) brechen folgende Effekte ab                        | offen  |
 | C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | offen  |
 | C-10 | mittel  | API          | Rate-Limits, Uploads und Session-Cookie mit Magic Values und Kopien                       | offen  |
@@ -50,16 +50,16 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | offen  |
 | C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | offen  |
 | C-17 | mittel  | Backend      | God-Factories und 18 Funktionen mit fünf oder mehr Parametern                             | offen  |
-| C-18 | mittel  | Lieder       | Liedfunktion (HEAD): Regeln in Application, Duplikate, Tags ohne Fremdschlüssel          | offen  |
-| C-19 | mittel  | Web          | Simulations- und Rechteprüfungen im Web 36-mal bzw. dreifach von Hand                     | offen  |
-| C-20 | mittel  | Web          | Schutz vor veralteten Antworten 9-mal in 4 Varianten                                      | offen  |
-| C-21 | mittel  | Web          | Abweichungen vom Designsystem: `!important`, Rohwerte, `window.confirm`, Knopfreihenfolge | offen  |
-| C-22 | mittel  | Web          | Datumsformatierung an `date.ts` vorbei                                                    | offen  |
+| C-18 | mittel  | Lieder       | Liedfunktion (HEAD): Regeln in Application, Duplikate, Tags ohne Fremdschlüssel          | Web-Teil behoben |
+| C-19 | mittel  | Web          | Simulations- und Rechteprüfungen im Web 36-mal bzw. dreifach von Hand                     | behoben (Web); Rechtegruppen noch in `apps/web/src/permissions.ts` |
+| C-20 | mittel  | Web          | Schutz vor veralteten Antworten 9-mal in 4 Varianten                                      | behoben |
+| C-21 | mittel  | Web          | Abweichungen vom Designsystem: `!important`, Rohwerte, `window.confirm`, Knopfreihenfolge | behoben |
+| C-22 | mittel  | Web          | Datumsformatierung an `date.ts` vorbei                                                    | behoben |
 | C-23 | mittel  | Tests        | `api.test.ts`: 5.474 Zeilen, ein `describe`, Tests mit bis zu 596 Zeilen                  | offen  |
 | C-24 | mittel  | Tests        | Feste Wartezeiten und Abhängigkeit vom echten Datum                                       | offen  |
 | C-25 | mittel  | CI           | CI kopiert Skriptlogik und hängt von Nebenwirkungen früherer Schritte ab                  | offen  |
 | C-26 | niedrig | Backend      | Uneinheitliche Fehlermeldungen (`"Forbidden"` 13-mal, 71 Kopien „nicht gefunden“)       | offen  |
-| C-27 | niedrig | Backend      | Typ-Casts verdecken Fehler (`as Permission[]`, `Object.keys(...) as`)                     | offen  |
+| C-27 | niedrig | Backend      | Typ-Casts verdecken Fehler (`as Permission[]`, `Object.keys(...) as`)                     | Web-Teil behoben |
 | C-28 | niedrig | API          | Pseudo-Commands, tote Parameter und doppelte Funktionsnamen in der Registry               | offen  |
 | C-29 | niedrig | Pakete       | Fachregel `agendaTimeline` in `foundation`; Status-Enums ohne Abgleich                    | offen  |
 | C-30 | niedrig | Tests        | Tests nach Meilensteinen benannt, Aufrufzählungen statt Ergebnisse geprüft                | offen  |
@@ -695,8 +695,8 @@ Ergänze bei jeder für Nutzer sichtbaren Änderung die passende Seite unter `pa
 | W-10 | Offen und gewachsen. 102-mal `.options[n]`, neu `songQueries.options[3]`. Teils sprunghafte Reihenfolge (`queries.ts:342`, `:420`).   |
 | W-11 | Offen. Siehe C-23.                                                                                                                    |
 | W-12 | Offen und erweitert. Auch `administration`, `documents`, `event-data`, `groups` und `messaging` haben keine Unit-Tests.               |
-| W-14 | Offen und gewachsen. 282 harte Texte in 40 von 44 Web-Dateien. Siehe H-07.                                                           |
-| W-15 | Offen. Siehe C-22.                                                                                                                    |
+| W-14 | Behoben. Texte stehen in `apps/web/src/messages/`; ESLint `vue/no-bare-strings-in-template` prüft die Templates. |
+| W-15 | Behoben. Benannte DTO-Typen in `apps/web/src/types.ts`; `no-restricted-syntax` verbietet `z.infer` außerhalb. |
 | W-20 | Offen. Siehe C-31.                                                                                                                    |
 
 ## Empfohlene Reihenfolge
