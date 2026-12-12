@@ -18,6 +18,12 @@ import { group } from "./messages/group";
 import { admin } from "./messages/admin";
 import { access } from "./messages/access";
 import { mail } from "./messages/mail";
+import { agenda } from "./messages/agenda";
+import { events } from "./messages/events";
+import { songs } from "./messages/songs";
+import { documents } from "./messages/documents";
+import { shell } from "./messages/shell";
+import { account } from "./messages/account";
 
 const de = {
   app: "Gemeindeplanung",
@@ -41,6 +47,12 @@ const de = {
   admin,
   access,
   mail,
+  agenda,
+  events,
+  songs,
+  documents,
+  shell,
+  account,
 };
 
 export const i18n = createI18n({
