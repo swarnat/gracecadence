@@ -3,10 +3,12 @@ import { keysOf } from "@gemeinde/foundation";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { dto, personFields, type PersonField } from "@gemeinde/shared";
-import { api, result } from "../api";
+import { api, result, saveDownload } from "../api";
+import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import Feedback from "../components/Feedback.vue";
+import FormActions from "../components/FormActions.vue";
 import ImportDialog from "../components/ImportDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
@@ -55,18 +57,19 @@ const showName = computed(
     !chosenColumns.value.includes("lastName"),
 );
 
-let queryId = 0;
+const peopleQuery = useLatest((signal) =>
+  result(api.GET("/api/people", { params: { query: filters.value }, signal })),
+);
 async function load() {
-  const version = ++queryId;
-  const query = filters.value;
-  const rows = await result(api.GET("/api/people", { params: { query } }));
-  if (version === queryId) people.value = rows;
+  const rows = await peopleQuery.run();
+  if (rows) people.value = rows;
 }
+const loadViews = () => result(api.GET("/api/people/views"));
 void run(async () => {
   const [info, visibleGroups, saved] = await Promise.all([
     result(api.GET("/api/directory")),
     result(api.GET("/api/groups")),
-    result(api.GET("/api/people/views")),
+    loadViews(),
   ]);
   directory.value = info;
   groups.value = visibleGroups;
@@ -109,7 +112,7 @@ function saveView() {
         },
       }),
     );
-    views.value = await result(api.GET("/api/people/views"));
+    views.value = await loadViews();
     selectedView.value = view.id;
   }, "common.saved");
 }
@@ -122,7 +125,7 @@ function archiveView() {
     );
     selectedView.value = "";
     savedName.value = "";
-    views.value = await result(api.GET("/api/people/views"));
+    views.value = await loadViews();
   }, "common.saved");
 }
 function save() {
@@ -148,14 +151,10 @@ function download() {
         parseAs: "text",
       }),
     );
-    const url = URL.createObjectURL(
+    saveDownload(
       new Blob([text], { type: "text/csv;charset=utf-8" }),
+      "personen.csv",
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "personen.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
 </script>
@@ -338,20 +337,12 @@ function download() {
           :campuses="directory?.campuses ?? []"
           :statuses="directory?.statuses ?? []"
         />
-        <div class="actions">
-          <q-btn
-            type="submit"
-            no-caps
-            color="primary"
-            :label="$t('common.save')"
-            :disable="busy"
-          /><q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            @click="create = false"
-          />
-        </div>
+        <FormActions
+          :label="$t('common.save')"
+          :busy="busy"
+          cancelable
+          @cancel="create = false"
+        />
       </form>
     </q-card>
   </q-dialog>

@@ -31,4 +31,10 @@ export const access = {
   begin: "Simulation starten",
   simulating: "Schreibgeschützte Simulation für {name}",
   stop: "Simulation beenden",
+  archiveBundleTitle: "Rollenbündel archivieren",
+  archiveBundle:
+    "Das Rollenbündel und seine Freigaben archivieren? Beim Reaktivieren musst du die Freigaben neu anlegen.",
+  restoreBundleTitle: "Rollenbündel reaktivieren",
+  restoreBundle:
+    "Rollenbündel reaktivieren? Lege anschließend die benötigten Freigaben neu an.",
 };

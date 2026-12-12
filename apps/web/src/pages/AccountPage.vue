@@ -5,6 +5,9 @@ import { toDataURL } from "qrcode";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
+import { useI18n } from "vue-i18n";
+import { useConfirm } from "../confirm";
+import FormActions from "../components/FormActions.vue";
 import { useSession } from "../session";
 import { useTask } from "../task";
 
@@ -15,6 +18,8 @@ const codes = ref<string[]>([]);
 const code = ref("");
 const password = ref("");
 const { run, error, busy, notice } = useTask();
+const { t } = useI18n();
+const ask = useConfirm();
 
 function beforeUnload(event: BeforeUnloadEvent) {
   if (codes.value.length) event.preventDefault();
@@ -24,9 +29,11 @@ onUnmounted(() => window.removeEventListener("beforeunload", beforeUnload));
 onBeforeRouteLeave(
   () =>
     !codes.value.length ||
-    window.confirm(
-      "Hast du deine Wiederherstellungscodes gesichert? Du kannst sie später nicht erneut anzeigen.",
-    ),
+    ask({
+      title: t("account.leaveTitle"),
+      message: t("account.leaveMessage"),
+      action: t("account.leave"),
+    }),
 );
 
 function downloadCodes() {
@@ -101,7 +108,7 @@ function disable() {
       <q-btn
         outline
         no-caps
-        label="Codes herunterladen"
+        :label="$t('account.downloadCodes')"
         @click="downloadCodes"
       />
       <q-btn flat no-caps :label="$t('common.close')" @click="codes = []" />
@@ -136,7 +143,7 @@ function disable() {
         <img
           v-if="qrCode"
           :src="qrCode"
-          alt="QR-Code für die Authenticator-App"
+          :alt="$t('account.qrCode')"
           width="224"
           height="224"
         />
@@ -152,22 +159,12 @@ function disable() {
             inputmode="numeric"
             required
         /></label>
-        <div>
-          <q-btn
-            color="primary"
-            type="submit"
-            no-caps
-            :label="$t('auth.confirm')"
-            :disable="busy"
-          />
-          <q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            :disable="busy"
-            @click="cancelSetup"
-          />
-        </div>
+        <FormActions
+          :label="$t('auth.confirm')"
+          :busy="busy"
+          cancelable
+          @cancel="cancelSetup"
+        />
       </form>
       <form v-else class="stack" @submit.prevent="disable">
         <div class="fields">

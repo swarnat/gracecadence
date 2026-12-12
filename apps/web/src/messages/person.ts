@@ -56,4 +56,9 @@ export const person = {
   system: "System",
   actorHidden: "Akteur außerhalb des Sichtbereichs",
   showArchive: "Archiv anzeigen",
+  archiveTitle: "Person archivieren",
+  archiveMessage: "Diese Person archivieren?",
+  verifyTitle: "E-Mail-Adresse prüfen",
+  verifyMessage:
+    "Hast du geprüft, dass diese E-Mail-Adresse der Person gehört?",
 };
