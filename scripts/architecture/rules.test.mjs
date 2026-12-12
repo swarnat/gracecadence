@@ -200,3 +200,32 @@ test("keeps packages/foundation free of domain concepts", async () => {
     "time.ts",
   ]);
 });
+
+test("keeps Nest exceptions and process.env out of the API core", async () => {
+  const linter = new ESLint();
+  const source = [
+    'import { ForbiddenException } from "@nestjs/common";',
+    "export const failure = ForbiddenException;",
+    "export const port = process.env.API_PORT;",
+  ].join("\n");
+  const rulesAt = async (filePath) =>
+    (await linter.lintText(source, { filePath }))[0].messages.map(
+      ({ ruleId }) => ruleId,
+    );
+  for (const file of [
+    "apps/api/src/access.ts",
+    "apps/api/src/database.ts",
+    "apps/api/src/mail-outbox.ts",
+  ])
+    assert.deepEqual(
+      (await rulesAt(file)).filter((rule) => rule?.startsWith("no-restricted")),
+      ["no-restricted-imports", "no-restricted-properties"],
+      file,
+    );
+  assert.deepEqual(
+    (await rulesAt("apps/api/src/config.ts")).filter((rule) =>
+      rule?.startsWith("no-restricted"),
+    ),
+    [],
+  );
+});
