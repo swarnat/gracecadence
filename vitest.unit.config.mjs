@@ -56,10 +56,10 @@ export default defineConfig({
           lines: 1,
         },
         "packages/backend/src/**": {
-          statements: 20,
-          branches: 20,
-          functions: 22,
-          lines: 19,
+          statements: 25,
+          branches: 26,
+          functions: 28,
+          lines: 25,
         },
         "packages/foundation/src/**": {
           statements: 95,
