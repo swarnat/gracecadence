@@ -47,10 +47,10 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | offen  |
 | C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | offen  |
 | C-14 | mittel  | Pakete       | `packages/shared` ist keine Kompatibilitätsfassade mehr, sondern ein Sammelbecken         | offen  |
-| C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | offen  |
+| C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | Adapter-Teil behoben |
 | C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | offen  |
-| C-17 | mittel  | Backend      | God-Factories und 18 Funktionen mit fünf oder mehr Parametern                             | offen  |
-| C-18 | mittel  | Lieder       | Liedfunktion (HEAD): Regeln in Application, Duplikate, Tags ohne Fremdschlüssel          | Web-Teil behoben |
+| C-17 | mittel  | Backend      | God-Factories und 18 Funktionen mit fünf oder mehr Parametern                             | Adapter-Teil behoben; `commands.ts`, `queries.ts` offen |
+| C-18 | mittel  | Lieder       | Liedfunktion (HEAD): Regeln in Application, Duplikate, Tags ohne Fremdschlüssel          | Web-Teil und Zuordnungstabelle behoben; Spalte `Song.tagIds` bleibt bis zum Umbau von `searchSongIndex` |
 | C-19 | mittel  | Web          | Simulations- und Rechteprüfungen im Web 36-mal bzw. dreifach von Hand                     | behoben (Web); Rechtegruppen noch in `apps/web/src/permissions.ts` |
 | C-20 | mittel  | Web          | Schutz vor veralteten Antworten 9-mal in 4 Varianten                                      | behoben |
 | C-21 | mittel  | Web          | Abweichungen vom Designsystem: `!important`, Rohwerte, `window.confirm`, Knopfreihenfolge | behoben |
@@ -58,7 +58,7 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-23 | mittel  | Tests        | `api.test.ts`: 5.474 Zeilen, ein `describe`, Tests mit bis zu 596 Zeilen                  | teilweise |
 | C-24 | mittel  | Tests        | Feste Wartezeiten und Abhängigkeit vom echten Datum                                       | teilweise |
 | C-25 | mittel  | CI           | CI kopiert Skriptlogik und hängt von Nebenwirkungen früherer Schritte ab                  | offen  |
-| C-26 | niedrig | Backend      | Uneinheitliche Fehlermeldungen (`"Forbidden"` 13-mal, 71 Kopien „nicht gefunden“)       | offen  |
+| C-26 | niedrig | Backend      | Uneinheitliche Fehlermeldungen (`"Forbidden"` 13-mal, 71 Kopien „nicht gefunden“)       | Adapter-Teil behoben |
 | C-27 | niedrig | Backend      | Typ-Casts verdecken Fehler (`as Permission[]`, `Object.keys(...) as`)                     | Web-Teil behoben |
 | C-28 | niedrig | API          | Pseudo-Commands, tote Parameter und doppelte Funktionsnamen in der Registry               | offen  |
 | C-29 | niedrig | Pakete       | Fachregel `agendaTimeline` in `foundation`; Status-Enums ohne Abgleich                    | offen  |
@@ -684,14 +684,14 @@ Ergänze bei jeder für Nutzer sichtbaren Änderung die passende Seite unter `pa
 
 | ID   | Stand am 12.12.2026                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| W-01 | Offen. `access.ts:160-208` (`preserveAccessManagers`), Zeitangleichung im `auth.controller.ts:59-76`, Monatslimit in `infrastructure/service-planning/queries.ts:137-229`. |
-| W-02 | Offen. 39-mal `allows(` in `apps/api/src/infrastructure`. Neu: `songs/arrangements.ts:51` leitet die Leseberechtigung selbst ab.       |
+| W-01 | Teilweise behoben. Monatslimit und Acht-Wochen-Regel liegen in `service-planning/domain/workload.ts` mit Unit-Tests. Offen: `access.ts:160-208` (`preserveAccessManagers`), Zeitangleichung im `auth.controller.ts:59-76`. |
+| W-02 | Weitgehend behoben. Die Adapter leiten Fähigkeiten über die `application`-Funktionen der Module ab (`songActor`, `serviceCapabilities`, `templateEditor`, `documentActor`, …). Rest: `accounts/calendar-feeds.ts` prüft gegen die frisch geladenen Rechte des Feed-Inhabers. |
 | W-04 | Offen. Prisma-Typen in Ports, zum Beispiel `groups-use-cases.ts:13-18`. Sieben `*Row`-Bezüge in `packages/backend`.                    |
 | W-05 | Offen. Die Übergänge in `dependency-cruiser.mjs:4-40` haben weiterhin keine Begründung. Siehe H-08.                                   |
 | W-06 | Offen. Kein Modul hat `infrastructure/`. `administration` hat kein `domain/`.                                                         |
 | W-07 | Offen und gewachsen. 190 Rechte-Arrays in den Registrierungen, die nur `describe()` im Test liest. Lieder: 9 Kopien als Literal.       |
 | W-08 | Offen. `createCommands` 20 Parameter, `createQueries` 21, dazu parallele `inject`-Listen in `app.ts:441-488`.                         |
-| W-09 | Offen. 23-mal `verifyWriteActor(auth, access, actor)`, neu in `songs/use-cases.ts:91,111`.                                            |
+| W-09 | Behoben. Jedes Adaptermodul hat einen eigenen `write.ts` mit festem Owner; die Nachprüfung liefert `writeCheck` aus `infrastructure/write-transaction.ts`. Kein `verifyWriteActor` mehr in `apps/api/src/infrastructure`. |
 | W-10 | Offen und gewachsen. 102-mal `.options[n]`, neu `songQueries.options[3]`. Teils sprunghafte Reihenfolge (`queries.ts:342`, `:420`).   |
 | W-11 | Offen. Siehe C-23.                                                                                                                    |
 | W-12 | Offen und erweitert. Auch `administration`, `documents`, `event-data`, `groups` und `messaging` haben keine Unit-Tests.               |
