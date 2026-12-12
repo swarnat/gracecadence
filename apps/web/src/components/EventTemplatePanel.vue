@@ -3,6 +3,7 @@ import { ref } from "vue";
 import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import FormActions from "./FormActions.vue";
 import type {
   EventTemplateInput,
   EventTemplateOptions,
@@ -102,7 +103,8 @@ function archive(templateId: string) {
           >{{
             options?.eventTypes.find(({ id }) => id === entry.eventTypeId)?.name
           }}
-          · {{ entry.durationMinutes }} min</span
+          ·
+          {{ $t("templates.minutes", { count: entry.durationMinutes }) }}</span
         >
       </div>
       <div v-if="writable" class="actions">
@@ -222,20 +224,12 @@ function archive(templateId: string) {
             {{ entry.name }}</label
           >
         </fieldset>
-        <div class="actions">
-          <q-btn
-            type="submit"
-            color="primary"
-            no-caps
-            :label="$t('common.save')"
-            :disable="busy"
-          /><q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            @click="form = undefined"
-          />
-        </div>
+        <FormActions
+          :label="$t('common.save')"
+          :busy="busy"
+          cancelable
+          @cancel="form = undefined"
+        />
       </form> </q-card
   ></q-dialog>
 </template>

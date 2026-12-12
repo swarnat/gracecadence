@@ -33,7 +33,7 @@ function move(index: number, direction: number) {
 <template>
   <fieldset class="panel stack field-editor">
     <legend>{{ title }}</legend>
-    <p v-if="!fields.length" class="muted">Noch keine Felder angelegt.</p>
+    <p v-if="!fields.length" class="muted">{{ $t("events.fields.empty") }}</p>
     <div
       v-for="(field, index) in fields"
       :key="field.id"
@@ -41,7 +41,7 @@ function move(index: number, direction: number) {
     >
       <div class="fields">
         <label class="field"
-          >Feldname
+          >{{ $t("events.fields.label") }}
           <input
             v-model="field.label"
             required
@@ -50,23 +50,19 @@ function move(index: number, direction: number) {
           />
         </label>
         <label class="field"
-          >Feldtyp
+          >{{ $t("events.fields.kind") }}
           <select
             v-model="field.kind"
             :disabled="!editable || savedFields.includes(field.id)"
           >
-            <option
-              v-for="(label, kind) in fieldKinds"
-              :key="kind"
-              :value="kind"
-            >
-              {{ label }}
+            <option v-for="kind in fieldKinds" :key="kind" :value="kind">
+              {{ $t("events.kinds." + kind) }}
             </option>
           </select>
         </label>
       </div>
       <label v-if="field.kind === 'CHOICE'" class="field"
-        >Auswahloptionen (eine pro Zeile)
+        >{{ $t("events.fields.options") }}
         <textarea
           v-model="field.optionText"
           required
@@ -76,7 +72,7 @@ function move(index: number, direction: number) {
         ></textarea>
       </label>
       <p v-if="field.archived" class="muted">
-        Ausgeblendet · gespeicherte Werte bleiben in der Detailansicht sichtbar.
+        {{ $t("events.fields.hiddenHint") }}
       </p>
       <div v-else class="actions field-flags">
         <label class="check"
@@ -85,7 +81,7 @@ function move(index: number, direction: number) {
             type="checkbox"
             :disabled="!editable"
           />
-          Pflichtfeld</label
+          {{ $t("events.fields.required") }}</label
         >
         <label class="check"
           ><input
@@ -93,7 +89,7 @@ function move(index: number, direction: number) {
             type="checkbox"
             :disabled="!editable"
           />
-          In der Liste anzeigen</label
+          {{ $t("events.fields.inList") }}</label
         >
       </div>
       <div v-if="editable" class="actions">
@@ -101,7 +97,7 @@ function move(index: number, direction: number) {
           flat
           dense
           no-caps
-          label="Nach oben"
+          :label="$t('events.fields.up')"
           :disable="index === 0"
           @click="move(index, -1)"
         />
@@ -109,7 +105,7 @@ function move(index: number, direction: number) {
           flat
           dense
           no-caps
-          label="Nach unten"
+          :label="$t('events.fields.down')"
           :disable="index === fields.length - 1"
           @click="move(index, 1)"
         />
@@ -118,7 +114,9 @@ function move(index: number, direction: number) {
           flat
           dense
           no-caps
-          :label="field.archived ? 'Wieder einblenden' : 'Ausblenden'"
+          :label="
+            $t(field.archived ? 'events.fields.show' : 'events.fields.hide')
+          "
           @click="field.archived = !field.archived"
         />
         <q-btn
@@ -126,7 +124,7 @@ function move(index: number, direction: number) {
           flat
           dense
           no-caps
-          label="Entfernen"
+          :label="$t('common.remove')"
           @click="fields = fields.filter((entry) => entry.id !== field.id)"
         />
       </div>
@@ -136,7 +134,7 @@ function move(index: number, direction: number) {
         outline
         no-caps
         color="primary"
-        label="Feld hinzufügen"
+        :label="$t('events.fields.add')"
         :disable="fields.filter((field) => !field.archived).length >= 30"
         @click="addField"
       />

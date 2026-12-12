@@ -7,6 +7,8 @@ import PositionCard from "../components/PositionCard.vue";
 import RequestDialog from "../components/RequestDialog.vue";
 import Feedback from "../components/Feedback.vue";
 import { addDays, berlinDay, dateTime, berlinMidnight } from "../date";
+import { useLatest } from "../latest";
+import { useWithdrawPosition } from "../position-actions";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { EventDetail, EventGroup, Position } from "../types";
@@ -63,18 +65,24 @@ const open = computed(
       ).length,
 );
 
-let requestVersion = 0;
-async function load() {
-  const version = ++requestVersion;
-  if (!anchor.value) return;
-  const from = berlinMidnight(anchor.value);
-  const to = berlinMidnight(addDays(anchor.value, 28));
-  const visible = await result(
+const plan = useLatest((signal, day: string, eventGroupId?: string) =>
+  result(
     api.GET("/api/service-plan", {
-      params: { query: { from, to, eventGroupId: filter.value || undefined } },
+      params: {
+        query: {
+          from: berlinMidnight(day),
+          to: berlinMidnight(addDays(day, 28)),
+          eventGroupId,
+        },
+      },
+      signal,
     }),
-  );
-  if (version !== requestVersion) return;
+  ),
+);
+async function load() {
+  if (!anchor.value) return;
+  const visible = await plan.run(anchor.value, filter.value || undefined);
+  if (!visible) return;
   events.value = visible;
   if (!categories.value.some((category) => category.id === categoryId.value))
     categoryId.value = "";
@@ -92,14 +100,11 @@ function requested() {
   ask.value = undefined;
   return run(load, "service.requestSent");
 }
-function withdraw(positionId: string) {
-  if (busy.value || !window.confirm("Diese Einteilung zurückziehen?")) return;
+const { confirmWithdraw, withdrawPosition } = useWithdrawPosition();
+async function withdraw(positionId: string) {
+  if (busy.value || !(await confirmWithdraw())) return;
   return run(async () => {
-    await result(
-      api.POST("/api/positions/{id}/withdraw", {
-        params: { path: { id: positionId } },
-      }),
-    );
+    await withdrawPosition(positionId);
     await load();
   }, "common.saved");
 }
@@ -143,9 +148,9 @@ function withdraw(positionId: string) {
       </label>
     </div>
     <label v-if="categories.length" class="field">
-      Dienstkategorie filtern
+      {{ $t("service.categoryFilter") }}
       <select v-model="categoryId">
-        <option value="">Alle Dienstkategorien</option>
+        <option value="">{{ $t("service.allCategories") }}</option>
         <option
           v-for="category in categories"
           :key="category.id"

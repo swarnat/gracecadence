@@ -30,4 +30,12 @@ export const service = {
   next: "Nächster Zeitraum",
   nothing: "Keine sichtbaren Events in diesem Zeitraum.",
   noAccess: "Für diesen Dienstplan fehlt dir die Berechtigung.",
+  withdraw: "Einteilung zurückziehen",
+  withdrawTitle: "Einteilung zurückziehen",
+  withdrawMessage:
+    "Die Person ist danach nicht mehr für diese Position eingeteilt.",
+  withdrawAction: "Zurückziehen",
+  categoryFilter: "Dienstkategorie filtern",
+  allCategories: "Alle Dienstkategorien",
+  agendaTasks: "Aufgaben im Ablaufplan",
 };

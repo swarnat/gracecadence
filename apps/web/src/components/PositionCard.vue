@@ -49,7 +49,7 @@ const entries = computed(() => positionHistory(props.position));
       outline
       no-caps
       color="primary"
-      label="Einteilung zurückziehen"
+      :label="$t('service.withdraw')"
       @click="$emit('withdraw')"
     />
     <details v-if="history && position.attempts.length">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormActions from "./FormActions.vue";
 import { ref } from "vue";
 import { ApiError, api, result } from "../api";
 import { berlinDay } from "../date";
@@ -129,20 +130,12 @@ function remove(absenceId: string) {
           >{{ $t("availability.reason")
           }}<textarea v-model="draft.reason" maxlength="300" />
         </label>
-        <div class="actions">
-          <q-btn
-            type="submit"
-            color="primary"
-            no-caps
-            :label="$t('common.save')"
-            :disable="busy"
-          /><q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            @click="draft = undefined"
-          />
-        </div>
+        <FormActions
+          :label="$t('common.save')"
+          :busy="busy"
+          cancelable
+          @cancel="draft = undefined"
+        />
       </form> </q-card
   ></q-dialog>
 </template>

@@ -9,4 +9,5 @@ export const templates = {
   empty: "Keine Eventvorlagen vorhanden.",
   select: "Eventvorlage",
   noTemplate: "Ohne Vorlage",
+  minutes: "{count} min",
 };

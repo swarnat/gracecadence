@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import { agendaPermissions } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { berlinDay, berlinTime, dateTime } from "../date";
@@ -11,6 +12,9 @@ import PositionCard from "../components/PositionCard.vue";
 import RequestDialog from "../components/RequestDialog.vue";
 import ScheduleForm from "../components/ScheduleForm.vue";
 import EventChangePreview from "../components/EventChangePreview.vue";
+import ServiceDemandForm from "../components/ServiceDemandForm.vue";
+import { useConfirm } from "../confirm";
+import { useWithdrawPosition } from "../position-actions";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
@@ -30,8 +34,6 @@ const session = useSession();
 const params = { path: { id } };
 const event = ref<EventDetail>();
 const catalog = ref<Service[]>([]);
-const serviceId = ref("");
-const count = ref(1);
 const editing = ref(false);
 const change = ref<{
   schedule: ScheduleInput;
@@ -48,6 +50,10 @@ const asking = computed({
   },
 });
 const { run, error, busy, notice } = useTask();
+const savedNotice = "common.saved";
+const { t } = useI18n();
+const confirm = useConfirm();
+const { confirmWithdraw, withdrawPosition } = useWithdrawPosition();
 const writable = computed(() => !session.readOnly);
 const canReadCalendar = computed(
   () =>
@@ -112,22 +118,16 @@ async function load() {
 }
 void run(load);
 
-function changeService() {
-  count.value =
-    event.value?.positions.filter(
-      (position) => position.service.id === serviceId.value,
-    ).length || 1;
-}
-function demand() {
+function demand(serviceId: string, count: number) {
   return run(async () => {
     await result(
       api.PATCH("/api/events/{id}/demand", {
         params,
-        body: { serviceId: serviceId.value, count: count.value },
+        body: { serviceId, count },
       }),
     );
     await load();
-  }, "common.saved");
+  }, savedNotice);
 }
 function save(
   schedule: ScheduleInput,
@@ -185,7 +185,7 @@ function confirmChange(reconfirm: boolean) {
       if (current.seriesId) await router.push("/kalender");
       else throw error;
     }
-  }, "common.saved");
+  }, savedNotice);
 }
 function approveSwap(id: string, approve: boolean) {
   return run(async () => {
@@ -196,15 +196,16 @@ function approveSwap(id: string, approve: boolean) {
       }),
     );
     await load();
-  }, "common.saved");
+  }, savedNotice);
 }
-function archive() {
-  if (
-    !window.confirm(
-      "Dieses Event archivieren und aktive Einteilungen aufheben?",
-    )
-  )
-    return;
+async function archive() {
+  const confirmed = await confirm({
+    title: t("events.archiveTitle"),
+    message: t("events.archiveMessage"),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(api.PATCH("/api/events/{id}/archive", { params }));
     await router.push("/kalender");
@@ -214,16 +215,12 @@ function requested() {
   ask.value = undefined;
   return run(load, "service.requestSent");
 }
-function withdraw(positionId: string) {
-  if (busy.value || !window.confirm("Diese Einteilung zurückziehen?")) return;
+async function withdraw(positionId: string) {
+  if (busy.value || !(await confirmWithdraw())) return;
   return run(async () => {
-    await result(
-      api.POST("/api/positions/{id}/withdraw", {
-        params: { path: { id: positionId } },
-      }),
-    );
+    await withdrawPosition(positionId);
     await load();
-  }, "common.saved");
+  }, savedNotice);
 }
 </script>
 
@@ -241,7 +238,7 @@ function withdraw(positionId: string) {
       outline
       color="primary"
       no-caps
-      label="Ablaufplan öffnen"
+      :label="$t('events.openAgenda')"
     />
     <a
       v-if="canReadCalendar && !session.readOnly"
@@ -318,47 +315,13 @@ function withdraw(positionId: string) {
         </div>
       </section>
       <EventDataPanel v-if="event.canReadData" :event-id="id" />
-      <section
+      <ServiceDemandForm
         v-if="writable && event.canAssign && catalog.length"
-        class="panel stack"
-      >
-        <h2>{{ $t("service.demand") }}</h2>
-        <form class="stack" @submit.prevent="demand">
-          <div class="fields">
-            <label class="field"
-              >{{ $t("service.service") }}
-              <select v-model="serviceId" required @change="changeService">
-                <option value="">{{ $t("common.choose") }}</option>
-                <option
-                  v-for="service in catalog"
-                  :key="service.id"
-                  :value="service.id"
-                >
-                  {{ service.name }}
-                </option>
-              </select>
-            </label>
-            <label class="field"
-              >{{ $t("service.count") }}
-              <input
-                v-model.number="count"
-                type="number"
-                min="0"
-                max="50"
-                required
-            /></label>
-          </div>
-          <div>
-            <q-btn
-              type="submit"
-              color="primary"
-              no-caps
-              :label="$t('common.save')"
-              :disable="busy"
-            />
-          </div>
-        </form>
-      </section>
+        :catalog="catalog"
+        :positions="event.positions"
+        :busy="busy"
+        @save="demand"
+      />
       <section v-if="event.canReadServices" class="panel stack">
         <div class="toolbar">
           <h2>{{ $t("service.title") }}</h2>

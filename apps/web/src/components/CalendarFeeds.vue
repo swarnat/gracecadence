@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { selectAll } from "../dom";
 import { ref } from "vue";
 import { api, result } from "../api";
 import { dateTime } from "../date";
@@ -62,11 +63,7 @@ function copy() {
       <p>{{ $t("feeds.linkHelp") }}</p>
       <label class="field"
         >{{ $t("feeds.link")
-        }}<input
-          :value="issued.url"
-          type="url"
-          readonly
-          @focus="($event.target as HTMLInputElement).select()"
+        }}<input :value="issued.url" type="url" readonly @focus="selectAll"
       /></label>
       <div>
         <q-btn

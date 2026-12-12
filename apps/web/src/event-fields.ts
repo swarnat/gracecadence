@@ -1,4 +1,7 @@
+import { keysOf } from "@gemeinde/foundation";
 import { formatDay, formatNumber } from "./date";
+import { i18n } from "./i18n";
+import { events } from "./messages/events";
 import type { EventField, FieldValue, FieldValues } from "./types";
 
 export type FieldDraft = Omit<EventField, "options"> & { optionText: string };
@@ -7,21 +10,16 @@ export type DisplayField = Pick<EventField, "id" | "label" | "kind"> & {
   archived?: boolean;
 };
 
-export const fieldKinds = {
-  TEXT: "Kurzer Text",
-  NOTE: "Langer Text",
-  NUMBER: "Zahl",
-  DATE: "Datum",
-  YES_NO: "Ja / Nein",
-  CHOICE: "Auswahlliste",
-} satisfies Record<EventField["kind"], string>;
+/** Field kinds in the order of the type editor; labels live in messages/events.ts. */
+export const fieldKinds = keysOf(events.kinds);
 
 export function displayValue(
   kind: EventField["kind"],
   value: FieldValue | undefined,
 ) {
   if (value === undefined) return "–";
-  if (typeof value === "boolean") return value ? "Ja" : "Nein";
+  if (typeof value === "boolean")
+    return i18n.global.t(value ? "common.yes" : "common.no");
   if (typeof value === "number") return formatNumber(value);
   return kind === "DATE" ? formatDay(value) : value;
 }

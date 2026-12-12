@@ -3,6 +3,7 @@ import { onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ApiError, api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
+import FormActions from "../components/FormActions.vue";
 import AbsencePanel from "../components/AbsencePanel.vue";
 import CalendarFeeds from "../components/CalendarFeeds.vue";
 import PreferencesPanel from "../components/PreferencesPanel.vue";
@@ -203,7 +204,7 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
       </article>
     </section>
     <section v-if="!publicResponse && tasks.length" class="panel stack">
-      <h2>Aufgaben im Ablaufplan</h2>
+      <h2>{{ $t("service.agendaTasks") }}</h2>
       <ul>
         <li v-for="(task, index) in tasks" :key="index">
           {{ dateTime(task.startsAt) }} · {{ task.venue }} ·
@@ -316,20 +317,13 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
             </option>
           </select></label
         >
-        <div class="actions">
-          <q-btn
-            type="submit"
-            color="primary"
-            no-caps
-            :disable="busy || !replacements.length"
-            :label="$t('swap.offer')"
-          /><q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            @click="offering = undefined"
-          />
-        </div>
+        <FormActions
+          :label="$t('swap.offer')"
+          :busy="busy"
+          :disabled="!replacements.length"
+          cancelable
+          @cancel="offering = undefined"
+        />
       </form> </q-card
   ></q-dialog>
 </template>

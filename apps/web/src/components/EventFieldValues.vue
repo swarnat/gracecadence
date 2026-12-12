@@ -9,7 +9,9 @@ defineProps<{ fields: DisplayField[] }>();
     <div v-for="field in fields" :key="field.id">
       <dt>
         {{ field.label
-        }}<span v-if="field.archived" class="muted"> (ausgeblendet)</span>
+        }}<span v-if="field.archived" class="muted">
+          {{ $t("events.fields.hidden") }}</span
+        >
       </dt>
       <dd>{{ displayValue(field.kind, field.value) }}</dd>
     </div>

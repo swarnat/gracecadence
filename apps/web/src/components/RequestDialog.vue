@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FormActions from "./FormActions.vue";
 import { ref } from "vue";
 
 import { api, result } from "../api";
@@ -66,20 +67,13 @@ function save() {
       <p v-if="!busy && !people.length" class="muted">
         {{ $t("service.noCandidates") }}
       </p>
-      <div class="actions">
-        <q-btn
-          type="submit"
-          no-caps
-          color="primary"
-          :disable="busy || !personId"
-          :label="$t('service.request')"
-        /><q-btn
-          flat
-          no-caps
-          :label="$t('common.cancel')"
-          @click="emit('cancel')"
-        />
-      </div>
+      <FormActions
+        :label="$t('service.request')"
+        :busy="busy"
+        :disabled="!personId"
+        cancelable
+        @cancel="emit('cancel')"
+      />
     </form>
   </q-card>
 </template>
