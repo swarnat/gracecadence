@@ -158,7 +158,9 @@ export class Database implements OnApplicationShutdown {
       operation,
       args,
       query,
-      asAuditOwner: (callback) => this.writeOwner.run("audit", callback),
+      // Await inside the scope: Prisma queries start lazily on await.
+      asAuditOwner: (callback) =>
+        this.writeOwner.run("audit", async () => await callback()),
     });
     context.changes ||= changed;
     return result;
