@@ -87,6 +87,7 @@ export default [
       "**/test-results/**",
       "**/playwright-report/**",
       "**/.vitepress/cache/**",
+      ".claude/worktrees/**",
     ],
   },
   { linterOptions: { reportUnusedDisableDirectives: "error" } },

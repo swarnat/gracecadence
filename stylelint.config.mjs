@@ -2,7 +2,12 @@
 export default {
   extends: ["stylelint-config-standard", "stylelint-config-recommended-vue"],
   plugins: ["stylelint-declaration-strict-value"],
-  ignoreFiles: ["**/dist/**", "**/node_modules/**", "**/coverage/**"],
+  ignoreFiles: [
+    "**/dist/**",
+    "**/node_modules/**",
+    "**/coverage/**",
+    ".claude/worktrees/**",
+  ],
   rules: {
     // Prettier owns formatting; BEM class names use "__" and "--".
     "rule-empty-line-before": null,
