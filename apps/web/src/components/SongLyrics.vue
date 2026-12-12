@@ -5,14 +5,17 @@ defineProps<{ sections: SongDetail["sections"] }>();
 </script>
 
 <template>
-  <section class="song-lyrics" aria-label="Liedtext">
-    <h3>Liedtext</h3>
+  <section class="song-lyrics" :aria-label="$t('songs.lyrics.title')">
+    <h3>{{ $t("songs.lyrics.title") }}</h3>
     <div v-for="section in sections" :key="section.position" class="song-verse">
       <h4>
-        {{ section.label || `Unbenannter Abschnitt ${section.position}` }}
+        {{
+          section.label ||
+          $t("songs.lyrics.unnamed", { position: section.position })
+        }}
       </h4>
       <pre v-if="section.text">{{ section.text }}</pre>
-      <p v-else class="small muted">Kein Text in diesem Abschnitt.</p>
+      <p v-else class="small muted">{{ $t("songs.lyrics.empty") }}</p>
     </div>
   </section>
 </template>

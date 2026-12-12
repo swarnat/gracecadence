@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import {
-  documentPermissions,
-  eventGroupPermissions,
-  songReadPermissions,
-} from "@gemeinde/shared";
 import { computed, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, result } from "./api";
 import { formatToday } from "./date";
-import { calendarPermissions } from "./permissions";
+import { useLatest } from "./latest";
+import { navGroups, navLinks } from "./navigation";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
 import { useSession } from "./session";
 import { useTask } from "./task";
@@ -19,111 +15,13 @@ const route = useRoute();
 const drawer = ref(false);
 const parish = computed(() => session.parishName);
 const { run, error } = useTask();
-const links = computed(
-  () =>
-    [
-      {
-        to: "/kalender",
-        group: "plan",
-        label: "nav.calendar",
-        glyph: "▦",
-        show: session.hasAny(calendarPermissions),
-      },
-      {
-        to: "/eventgruppen",
-        group: "plan",
-        label: "nav.eventGroups",
-        glyph: "▧",
-        show: session.hasAny(eventGroupPermissions),
-      },
-      {
-        to: "/dienstplan",
-        group: "plan",
-        label: "nav.plan",
-        glyph: "▤",
-        show: session.has("service.read") || session.has("service.assign"),
-      },
-      {
-        to: "/meine-dienste",
-        group: "plan",
-        label: "nav.mine",
-        glyph: "✓",
-        show: true,
-      },
-      {
-        to: "/ressourcen",
-        group: "plan",
-        label: "nav.resources",
-        glyph: "□",
-        show:
-          session.has("resource.read") ||
-          session.has("resource.manage") ||
-          session.has("resource.book") ||
-          session.has("resource.approve"),
-      },
-      {
-        to: "/personen",
-        group: "parish",
-        label: "nav.people",
-        glyph: "○",
-        show: session.has("person.read"),
-      },
-      {
-        to: "/gruppen",
-        group: "parish",
-        label: "nav.groups",
-        glyph: "◎",
-        show: session.has("group.read"),
-      },
-      {
-        to: "/nachrichten",
-        group: "parish",
-        label: "nav.mail",
-        glyph: "✉",
-        show: session.has("mail.send") || session.has("mail.template.manage"),
-      },
-      {
-        to: "/dokumente",
-        group: "parish",
-        label: "nav.documents",
-        glyph: "▧",
-        show: session.canAny(documentPermissions),
-      },
-      {
-        to: "/lieder",
-        group: "parish",
-        label: "nav.songs",
-        glyph: "♫",
-        show: session.canAny(songReadPermissions),
-      },
-      {
-        to: "/verwaltung",
-        group: "admin",
-        label: "nav.admin",
-        glyph: "⚙",
-        show: [
-          "settings.manage",
-          "group.type.manage",
-          "eventGroup.manage",
-          "venue.manage",
-          "service.manage",
-          "audit.read",
-        ].some((p) => session.actor?.rights.some((r) => r.permission === p)),
-      },
-      {
-        to: "/rechte",
-        group: "admin",
-        label: "nav.access",
-        glyph: "◇",
-        show: session.has("access.manage") || session.has("access.simulate"),
-      },
-    ] as const,
-);
-const navGroups = computed(() =>
-  (["plan", "parish", "admin"] as const)
+const groups = computed(() =>
+  navGroups
     .map((group) => ({
       group,
-      links: links.value.filter((link) => link.group === group && link.show),
+      links: navLinks.filter(
+        (link) => link.group === group && link.show(session),
+      ),
     }))
     .filter((entry) => entry.links.length > 0),
 );
@@ -139,17 +37,21 @@ const initials = computed(() =>
 const today = computed(() => route.path && formatToday());
 const publicPage = computed(() => route.meta.public === true);
 
+const parishName = useLatest((signal) =>
+  result(api.GET("/api/directory", { signal }))
+    .then((data) => data.settings.name)
+    .catch(() => ""),
+);
 watch(
   () => session.actor?.personId,
-  async (id, _, onCleanup) => {
-    const abort = new AbortController();
-    onCleanup(() => abort.abort());
-    if (id) {
-      const name = await result(api.GET("/api/directory"))
-        .then((data) => data.settings.name)
-        .catch(() => "");
-      if (!abort.signal.aborted) session.parishName = name;
-    } else session.parishName = "";
+  async (id) => {
+    if (!id) {
+      parishName.abort();
+      session.parishName = "";
+      return;
+    }
+    const name = await parishName.run();
+    if (name !== undefined) session.parishName = name;
   },
   { immediate: true },
 );
@@ -212,7 +114,7 @@ function stop() {
       </RouterLink>
       <nav :aria-label="$t('nav.title')">
         <div
-          v-for="entry in navGroups"
+          v-for="entry in groups"
           :key="entry.group"
           class="nav-group"
           role="group"
@@ -272,11 +174,11 @@ function stop() {
       <main class="main">
         <p v-if="error" class="error" role="alert">{{ error }}</p>
         <section v-if="!session.loaded" class="panel stack">
-          <p>Die Sitzung konnte gerade nicht geprüft werden.</p>
+          <p>{{ $t("shell.sessionUnchecked") }}</p>
           <q-btn
             outline
             no-caps
-            label="Erneut versuchen"
+            :label="$t('shell.retry')"
             @click="retrySession"
           />
         </section>

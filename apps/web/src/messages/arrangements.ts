@@ -13,4 +13,7 @@ export const arrangements = {
   noArrangement: "Ohne Arrangement",
   noKey: "Keine Tonart",
   export: "SongBeamer-Datei herunterladen",
+  original: "Originalreihenfolge",
+  unassigned: "Nicht zugeordnet:",
+  none: "Keine Arrangements vorhanden.",
 };
