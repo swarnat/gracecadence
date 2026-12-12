@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { canReconfirm } from "../event-change-reconfirmation";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import FormActions from "./FormActions.vue";
 import type {
   EventChangePreview,
   RecurrenceInput,
@@ -22,6 +24,14 @@ const emit = defineEmits<{ confirm: [reconfirm: boolean]; cancel: [] }>();
 const changes = ref<EventChangePreview>();
 const reconfirm = ref(false);
 const { run, busy, error } = useTask();
+const { t } = useI18n();
+function personName(
+  person: { firstName: string; lastName: string } | null | undefined,
+) {
+  return person
+    ? person.firstName + " " + person.lastName
+    : t("changes.unidentified");
+}
 watch(
   () => [props.eventId, props.schedule, props.scope, props.rule],
   () =>
@@ -72,11 +82,7 @@ watch(
         <ul>
           <li v-for="(row, index) in changes.assignments" :key="index">
             {{ row.service }} · {{ $t("state." + row.state) }} ·
-            {{
-              row.person
-                ? row.person.firstName + " " + row.person.lastName
-                : $t("changes.unidentified")
-            }}
+            {{ personName(row.person) }}
             <strong v-if="row.absent">· {{ $t("availability.absent") }}</strong>
             <strong v-if="row.overlap"
               >· {{ $t("availability.overlap") }}</strong
@@ -89,11 +95,7 @@ watch(
         <ul>
           <li v-for="(row, index) in changes.tasks" :key="index">
             {{ row.title }} ·
-            {{
-              row.person
-                ? row.person.firstName + " " + row.person.lastName
-                : $t("changes.unidentified")
-            }}
+            {{ personName(row.person) }}
             <strong v-if="row.absent">· {{ $t("availability.absent") }}</strong>
             <strong v-if="row.overlap"
               >· {{ $t("availability.overlap") }}</strong
@@ -106,21 +108,14 @@ watch(
         {{ $t("changes.reconfirm") }}</label
       >
     </template>
-    <div class="actions">
-      <q-btn
-        color="primary"
-        no-caps
-        :label="$t('changes.confirm')"
-        :disable="!changes || saving || busy"
-        @click="emit('confirm', reconfirm)"
-      />
-      <q-btn
-        flat
-        no-caps
-        :label="$t('common.cancel')"
-        @click="emit('cancel')"
-      />
-    </div>
+    <FormActions
+      :label="$t('changes.confirm')"
+      :disabled="!changes || saving || busy"
+      cancelable
+      submit-type="button"
+      @cancel="emit('cancel')"
+      @submit="emit('confirm', reconfirm)"
+    />
   </div>
 </template>
 <style scoped>

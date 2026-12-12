@@ -22,6 +22,12 @@ export const calendar = {
   appointments: "Einzeltermine",
   event: "Event",
   moved: "Termin verschoben",
+  listView: "Liste",
+  list: "Terminliste",
+  noAppointments: "Keine Termine in diesem Zeitraum.",
+  selection: "Kalenderauswahl",
+  overview: "Übersicht",
+  overviewFor: "Übersicht für {name}",
   wd: {
     mon: "Mo",
     tue: "Di",

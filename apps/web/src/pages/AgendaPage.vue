@@ -1,18 +1,32 @@
 <script setup lang="ts">
-import { QItem, QItemLabel, QItemSection, QList, QMenu } from "quasar";
 import { computed, ref, shallowRef } from "vue";
 import { useRoute } from "vue-router";
 import {
   agendaItemLimit,
   agendaTimeline,
   arrangementSongBeamerFileName,
-  dto,
 } from "@gemeinde/shared";
 import { api, result, saveDownload } from "../api";
 import { berlinTime, dateTime } from "../date";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
+import FormActions from "../components/FormActions.vue";
 import SongLyrics from "../components/SongLyrics.vue";
+import AgendaBlockMenu from "../components/agenda/AgendaBlockMenu.vue";
+import AgendaItemEditor from "../components/agenda/AgendaItemEditor.vue";
+import AgendaItemView from "../components/agenda/AgendaItemView.vue";
+import SongPickerDialog from "../components/agenda/SongPickerDialog.vue";
+import {
+  draftPoint,
+  emptyPoint,
+  mergeById,
+  moveRow,
+  provideAgenda,
+  selectableTeams,
+  templateBlocker,
+  timelineDurations,
+  type Preset,
+} from "../components/agenda/agenda-plan";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
@@ -21,25 +35,19 @@ import type {
   SongDetail,
   SongSummary,
 } from "../types";
+
 const id = String(useRoute().params.id);
 const params = { path: { id } };
-const musicKeys: readonly string[] =
-  dto.arrangementInput.shape.defaultKey.options;
 const session = useSession();
 const plan = shallowRef<AgendaResult>();
 const draft = ref<AgendaItem[]>();
 const people = ref<AgendaResult["people"]>([]);
 const songTitles = ref<Record<string, string>>({});
 const arrangements = ref<AgendaResult["arrangements"]>([]);
-const arrangementById = computed(
-  () => new Map(arrangements.value.map((row) => [row.id, row])),
-);
+provideAgenda({ plan, people, arrangements, songTitles });
 const songPoint = ref<AgendaItem>();
-const songSearch = ref("");
-const matches = ref<SongSummary[]>([]);
 const showingSong = ref<SongDetail>();
 const { run, busy, error, notice } = useTask();
-const { run: runSong, busy: songBusy, error: songError } = useTask();
 const canChange = computed(
   () =>
     !session.readOnly &&
@@ -50,61 +58,31 @@ const canChange = computed(
 const items = computed(() => draft.value ?? plan.value?.items ?? []);
 const times = computed(() =>
   plan.value
-    ? agendaTimeline(
-        plan.value.event.startsAt,
-        items.value.map(({ duration }) => ({
-          duration: Math.min(720, Math.max(0, duration || 0)),
-        })),
-      )
+    ? agendaTimeline(plan.value.event.startsAt, timelineDurations(items.value))
     : [],
 );
+const startTime = (index: number) => {
+  const slot = times.value[index];
+  return slot && berlinTime(slot.startsAt);
+};
 const end = computed(() => times.value.at(-1)?.endsAt);
-const peopleById = computed(
+const blocker = computed(() =>
+  plan.value ? templateBlocker(plan.value, selectableTeams(plan.value)) : "",
+);
+const canApplyTemplate = computed(
   () =>
-    new Map(
-      people.value.map((person) => [
-        person.id,
-        person.firstName + " " + person.lastName,
-      ]),
-    ),
+    !!plan.value?.canEdit &&
+    !!plan.value.template.length &&
+    !draft.value?.length &&
+    !plan.value.items.length,
 );
-
-const teams = computed(() => plan.value?.teams ?? []);
-const services = computed(() => plan.value?.services ?? []);
-const teamsById = computed(
-  () => new Map(teams.value.map((team) => [team.id, team.name])),
-);
-const servicesById = computed(
-  () => new Map(services.value.map((service) => [service.id, service])),
-);
-
-function teamName(item: AgendaItem) {
-  const id = item.serviceId
-    ? servicesById.value.get(item.serviceId)?.teamId
-    : item.teamId;
-  return id ? teamsById.value.get(id) : undefined;
-}
-
-function responsibilityValue(item: AgendaItem) {
-  return item.serviceId
-    ? "service:" + item.serviceId
-    : item.teamId
-      ? "team:" + item.teamId
-      : "";
-}
-
-function changeResponsibility(item: AgendaItem, event: Event) {
-  const [kind, id] = (event.target as HTMLSelectElement).value.split(":");
-  item.serviceId = kind === "service" ? id : null;
-  item.teamId = kind === "team" ? id : null;
-}
 
 function usePlan(data: AgendaResult) {
   plan.value = data;
   people.value = data.people;
   arrangements.value = data.arrangements;
   songTitles.value = Object.fromEntries(
-    data.songs.map(({ id, title }) => [id, title]),
+    data.songs.map((song) => [song.id, song.title]),
   );
 }
 
@@ -120,92 +98,24 @@ function edit() {
   return run(async () => {
     const current = plan.value;
     if (!current) return;
-    if (current.canAssign && session.has("person.read")) {
-      const visible = await result(api.GET("/api/people"));
-      people.value = [
-        ...new Map(
-          [...current.people, ...visible].map((person) => [person.id, person]),
-        ).values(),
-      ];
-    }
+    if (current.canAssign && session.has("person.read"))
+      people.value = mergeById(
+        current.people,
+        await result(api.GET("/api/people")),
+      );
     draft.value = structuredClone(current.items);
   });
 }
 
-type Preset = AgendaResult["blocks"][number];
-const choosingBlock = ref(false);
-const selectableTeamIds = computed(
-  () =>
-    new Set(
-      teams.value.filter(({ selectable }) => selectable).map(({ id }) => id),
-    ),
-);
-
-function blockRestriction(point: Preset) {
-  if (!point.teamId) return "";
-  if (!plan.value?.canAssign)
-    return "Aufgaben im Ablauf zuweisen ist erforderlich.";
-  if (!selectableTeamIds.value.has(point.teamId))
-    return "Team am Standort nicht verfügbar.";
-  return "";
-}
-
-const templateBlocker = computed(() => {
-  const current = plan.value;
-  if (!current?.template.some(({ teamId }) => teamId)) return "";
-  if (!current.canAssign)
-    return "Für diese Vorlage brauchst du das Recht „Aufgaben im Ablauf zuweisen“.";
-  return current.template.some(blockRestriction)
-    ? "Mindestens ein Team aus der Vorlage ist für diesen Standort nicht verfügbar."
-    : "";
-});
-
-function draftPoint(point: Preset): AgendaItem {
-  return { ...point, id: crypto.randomUUID(), tasks: [], song: null };
-}
-
 function addBlock(point: Preset) {
   const rows = draft.value;
-  if (
-    !plan.value?.canEdit ||
-    !rows ||
-    rows.length >= agendaItemLimit ||
-    blockRestriction(point)
-  )
-    return;
+  if (!plan.value?.canEdit || !rows || rows.length >= agendaItemLimit) return;
   rows.push(draftPoint(point));
-  choosingBlock.value = false;
 }
 
 function applyTemplate() {
-  const current = plan.value;
-  if (
-    !current?.canEdit ||
-    !draft.value ||
-    draft.value.length ||
-    current.items.length ||
-    templateBlocker.value
-  )
-    return;
-  draft.value = current.template.map(draftPoint);
-}
-
-function add() {
-  draft.value?.push({
-    id: crypto.randomUUID(),
-    title: "",
-    duration: 5,
-    notes: "",
-    tasks: [],
-    song: null,
-  });
-}
-
-function move(index: number, offset: number) {
-  const rows = draft.value;
-  if (!rows?.[index] || !rows[index + offset]) return;
-  const [item] = rows.splice(index, 1);
-  if (item) rows.splice(index + offset, 0, item);
+  if (!canApplyTemplate.value || blocker.value || !plan.value) return;
+  draft.value = plan.value.template.map(draftPoint);
 }
 
 function save() {
@@ -226,59 +136,14 @@ const choosingSong = computed({
   },
 });
 
-function findSongs() {
-  return runSong(async () => {
-    const resultPage = await result(
-      api.GET("/api/events/{id}/agenda/songs", {
-        params: { ...params, query: { q: songSearch.value } },
-      }),
-    );
-    matches.value = resultPage.items;
-  });
-}
-
-function choose(item: AgendaItem) {
-  songSearch.value = "";
-  matches.value = [];
-  songPoint.value = item;
-  void findSongs();
-}
-
-function selectSong(song: SongSummary) {
+function selectSong(song: SongSummary, active: AgendaResult["arrangements"]) {
   const point = songPoint.value;
   if (!point) return;
-  return runSong(async () => {
-    const active = await result(
-      api.GET("/api/events/{id}/agenda/songs/{songId}/arrangements", {
-        params: { path: { id, songId: song.id } },
-      }),
-    );
-    arrangements.value = [
-      ...new Map(
-        [...arrangements.value, ...active].map((row) => [row.id, row]),
-      ).values(),
-    ];
-    if (point.song?.id !== song.id)
-      point.song = { id: song.id, arrangement: "", key: "" };
-    songTitles.value[song.id] = song.title;
-    songPoint.value = undefined;
-  });
-}
-function setArrangement(
-  song: NonNullable<AgendaItem["song"]>,
-  arrangementId: string,
-) {
-  const arrangement = arrangementById.value.get(arrangementId);
-  if (!arrangement && !arrangementId && !song.arrangementId) return;
-  song.arrangement = "";
-  song.arrangementId = arrangement?.id ?? null;
-  song.key = arrangement?.defaultKey ?? "";
-}
-function songInfo(song: NonNullable<AgendaItem["song"]>) {
-  const selected = arrangementById.value.get(song.arrangementId ?? "");
-  return [selected?.name ?? song.arrangement, song.key || selected?.defaultKey]
-    .filter(Boolean)
-    .join(" · ");
+  arrangements.value = mergeById(arrangements.value, active);
+  if (point.song?.id !== song.id)
+    point.song = { id: song.id, arrangement: "", key: "" };
+  songTitles.value[song.id] = song.title;
+  songPoint.value = undefined;
 }
 
 function showSong(songId: string) {
@@ -296,10 +161,7 @@ function downloadArrangement(arrangementId: string) {
     const file = await result(
       api.GET(
         "/api/events/{id}/agenda/arrangements/{arrangementId}/songbeamer.sng",
-        {
-          params: { path: { id, arrangementId } },
-          parseAs: "blob",
-        },
+        { params: { path: { id, arrangementId } }, parseAs: "blob" },
       ),
     );
     saveDownload(file, arrangementSongBeamerFileName(arrangementId));
@@ -312,11 +174,17 @@ function print() {
 </script>
 
 <template>
-  <PageHeading title="Ablaufplan" :summary="plan?.event.title" detail>
+  <PageHeading :title="$t('agenda.title')" :summary="plan?.event.title" detail>
     <template #breadcrumb>
-      <RouterLink :to="'/events/' + id">Veranstaltung</RouterLink>
+      <RouterLink :to="'/events/' + id">{{ $t("agenda.event") }}</RouterLink>
     </template>
-    <q-btn v-if="plan && !draft" flat no-caps label="Drucken" @click="print" />
+    <q-btn
+      v-if="plan && !draft"
+      flat
+      no-caps
+      :label="$t('common.print')"
+      @click="print"
+    />
     <a
       v-if="plan && !draft && !session.readOnly && plan.songs.length"
       :href="'/api/events/' + id + '/agenda/songbeamer.col'"
@@ -327,7 +195,7 @@ function print() {
       v-if="canChange && !draft"
       color="primary"
       no-caps
-      label="Ablauf bearbeiten"
+      :label="$t('agenda.edit')"
       :disable="busy"
       @click="edit"
     />
@@ -346,418 +214,94 @@ function print() {
             +new Date(end) > +new Date(plan.event.endsAt),
         }"
       >
-        Ende laut Ablauf {{ dateTime(end) }} · Terminende
-        {{ dateTime(plan.event.endsAt) }}
+        {{
+          $t("agenda.planEnd", {
+            planEnd: dateTime(end),
+            eventEnd: dateTime(plan.event.endsAt),
+          })
+        }}
       </p>
-      <p v-if="!items.length" class="muted">
-        Der Ablaufplan enthält noch keine Programmpunkte.
-      </p>
+      <p v-if="!items.length" class="muted">{{ $t("agenda.empty") }}</p>
     </div>
 
     <form v-if="draft && plan" class="stack" @submit.prevent="save">
-      <div
-        v-if="
-          plan.canEdit &&
-          plan.template.length &&
-          !draft.length &&
-          !plan.items.length
-        "
-        class="panel stack"
-      >
-        <p v-if="templateBlocker" class="notice">{{ templateBlocker }}</p>
+      <div v-if="canApplyTemplate" class="panel stack">
+        <p v-if="blocker" class="notice">{{ $t(blocker) }}</p>
         <div>
           <q-btn
             outline
             no-caps
-            label="Vorlage übernehmen"
-            :disable="busy || !!templateBlocker"
+            :label="$t('agenda.applyTemplate')"
+            :disable="busy || !!blocker"
             @click="applyTemplate"
           />
         </div>
       </div>
-      <section
+      <AgendaItemEditor
         v-for="(item, index) in draft"
         :key="item.id"
-        class="panel stack"
+        :model-value="item"
+        :plan="plan"
+        :index="index"
+        :count="draft.length"
+        :time="startTime(index)"
+        :busy="busy"
+        @move="(offset) => draft && moveRow(draft, index, offset)"
+        @remove="draft.splice(index, 1)"
+        @choose="songPoint = item"
+      />
+      <FormActions
+        class="no-print"
+        :label="$t('agenda.save')"
+        :busy="busy"
+        cancelable
+        @cancel="draft = undefined"
       >
-        <div class="toolbar">
-          <h2>
-            {{ index + 1 }} ·
-            {{ times[index] && berlinTime(times[index].startsAt) }}
-          </h2>
-          <div v-if="plan.canEdit" class="actions">
-            <q-btn
-              outline
-              no-caps
-              label="Nach oben"
-              :disable="index === 0 || busy"
-              @click="move(index, -1)"
-            />
-            <q-btn
-              outline
-              no-caps
-              label="Nach unten"
-              :disable="index === draft.length - 1 || busy"
-              @click="move(index, 1)"
-            />
-            <q-btn
-              flat
-              no-caps
-              label="Punkt entfernen"
-              :disable="
-                busy ||
-                ((!!item.tasks.length || !!item.serviceId || !!item.teamId) &&
-                  !plan.canAssign) ||
-                (!!item.song && !plan.canChooseSongs)
-              "
-              @click="draft.splice(index, 1)"
-            />
-          </div>
-        </div>
-        <div v-if="plan.canEdit" class="fields">
-          <label class="field"
-            >Programmpunkt <input v-model="item.title" required maxlength="150"
-          /></label>
-          <label class="field"
-            >Dauer in Minuten
-            <input
-              v-model.number="item.duration"
-              type="number"
-              min="0"
-              max="720"
-              required
-          /></label>
-        </div>
-        <p v-else>
-          <strong>{{ item.title }}</strong> · {{ item.duration }} Min.
-        </p>
-        <label v-if="plan.canEdit" class="field"
-          >Hinweise <textarea v-model="item.notes" rows="2" maxlength="10000" />
-        </label>
-        <p v-else-if="item.notes" class="agenda-notes">{{ item.notes }}</p>
-
-        <label v-if="plan.canAssign" class="field">
-          Verantwortung
-          <select
-            :value="responsibilityValue(item)"
-            @change="changeResponsibility(item, $event)"
-          >
-            <option value="">Offen</option>
-            <optgroup v-if="services.length" label="Dienste">
-              <option
-                v-for="service in services"
-                :key="service.id"
-                :value="'service:' + service.id"
-                :disabled="!service.selectable"
-              >
-                {{ service.name }} · {{ teamsById.get(service.teamId) }}
-              </option>
-            </optgroup>
-            <optgroup v-if="teams.length" label="Teams">
-              <option
-                v-for="team in teams"
-                :key="team.id"
-                :value="'team:' + team.id"
-                :disabled="!team.selectable"
-              >
-                {{ team.name }}
-              </option>
-            </optgroup>
-          </select>
-        </label>
-        <p v-if="teamName(item)">
-          <strong>Verantwortliches Team</strong> · {{ teamName(item) }}
-        </p>
-        <div v-if="plan.canAssign || item.tasks.length" class="stack">
-          <h3>Aufgaben</h3>
-          <template v-for="(task, taskIndex) in item.tasks" :key="taskIndex">
-            <div v-if="plan.canAssign" class="fields">
-              <label class="field"
-                >Aufgabe <input v-model="task.title" required maxlength="150"
-              /></label>
-              <label class="field">
-                Person (optional)
-                <select v-model="task.personId">
-                  <option :value="null">{{ teamName(item) ?? "Offen" }}</option>
-                  <option
-                    v-for="person in people"
-                    :key="person.id"
-                    :value="person.id"
-                  >
-                    {{ peopleById.get(person.id) }}
-                  </option>
-                </select>
-              </label>
-              <q-btn
-                flat
-                no-caps
-                label="Aufgabe entfernen"
-                @click="item.tasks.splice(taskIndex, 1)"
-              />
-            </div>
-            <p v-else>
-              {{ task.title }} ·
-              {{
-                peopleById.get(task.personId ?? "") ?? teamName(item) ?? "Offen"
-              }}
-            </p>
-          </template>
-          <div v-if="plan.canAssign">
-            <q-btn
-              outline
-              no-caps
-              label="Aufgabe hinzufügen"
-              :disable="item.tasks.length >= 20"
-              @click="item.tasks.push({ title: '', personId: null })"
-            />
-          </div>
-        </div>
-
-        <div v-if="plan.canChooseSongs || item.song" class="stack">
-          <h3>Lied</h3>
-          <p v-if="item.song">{{ songTitles[item.song.id] }}</p>
-          <div v-if="plan.canChooseSongs" class="actions">
-            <q-btn
-              outline
-              no-caps
-              label="Lied auswählen"
-              @click="choose(item)"
-            />
-            <q-btn
-              v-if="item.song"
-              flat
-              no-caps
-              label="Lied entfernen"
-              @click="item.song = null"
-            />
-          </div>
-          <div v-if="item.song && plan.canChooseSongs" class="fields">
-            <label class="field"
-              >Arrangement
-              <select
-                :value="item.song.arrangementId ?? ''"
-                @change="
-                  setArrangement(
-                    item.song,
-                    ($event.target as HTMLSelectElement).value,
-                  )
-                "
-              >
-                <option value="">
-                  {{
-                    item.song.arrangement
-                      ? $t("arrangements.legacy") +
-                        " · " +
-                        item.song.arrangement
-                      : $t("arrangements.noArrangement")
-                  }}
-                </option>
-                <option
-                  v-for="entry in arrangements.filter(
-                    (row) =>
-                      row.songId === item.song?.id &&
-                      (!row.archivedAt || row.id === item.song?.arrangementId),
-                  )"
-                  :key="entry.id"
-                  :value="entry.id"
-                  :disabled="!!entry.archivedAt"
-                >
-                  {{ entry.name
-                  }}{{ entry.archivedAt ? " · " + $t("common.archived") : "" }}
-                </option>
-              </select>
-            </label>
-            <label class="field"
-              >{{ $t("arrangements.key") }}
-              <select v-model="item.song.key">
-                <option value="">{{ $t("arrangements.noKey") }}</option>
-                <option
-                  v-if="item.song.key && !musicKeys.includes(item.song.key)"
-                  :value="item.song.key"
-                >
-                  {{ $t("arrangements.legacy") }} · {{ item.song.key }}
-                </option>
-                <option v-for="key in musicKeys" :key="key">{{ key }}</option>
-              </select>
-            </label>
-          </div>
-          <p v-else-if="item.song">
-            {{ songInfo(item.song) }}
-          </p>
-        </div>
-      </section>
-      <div class="actions no-print">
         <q-btn
           v-if="plan.canEdit"
           outline
           color="primary"
           no-caps
-          label="Programmpunkt hinzufügen"
+          :label="$t('agenda.addPoint')"
           :disable="draft.length >= agendaItemLimit"
-          @click="add"
+          @click="draft.push(emptyPoint())"
         />
-        <q-btn
+        <AgendaBlockMenu
           v-if="plan.canEdit && plan.blocks.length"
-          outline
-          color="primary"
-          no-caps
-          :disable="busy || draft.length >= agendaItemLimit"
-        >
-          <span class="row items-center q-gutter-x-sm">
-            <span aria-hidden="true">+</span
-            ><span>Standardbaustein einfügen</span>
-          </span>
-          <QMenu v-model="choosingBlock">
-            <QList>
-              <QItem
-                v-for="(point, index) in plan.blocks"
-                :key="index"
-                clickable
-                :disable="!!blockRestriction(point)"
-                @click="addBlock(point)"
-              >
-                <QItemSection>
-                  <QItemLabel>{{ point.title }}</QItemLabel>
-                  <QItemLabel caption>
-                    {{ point.duration }} Min.{{
-                      point.teamId && teamsById.get(point.teamId)
-                        ? " · " + teamsById.get(point.teamId)
-                        : ""
-                    }}
-                  </QItemLabel>
-                  <QItemLabel v-if="blockRestriction(point)" caption>{{
-                    blockRestriction(point)
-                  }}</QItemLabel>
-                </QItemSection>
-              </QItem>
-            </QList>
-          </QMenu>
-        </q-btn>
-        <q-btn
-          type="submit"
-          color="primary"
-          no-caps
-          label="Ablauf speichern"
-          :disable="busy"
-        />
-        <q-btn
-          flat
-          no-caps
-          label="Abbrechen"
-          :disable="busy"
-          @click="draft = undefined"
+          :plan="plan"
+          :disabled="busy || draft.length >= agendaItemLimit"
+          @add="addBlock"
         />
         <q-btn
           v-if="error"
           flat
           no-caps
-          label="Plan neu laden"
+          :label="$t('agenda.reload')"
           :disable="busy"
           @click="load"
         />
-      </div>
+      </FormActions>
     </form>
 
     <ol v-else-if="items.length" class="stack agenda-list">
-      <li v-for="(item, index) in items" :key="item.id" class="panel stack">
-        <div class="toolbar">
-          <h2>
-            {{ times[index] && berlinTime(times[index].startsAt) }} ·
-            {{ item.title }}
-          </h2>
-          <span class="muted">{{ item.duration }} Min.</span>
-        </div>
-        <p v-if="teamName(item)">
-          <strong>Verantwortliches Team</strong> · {{ teamName(item) }}
-          <span v-if="item.serviceId">
-            · {{ servicesById.get(item.serviceId)?.name }}</span
-          >
-        </p>
-        <p v-if="item.notes" class="agenda-notes">{{ item.notes }}</p>
-        <ul v-if="item.tasks.length">
-          <li v-for="(task, taskIndex) in item.tasks" :key="taskIndex">
-            {{ task.title }} ·
-            {{
-              peopleById.get(task.personId ?? "") ?? teamName(item) ?? "Offen"
-            }}
-          </li>
-        </ul>
-        <div v-if="item.song" class="actions">
-          <strong>{{ songTitles[item.song.id] }}</strong>
-          <span>{{ songInfo(item.song) }}</span>
-          <span
-            v-if="item.song.arrangement && !item.song.arrangementId"
-            class="small muted"
-            >{{ $t("arrangements.legacy") }}</span
-          >
-          <a
-            v-if="
-              !session.readOnly &&
-              item.song.arrangementId &&
-              arrangementById.get(item.song.arrangementId)?.hasScore
-            "
-            :href="
-              '/api/events/' +
-              id +
-              '/agenda/arrangements/' +
-              item.song.arrangementId +
-              '/score'
-            "
-            >{{ $t("arrangements.download") }}</a
-          >
-          <q-btn
-            v-if="
-              item.song.arrangementId &&
-              arrangementById.has(item.song.arrangementId)
-            "
-            flat
-            no-caps
-            color="primary"
-            :label="$t('arrangements.downloadSongBeamer')"
-            :disable="busy"
-            @click="downloadArrangement(item.song.arrangementId)"
-          />
-          <q-btn
-            flat
-            no-caps
-            label="Liedtext ansehen"
-            @click="showSong(item.song.id)"
-          />
-        </div>
-      </li>
+      <AgendaItemView
+        v-for="(item, index) in items"
+        :key="item.id"
+        :event-id="id"
+        :item="item"
+        :time="startTime(index)"
+        :busy="busy"
+        @download="downloadArrangement"
+        @lyrics="showSong"
+      />
     </ol>
   </div>
 
-  <q-dialog v-model="choosingSong">
-    <q-card class="dialog-panel stack">
-      <h2>Lied auswählen</h2>
-      <form class="stack" @submit.prevent="findSongs">
-        <label class="field"
-          >Titel, Autor, Melodie oder Liedtext
-          <input v-model="songSearch" type="search" maxlength="150"
-        /></label>
-        <div class="actions">
-          <q-btn
-            type="submit"
-            color="primary"
-            no-caps
-            label="Suchen"
-            :disable="songBusy"
-          />
-        </div>
-      </form>
-      <Feedback :error="songError" :busy="songBusy" />
-      <p v-if="!songBusy && !matches.length" class="muted">
-        Keine Lieder gefunden.
-      </p>
-      <ul v-else class="stack">
-        <li v-for="song in matches" :key="song.id">
-          <q-btn flat no-caps :label="song.title" @click="selectSong(song)" />
-        </li>
-      </ul>
-      <q-btn flat no-caps label="Schließen" @click="songPoint = undefined" />
-    </q-card>
-  </q-dialog>
+  <SongPickerDialog
+    v-model="choosingSong"
+    :event-id="id"
+    @select="selectSong"
+  />
   <q-dialog
     :model-value="!!showingSong"
     @update:model-value="showingSong = undefined"
@@ -770,7 +314,12 @@ function print() {
         }}
       </p>
       <SongLyrics :sections="showingSong.sections" />
-      <q-btn flat no-caps label="Schließen" @click="showingSong = undefined" />
+      <q-btn
+        flat
+        no-caps
+        :label="$t('common.close')"
+        @click="showingSong = undefined"
+      />
     </q-card>
   </q-dialog>
 </template>
@@ -783,13 +332,6 @@ function print() {
 }
 .agenda-list .panel + .panel {
   margin-top: 0;
-}
-.agenda-list ul {
-  margin: 0;
-}
-.agenda-notes {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 .agenda-warning {
   background: var(--warning-soft);
