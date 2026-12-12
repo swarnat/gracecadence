@@ -14,6 +14,7 @@ import { dto } from "@gemeinde/shared";
 import type { Actor } from "../../access";
 import type { AgendaQueries } from "../../agenda-query";
 import type { Database } from "../../database";
+import { agendaIdsForPerson } from "./agenda-person-index";
 import { activeEvents } from "../../event-view";
 import { serviceForCampus, teamForCampus } from "../../service-planning-store";
 import type { AgendaSongLookup } from "../../song-use-cases";
@@ -101,7 +102,7 @@ function readPort(
     searchSongs: catalog.search.bind(catalog),
     song: catalog.detail.bind(catalog),
     async upcomingAssignments() {
-      const ids = await db.agendaIdsForPerson(actor.personId);
+      const ids = await agendaIdsForPerson(db, actor.personId);
       const records = await tx.eventAgenda.findMany({
         where: {
           id: { in: ids },

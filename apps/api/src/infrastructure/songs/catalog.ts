@@ -7,6 +7,7 @@ import {
   arrangementMetadata,
   loadArrangementSongBeamer,
 } from "./arrangements";
+import { searchSongIndex } from "./song-search";
 
 export const songSummaryFields = {
   id: true,
@@ -34,7 +35,11 @@ function songTagList(tagIds: string[], tags: Map<string, SongTag>) {
 async function searchSongs(db: Database, { q, tag, page }: SongQuery) {
   const offset = (page - 1) * 30;
   const rows = q
-    ? await db.searchSongIndex(q, tag ?? null, offset, 31)
+    ? await searchSongIndex(
+        db,
+        { term: q, tag: tag ?? null },
+        { offset, limit: 31 },
+      )
     : await db.readClient("songs").song.findMany({
         where: tag ? { tagIds: { has: tag } } : {},
         orderBy: [{ title: "asc" }, { id: "asc" }],

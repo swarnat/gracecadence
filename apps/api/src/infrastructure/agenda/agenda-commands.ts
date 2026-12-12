@@ -12,6 +12,7 @@ import type {
 } from "../../agenda-command";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
+import { agendaIdsForPerson } from "./agenda-person-index";
 import { serviceForCampus, teamForCampus } from "../../service-planning-store";
 import { verifyWriteActor } from "../../security";
 import type { AgendaSongLookup } from "../../song-use-cases";
@@ -86,7 +87,7 @@ export function createAgendaPersonReassignment(
         { name: "agenda.reassign-person.v1", fromPersonId, toPersonId },
         {
           async findAssignments(personId) {
-            const ids = await db.agendaIdsForPerson(personId);
+            const ids = await agendaIdsForPerson(db, personId);
             const agendas = await tx.eventAgenda.findMany({
               where: { id: { in: ids } },
               select: { id: true, items: true },

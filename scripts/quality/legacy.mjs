@@ -6,11 +6,9 @@
  * entries: split or simplify the new code instead.
  */
 export const legacy = {
-  "@typescript-eslint/consistent-type-assertions": ["apps/api/src/database.ts"],
   "max-lines": [
     "apps/api/src/app.ts",
     "apps/api/src/commands.ts",
-    "apps/api/src/database.ts",
     "apps/api/src/infrastructure/events/event-commands.ts",
     "apps/api/src/infrastructure/resources/resources.ts",
     "apps/api/src/infrastructure/service-planning/swaps.ts",
@@ -21,7 +19,6 @@ export const legacy = {
   "max-lines-per-function": [
     "apps/api/src/access.ts",
     "apps/api/src/commands.ts",
-    "apps/api/src/database.ts",
     "apps/api/src/infrastructure/accounts/calendar-feeds.ts",
     "apps/api/src/infrastructure/accounts/store.ts",
     "apps/api/src/infrastructure/accounts/use-cases.ts",
@@ -63,8 +60,6 @@ export const legacy = {
     "apps/api/src/queries.ts",
   ],
   "sonarjs/cognitive-complexity": [
-    "apps/api/src/database-model-owners.ts",
-    "apps/api/src/database.ts",
     "apps/api/src/http.ts",
     "apps/api/src/pdf-inspection.ts",
     "apps/api/src/security.ts",
@@ -72,8 +67,6 @@ export const legacy = {
   "sonarjs/no-duplicate-string": [
     "apps/api/src/admin.controller.ts",
     "apps/api/src/commands.ts",
-    "apps/api/src/database-model-owners.ts",
-    "apps/api/src/database.ts",
     "apps/api/src/documents.controller.ts",
     "apps/api/src/event-data.controller.ts",
     "apps/api/src/event-view.ts",
@@ -90,7 +83,6 @@ export const legacy = {
     "packages/shared/src/permissions.ts",
   ],
   "sonarjs/no-nested-conditional": [
-    "apps/api/src/database.ts",
     "apps/api/src/http.ts",
     "apps/api/src/infrastructure/audit/reads.ts",
     "apps/api/src/infrastructure/service-planning/assignment-workflow.ts",

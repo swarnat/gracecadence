@@ -159,7 +159,7 @@ test("binds database write scopes to their adapters and restricts raw SQL and Pr
       'void db.readClient("events");',
       'void db.readClient("people");',
       "void db.client;",
-      "void db.agendaIdsForPerson(personId);",
+      'void db.rawRead("agenda", sql);',
     ].join("\n"),
     { filePath: "apps/api/src/infrastructure/people/merge.ts" },
   );
@@ -174,8 +174,8 @@ test("binds database write scopes to their adapters and restricts raw SQL and Pr
     [
       'import type { Database } from "../../database";',
       "declare const db: Database;",
-      "declare const personId: string;",
-      "void db.agendaIdsForPerson(personId);",
+      "declare const sql: Parameters<Database['rawRead']>[1];",
+      'void db.rawRead("agenda", sql);',
     ].join("\n"),
     { filePath: "apps/api/src/infrastructure/agenda/agenda-queries.ts" },
   );
