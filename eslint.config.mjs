@@ -110,6 +110,9 @@ const membershipWrites = {
   message:
     "Ändere Mitgliedschaften und Dienstzuweisungen über die zuständigen Module.",
 };
+
+// Conventions of the REST adapter and the composition root in apps/api/src.
+const apiGuards = [];
 const injectedTime = {
   selector: "NewExpression[callee.name='Date'][arguments.length=0]",
   message: "Lies die aktuelle Zeit über einen übergebenen Clock oder now().",
@@ -237,6 +240,14 @@ export default [
     ],
     rules: { "no-restricted-syntax": ["error", ...staticImports] },
   },
+  {
+    files: ["apps/api/src/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      // Repeats staticImports: a later block replaces the whole rule.
+      "no-restricted-syntax": ["error", ...staticImports, ...apiGuards],
+    },
+  },
   ...webRestrictionBlocks,
   {
     files: ["apps/web/src/**/*.vue"],
@@ -298,7 +309,12 @@ export default [
     ignores: ["**/*.test.ts"],
     rules: {
       // Repeats staticImports: a later block replaces the whole rule.
-      "no-restricted-syntax": ["error", ...staticImports, ...backendGuards],
+      "no-restricted-syntax": [
+        "error",
+        ...staticImports,
+        ...backendGuards,
+        ...apiGuards,
+      ],
     },
   },
   {
@@ -324,6 +340,7 @@ export default [
         "error",
         ...staticImports,
         ...backendGuards,
+        ...apiGuards,
         membershipWrites,
       ],
     },
