@@ -15,6 +15,11 @@ describe("songActor", () => {
     expect(songActor(principal("settings.manage"))).toMatchObject({
       canRead: true,
       canEdit: true,
+      canArrange: false,
+    });
+    expect(songActor(principal("song.edit"))).toMatchObject({
+      canEdit: true,
+      canArrange: true,
     });
     expect(songActor(principal())).toMatchObject({
       canRead: false,

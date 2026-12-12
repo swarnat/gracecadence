@@ -50,6 +50,7 @@ export const modelWriteOwners = {
   Song: "songs",
   SongArrangement: "songs",
   SongTag: "songs",
+  SongTagAssignment: "songs",
   EventAgenda: "agenda",
   Resource: "resources",
   Booking: "resources",

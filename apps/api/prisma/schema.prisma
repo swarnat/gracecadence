@@ -597,21 +597,25 @@ model AuditLog {
 }
 
 model Song {
-  id       String                   @id @default(uuid())
-  digest   String                   @unique
-  fileName String
-  title    String
-  author   String
-  melody   String
-  lyrics   String
-  content  Bytes
-  search   Unsupported("tsvector")?
+  id            String                   @id @default(uuid())
+  digest        String                   @unique
+  fileName      String
+  title         String
+  author        String
+  melody        String
+  lyrics        String
+  content       Bytes
+  search        Unsupported("tsvector")?
   youtubeUrl    String?
   spotifyUrl    String?
   songSelectUrl String?
-  tagIds        String[] @default([])
+  /// Mirror of the active SongTagAssignment rows. Only the raw full-text
+  /// search in Database.searchSongIndex still filters on it; drop it once
+  /// that search reads the assignments.
+  tagIds        String[]                 @default([])
 
-  arrangements SongArrangement[]
+  arrangements   SongArrangement[]
+  tagAssignments SongTagAssignment[]
 
   @@index([search], type: Gin)
   @@index([title, id])
@@ -619,9 +623,24 @@ model Song {
 }
 
 model SongTag {
-  id             String @id @default(uuid())
+  id             String              @id @default(uuid())
   name           String
-  normalizedName String @unique
+  normalizedName String              @unique
+  assignments    SongTagAssignment[]
+}
+
+/// A tag on a song. Removing a tag archives the row, because the database
+/// adapter only allows audited writes and no deletes.
+model SongTagAssignment {
+  id         String    @id @default(uuid())
+  songId     String
+  tagId      String
+  archivedAt DateTime?
+  song       Song      @relation(fields: [songId], references: [id], onDelete: Cascade)
+  tag        SongTag   @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@unique([songId, tagId])
+  @@index([tagId, archivedAt])
 }
 
 model EventAgenda {

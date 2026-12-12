@@ -147,6 +147,28 @@ describe("Lieddatenbank", () => {
     ).map(({ name }) => name);
     expect(names).toContain("Lobpreis");
     expect(names).not.toContain("Advent");
+
+    const restored = await office.json<Detail>(details(first.id), "PUT", {
+      ...body,
+      tags: ["advent"],
+    });
+    expect(restored.tags).toEqual(
+      saved.tags.filter(({ name }) => name === "Advent"),
+    );
+    expect(
+      await env.db.songTagAssignment.count({ where: { songId: first.id } }),
+    ).toBe(2);
+
+    // Songs are never deleted through the API; the foreign key still cleans up.
+    await env.db.songArrangement.deleteMany({ where: { songId: second.id } });
+    await env.db.song.delete({ where: { id: second.id } });
+    expect(
+      await env.db.songTagAssignment.count({ where: { songId: second.id } }),
+    ).toBe(0);
+    const remaining = await office.json<{ items: { id: string }[] }>(
+      "/api/songs?tag=" + lobpreis.id,
+    );
+    expect(remaining.items).toEqual([]);
   });
 
   it("findet deutsche Liedzeilen ohne Akzente und mit Tippfehlern in 5000 Testliedern", async () => {

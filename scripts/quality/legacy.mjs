@@ -43,8 +43,6 @@ export const legacy = {
     "apps/api/src/infrastructure/service-planning/event-assignment-reconciliation.ts",
     "apps/api/src/infrastructure/service-planning/queries.ts",
     "apps/api/src/infrastructure/service-planning/swaps.ts",
-    "apps/api/src/infrastructure/songs/arrangements.ts",
-    "apps/api/src/infrastructure/songs/use-cases.ts",
     "apps/api/src/queries.ts",
     "apps/api/src/seed.ts",
   ],
