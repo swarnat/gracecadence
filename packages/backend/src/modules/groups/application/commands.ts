@@ -29,6 +29,7 @@ type Permission =
   | "group.type.manage"
   | "membership.edit"
   | "access.manage";
+const groupEdit: Permission = "group.edit";
 export type GroupsActor = {
   simulation: boolean;
   allows(permission: Permission, scope?: Target): boolean;
@@ -148,14 +149,14 @@ export async function saveGroup<Group extends GroupState>(
       request.name === "groups.update.v1"
         ? requireFound(await tx.load(request.groupId))
         : null;
-    if (previous) requirePermission(actor, "group.edit", groupTarget(previous));
-    requirePermission(actor, "group.edit", {
+    if (previous) requirePermission(actor, groupEdit, groupTarget(previous));
+    requirePermission(actor, groupEdit, {
       groupIds: previous ? [previous.id] : [],
       campusId: input.campusId,
     });
     if (previous && (input.campusId ?? null) !== previous.campusId) {
-      requirePermission(actor, "group.edit", { campusId: previous.campusId });
-      requirePermission(actor, "group.edit", { campusId: input.campusId });
+      requirePermission(actor, groupEdit, { campusId: previous.campusId });
+      requirePermission(actor, groupEdit, { campusId: input.campusId });
     }
     if (input.campusId && !(await tx.campusExists(input.campusId)))
       throw UseCaseError.notFound();
@@ -181,6 +182,47 @@ export async function saveGroup<Group extends GroupState>(
       canManageMembers: actor.allows("membership.edit", groupTarget(group)),
     };
   });
+}
+
+/**
+ * Ends or archives the current period where the new one starts, and keeps
+ * its remainder after the new period ends.
+ */
+async function replaceCurrentPeriod<Member>(
+  tx: MembershipTransaction<Member>,
+  current: MemberPeriod,
+  next: {
+    groupId: string;
+    personId: string;
+    validFrom: Date;
+    validTo: Date | null;
+    /** Archive the current period instead of ending it, at this time. */
+    archiveAt: Date | null;
+  },
+) {
+  const { groupId, personId, validFrom, validTo, archiveAt } = next;
+  if (archiveAt) await tx.archivePeriod(current.id, archiveAt);
+  else await tx.endPeriod(current.id, validFrom);
+  if (validTo && (!current.validTo || validTo < current.validTo))
+    await tx.create(groupId, {
+      personId,
+      roleId: current.roleId,
+      state: current.state,
+      validFrom: validTo,
+      validTo: current.validTo,
+    });
+}
+
+/** Access groups need a verified address and replace delegated invitations. */
+async function prepareAccessMembership<Member>(
+  tx: MembershipTransaction<Member>,
+  personId: string,
+) {
+  if (await tx.requiresAccessVerification(personId))
+    throw UseCaseError.conflict(
+      "Prüfe die E-Mail-Adresse und verschicke im Personenprofil eine neue Kontoeinladung, bevor du Rechte vergibst.",
+    );
+  await tx.revokeDelegatedInvitations(personId);
 }
 
 export async function recordMembership<Member>(
@@ -215,29 +257,20 @@ export async function recordMembership<Member>(
       validFrom,
       requestedEnd,
     );
-    if (current) {
-      if (replace) await tx.archivePeriod(current.id, port.now());
-      else await tx.endPeriod(current.id, validFrom);
-      if (validTo && (!current.validTo || validTo < current.validTo))
-        await tx.create(groupId, {
-          personId,
-          roleId: current.roleId,
-          state: current.state,
-          validFrom: validTo,
-          validTo: current.validTo,
-        });
-    }
+    if (current)
+      await replaceCurrentPeriod(tx, current, {
+        groupId,
+        personId,
+        validFrom,
+        validTo,
+        archiveAt: replace ? port.now() : null,
+      });
     if (
       group.purpose === "USER" &&
       state !== "LEFT" &&
       (!validTo || validTo > port.today())
-    ) {
-      if (await tx.requiresAccessVerification(personId))
-        throw UseCaseError.conflict(
-          "Prüfe die E-Mail-Adresse und verschicke im Personenprofil eine neue Kontoeinladung, bevor du Rechte vergibst.",
-        );
-      await tx.revokeDelegatedInvitations(personId);
-    }
+    )
+      await prepareAccessMembership(tx, personId);
     return tx.create(groupId, { personId, roleId, state, validFrom, validTo });
   });
 }

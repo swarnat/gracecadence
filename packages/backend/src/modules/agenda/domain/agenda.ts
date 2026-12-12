@@ -16,6 +16,20 @@ export type AgendaItem = {
   teamId?: string | null;
 };
 
+/**
+ * A requested service or team. An omitted value keeps the saved one unless
+ * the item now names the other kind of responsibility.
+ */
+function responsible(
+  requested: string | null | undefined,
+  other: string | null | undefined,
+  saved: string | null | undefined,
+) {
+  if (requested !== undefined) return requested;
+  if (other) return null;
+  return saved ?? null;
+}
+
 export function resolveAgendaItems(
   previous: AgendaItem[],
   requested: AgendaItem[],
@@ -36,18 +50,12 @@ export function resolveAgendaItems(
       );
 
     const saved = byId.get(item.id);
-    const serviceId =
-      item.serviceId === undefined
-        ? item.teamId
-          ? null
-          : (saved?.serviceId ?? null)
-        : item.serviceId;
-    const teamId =
-      item.teamId === undefined
-        ? item.serviceId
-          ? null
-          : (saved?.teamId ?? null)
-        : item.teamId;
+    const serviceId = responsible(
+      item.serviceId,
+      item.teamId,
+      saved?.serviceId,
+    );
+    const teamId = responsible(item.teamId, item.serviceId, saved?.teamId);
     if (serviceId && teamId)
       throw UseCaseError.invalid("Wähle einen Dienst oder ein Team.");
     const song =

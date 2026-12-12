@@ -31,6 +31,8 @@ export type Booking = Omit<BookingView, "startsAt" | "endsAt"> & {
 export type BookingPeriod = Pick<Booking, "startsAt" | "endsAt">;
 export type ResourceRight =
   "resource.read" | "resource.manage" | "resource.approve" | "resource.book";
+const resourceManage: ResourceRight = "resource.manage";
+const resourceApprove: ResourceRight = "resource.approve";
 export type ResourceActor = Pick<AccountActor, "personId" | "simulation"> & {
   can(
     right: ResourceRight,
@@ -81,9 +83,9 @@ function view(actor: ResourceActor, resource: Resource): ResourceView {
   return {
     ...resource,
     archivedAt: resource.archivedAt?.toISOString() ?? null,
-    canManage: actor.can("resource.manage", target(resource)),
+    canManage: actor.can(resourceManage, target(resource)),
     canBook: actor.can("resource.book", target(resource)),
-    canApprove: actor.can("resource.approve", target(resource)),
+    canApprove: actor.can(resourceApprove, target(resource)),
   };
 }
 function bookingView(booking: Booking, showEvent = true): BookingView {
@@ -116,7 +118,7 @@ export async function saveResource(
 ) {
   if (id) {
     const current = await loaded(store, id);
-    writable(actor, "resource.manage", current);
+    writable(actor, resourceManage, current);
     if (current.archivedAt) throw UseCaseError.notFound(resourceMissing);
     if (
       current.campusId !== input.campusId &&
@@ -126,7 +128,7 @@ export async function saveResource(
         "Eine Ressource mit künftigen Buchungen kann den Standort nicht wechseln.",
       );
   }
-  writable(actor, "resource.manage", input);
+  writable(actor, resourceManage, input);
   if (
     (input.mode === "APPROVAL") !== !!input.approvalGroupId ||
     (input.venueId && input.kind !== "ROOM")
@@ -145,7 +147,7 @@ export async function archiveResource(
   now: Date,
 ) {
   const old = await loaded(store, id);
-  writable(actor, "resource.manage", old);
+  writable(actor, resourceManage, old);
   if (old.archivedAt) return view(actor, old);
   if (await store.hasActiveBookings(id, now))
     throw UseCaseError.conflict(
@@ -177,7 +179,7 @@ export async function listResourceBookings(
     (resource) =>
       (!filter.resourceId || filter.resourceId === resource.id) &&
       actor.can(
-        approverView ? "resource.approve" : "resource.read",
+        approverView ? resourceApprove : "resource.read",
         target(resource),
       ),
   );
@@ -256,7 +258,7 @@ export async function decideBooking(
   decision: BookingDecision,
 ) {
   const booking = requireFound(await store.loadBooking(id), resourceMissing);
-  writable(actor, "resource.approve", booking.resource);
+  writable(actor, resourceApprove, booking.resource);
   const overlaps =
     decision.status === "CONFIRMED"
       ? await store.conflicts(booking.resourceId, booking, id)

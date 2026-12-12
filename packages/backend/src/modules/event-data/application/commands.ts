@@ -25,6 +25,7 @@ import type {
   TypeTransaction,
 } from "./ports.js";
 import { canChangeType, presentData } from "./queries.js";
+const updateTypeCommand = "event-types.update.v1";
 
 function verifyRevision(previous: number, revision: number) {
   if (previous !== revision)
@@ -75,10 +76,10 @@ export async function changeEventType(
   const request = parseInput(eventTypeCommand, command);
   return port.inTransaction(async (tx) => {
     const previous =
-      request.name === "event-types.update.v1"
+      request.name === updateTypeCommand
         ? requireFound(await tx.loadType(request.typeId))
         : null;
-    if (previous && request.name === "event-types.update.v1")
+    if (previous && request.name === updateTypeCommand)
       verifyRevision(previous.revision, request.input.revision);
     const { input } = request;
     const incomingEntryFields =
@@ -116,7 +117,7 @@ export async function changeEventType(
       eventFields,
       entryFields,
     };
-    return request.name === "event-types.update.v1"
+    return request.name === updateTypeCommand
       ? tx.updateType(request.typeId, data)
       : tx.createType(data);
   });
@@ -180,9 +181,8 @@ export async function changeEventEntry(
       );
       verifyRevision(entry.revision, request.revision);
       const archive = request.name === "event-entries.archive.v1";
-      return !!entry.archivedAt === archive
-        ? entry
-        : tx.setArchivedAt(entry.id, archive ? port.now() : null);
+      if (!!entry.archivedAt === archive) return entry;
+      return tx.setArchivedAt(entry.id, archive ? port.now() : null);
     }
     const type = verifyType(data.type, request.input);
     assertEntriesEnabled(type);

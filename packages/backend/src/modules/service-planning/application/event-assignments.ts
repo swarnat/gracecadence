@@ -18,7 +18,7 @@ type ActiveAssignment = {
   remindedAt: Date | null;
 };
 
-interface EventAssignmentsTransaction {
+export interface EventAssignmentsTransaction {
   activeAssignments(eventId: string): Promise<ActiveAssignment[]>;
   expire(assignment: ActiveAssignment, at: Date): Promise<void>;
   updateDeadline(assignmentId: string, expiresAt: Date): Promise<void>;
@@ -27,6 +27,32 @@ interface EventAssignmentsTransaction {
     runAt: Date,
     task: "expire" | "remind",
   ): Promise<void>;
+}
+
+/**
+ * Moves the answer deadline of a pending request with the event. Requests
+ * whose deadline has passed expire; a pending reminder moves along.
+ */
+async function reschedulePending(
+  tx: EventAssignmentsTransaction,
+  assignment: ActiveAssignment,
+  { startsAt, now }: { startsAt: Date; now: Date },
+) {
+  const expiresAt = requestDeadline(startsAt, assignment.requestedAt);
+  if (assignment.expiresAt <= now || expiresAt <= now) {
+    await tx.expire(assignment, now);
+    return "expired";
+  }
+  if (+expiresAt === +assignment.expiresAt) return "unchanged";
+  await tx.updateDeadline(assignment.id, expiresAt);
+  await tx.queueJob(assignment.id, expiresAt, "expire");
+  if (
+    !assignment.remindedAt &&
+    assignment.reminderAt >= assignment.expiresAt &&
+    assignment.reminderAt < expiresAt
+  )
+    await tx.queueJob(assignment.id, assignment.reminderAt, "remind");
+  return "moved";
 }
 
 export async function reconcileEventAssignments(
@@ -42,23 +68,11 @@ export async function reconcileEventAssignments(
 
   for (const assignment of await tx.activeAssignments(eventId)) {
     changedPeople.add(assignment.personId);
-    if (assignment.pending) {
-      const expiresAt = requestDeadline(startsAt, assignment.requestedAt);
-      if (assignment.expiresAt <= now || expiresAt <= now) {
-        await tx.expire(assignment, now);
-        continue;
-      }
-      if (+expiresAt !== +assignment.expiresAt) {
-        await tx.updateDeadline(assignment.id, expiresAt);
-        await tx.queueJob(assignment.id, expiresAt, "expire");
-        if (
-          !assignment.remindedAt &&
-          assignment.reminderAt >= assignment.expiresAt &&
-          assignment.reminderAt < expiresAt
-        )
-          await tx.queueJob(assignment.id, assignment.reminderAt, "remind");
-      }
-    }
+    if (
+      assignment.pending &&
+      (await reschedulePending(tx, assignment, { startsAt, now })) === "expired"
+    )
+      continue;
     if (assignment.email) recipients.set(assignment.personId, assignment.email);
   }
 

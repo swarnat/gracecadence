@@ -14,6 +14,7 @@ import {
 type Answer = "ACCEPTED" | "DECLINED";
 type EventTarget = { eventGroupId: string; campusId: string };
 type Permission = "service.swap" | "service.assign";
+const serviceSwap: Permission = "service.swap";
 export type SwapActor = {
   personId: string;
   simulation: boolean;
@@ -137,7 +138,7 @@ async function ownPosition<Swap extends SwapState, Candidate extends Person>(
 ) {
   const position = await tx.ownPosition(positionId, actor.personId);
   if (!position) throw UseCaseError.notFound(swapMissing);
-  requireAllowed(actor.allows("service.swap", position.target), swapForbidden);
+  requireAllowed(actor.allows(serviceSwap, position.target), swapForbidden);
   if (!position.sourceAttemptId) throw UseCaseError.forbidden(swapForbidden);
   return { ...position, sourceAttemptId: position.sourceAttemptId };
 }
@@ -261,7 +262,7 @@ export async function respondToSwap<Swap extends SwapState>(
     if (!offer)
       throw "token" in key ? gone() : UseCaseError.forbidden(swapForbidden);
     const { swap } = offer;
-    if ("actor" in key && !key.actor.allows("service.swap", swap.target))
+    if ("actor" in key && !key.actor.allows(serviceSwap, swap.target))
       throw UseCaseError.forbidden(swapForbidden);
     const now = port.now();
     if (
@@ -358,7 +359,7 @@ export async function listMySwaps<Swap extends SwapState>(
 ) {
   return port.read(async (tx) =>
     (await tx.involving(actor.personId, port.now()))
-      .filter((swap) => actor.allows("service.swap", swap.target))
+      .filter((swap) => actor.allows(serviceSwap, swap.target))
       .map((swap) => ({
         swap,
         canRespond:

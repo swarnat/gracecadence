@@ -48,7 +48,7 @@ function shiftOrdinals(
   ];
 }
 
-export type RuleChange = {
+type RuleChange = {
   /** The date of the occurrence the person edited. */
   date: string;
   /** The new schedule of that occurrence. */

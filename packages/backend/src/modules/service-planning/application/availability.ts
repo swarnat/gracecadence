@@ -61,9 +61,8 @@ export async function listAbsences(
 export async function saveAbsence(
   store: AvailabilityStore,
   actor: Actor,
-  personId: string,
   input: AbsenceInput,
-  id?: string,
+  { personId, id }: { personId: string; id?: string },
 ) {
   const reveal = await permitted(store, actor, personId, true);
   if (input.through < input.from)

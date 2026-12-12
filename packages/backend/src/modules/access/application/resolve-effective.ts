@@ -65,47 +65,65 @@ function grantEntries(
   return { entries: parsed.success ? parsed.data : [], bundleName };
 }
 
+/** A global grant of full access management makes a person administrator. */
+function grantsAdministration(
+  grant: StoredGrant,
+  entries: readonly PermissionEntry[],
+) {
+  const required = permissions["access.manage"].level;
+  return (
+    grant.scope === "GLOBAL" &&
+    entries.some(
+      ({ permission, level }) =>
+        permission === "access.manage" && (level ?? required) >= required,
+    )
+  );
+}
+
+/** The permissions one grant gives a member in one role. */
+function grantPermissions(
+  grant: StoredGrant,
+  { group, role }: Membership,
+  historical: boolean,
+  atInstant: Date,
+): EffectivePermission[] {
+  const { entries, bundleName } = grantEntries(
+    grant,
+    role.id,
+    historical,
+    atInstant,
+  );
+  const effective = grantsAdministration(grant, entries)
+    ? administratorEntries
+    : entries;
+  return effective
+    .filter(({ permission }) =>
+      permissions[permission].scopes.includes(grant.scope),
+    )
+    .map(({ permission, level }) => ({
+      permission,
+      level: level ?? permissions[permission].level,
+      scope: { kind: grant.scope, id: grant.scopeId ?? undefined },
+      grantId: grant.id,
+      groupId: group.id,
+      groupName: group.name,
+      roleId: role.id,
+      roleName: role.name,
+      bundleName,
+    }));
+}
+
 export function resolveEffectivePermissions(
   query: Extract<AccessQuery, { name: "access.resolve-effective.v1" }>,
   memberships: Membership[],
   atInstant: Date,
 ) {
-  const result: EffectivePermission[] = [];
-  for (const membership of memberships) {
+  return memberships.flatMap((membership) => {
     const { group, role } = membership;
     const state = query.at ? group.states[0]?.state : group.state;
-    if (state !== "ACTIVE" || group.typeId !== role.typeId) continue;
-    for (const grant of group.grants) {
-      const { entries, bundleName } = grantEntries(
-        grant,
-        role.id,
-        !!query.at,
-        atInstant,
-      );
-      const isAdministrator =
-        grant.scope === "GLOBAL" &&
-        entries.some(
-          ({ permission, level }) =>
-            permission === "access.manage" &&
-            (level ?? permissions["access.manage"].level) >=
-              permissions["access.manage"].level,
-        );
-      for (const entry of isAdministrator ? administratorEntries : entries) {
-        const { permission } = entry;
-        if (!permissions[permission].scopes.includes(grant.scope)) continue;
-        result.push({
-          permission,
-          level: entry.level ?? permissions[permission].level,
-          scope: { kind: grant.scope, id: grant.scopeId ?? undefined },
-          grantId: grant.id,
-          groupId: group.id,
-          groupName: group.name,
-          roleId: role.id,
-          roleName: role.name,
-          bundleName,
-        });
-      }
-    }
-  }
-  return result;
+    if (state !== "ACTIVE" || group.typeId !== role.typeId) return [];
+    return group.grants.flatMap((grant) =>
+      grantPermissions(grant, membership, !!query.at, atInstant),
+    );
+  });
 }

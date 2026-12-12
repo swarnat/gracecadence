@@ -33,6 +33,7 @@ type Permission =
   | "mail.send"
   | "person.export"
   | "access.manage";
+const personEdit: Permission = "person.edit";
 export type Actor = {
   simulation: boolean;
   allows(permission: Permission, scope?: PersonScope, level?: number): boolean;
@@ -138,12 +139,37 @@ export async function createPersonRecord<View>(
 ) {
   requirePermission(
     actor,
-    "person.edit",
+    personEdit,
     { campusId: input.campusId },
     requiredLevel(input),
   );
   await verifyReferences(tx, input);
   return tx.create(input);
+}
+
+async function setArchived<View>(
+  tx: PersonTransaction<View>,
+  actor: Actor,
+  {
+    personId,
+    archived,
+    now,
+  }: { personId: string; archived: boolean; now: Date },
+) {
+  requirePermission(actor, "person.archive");
+  const person = await find(tx, actor, personId);
+  await assertIdentityManagement(tx, actor, personId);
+  if (person.mergedIntoId && !archived)
+    throw UseCaseError.conflict(
+      "Zusammengeführte Datensätze können nicht einzeln reaktiviert werden.",
+    );
+  if (Boolean(person.archivedAt) === archived) return { archived };
+  await tx.setArchivedAt(personId, archived ? now : null);
+  if (archived) {
+    await tx.revokeAccess(personId, now);
+    await tx.releasePositions(personId, "active");
+  }
+  return { archived };
 }
 
 export async function changePerson<View>(
@@ -160,33 +186,20 @@ export async function changePerson<View>(
     if (
       request.name === "people.archive.v1" ||
       request.name === "people.restore.v1"
-    ) {
-      requirePermission(actor, "person.archive");
-      const person = await find(tx, actor, personId);
-      await assertIdentityManagement(tx, actor, personId);
-      const archived = request.name === "people.archive.v1";
-      if (person.mergedIntoId && !archived)
-        throw UseCaseError.conflict(
-          "Zusammengeführte Datensätze können nicht einzeln reaktiviert werden.",
-        );
-      if (Boolean(person.archivedAt) === archived) return { archived };
-      const now = port.now();
-      await tx.setArchivedAt(personId, archived ? now : null);
-      if (archived) {
-        await tx.revokeAccess(personId, now);
-        await tx.releasePositions(personId, "active");
-      }
-      return { archived };
-    }
-
+    )
+      return setArchived(tx, actor, {
+        personId,
+        archived: request.name === "people.archive.v1",
+        now: port.now(),
+      });
     const { input } = request;
-    const previous = await find(tx, actor, personId, "person.edit");
+    const previous = await find(tx, actor, personId, personEdit);
     if (previous.archivedAt)
       throw UseCaseError.conflict("Die Person ist archiviert.");
     const level = requiredLevel(input);
     requirePermission(
       actor,
-      "person.edit",
+      personEdit,
       {
         campusId:
           input.campusId === undefined ? previous.campusId : input.campusId,
@@ -194,17 +207,17 @@ export async function changePerson<View>(
       },
       level,
     );
-    requirePermission(actor, "person.edit", previous, level);
+    requirePermission(actor, personEdit, previous, level);
     if (input.campusId !== undefined && input.campusId !== previous.campusId) {
       requirePermission(
         actor,
-        "person.edit",
+        personEdit,
         { campusId: previous.campusId },
         personFields.campusId,
       );
       requirePermission(
         actor,
-        "person.edit",
+        personEdit,
         { campusId: input.campusId },
         personFields.campusId,
       );
@@ -227,11 +240,11 @@ export async function changeRelationship(
   assertWritable(actor);
   const request = parseInput(relationshipCommand, command);
   return port.inTransaction(async (tx) => {
-    const person = await find(tx, actor, request.personId, "person.edit");
+    const person = await find(tx, actor, request.personId, personEdit);
     if (request.name === "people.add-relationship.v1") {
       const related = await find(tx, actor, request.input.targetId);
-      requirePermission(actor, "person.edit", person, 2);
-      requirePermission(actor, "person.edit", related, 2);
+      requirePermission(actor, personEdit, person, 2);
+      requirePermission(actor, personEdit, related, 2);
       const relation = await tx.save(
         relationshipKey(person, related, request.input.kind),
       );
@@ -242,14 +255,14 @@ export async function changeRelationship(
         person: { id, firstName, lastName },
       };
     }
-    requirePermission(actor, "person.edit", person, 2);
+    requirePermission(actor, personEdit, person, 2);
     const link = requireFound(await tx.find(request.relationshipId, person.id));
     const related = await find(
       tx,
       actor,
       link.sourceId === person.id ? link.targetId : link.sourceId,
     );
-    requirePermission(actor, "person.edit", related, 2);
+    requirePermission(actor, personEdit, related, 2);
     await tx.archive(request.relationshipId, port.now());
     return { ok: true } as const;
   });
