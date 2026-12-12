@@ -10,6 +10,8 @@ import { Contract, Current, Input, Require, ApiSession } from "./http";
 type EventParam = z.infer<typeof dto.idParam>;
 type EntryParam = z.infer<typeof dto.eventEntryParam>;
 
+const ManageSettings = Require("settings.manage");
+
 @ApiTags("Veranstaltungstypen und Einträge")
 @ApiSession()
 @Controller("api")
@@ -20,7 +22,7 @@ export class EventDataController {
   ) {}
 
   @Get("event-types")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     response: dto.eventType.array(),
     summary: "Veranstaltungstypen und ihre Felder auflisten",
@@ -30,7 +32,7 @@ export class EventDataController {
   }
 
   @Get("event-types/agenda-teams")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     response: dto.named
       .pick({ id: true, name: true })
@@ -45,7 +47,7 @@ export class EventDataController {
   }
 
   @Post("event-types")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     body: dto.eventTypeInput,
     response: dto.eventType,
@@ -63,7 +65,7 @@ export class EventDataController {
   }
 
   @Patch("event-types/:id")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     params: dto.idParam,
     body: dto.eventTypeUpdate,

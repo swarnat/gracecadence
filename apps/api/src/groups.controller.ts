@@ -7,6 +7,8 @@ import type { z } from "zod";
 import { type Actor } from "./access";
 import { Contract, Current, Input, Require, ApiSession } from "./http";
 
+const ManageGroupTypes = Require("group.type.manage");
+
 @ApiTags("Gruppen")
 @ApiSession()
 @Controller("api")
@@ -17,7 +19,7 @@ export class GroupsController {
   ) {}
 
   @Get("group-types")
-  @Require("group.type.manage")
+  @ManageGroupTypes
   @Contract({
     response: dto.groupType.array(),
     summary: "Gruppentypen und Rollen",
@@ -27,7 +29,7 @@ export class GroupsController {
   }
 
   @Post("group-types")
-  @Require("group.type.manage")
+  @ManageGroupTypes
   @Contract({
     body: dto.groupTypeInput,
     response: dto.groupType,
@@ -45,7 +47,7 @@ export class GroupsController {
   }
 
   @Patch("group-types/:id")
-  @Require("group.type.manage")
+  @ManageGroupTypes
   @Contract({
     params: dto.idParam,
     body: dto.groupTypeInput,

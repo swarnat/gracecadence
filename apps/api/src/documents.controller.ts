@@ -120,6 +120,8 @@ type IdParam = z.infer<typeof dto.idParam>;
 type FileParam = z.infer<typeof dto.documentFileParam>;
 type LatestFileParam = z.infer<typeof dto.latestDocumentFileParam>;
 
+const documentFile = "document-file";
+
 @ApiTags("Dokumente")
 @ApiSession()
 @Controller("api")
@@ -265,7 +267,7 @@ export class DocumentsController {
   @ReadDocument
   @Contract({
     params: dto.documentFileParam,
-    response: "document-file",
+    response: documentFile,
     summary: "Datei eines Dokuments für die Redaktion öffnen",
   })
   preview(
@@ -288,7 +290,7 @@ export class DocumentsController {
   @Get("public/documents/:id/:file")
   @Contract({
     params: dto.documentFileParam,
-    response: "document-file",
+    response: documentFile,
     summary: "Veröffentlichte Datei einer einzelnen Ausgabe",
   })
   publicFile(
@@ -314,7 +316,7 @@ export class DocumentsController {
   @Get("public/document-series/:slug/latest/:file")
   @Contract({
     params: dto.latestDocumentFileParam,
-    response: "document-file",
+    response: documentFile,
     summary: "Datei der aktuellsten veröffentlichten Ausgabe einer Serie",
   })
   latest(

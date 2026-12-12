@@ -1,5 +1,3 @@
-import { setTimeout as sleep } from "node:timers/promises";
-import { UseCaseError } from "@gemeinde/foundation";
 import {
   QUERY_REGISTRY,
   type QueryRegistry,
@@ -29,18 +27,14 @@ import {
 } from "./http";
 import { AppConfig } from "./config";
 
-const failedSignInDuration = 1000;
+/** Credential flows that set or clear the session cookie. */
 @ApiTags("Konto")
 @ApiSession()
 @Controller("api/auth")
 export class AuthController {
   constructor(
-    @Inject(QUERY_REGISTRY) private readonly queries: QueryRegistry,
-    @Inject(PUBLIC_QUERY_REGISTRY)
-    private readonly publicQueries: PublicQueryRegistry,
     @Inject(CREDENTIAL_COMMANDS)
     private readonly credentials: CredentialCommands,
-    @Inject(COMMAND_REGISTRY) private readonly commands: CommandRegistry,
     private readonly config: AppConfig,
   ) {}
 
@@ -57,24 +51,13 @@ export class AuthController {
     @Req() req: AppRequest,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const started = performance.now();
-    const { session, maxAge } = await this.credentials
-      .execute(
-        {
-          ip: clientAddress(req),
-          previousToken: sessionCookie(req, this.config.sessionCookie),
-        },
-        { name: "accounts.sign-in.v1", credentials: data },
-      )
-      .catch(async (error: unknown) => {
-        // Every rejected sign-in takes the same minimum time, so the response
-        // time does not reveal a correct password of an account with 2FA.
-        if (error instanceof UseCaseError && error.code === "unauthorized")
-          await sleep(
-            Math.max(0, failedSignInDuration - (performance.now() - started)),
-          );
-        throw error;
-      });
+    const { session, maxAge } = await this.credentials.execute(
+      {
+        ip: clientAddress(req),
+        previousToken: sessionCookie(req, this.config.sessionCookie),
+      },
+      { name: "accounts.sign-in.v1", credentials: data },
+    );
     res.cookie(this.config.sessionCookie, session, {
       ...this.cookieOptions(),
       maxAge,
@@ -98,32 +81,6 @@ export class AuthController {
     );
     res.clearCookie(this.config.sessionCookie, this.cookieOptions());
     return { ok: true };
-  }
-
-  @Get("me")
-  @Contract({
-    response: dto.actor,
-    summary: "Angemeldete Person und wirksame Rechte",
-  })
-  me(@Current() actor: Actor) {
-    return this.queries.execute(actor, {
-      name: "accounts.get-current-account.v1",
-    });
-  }
-
-  @Public()
-  @Get("password-policy")
-  @Contract({
-    response: dto.passwordPolicy,
-    summary: "Mindestlänge für neue Passwörter",
-  })
-  passwordPolicy() {
-    return this.publicQueries.execute(
-      {},
-      {
-        name: "accounts.get-password-policy.v1",
-      },
-    );
   }
 
   @Public()
@@ -183,6 +140,54 @@ export class AuthController {
     return { ok: true };
   }
 
+  private cookieOptions() {
+    return {
+      httpOnly: true,
+      secure: this.config.secureCookies,
+      sameSite: "lax" as const,
+      path: "/",
+    };
+  }
+}
+
+/** The signed-in account: identity, password policy and second factor. */
+@ApiTags("Konto")
+@ApiSession()
+@Controller("api/auth")
+export class AccountController {
+  constructor(
+    @Inject(QUERY_REGISTRY) private readonly queries: QueryRegistry,
+    @Inject(PUBLIC_QUERY_REGISTRY)
+    private readonly publicQueries: PublicQueryRegistry,
+    @Inject(COMMAND_REGISTRY) private readonly commands: CommandRegistry,
+  ) {}
+
+  @Get("me")
+  @Contract({
+    response: dto.actor,
+    summary: "Angemeldete Person und wirksame Rechte",
+  })
+  me(@Current() actor: Actor) {
+    return this.queries.execute(actor, {
+      name: "accounts.get-current-account.v1",
+    });
+  }
+
+  @Public()
+  @Get("password-policy")
+  @Contract({
+    response: dto.passwordPolicy,
+    summary: "Mindestlänge für neue Passwörter",
+  })
+  passwordPolicy() {
+    return this.publicQueries.execute(
+      {},
+      {
+        name: "accounts.get-password-policy.v1",
+      },
+    );
+  }
+
   @Post("totp/setup")
   @Contract({
     body: dto.totpSetupInput,
@@ -233,14 +238,5 @@ export class AuthController {
       input: body,
     });
     return { ok: true };
-  }
-
-  private cookieOptions() {
-    return {
-      httpOnly: true,
-      secure: this.config.secureCookies,
-      sameSite: "lax" as const,
-      path: "/",
-    };
   }
 }

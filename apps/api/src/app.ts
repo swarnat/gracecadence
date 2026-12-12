@@ -25,19 +25,7 @@ import { Contract, Errors, HttpLogging, Public } from "./http";
 import { Mail } from "./mail";
 import { queryRegistryProviders } from "./queries";
 import { Security, WriteAuthorization } from "./security";
-import { ResourcesController } from "./resources.controller";
-import { AvailabilityController } from "./availability.controller";
-import { AdminController } from "./admin.controller";
-import { CalendarFeedsController } from "./calendar-feeds.controller";
-import { AuthController } from "./auth.controller";
-import { DocumentsController } from "./documents.controller";
-import { SwapController } from "./swap.controller";
-import { EventDataController } from "./event-data.controller";
-import { GroupsController } from "./groups.controller";
-import { PeopleController } from "./people.controller";
-import { AgendaController } from "./agenda.controller";
-import { SongsController } from "./songs.controller";
-import { PlanningController } from "./planning.controller";
+import { apiControllers } from "./controllers";
 
 @Controller()
 class HealthController {
@@ -55,22 +43,7 @@ class HealthController {
  */
 @Module({
   imports: [ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true })],
-  controllers: [
-    HealthController,
-    AuthController,
-    AdminController,
-    GroupsController,
-    PeopleController,
-    PlanningController,
-    DocumentsController,
-    EventDataController,
-    SongsController,
-    AgendaController,
-    ResourcesController,
-    AvailabilityController,
-    SwapController,
-    CalendarFeedsController,
-  ],
+  controllers: [HealthController, ...apiControllers],
   providers: [
     Database,
     AppConfig,

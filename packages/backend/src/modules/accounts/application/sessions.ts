@@ -25,6 +25,7 @@ import {
 import { maySimulate } from "../domain/simulation.js";
 import type { AccountPorts, CredentialContext } from "./ports.js";
 import { consumeFactor } from "./totp.js";
+import { withUniformFailureTime } from "./uniform-failure.js";
 
 async function revoke(port: AccountPorts, raw: unknown) {
   if (!isSessionToken(raw)) return;
@@ -130,7 +131,7 @@ async function simulateAccount(
 export function sessions(port: AccountPorts) {
   return {
     signIn: (context: CredentialContext, command: SignInCommand) =>
-      signIn(port, command, context),
+      withUniformFailureTime(port, () => signIn(port, command, context)),
     signOut: async (context: CredentialContext, command: SignOutCommand) => {
       parseInput(signOutCommand, command);
       await revoke(port, context.previousToken);

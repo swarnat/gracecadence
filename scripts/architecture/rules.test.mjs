@@ -216,16 +216,46 @@ test("keeps Nest exceptions and process.env out of the API core", async () => {
     "apps/api/src/access.ts",
     "apps/api/src/database.ts",
     "apps/api/src/mail-outbox.ts",
+    "apps/api/src/security.ts",
+    "apps/api/src/songs.controller.ts",
   ])
     assert.deepEqual(
       (await rulesAt(file)).filter((rule) => rule?.startsWith("no-restricted")),
       ["no-restricted-imports", "no-restricted-properties"],
       file,
     );
+  // config.ts reads the environment; http.ts maps errors to HTTP.
   assert.deepEqual(
     (await rulesAt("apps/api/src/config.ts")).filter((rule) =>
       rule?.startsWith("no-restricted"),
     ),
-    [],
+    ["no-restricted-imports"],
+  );
+  assert.deepEqual(
+    (await rulesAt("apps/api/src/http.ts")).filter((rule) =>
+      rule?.startsWith("no-restricted"),
+    ),
+    ["no-restricted-properties"],
+  );
+});
+
+test("derives controller input types from contracts and names the session cookie once", async () => {
+  const linter = new ESLint();
+  const source = [
+    'import { Input } from "./http";',
+    "export class Example {",
+    '  one(@Input("params") { id }: { id: string }) { return id; }',
+    '  two(@Input("body") body: { name: string }) { return body; }',
+    "}",
+    'export const cookie = "gemeinde_session";',
+  ].join("\n");
+  const messages = (
+    await linter.lintText(source, {
+      filePath: "apps/api/src/groups.controller.ts",
+    })
+  )[0].messages.filter(({ ruleId }) => ruleId === "no-restricted-syntax");
+  assert.deepEqual(
+    messages.map(({ line }) => line),
+    [3, 4, 6],
   );
 });

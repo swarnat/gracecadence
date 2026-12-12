@@ -115,6 +115,15 @@ describe("error responses", () => {
           },
           "status": 401,
         },
+        "unsupported_media_type": {
+          "body": {
+            "code": "unsupported_media_type",
+            "error": "Unsupported Media Type",
+            "message": "Text unsupported_media_type",
+            "statusCode": 415,
+          },
+          "status": 415,
+        },
       }
     `);
   });

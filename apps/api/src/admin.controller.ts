@@ -12,6 +12,10 @@ import { Contract, Current, Input, Require, ApiSession } from "./http";
 const resourceParam = z.object({ resource: directoryResource });
 const resourceId = resourceParam.extend({ id: dto.id });
 
+const ManageSettings = Require("settings.manage");
+
+const ManageAccess = Require("access.manage");
+
 @ApiTags("Administration")
 @ApiSession()
 @Controller("api")
@@ -31,7 +35,7 @@ export class AdminController {
   }
 
   @Patch("admin/settings")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     body: dto.settings,
     response: dto.settingsResult,
@@ -48,7 +52,7 @@ export class AdminController {
   }
 
   @Get("admin/mail-delivery")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     response: deliveryStatus,
     summary: "Endgültig fehlgeschlagene E-Mails der letzten 24 Stunden",
@@ -65,7 +69,7 @@ export class AdminController {
   }
 
   @Get("admin/directory/:resource")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     params: resourceParam,
     response: dto.named.array(),
@@ -82,7 +86,7 @@ export class AdminController {
   }
 
   @Post("admin/directory/:resource")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     params: resourceParam,
     body: dto.namedInput,
@@ -102,7 +106,7 @@ export class AdminController {
   }
 
   @Patch("admin/directory/:resource/:id")
-  @Require("settings.manage")
+  @ManageSettings
   @Contract({
     params: resourceId,
     body: z.union([dto.namedInput, dto.archived]),
@@ -133,14 +137,14 @@ export class AdminController {
   }
 
   @Get("access/bundles")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({ response: dto.bundle.array(), summary: "Rollenbündel auflisten" })
   bundles(@Current() actor: Actor) {
     return this.queries.execute(actor, { name: "role-bundles.list.v1" });
   }
 
   @Post("access/bundles")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({
     body: dto.bundleInput,
     response: dto.bundle,
@@ -158,7 +162,7 @@ export class AdminController {
   }
 
   @Patch("access/bundles/:id")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({
     params: dto.idParam,
     body: dto.bundleInput,
@@ -178,7 +182,7 @@ export class AdminController {
   }
 
   @Patch("access/bundles/:id/archive")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({
     params: dto.idParam,
     body: dto.archived,
@@ -199,7 +203,7 @@ export class AdminController {
   }
 
   @Get("access/grants")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({
     response: dto.grant.array(),
     summary: "Rechtefreigaben auflisten",
@@ -209,7 +213,7 @@ export class AdminController {
   }
 
   @Post("access/grants")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({
     body: dto.grantInput,
     response: dto.grant,
@@ -227,7 +231,7 @@ export class AdminController {
   }
 
   @Patch("access/grants/:id")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({
     params: dto.idParam,
     body: dto.grantInput,
@@ -247,7 +251,7 @@ export class AdminController {
   }
 
   @Patch("access/grants/:id/archive")
-  @Require("access.manage")
+  @ManageAccess
   @Contract({
     params: dto.idParam,
     response: dto.grant,

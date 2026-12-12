@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import {
   Logger,
   type OnModuleDestroy,
@@ -131,6 +132,7 @@ function accountPorts(
         execute(accountTransaction(db, tx, mail)),
       ),
     now: () => new Date(),
+    pause: (ms) => sleep(ms),
     invitationDeliveryFailed: (id) =>
       mail.failed(accountLinkMail.key({ tokenId: id })),
     rateLimit,

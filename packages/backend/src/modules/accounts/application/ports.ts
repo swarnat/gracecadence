@@ -87,6 +87,8 @@ export interface AccountPorts {
     execute: (tx: AccountTransaction) => Promise<T>,
   ): Promise<T>;
   now(): Date;
+  /** Resolves after `ms` milliseconds; used to equalise failure times. */
+  pause(ms: number): Promise<void>;
   invitationDeliveryFailed(id: string): Promise<boolean>;
   rateLimit(key: string, limit: number, windowMs: number): Promise<void>;
   passwordMinimum(): number;
