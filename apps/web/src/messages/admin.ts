@@ -38,6 +38,43 @@ export const admin = {
   needsAttention: "Bitte prüfen",
   goTo: "Zu {area}",
   noVenue: "Kein Ort am Standort",
+  mailFailures:
+    "E-Mails mit endgültigem Versandfehler in den letzten 24 Stunden: {count}",
+  description: "Beschreibung",
+  serviceRight:
+    "Zum Anlegen von Diensten brauchst du das globale Recht „Dienstkatalog verwalten“.",
+  eventGroupList: {
+    search: "Eventgruppe oder Standort suchen",
+    noMatch: "Keine passenden Eventgruppen gefunden.",
+    noneVisible: "Für dich sind keine Eventgruppen sichtbar.",
+  },
+  eventGroupPage: {
+    unavailable: "Diese Eventgruppe ist nicht verfügbar.",
+    calendar: "Im Kalender ansehen",
+    plan: "Dienstplan ansehen",
+    upcoming: "Termine der nächsten vier Wochen",
+    noEvents: "Für dich sind in diesem Zeitraum keine Termine sichtbar.",
+  },
+  eventType: {
+    summary:
+      "Lege Zusatzinfos, Einträge, Ablaufplan-Vorlage und Standardbausteine für einen Veranstaltungstyp fest.",
+    forbidden:
+      "Für die Verwaltung der Veranstaltungstypen fehlt die Berechtigung.",
+    type: "Veranstaltungstyp",
+    new: "Neuer Veranstaltungstyp",
+    names: "Bezeichnungen",
+    name: "Typname",
+    useEntries: "Eintragsliste verwenden",
+    entryLabel: "Bezeichnung für die Eintragsliste",
+    entries: "Einträge",
+    eventFields: "Zusatzinfos der Veranstaltung",
+    entryFields: "Felder pro Eintrag",
+    agendaTemplate: "Ablaufplan-Vorlage",
+    addTemplatePoint: "Vorlagenpunkt hinzufügen",
+    blocks: "Standardbausteine",
+    addBlock: "Standardbaustein hinzufügen",
+    save: "Typ speichern",
+  },
   about: {
     allgemein: "Name der Gemeinde und Erinnerungen an Dienstanfragen.",
     standorte:
