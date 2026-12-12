@@ -1,69 +1,17 @@
 import { requireFixture } from "../../../tests/fixture";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, expect, it, vi } from "vitest";
-import { ADMIN, PASSWORD, startEnvironment } from "./environment";
-import { linkFrom, mailText } from "./mailbox";
+import { expect, it, vi } from "vitest";
+import { mailText } from "./mailbox";
+import { apiTest } from "./support/api";
+import { tokenFrom } from "./support/http-client";
 import { Database } from "../src/database";
 import { digest } from "../src/primitives";
 import { createServicePlanningQueries } from "../src/infrastructure/service-planning/queries";
 import type { Actor } from "../src/access";
 
-let env: Awaited<ReturnType<typeof startEnvironment>>;
-let cookie = "";
-async function call(
-  path: string,
-  method = "GET",
-  body?: unknown,
-  authenticated = true,
-) {
-  return fetch(env.url + path, {
-    method,
-    headers: {
-      "content-type": "application/json",
-      ...(authenticated ? { cookie } : {}),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-}
-async function json<T = { id: string }>(
-  path: string,
-  method = "GET",
-  body?: unknown,
-) {
-  const response = await call(path, method, body);
-  const value: unknown = await response.json();
-  if (!response.ok)
-    throw new Error(
-      `${path}: ${response.status} ${JSON.stringify(value)}\n${env.logs()}`,
-    );
-  return value as T;
-}
-const add = (path: string, body: unknown) => json(path, "POST", body);
-function tokenFrom(text: string) {
-  return requireFixture(
-    new URLSearchParams(new URL(linkFrom(text)).hash.slice(1)).get("token"),
-  );
-}
-beforeAll(async () => {
-  env = await startEnvironment();
-  const login = await call(
-    "/api/auth/login",
-    "POST",
-    { email: ADMIN, password: PASSWORD },
-    false,
-  );
-  expect(login.ok).toBe(true);
-  const [session] = requireFixture(login.headers.get("set-cookie")).split(
-    ";",
-    1,
-  );
-  assert(session);
-  cookie = session;
-});
-afterAll(async () => {
-  if (typeof env !== "undefined") await env.stop();
-});
+const { env, office, client } = apiTest();
+const { add, json } = office;
 
 async function fixture() {
   const suffix = randomUUID();
@@ -238,12 +186,10 @@ it.each(["OFFERED", "AWAITING_APPROVAL"] as const)(
     );
     expect(
       (
-        await call(
-          "/api/service-link/answer",
-          "POST",
-          { token: oldToken, answer: "ACCEPTED" },
-          false,
-        )
+        await client().call("/api/service-link/answer", "POST", {
+          token: oldToken,
+          answer: "ACCEPTED",
+        })
       ).ok,
     ).toBe(true);
     const source = await env.db.assignmentAttempt.findFirstOrThrow({
@@ -338,30 +284,27 @@ it.each(["OFFERED", "AWAITING_APPROVAL"] as const)(
       ]),
     );
     for (const token of offerTokens) {
-      const response = await call(
+      const response = await client().call(
         "/api/service-swap-link/respond",
         "POST",
         { token, answer: "ACCEPTED" },
-        false,
       );
       expect(response.status).toBe(410);
     }
     for (const approve of [false, true])
       expect(
         (
-          await call(`/api/service-swaps/${swap.id}/approve`, "POST", {
+          await office.call(`/api/service-swaps/${swap.id}/approve`, "POST", {
             approve,
           })
         ).status,
       ).toBe(409);
     expect(
       (
-        await call(
-          "/api/service-link/answer",
-          "POST",
-          { token: oldToken, answer: "ACCEPTED" },
-          false,
-        )
+        await client().call("/api/service-link/answer", "POST", {
+          token: oldToken,
+          answer: "ACCEPTED",
+        })
       ).status,
     ).toBe(410);
     expect(
@@ -386,12 +329,10 @@ it.each(["OFFERED", "AWAITING_APPROVAL"] as const)(
     expect(freshToken).not.toBe(oldToken);
     expect(
       (
-        await call(
-          "/api/service-link/answer",
-          "POST",
-          { token: freshToken, answer: "DECLINED" },
-          false,
-        )
+        await client().call("/api/service-link/answer", "POST", {
+          token: freshToken,
+          answer: "DECLINED",
+        })
       ).ok,
     ).toBe(true);
     expect(

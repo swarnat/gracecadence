@@ -1,22 +1,19 @@
-import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, PASSWORD } from "../../apps/api/test/environment";
-import { requireFixture } from "../fixture";
+import type { Page } from "@playwright/test";
+import { expect, test, url } from "./fixtures";
 
-const url = () => requireFixture(process.env.GEMEINDE_E2E_URL);
 const title = "Schlagwort im Browser";
 
-async function signIn(page: Page) {
+async function openSongs(page: Page) {
   await page.goto(url() + "/lieder");
-  await page.getByLabel("E-Mail-Adresse").fill(ADMIN);
-  await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Anmelden", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Lieddatenbank" }),
   ).toBeVisible();
 }
 
-test("pflegt Links und legt Schlagworte per Enter an", async ({ page }) => {
-  await signIn(page);
+test("pflegt Links und legt Schlagworte per Enter an", async ({
+  adminPage: page,
+}) => {
+  await openSongs(page);
   const imported = await page.request.post(url() + "/api/songs", {
     multipart: {
       file: {
@@ -77,4 +74,33 @@ test("pflegt Links und legt Schlagworte per Enter an", async ({ page }) => {
     .selectOption({ label: "Jugend" });
   await expect(page.getByText(title, { exact: true })).toBeVisible();
   await expect(page.locator(".song-list > li")).toHaveCount(1);
+});
+
+test("importiert eine SongBeamer-Datei, findet sie über den Liedtext und lädt sie herunter", async ({
+  adminPage: page,
+}) => {
+  await openSongs(page);
+  await page.getByLabel("SongBeamer-Dateien (.sng)").setInputFiles({
+    name: "Licht für alle.sng",
+    mimeType: "application/octet-stream",
+    buffer: Buffer.from(
+      "\uFEFF#Title=Licht für alle\n---\nEin Licht im Dunkeln",
+    ),
+  });
+  await page.getByRole("button", { name: "Importieren" }).click();
+  await expect(page.getByText("Licht für alle", { exact: true })).toBeVisible();
+  await page.getByRole("searchbox").fill("im Dunkeln");
+  await page.getByRole("button", { name: "Suchen" }).click();
+  // Songs of other specs may match the fuzzy search as well.
+  const row = page
+    .getByRole("listitem")
+    .filter({ has: page.getByText("Licht für alle", { exact: true }) });
+  await row.getByRole("button", { name: "Liedtext ansehen" }).click();
+  await expect(
+    page.getByRole("dialog").getByText("Ein Licht im Dunkeln"),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Schließen" }).click();
+  const downloading = page.waitForEvent("download");
+  await row.getByRole("button", { name: ".sng herunterladen" }).click();
+  expect((await downloading).suggestedFilename()).toBe("Licht für alle.sng");
 });

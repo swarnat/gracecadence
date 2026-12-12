@@ -12,7 +12,7 @@
     "db:migrate": "dotenv -e ../../.env -- prisma migrate deploy",
     "db:seed": "pnpm -w core:build && pnpm build && node --env-file-if-exists=../../.env dist/seed.js",
     "openapi": "pnpm build && node dist/openapi.js",
-    "test:integration:verify": "vitest run test/ --no-file-parallelism --testTimeout 120000 --hookTimeout 120000"
+    "test:integration:verify": "vitest run --config test/vitest.config.ts"
   },
   "dependencies": {
     "@gemeinde/backend": "workspace:*",
