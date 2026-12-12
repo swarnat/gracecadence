@@ -16,14 +16,21 @@ import {
 type AdministrationActor = {
   simulation: boolean;
   canManageSettings: boolean;
+  /** The audit log shows person data, so it needs full person reading too. */
+  canReadAudit: boolean;
 };
+/** The person.read level that includes every person field. */
+const fullPersonRead = 5;
 
 export function administrationActor(
-  principal: Principal<"settings.manage">,
+  principal: Principal<"settings.manage" | "audit.read" | "person.read">,
 ): AdministrationActor {
   return {
     simulation: principal.simulation,
     canManageSettings: principal.allows("settings.manage"),
+    canReadAudit:
+      principal.allows("audit.read") &&
+      principal.allows("person.read", undefined, fullPersonRead),
   };
 }
 type Port<Tx> = { inTransaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> };

@@ -187,6 +187,8 @@ export default {
               pathNot: [
                 adapter,
                 "^apps/api/src/(" + dependencies.join("|") + ")\\.ts$",
+                // Shared write check for all adapters, not a module transition.
+                "^apps/api/src/infrastructure/write-transaction\\.ts$",
               ],
             },
           ),

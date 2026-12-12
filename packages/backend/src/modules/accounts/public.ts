@@ -17,3 +17,7 @@ export {
   type IdentityChangeTransaction,
 } from "./application/identity-changes.js";
 export { renderCalendar } from "./domain/ical.js";
+export {
+  calendarFeedStart,
+  canReadCalendar,
+} from "./application/calendar-feeds.js";
