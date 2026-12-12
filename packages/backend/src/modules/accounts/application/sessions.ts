@@ -9,7 +9,12 @@ import {
   type SignOutCommand,
   type SimulateAccountQuery,
 } from "@gemeinde/contracts/accounts";
-import { parseInput, UseCaseError } from "@gemeinde/foundation";
+import {
+  parseInput,
+  requireAllowed,
+  requireFound,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import {
   activeSession,
   attemptWindow,
@@ -25,91 +30,126 @@ import { maySimulate } from "../domain/simulation.js";
 import type { AccountPorts } from "./ports.js";
 import { consumeFactor } from "./totp.js";
 
-export function sessions(port: AccountPorts) {
-  async function revoke(raw: unknown) {
-    if (!isSessionToken(raw)) return;
-    const session = await port.read.sessionByDigest(port.digest(raw));
-    if (session)
-      await port.write(session.account.personId, (tx) =>
-        tx.revokeSession(session.id, port.now()),
-      );
-  }
+async function revoke(port: AccountPorts, raw: unknown) {
+  if (!isSessionToken(raw)) return;
+  const session = await port.read.sessionByDigest(port.digest(raw));
+  if (session)
+    await port.write(session.account.personId, (tx) =>
+      tx.revokeSession(session.id, port.now()),
+    );
+}
 
-  async function actor(
-    person: PersonIdentity,
-    account: Account | null,
-    sessionId: string,
-    simulation: boolean,
-  ): Promise<AccountActor> {
-    return {
-      personId: person.id,
-      accountId: account?.id ?? "",
-      sessionId,
-      simulation,
-      name: person.firstName + " " + person.lastName,
-      totpEnabled: !!account?.totpSecret,
-      rights: await port.resolveRights(person.id),
-    };
-  }
-
+async function actorFor(
+  port: AccountPorts,
+  person: PersonIdentity,
+  session: { account: Account | null; sessionId: string; simulation: boolean },
+): Promise<AccountActor> {
+  const { account, sessionId, simulation } = session;
   return {
-    async signIn(
+    personId: person.id,
+    accountId: account?.id ?? "",
+    sessionId,
+    simulation,
+    name: person.firstName + " " + person.lastName,
+    totpEnabled: !!account?.totpSecret,
+    rights: await port.resolveRights(person.id),
+  };
+}
+
+/** Checks address limits and the password; returns the usable account. */
+async function verifyPassword(
+  port: AccountPorts,
+  { email, password }: SignInCommand["credentials"],
+  ip: string,
+) {
+  await port.rateLimit("login-ip:" + ip, 40, attemptWindow);
+  await port.rateLimit(
+    "login-account:" + JSON.stringify([email, ip]),
+    12,
+    attemptWindow,
+  );
+  const account = await port.read.accountByEmail(email);
+  const valid = await port.verifyPassword(account?.passwordHash, password);
+  if (!valid || !usableAccount(account)) denied();
+  // Only reachable with the correct password: second-factor guesses share
+  // one limit per account, independent of the client address.
+  // Use the ordinary sign-in failure to preserve its response and delay.
+  if (account.totpSecret) {
+    try {
+      await port.rateLimit("login-factor:" + account.id, 12, attemptWindow);
+    } catch (error) {
+      if (error instanceof UseCaseError && error.code === "rate_limited")
+        denied();
+      throw error;
+    }
+  }
+  return account;
+}
+
+async function signIn(
+  port: AccountPorts,
+  command: SignInCommand,
+  context: { ip: string; previousToken: unknown },
+) {
+  const credentials = parseInput(signInCommand, command).credentials;
+  const account = await verifyPassword(port, credentials, context.ip);
+  const raw = port.token();
+  await port.write(account.personId, async (tx) => {
+    const current = await tx.accountById(account.id);
+    if (
+      !usableAccount(current) ||
+      current.passwordHash !== account.passwordHash
+    )
+      denied();
+    if (current.totpSecret)
+      await consumeFactor(tx, port, current, credentials.code);
+    await tx.createSession(
+      current.id,
+      port.digest(raw),
+      new Date(+port.now() + sessionAge),
+    );
+  });
+  await revoke(port, context.previousToken);
+  return raw;
+}
+
+async function simulateAccount(
+  port: AccountPorts,
+  query: SimulateAccountQuery,
+  original: AccountActor,
+) {
+  const person = requireFound(await port.read.person(query.personId));
+  const simulated = await actorFor(port, person, {
+    account: person.account,
+    sessionId: original.sessionId,
+    simulation: true,
+  });
+  if (!maySimulate(original.rights, simulated.rights))
+    throw UseCaseError.forbidden(
+      "Diese Person hat Rechte, die du selbst nicht hast. Die Simulation ist daher nicht möglich.",
+    );
+  return { ...simulated, accountId: original.accountId };
+}
+
+export function sessions(port: AccountPorts) {
+  return {
+    signIn: (
       command: SignInCommand,
       context: { ip: string; previousToken: unknown },
-    ) {
-      const { email, password, code } = parseInput(
-        signInCommand,
-        command,
-      ).credentials;
-      await port.rateLimit("login-ip:" + context.ip, 40, attemptWindow);
-      await port.rateLimit(
-        "login-account:" + JSON.stringify([email, context.ip]),
-        12,
-        attemptWindow,
-      );
-      const account = await port.read.accountByEmail(email);
-      const valid = await port.verifyPassword(account?.passwordHash, password);
-      if (!valid || !usableAccount(account)) denied();
-      // Only reachable with the correct password: second-factor guesses share
-      // one limit per account, independent of the client address.
-      // Use the ordinary sign-in failure to preserve its response and delay.
-      if (account.totpSecret) {
-        try {
-          await port.rateLimit("login-factor:" + account.id, 12, attemptWindow);
-        } catch (error) {
-          if (error instanceof UseCaseError && error.code === "rate_limited")
-            denied();
-          throw error;
-        }
-      }
-
-      const raw = port.token();
-      await port.write(account.personId, async (tx) => {
-        const current = await tx.accountById(account.id);
-        if (
-          !usableAccount(current) ||
-          current.passwordHash !== account.passwordHash
-        )
-          denied();
-        if (current.totpSecret) await consumeFactor(tx, port, current, code);
-        await tx.createSession(
-          current.id,
-          port.digest(raw),
-          new Date(+port.now() + sessionAge),
-        );
-      });
-      await revoke(context.previousToken);
-      return raw;
-    },
+    ) => signIn(port, command, context),
     async signOut(command: SignOutCommand, raw: unknown) {
       parseInput(signOutCommand, command);
-      await revoke(raw);
+      await revoke(port, raw);
     },
     async resolveSession(_query: ResolveSessionQuery, raw: unknown) {
       if (!isSessionToken(raw)) return null;
       const session = await port.read.sessionByDigest(port.digest(raw));
       if (!activeSession(session, port.now())) return null;
-      return actor(session.account.person, session.account, session.id, false);
+      return actorFor(port, session.account.person, {
+        account: session.account,
+        sessionId: session.id,
+        simulation: false,
+      });
     },
     async isCurrentSession(_query: CheckSessionQuery, actor: SessionIdentity) {
       return (
@@ -126,20 +166,8 @@ export function sessions(port: AccountPorts) {
       original: AccountActor,
       allowed: boolean,
     ) {
-      if (!allowed || original.simulation) throw UseCaseError.forbidden();
-      const person = await port.read.person(query.personId);
-      if (!person) throw UseCaseError.notFound();
-      const simulated = await actor(
-        person,
-        person.account,
-        original.sessionId,
-        true,
-      );
-      if (!maySimulate(original.rights, simulated.rights))
-        throw UseCaseError.forbidden(
-          "Diese Person hat Rechte, die du selbst nicht hast. Die Simulation ist daher nicht möglich.",
-        );
-      return { ...simulated, accountId: original.accountId };
+      requireAllowed(allowed && !original.simulation);
+      return simulateAccount(port, query, original);
     },
   };
 }

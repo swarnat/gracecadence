@@ -82,6 +82,24 @@ export function activeLink(link: AccountLink, now: Date): boolean {
   return !link.usedAt && !link.revokedAt && link.expiresAt > now;
 }
 
+/**
+ * Whether an invitation no longer fits its person: the address changed, or
+ * an account exists that only an access manager's invitation may verify.
+ */
+export function invitationOutdated(
+  link: Pick<AccountLink, "email" | "issuedByAccessManager">,
+  person: Pick<Identity, "email" | "account">,
+) {
+  const { account } = person;
+  if (person.email !== link.email) return true;
+  if (!account) return false;
+  return (
+    !link.issuedByAccessManager ||
+    account.verifiedForAccess ||
+    account.archivedAt !== null
+  );
+}
+
 export function denied(): never {
   throw new UseCaseError(
     "unauthorized",
