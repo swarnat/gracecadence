@@ -38,7 +38,7 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | offen  |
 | C-04 | hoch    | API/Backend  | Durchreich-Kette: Command-Name steht 4- bis 5-mal pro Aktion im Code                      | offen  |
 | C-05 | hoch    | Web          | `AdminPage.vue` (1.053 Zeilen) mit neun Bereichen und kopierter Anlege-/Speicherlogik    | offen  |
-| C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | offen  |
+| C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | behoben |
 | C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | offen  |
 | C-08 | mittel  | Backend      | Fehler nach dem Commit (`afterCommit`) brechen folgende Effekte ab                        | offen  |
 | C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | offen  |
@@ -55,14 +55,14 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-20 | mittel  | Web          | Schutz vor veralteten Antworten 9-mal in 4 Varianten                                      | offen  |
 | C-21 | mittel  | Web          | Abweichungen vom Designsystem: `!important`, Rohwerte, `window.confirm`, Knopfreihenfolge | offen  |
 | C-22 | mittel  | Web          | Datumsformatierung an `date.ts` vorbei                                                    | offen  |
-| C-23 | mittel  | Tests        | `api.test.ts`: 5.474 Zeilen, ein `describe`, Tests mit bis zu 596 Zeilen                  | offen  |
-| C-24 | mittel  | Tests        | Feste Wartezeiten und Abhängigkeit vom echten Datum                                       | offen  |
+| C-23 | mittel  | Tests        | `api.test.ts`: 5.474 Zeilen, ein `describe`, Tests mit bis zu 596 Zeilen                  | teilweise |
+| C-24 | mittel  | Tests        | Feste Wartezeiten und Abhängigkeit vom echten Datum                                       | teilweise |
 | C-25 | mittel  | CI           | CI kopiert Skriptlogik und hängt von Nebenwirkungen früherer Schritte ab                  | offen  |
 | C-26 | niedrig | Backend      | Uneinheitliche Fehlermeldungen (`"Forbidden"` 13-mal, 71 Kopien „nicht gefunden“)       | offen  |
 | C-27 | niedrig | Backend      | Typ-Casts verdecken Fehler (`as Permission[]`, `Object.keys(...) as`)                     | offen  |
 | C-28 | niedrig | API          | Pseudo-Commands, tote Parameter und doppelte Funktionsnamen in der Registry               | offen  |
 | C-29 | niedrig | Pakete       | Fachregel `agendaTimeline` in `foundation`; Status-Enums ohne Abgleich                    | offen  |
-| C-30 | niedrig | Tests        | Tests nach Meilensteinen benannt, Aufrufzählungen statt Ergebnisse geprüft                | offen  |
+| C-30 | niedrig | Tests        | Tests nach Meilensteinen benannt, Aufrufzählungen statt Ergebnisse geprüft                | teilweise |
 | C-31 | niedrig | Tooling      | Mehrfache Builds, Versionsdrift, Playwright ohne CI-Schutz                                | offen  |
 | H-01 | hoch    | Harness      | `AGENTS.md` ist nicht formatiert; `lint:verify` auf `master` rot                          | offen  |
 | H-02 | hoch    | Harness      | Keine Definition of Done mit Prüfbefehlen                                                 | offen  |
