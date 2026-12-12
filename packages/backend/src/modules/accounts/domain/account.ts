@@ -1,11 +1,10 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { days, hours, minutes, UseCaseError } from "@gemeinde/foundation";
 
-const hour = 3_600_000;
-export const sessionAge = 14 * 24 * hour;
-export const resetLinkAge = hour;
-export const invitationAge = 7 * 24 * hour;
-export const enrollmentAge = 10 * 60_000;
-export const attemptWindow = 15 * 60_000;
+export const sessionAge = days(14);
+export const resetLinkAge = hours(1);
+export const invitationAge = days(7);
+export const enrollmentAge = minutes(10);
+export const attemptWindow = minutes(15);
 
 export type SessionIdentity = {
   personId: string;
@@ -83,6 +82,24 @@ export function activeLink(link: AccountLink, now: Date): boolean {
   return !link.usedAt && !link.revokedAt && link.expiresAt > now;
 }
 
+/**
+ * Whether an invitation no longer fits its person: the address changed, or
+ * an account exists that only an access manager's invitation may verify.
+ */
+export function invitationOutdated(
+  link: Pick<AccountLink, "email" | "issuedByAccessManager">,
+  person: Pick<Identity, "email" | "account">,
+) {
+  const { account } = person;
+  if (person.email !== link.email) return true;
+  if (!account) return false;
+  return (
+    !link.issuedByAccessManager ||
+    account.verifiedForAccess ||
+    account.archivedAt !== null
+  );
+}
+
 export function denied(): never {
   throw new UseCaseError(
     "unauthorized",
@@ -91,13 +108,12 @@ export function denied(): never {
 }
 
 export function invalidLink(): never {
-  throw new UseCaseError("invalid", "Der Link ist ungültig oder abgelaufen.");
+  throw UseCaseError.invalid("Der Link ist ungültig oder abgelaufen.");
 }
 
 export function assertPasswordLength(password: string, minimum: number) {
   if (password.length < minimum)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       `Das Passwort muss mindestens ${minimum} Zeichen lang sein.`,
     );
 }

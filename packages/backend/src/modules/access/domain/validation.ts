@@ -7,12 +7,11 @@ export function validateGrantChoice(input: {
   scopeId?: string | null;
 }) {
   if (Boolean(input.permission) === Boolean(input.bundleId))
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Wähle entweder ein Einzelrecht oder ein Rollenbündel.",
     );
   if ((input.scope === "GLOBAL") === Boolean(input.scopeId))
-    throw new UseCaseError("invalid", "Wähle das Ziel des Geltungsbereichs.");
+    throw UseCaseError.invalid("Wähle das Ziel des Geltungsbereichs.");
 }
 
 export function checkScope<Permission extends string, Scope>(
@@ -22,16 +21,14 @@ export function checkScope<Permission extends string, Scope>(
 ) {
   const invalid = keys.find((key) => !scopes(key).includes(scope));
   if (invalid)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Der Geltungsbereich ist für dieses Recht ungültig: " + invalid,
     );
 }
 
 export function uniquePermissions(entries: { permission: string }[]) {
   if (new Set(entries.map((entry) => entry.permission)).size !== entries.length)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Jedes Recht darf nur einmal im Bündel vorkommen.",
     );
 }

@@ -1,6 +1,6 @@
 import { permissions } from "@gemeinde/contracts/access";
 import { expect, it } from "vitest";
-import { resolveEffectivePermissions } from "../public.js";
+import { resolveEffectivePermissions } from "./resolve-effective.js";
 
 it("uses the selected historical bundle revision and group state", () => {
   const personId = "00000000-0000-4000-8000-000000000001";

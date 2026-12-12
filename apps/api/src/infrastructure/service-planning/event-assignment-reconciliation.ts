@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { cancelEventAssignmentsCommand } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput } from "@gemeinde/foundation";
 import {
   reconcileEventAssignments,
   requestDeadline,
@@ -97,17 +97,12 @@ export function createEventAssignmentReconciliation(
   return (command) =>
     db.joinOwnedWrite("service-planning", async (tx) => {
       if (command.name === "service-assignments.cancel-event.v1") {
-        const parsed = cancelEventAssignmentsCommand.safeParse(command);
-        if (!parsed.success)
-          throw new UseCaseError(
-            "invalid",
-            parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-          );
+        const parsed = parseInput(cancelEventAssignmentsCommand, command);
         const changedPeople = await cancelAssignments(
           tx,
           mail,
-          { eventId: parsed.data.eventId },
-          parsed.data.now,
+          { eventId: parsed.eventId },
+          parsed.now,
         );
         return { changedPeople, recipients: [] };
       }

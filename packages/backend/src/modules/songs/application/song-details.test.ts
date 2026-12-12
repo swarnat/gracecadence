@@ -1,14 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { songFileLimit } from "@gemeinde/contracts/songs";
+import { normalizeSongTags, songFileLimit } from "@gemeinde/contracts/songs";
 import { readSongBeamer } from "../domain/songbeamer.js";
-import {
-  normalizeSongTags,
-  songSelectLink,
-  updateSongDetails,
-} from "./song-details.js";
+import { updateSongDetails } from "./song-details.js";
 
 const songId = "5f7c2e3a-8d0b-4c1e-9a6f-2b3c4d5e6f70";
-const actor = { simulation: false, canRead: true, canImport: true };
+const actor = { simulation: false, canRead: true, canEdit: true };
 const input = {
   youtubeUrl: "https://www.youtube.com/watch?v=abc",
   spotifyUrl: null,
@@ -33,24 +29,6 @@ describe("Links und Schlagworte von Liedern", () => {
     expect(file("#ccli= 4556538 ")).toBe("4556538");
     expect(file("#CCLI=keine Nummer")).toBeNull();
     expect(file("#Author=Ohne CCLI")).toBeNull();
-  });
-
-  it("erzeugt den SongSelect-Link aus der CCLI-Nummer, wenn keiner gespeichert ist", () => {
-    expect(songSelectLink(null, "7138371")).toBe(
-      "https://songselect.ccli.com/songs/7138371/",
-    );
-    expect(
-      songSelectLink("https://songselect.ccli.com/songs/1/", "7138371"),
-    ).toBe("https://songselect.ccli.com/songs/1/");
-    expect(songSelectLink(null, null)).toBeNull();
-  });
-
-  it("fasst Schlagworte ohne Rücksicht auf Groß- und Kleinschreibung zusammen", () => {
-    expect(normalizeSongTags(input.tags)).toEqual([
-      { name: "Lobpreis", key: "lobpreis" },
-      { name: "Advent Zeit", key: "advent zeit" },
-      { name: "Weihnachten", key: "weihnachten" },
-    ]);
   });
 
   it("speichert bereinigte Angaben über den Port", async () => {
@@ -99,7 +77,7 @@ describe("Links und Schlagworte von Liedern", () => {
       ),
     ).rejects.toMatchObject({ code: "invalid" });
     await expect(
-      updateSongDetails(command, { ...actor, canImport: false }, save),
+      updateSongDetails(command, { ...actor, canEdit: false }, save),
     ).rejects.toMatchObject({ code: "forbidden" });
     await expect(
       updateSongDetails(command, { ...actor, simulation: true }, save),

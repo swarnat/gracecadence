@@ -252,7 +252,9 @@ export function createResources(db: Database, ports: Ports): ResourceUseCases {
         return { campuses, venues, groups };
       }),
     save: (actor, input, id) =>
-      write(actor, (repo, who) => saveResource(repo, who, input, id)),
+      write(actor, (repo, who) =>
+        saveResource(repo, who, input, { id, now: new Date() }),
+      ),
     archive: (actor, id) =>
       write(actor, (repo, who) => archiveResource(repo, who, id, new Date())),
     list: (actor, filter) =>

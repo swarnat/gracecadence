@@ -16,13 +16,16 @@ export const parishTimeZone = "Europe/Berlin";
 export type Clock = { now(): Date };
 export const systemClock: Clock = { now: () => new Date() };
 
-/** Raises `invalid` unless the end lies after the start. */
+/**
+ * Raises `invalid` unless the end lies after the start. Invalid dates count
+ * as a wrong order, so callers need no separate check for them.
+ */
 export function assertPeriod(
   start: Date,
   end: Date,
   options: { maxDays?: number; message?: string; tooLong?: string } = {},
 ) {
-  if (end <= start)
+  if (!(start < end))
     throw UseCaseError.invalid(options.message ?? errorMessages.periodOrder);
   if (
     options.maxDays !== undefined &&

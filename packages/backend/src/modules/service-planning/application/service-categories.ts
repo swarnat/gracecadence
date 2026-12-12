@@ -3,7 +3,12 @@ import {
   type ServiceCategoryCommand,
   type ServicePlanningQuery,
 } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 export interface CategoryTransaction<Category> {
   create(name: string): Promise<Category>;
@@ -22,19 +27,9 @@ export async function changeServiceCategory<Category>(
     ): Promise<T>;
   },
 ) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  assertCanManage(actor.canManage);
-  const parsed = serviceCategoryCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const input = parsed.data;
+  assertWritable(actor);
+  requireAllowed(actor.canManage);
+  const input = parseInput(serviceCategoryCommand, command);
   return port.inTransaction(async (tx) => {
     if (input.name === "service-categories.create.v1")
       return tx.create(input.title);
@@ -43,20 +38,9 @@ export async function changeServiceCategory<Category>(
       return tx.rename(categoryId, input.title);
     const archive = input.name === "service-categories.archive.v1";
     if (archive && (await tx.hasActiveServices(categoryId)))
-      throw new UseCaseError(
-        "conflict",
-        "Die Kategorie enthält noch aktive Dienste.",
-      );
+      throw UseCaseError.conflict("Die Kategorie enthält noch aktive Dienste.");
     return tx.setArchivedAt(categoryId, archive ? port.now() : null);
   });
-}
-
-function assertCanManage(canManage: boolean) {
-  if (!canManage)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
 }
 
 export function listServiceCategories<Category>(
@@ -64,6 +48,6 @@ export function listServiceCategories<Category>(
   canManage: boolean,
   list: () => Promise<Category[]>,
 ) {
-  assertCanManage(canManage);
+  requireAllowed(canManage);
   return list();
 }

@@ -2,6 +2,24 @@ import { z } from "zod";
 import { songQuery } from "./songs.js";
 import { id, name, longText, revision } from "./scalars.js";
 
+const minuteMillis = 60_000;
+
+/**
+ * Start and end of each agenda item, chained from the event start by the
+ * item durations in minutes. Web and server show the same times.
+ */
+export function agendaTimeline(
+  start: Date | string,
+  items: readonly { duration: number }[],
+) {
+  let elapsed = +new Date(start);
+  return items.map(({ duration }) => {
+    const startsAt = new Date(elapsed).toISOString();
+    elapsed += duration * minuteMillis;
+    return { startsAt, endsAt: new Date(elapsed).toISOString() };
+  });
+}
+
 /** Most program items in an agenda or an agenda template. */
 export const agendaItemLimit = 100;
 export const agendaTask = z.object({ title: name, personId: id.nullable() });

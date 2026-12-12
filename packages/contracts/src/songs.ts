@@ -31,6 +31,27 @@ export const songTagName = z
     "Das Schlagwort enthält ein Steuerzeichen.",
   );
 
+/** A tag name as stored: composed Unicode, trimmed, single spaces. */
+function songTagDisplayName(name: string) {
+  return name.normalize("NFC").trim().replace(/\s+/gu, " ");
+}
+
+/** Compares tags without case, accents in composed form and repeated spaces. */
+export function songTagKey(name: string) {
+  return songTagDisplayName(name).toLocaleLowerCase("de");
+}
+
+/** Keeps the first spelling of tags that only differ in case or spacing. */
+export function normalizeSongTags(names: readonly string[]) {
+  const tags = new Map<string, { name: string; key: string }>();
+  for (const raw of names) {
+    const name = songTagDisplayName(raw);
+    const key = songTagKey(name);
+    if (key && !tags.has(key)) tags.set(key, { name, key });
+  }
+  return [...tags.values()];
+}
+
 /** Allowed hosts per link kind. Only https links to these services are stored. */
 export const songLinkHosts = {
   youtubeUrl: [
@@ -43,6 +64,13 @@ export const songLinkHosts = {
   spotifyUrl: ["open.spotify.com"],
   songSelectUrl: ["songselect.ccli.com"],
 } as const;
+const songSelectBase = `https://${songLinkHosts.songSelectUrl[0]}/songs/`;
+
+/** Keeps the stored SongSelect link, otherwise builds one from the CCLI number. */
+export function songSelectLink(stored: string | null, ccli: string | null) {
+  if (stored) return stored;
+  return ccli ? `${songSelectBase}${ccli}/` : null;
+}
 const songLinkLabels = {
   youtubeUrl: "YouTube",
   spotifyUrl: "Spotify",

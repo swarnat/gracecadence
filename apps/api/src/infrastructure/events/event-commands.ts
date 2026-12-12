@@ -294,15 +294,17 @@ export function createEventCommands(
         previewEventChange(
           proposal,
           { id, revision: event.appointment.revision, editable, validVenue },
-          assignmentPreview,
-          tasks,
-          () =>
-            bookings.preview(id, {
-              ...proposal,
-              startsAt: new Date(proposal.startsAt),
-              endsAt: new Date(proposal.endsAt),
-            }),
-          (target) => allows(actor.rights, "person.read", target, 1),
+          {
+            assignments: assignmentPreview,
+            agenda: tasks,
+            bookings: () =>
+              bookings.preview(id, {
+                ...proposal,
+                startsAt: new Date(proposal.startsAt),
+                endsAt: new Date(proposal.endsAt),
+              }),
+            visible: (target) => allows(actor.rights, "person.read", target, 1),
+          },
         );
       if (
         !event.appointment.seriesId ||
@@ -365,12 +367,12 @@ export function createEventCommands(
           },
           new Date(),
         );
-        const result = {
+        const result: Awaited<ReturnType<typeof assess>> = {
           revision: event.appointment.revision,
           assignments: [],
           tasks: [],
           bookings: [],
-        } as Awaited<ReturnType<typeof assess>>;
+        };
         for (const plan of plans) {
           const impact = await assess(plan.id, plan.schedule);
           result.assignments.push(...impact.assignments);
@@ -420,15 +422,14 @@ export function createEventCommands(
               const current = await notice.loadEvent(eventId);
               if (!current || !scheduleMoved(previous, current.schedule))
                 return;
-              const changedPeople = await applyScheduleChange(
-                notice,
-                current.event,
+              const changedPeople = await applyScheduleChange(notice, {
+                event: current.event,
                 eventId,
                 previous,
-                current.schedule,
+                schedule: current.schedule,
                 now,
                 reconfirm,
-              );
+              });
               db.afterCommit(() => updates.publish(new Set(changedPeople)));
             },
             async archived(eventId) {

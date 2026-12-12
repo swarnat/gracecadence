@@ -1,4 +1,4 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { assertPeriod } from "@gemeinde/foundation";
 
 export type EventSchedule = {
   title: string;
@@ -16,8 +16,7 @@ export function eventSchedule(input: {
   const { title, venueId } = input;
   const startsAt = new Date(input.startsAt);
   const endsAt = new Date(input.endsAt);
-  if (!(startsAt < endsAt))
-    throw new UseCaseError("invalid", "Das Ende muss nach dem Beginn liegen.");
+  assertPeriod(startsAt, endsAt);
   return { title, venueId, startsAt, endsAt };
 }
 

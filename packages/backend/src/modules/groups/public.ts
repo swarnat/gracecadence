@@ -13,7 +13,4 @@ export {
   listMemberships,
   listVisibleGroups,
 } from "./application/queries.js";
-export {
-  transferMemberships,
-  type TransferMembershipsTransaction,
-} from "./application/transfer-memberships.js";
+export { transferMemberships } from "./application/transfer-memberships.js";

@@ -42,7 +42,7 @@ export function validateDocumentUpload(
         latin1(content.subarray(-1024)).replaceAll("\0", " "),
       )
     )
-      throw new UseCaseError("invalid", "Bitte lade eine PDF-Datei hoch.");
+      throw UseCaseError.invalid("Bitte lade eine PDF-Datei hoch.");
     return "application/pdf";
   }
   if (
@@ -57,8 +57,7 @@ export function validateDocumentUpload(
     content.some((byte, index) => byte === 0xff && content[index + 1] === 0xd9)
   )
     return "image/jpeg";
-  throw new UseCaseError(
-    "invalid",
+  throw UseCaseError.invalid(
     "Bitte lade ein Titelbild im JPG- oder PNG-Format hoch.",
   );
 }

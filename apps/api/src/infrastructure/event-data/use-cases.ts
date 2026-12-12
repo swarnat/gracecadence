@@ -310,14 +310,14 @@ export function createEventDataUseCases(
         {
           loadContext: (id) =>
             dataRepository(db.readClient("event-data"), actor).loadContext(id),
-          async listEntries(dataId, { archived, skip, take }) {
+          async listEntries(dataId, { archived, offset, limit }) {
             const rows = await db
               .readClient("event-data")
               .eventCustomEntry.findMany({
                 where: { dataId, archivedAt: archived ? { not: null } : null },
                 orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-                skip,
-                take,
+                skip: offset,
+                take: limit,
               });
             return rows.map(entry);
           },

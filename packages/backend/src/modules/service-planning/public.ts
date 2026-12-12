@@ -12,7 +12,6 @@ export {
   listPersonalAssignments,
   previewAssignmentLink,
   runAssignmentJob,
-  type AnswerAssignmentTransaction,
   type AssignmentJobTransaction,
   type AssignmentKey,
 } from "./application/assignment-workflow.js";
@@ -28,7 +27,6 @@ export {
 export {
   changePersonAssignments,
   checkPersonAssignmentConflicts,
-  type PersonAssignmentTransaction,
 } from "./application/person-assignments.js";
 export { reconcileEventAssignments } from "./application/event-assignments.js";
 export {
@@ -48,7 +46,6 @@ export {
   previewSwapLink,
   proposeSwap,
   respondToSwap,
-  type OwnPosition,
   type SwapActor,
   type SwapPerson,
   type SwapPort,
@@ -57,9 +54,4 @@ export {
   type SwapTransaction,
 } from "./application/swaps.js";
 export { requestDeadline } from "./domain/assignment.js";
-export {
-  swapApproval,
-  swapPossible,
-  swapResponse,
-  type SwapTarget,
-} from "./domain/swap.js";
+export { swapPossible } from "./domain/swap.js";

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  agendaTimeline,
   hours,
   minutes,
   systemClock,
@@ -124,6 +123,15 @@ describe("assertPeriod", () => {
     );
   });
 
+  it("rejects invalid dates", () => {
+    expect(
+      errorOf(() => assertPeriod(start, new Date("invalid"))).message,
+    ).toBe(errorMessages.periodOrder);
+    expect(errorOf(() => assertPeriod(new Date("invalid"), start)).code).toBe(
+      "invalid",
+    );
+  });
+
   it("limits the length", () => {
     const end = new Date(start.getTime() + days(94));
     const error = errorOf(() => assertPeriod(start, end, { maxDays: 93 }));
@@ -169,25 +177,5 @@ describe("durations and clock", () => {
     const before = Date.now();
     const now = systemClock.now().getTime();
     expect(now).toBeGreaterThanOrEqual(before);
-  });
-});
-
-describe("agendaTimeline", () => {
-  it("chains item durations from the start", () => {
-    expect(
-      agendaTimeline("2026-01-01T10:00:00.000Z", [
-        { duration: 5 },
-        { duration: 10 },
-      ]),
-    ).toEqual([
-      {
-        startsAt: "2026-01-01T10:00:00.000Z",
-        endsAt: "2026-01-01T10:05:00.000Z",
-      },
-      {
-        startsAt: "2026-01-01T10:05:00.000Z",
-        endsAt: "2026-01-01T10:15:00.000Z",
-      },
-    ]);
   });
 });

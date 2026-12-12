@@ -88,7 +88,7 @@ export const defaultBundles: Record<string, PermissionEntry[]> = {
       "mail.template.manage",
       "settings.manage",
       "audit.read",
-    ] as Permission[]
+    ] satisfies readonly Permission[]
   ).map((permission) => ({ permission, level: 5 })),
   Leitung: (
     [
@@ -106,7 +106,7 @@ export const defaultBundles: Record<string, PermissionEntry[]> = {
       "resource.book",
       "absence.edit",
       "mail.send",
-    ] as Permission[]
+    ] satisfies readonly Permission[]
   ).map((permission) => ({
     permission,
     level: permission === "person.read" ? 3 : undefined,
@@ -120,6 +120,6 @@ export const defaultBundles: Record<string, PermissionEntry[]> = {
       "service.respond",
       "service.swap",
       "resource.read",
-    ] as Permission[]
+    ] satisfies readonly Permission[]
   ).map((permission) => ({ permission })),
 };

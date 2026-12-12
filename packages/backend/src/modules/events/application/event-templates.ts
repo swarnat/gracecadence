@@ -3,7 +3,11 @@ import type {
   EventTemplateOptions,
   EventTemplateView,
 } from "@gemeinde/contracts/events";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 type Target = { eventGroupId: string; campusId: string };
 type TemplateActor = {
@@ -31,20 +35,10 @@ async function allowed(
 ) {
   const target = await store.group(groupId);
   if (!target)
-    throw new UseCaseError(
-      "not_found",
-      "Die Eventgruppe wurde nicht gefunden.",
-    );
-  if (
-    !(mode === "read"
-      ? actor.use(target) || actor.manage(target)
-      : actor.manage(target)) ||
-    (mode === "write" && actor.simulation)
-  )
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+    throw UseCaseError.notFound("Die Eventgruppe wurde nicht gefunden.");
+  const mayUse = mode === "read" && actor.use(target);
+  requireAllowed(mayUse || actor.manage(target));
+  if (mode === "write") assertWritable(actor);
   return target;
 }
 export async function listTemplates(
@@ -66,23 +60,18 @@ export async function templateOptions(
 export async function saveTemplate(
   store: TemplateStore,
   actor: TemplateActor,
-  groupId: string,
   input: EventTemplateInput,
-  id?: string,
+  { groupId, id }: { groupId: string; id?: string },
 ) {
   const { campusId } = await allowed(store, actor, groupId, "write");
   if (id && !(await store.load(groupId, id)))
-    throw new UseCaseError(
-      "not_found",
-      "Die Eventvorlage wurde nicht gefunden.",
-    );
+    throw UseCaseError.notFound("Die Eventvorlage wurde nicht gefunden.");
   const serviceIds = input.services.map(({ serviceId }) => serviceId);
   if (
     new Set(serviceIds).size !== serviceIds.length ||
     new Set(input.resourceIds).size !== input.resourceIds.length
   )
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Dienste und Ressourcen dürfen jeweils nur einmal vorkommen.",
     );
   const options = await store.options(campusId);
@@ -96,8 +85,7 @@ export async function saveTemplate(
       (resourceId) => !options.resources.some(({ id }) => id === resourceId),
     )
   )
-    throw new UseCaseError(
-      "not_found",
+    throw UseCaseError.notFound(
       "Ein Ort, Veranstaltungstyp, Dienst oder eine Ressource ist nicht verfügbar.",
     );
   return store.save(groupId, input, id);
@@ -110,9 +98,6 @@ export async function archiveTemplate(
 ) {
   await allowed(store, actor, groupId, "write");
   if (!(await store.load(groupId, id)))
-    throw new UseCaseError(
-      "not_found",
-      "Die Eventvorlage wurde nicht gefunden.",
-    );
+    throw UseCaseError.notFound("Die Eventvorlage wurde nicht gefunden.");
   return store.archive(id);
 }

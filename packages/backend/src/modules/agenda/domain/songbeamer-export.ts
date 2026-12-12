@@ -19,8 +19,7 @@ function delphiString(value: string) {
 
 function songFileName(fileName: string, title: string) {
   if (!/^[^/\\:\p{Cc}\p{Zl}\p{Zp}]+\.sng$/iu.test(fileName))
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       `„${title}“ braucht einen SongBeamer-Dateinamen ohne Pfadangabe.`,
     );
   return delphiString(fileName);

@@ -140,7 +140,12 @@ describe("Ablaufplan", () => {
     const deniedSong = await editor.call(route(b.id) + "/songs/" + song.id);
     expect(deniedSong.status).toBe(403);
     expect(await deniedSong.json()).toEqual({
-      error: { message: "Forbidden", statusCode: 403, status: 403 },
+      error: {
+        message: "Für diese Aktion fehlt die Berechtigung.",
+        error: "Forbidden",
+        statusCode: 403,
+        status: 403,
+      },
     });
     expect(
       (await editor.call(route(b.id) + "/songs?q=Ablauflied")).status,

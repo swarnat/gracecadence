@@ -140,7 +140,9 @@ export function createAvailability(
         listAbsences(store(tx), context(actor), id),
       ),
     save: (actor, personId, input, id) =>
-      write(actor, (repo, who) => saveAbsence(repo, who, personId, input, id)),
+      write(actor, (repo, who) =>
+        saveAbsence(repo, who, input, { personId, id }),
+      ),
     remove: (actor, personId, id) =>
       write(actor, (repo, who) => deleteAbsence(repo, who, personId, id)),
     preferences: (actor) =>

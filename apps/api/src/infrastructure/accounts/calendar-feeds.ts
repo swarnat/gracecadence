@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { UseCaseError } from "@gemeinde/foundation";
+import { assertWritable, UseCaseError } from "@gemeinde/foundation";
 import { renderCalendar } from "@gemeinde/backend/accounts";
 import { agendaItems } from "@gemeinde/contracts/agenda";
 import type { Prisma } from "@prisma/client";
@@ -9,10 +9,8 @@ import type { AppConfig } from "../../config";
 import type { Database } from "../../database";
 import { digest } from "../../primitives";
 
-const missing = () =>
-  new UseCaseError("not_found", "Der Kalender wurde nicht gefunden.");
-const forbidden = () =>
-  new UseCaseError("forbidden", "Für diesen Kalender fehlt die Berechtigung.");
+const calendarMissing = "Der Kalender wurde nicht gefunden.";
+const calendarForbidden = "Für diesen Kalender fehlt die Berechtigung.";
 const active = {
   archivedAt: null,
   appointment: { archivedAt: null },
@@ -70,13 +68,13 @@ export function createCalendarFeeds(
         "accounts",
         actor.personId,
         async (write) => {
-          if (actor.simulation) throw forbidden();
+          assertWritable(actor);
           if (eventGroupId) {
             const group = await write.eventGroup.findFirst({
               where: { id: eventGroupId, archivedAt: null },
             });
             if (!group || !allows(actor.rights, "calendar.read", target(group)))
-              throw forbidden();
+              throw UseCaseError.forbidden(calendarForbidden);
           }
           const token = randomBytes(32).toString("base64url");
           const row = await write.calendarFeedToken.create({
@@ -101,11 +99,11 @@ export function createCalendarFeeds(
         "accounts",
         actor.personId,
         async (write) => {
-          if (actor.simulation) throw forbidden();
+          assertWritable(actor);
           const row = await write.calendarFeedToken.findFirst({
             where: { id, accountId: actor.accountId, personId: actor.personId },
           });
-          if (!row) throw missing();
+          if (!row) throw UseCaseError.notFound(calendarMissing);
           if (!row.revokedAt)
             await write.calendarFeedToken.update({
               where: { id },
@@ -116,7 +114,7 @@ export function createCalendarFeeds(
         verify(actor),
       ),
     async list(actor) {
-      if (actor.simulation) throw forbidden();
+      assertWritable(actor);
       const rows = await tx.calendarFeedToken.findMany({
         where: {
           accountId: actor.accountId,
@@ -133,9 +131,9 @@ export function createCalendarFeeds(
         where: { ...active, id },
         include: eventDetails,
       });
-      if (!event) throw missing();
+      if (!event) throw UseCaseError.notFound(calendarMissing);
       if (!allows(actor.rights, "calendar.read", target(event.eventGroup)))
-        throw forbidden();
+        throw UseCaseError.forbidden(calendarForbidden);
       return renderCalendar([appointment(event)], new Date());
     },
     async read(token) {
@@ -154,7 +152,7 @@ export function createCalendarFeeds(
         !subscription ||
         subscription.account.personId !== subscription.personId
       )
-        throw missing();
+        throw UseCaseError.notFound(calendarMissing);
       const now = new Date();
       const period = {
         ...active.appointment,
@@ -170,7 +168,7 @@ export function createCalendarFeeds(
             target(eventGroup),
           )
         )
-          throw missing();
+          throw UseCaseError.notFound(calendarMissing);
         const events = await tx.event.findMany({
           where: {
             ...active,

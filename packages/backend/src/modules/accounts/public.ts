@@ -4,11 +4,7 @@ import { sessions } from "./application/sessions.js";
 import { totp } from "./application/totp.js";
 
 export { sessionAge } from "./domain/account.js";
-export type {
-  AccountPorts,
-  AccountReader,
-  AccountTransaction,
-} from "./application/ports.js";
+export type { AccountReader, AccountTransaction } from "./application/ports.js";
 export type { InvitationStatus } from "./application/account-links.js";
 
 export function createAccountUseCases(port: AccountPorts) {
@@ -20,4 +16,4 @@ export {
   applyAccountIdentityChange,
   type IdentityChangeTransaction,
 } from "./application/identity-changes.js";
-export { renderCalendar, type CalendarEntry } from "./domain/ical.js";
+export { renderCalendar } from "./domain/ical.js";

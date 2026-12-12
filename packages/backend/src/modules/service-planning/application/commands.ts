@@ -9,7 +9,14 @@ import {
   type SetServiceDemandCommand,
   type WithdrawServiceAssignmentCommand,
 } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  hours,
+  parseInput,
+  requireAllowed,
+  requireFound,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import { requestDeadline } from "../domain/assignment.js";
 import { planDemand, type DemandPosition } from "../domain/demand.js";
 
@@ -63,48 +70,25 @@ export interface RequestAssignmentTransaction<
   queueJob(id: string, at: Date, task: "remind" | "expire"): Promise<void>;
 }
 
-function assertWrite(actor: { simulation: boolean }) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-}
-
-function requireEntry<T>(entry: T | null): T {
-  if (entry === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return entry;
-}
-
-function assertAllowed<T>(actor: Actor<T>, target: T) {
-  if (!actor.allowed(target))
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
-
 export async function changeService<Service>(
   command: ServiceCatalogCommand,
   actor: Actor<ServiceTeam>,
   port: TransactionPort<ServiceCatalogTransaction<Service>>,
 ) {
-  assertWrite(actor);
-  const parsed = serviceCatalogCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { input } = parsed.data;
+  assertWritable(actor);
+  const request = parseInput(serviceCatalogCommand, command);
+  const { input } = request;
   return port.inTransaction(async (tx) => {
-    assertAllowed(actor, requireEntry(await tx.loadTeam(input.teamId)));
+    requireAllowed(
+      actor.allowed(requireFound(await tx.loadTeam(input.teamId))),
+    );
     if (!(await tx.categoryExists(input.categoryId)))
-      throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-    if (parsed.data.name === "services.create.v1") return tx.create(input);
-    const { serviceId } = parsed.data;
-    assertAllowed(actor, requireEntry(await tx.loadExistingTeam(serviceId)));
+      throw UseCaseError.notFound();
+    if (request.name === "services.create.v1") return tx.create(input);
+    const { serviceId } = request;
+    requireAllowed(
+      actor.allowed(requireFound(await tx.loadExistingTeam(serviceId))),
+    );
     return tx.update(serviceId, input);
   });
 }
@@ -114,20 +98,14 @@ export async function setServiceDemand(
   actor: Actor<EventTarget>,
   port: TimedPort<ServiceDemandTransaction>,
 ) {
-  assertWrite(actor);
-  const parsed = setServiceDemandCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
+  assertWritable(actor);
   const {
     eventId,
     input: { serviceId, count },
-  } = parsed.data;
+  } = parseInput(setServiceDemandCommand, command);
   await port.inTransaction(async (tx) => {
-    const event = requireEntry(await tx.loadEvent(eventId));
-    assertAllowed(actor, event);
+    const event = requireFound(await tx.loadEvent(eventId));
+    requireAllowed(actor.allowed(event));
     const changes = planDemand(
       await tx.listPositions(eventId, serviceId),
       count,
@@ -136,8 +114,7 @@ export async function setServiceDemand(
       (changes.restore.length || changes.create.length) &&
       !(await tx.serviceAvailable(serviceId, event.campusId))
     )
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Der Dienst ist für diese Eventgruppe nicht verfügbar.",
       );
     const at = port.now();
@@ -159,24 +136,17 @@ export async function withdrawServiceAssignment(
     cancel(positionId: string, now: Date): Promise<string[]>;
   }>,
 ) {
-  assertWrite(actor);
-  const request = withdrawServiceAssignmentCommand.safeParse(command);
-  if (!request.success)
-    throw new UseCaseError(
-      "invalid",
-      request.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { positionId } = request.data;
+  assertWritable(actor);
+  const { positionId } = parseInput(withdrawServiceAssignmentCommand, command);
   return port.inTransaction(async (tx) => {
-    const target = requireEntry(await tx.target(positionId));
-    assertAllowed(actor, target);
+    const target = requireFound(await tx.target(positionId));
+    requireAllowed(actor.allowed(target));
     const now = port.now();
     if (target.startsAt <= now)
-      throw new UseCaseError("conflict", "Der Termin hat bereits begonnen.");
+      throw UseCaseError.conflict("Der Termin hat bereits begonnen.");
     const people = await tx.cancel(positionId, now);
     if (!people.length)
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Für diese Position gibt es keine aktive Einteilung.",
       );
     return people;
@@ -190,27 +160,21 @@ export async function requestServiceAssignment<
   actor: Actor<EventTarget>,
   port: TimedPort<RequestAssignmentTransaction<Position>>,
 ) {
-  assertWrite(actor);
-  const parsed = requestServiceAssignmentCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { positionId, personId } = parsed.data;
+  assertWritable(actor);
+  const { positionId, personId } = parseInput(
+    requestServiceAssignmentCommand,
+    command,
+  );
   await port.inTransaction(async (tx) => {
-    const position = requireEntry(await tx.loadPosition(positionId));
-    assertAllowed(actor, position.target);
+    const position = requireFound(await tx.loadPosition(positionId));
+    requireAllowed(actor.allowed(position.target));
     const requestedAt = port.now();
     if (position.state !== "OPEN" || position.startsAt <= requestedAt)
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Die Position ist nicht mehr zur Anfrage offen.",
       );
-    const email = requireEntry(await tx.findCandidateEmail(position, personId));
-    const reminderAt = new Date(
-      +requestedAt + (await tx.reminderHours()) * 3_600_000,
-    );
+    const email = requireFound(await tx.findCandidateEmail(position, personId));
+    const reminderAt = new Date(+requestedAt + hours(await tx.reminderHours()));
     const expiresAt = requestDeadline(position.startsAt, requestedAt);
     const id = await tx.createRequest({
       positionId,

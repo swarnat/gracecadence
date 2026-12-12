@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { berlinDate, Recurrence } from "./recurrence.js";
+import { parishDay } from "@gemeinde/foundation";
+import { Recurrence } from "./recurrence.js";
 
 const sunday = {
   frequency: "weekly",
@@ -31,7 +32,7 @@ describe("Wiederholungsregel", () => {
       "2026-11-01T09:00:00.000Z",
     ]);
     expect(october[1]?.endsAt.toISOString()).toBe("2026-10-25T10:15:00.000Z");
-    expect(berlinDate(new Date("2026-10-24T22:30:00Z"))).toBe("2026-10-25");
+    expect(parishDay(new Date("2026-10-24T22:30:00Z"))).toBe("2026-10-25");
   });
 
   it("berechnet ersten, dritten und letzten Sonntag mit Intervall und inklusivem Enddatum", () => {

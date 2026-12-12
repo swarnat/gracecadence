@@ -18,8 +18,7 @@ export function planDemand(positions: DemandPosition[], count: number) {
       .filter((position) => position.state === "OPEN")
       .reverse();
     if (open.length < -change)
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Die Anzahl kann nur um offene Positionen reduziert werden.",
       );
     archive.push(...open.slice(0, -change).map(({ id }) => id));

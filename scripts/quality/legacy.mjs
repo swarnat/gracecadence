@@ -6,10 +6,7 @@
  * entries: split or simplify the new code instead.
  */
 export const legacy = {
-  "@typescript-eslint/consistent-type-assertions": [
-    "apps/api/src/database.ts",
-    "apps/api/src/infrastructure/events/event-commands.ts",
-  ],
+  "@typescript-eslint/consistent-type-assertions": ["apps/api/src/database.ts"],
   "max-lines": [
     "apps/api/src/app.ts",
     "apps/api/src/commands.ts",
@@ -64,12 +61,6 @@ export const legacy = {
     "apps/api/src/seed.ts",
     "apps/web/src/App.vue",
     "apps/web/src/pages/AdminPage.vue",
-    "packages/backend/src/modules/accounts/application/account-links.ts",
-    "packages/backend/src/modules/accounts/application/sessions.ts",
-    "packages/backend/src/modules/accounts/application/totp.ts",
-    "packages/backend/src/modules/agenda/application/save-agenda.ts",
-    "packages/backend/src/modules/documents/application/use-cases.ts",
-    "packages/backend/src/modules/events/application/series.ts",
   ],
   "max-params": [
     "apps/api/src/auth.controller.ts",
@@ -84,13 +75,6 @@ export const legacy = {
     "apps/api/src/infrastructure/service-planning/swaps.ts",
     "apps/api/src/mail.ts",
     "apps/api/src/queries.ts",
-    "packages/backend/src/modules/accounts/application/account-links.ts",
-    "packages/backend/src/modules/events/application/event-commands.ts",
-    "packages/backend/src/modules/events/application/event-templates.ts",
-    "packages/backend/src/modules/events/application/preview-change.ts",
-    "packages/backend/src/modules/events/application/series.ts",
-    "packages/backend/src/modules/people/application/queries.ts",
-    "packages/backend/src/modules/service-planning/application/availability.ts",
   ],
   "no-alert": [
     "apps/web/src/pages/AccessPage.vue",
@@ -107,13 +91,6 @@ export const legacy = {
     "apps/api/src/security.ts",
     "apps/web/src/components/ScheduleForm.vue",
     "apps/web/src/pages/AdminPage.vue",
-    "packages/backend/src/modules/access/application/resolve-effective.ts",
-    "packages/backend/src/modules/agenda/application/save-agenda.ts",
-    "packages/backend/src/modules/events/application/series.ts",
-    "packages/backend/src/modules/groups/application/commands.ts",
-    "packages/backend/src/modules/groups/application/transfer-memberships.ts",
-    "packages/backend/src/modules/people/application/people.ts",
-    "packages/backend/src/modules/service-planning/application/event-assignments.ts",
   ],
   "sonarjs/no-duplicate-string": [
     "apps/api/src/admin.controller.ts",
@@ -142,21 +119,7 @@ export const legacy = {
     "apps/web/src/pages/PeopleList.vue",
     "apps/web/src/pages/PersonPage.vue",
     "apps/web/src/pages/ResourcesPage.vue",
-    "packages/backend/src/modules/event-data/application/commands.ts",
-    "packages/backend/src/modules/events/application/capabilities.ts",
-    "packages/backend/src/modules/events/application/event-commands.ts",
-    "packages/backend/src/modules/events/application/standalone-appointments.ts",
-    "packages/backend/src/modules/groups/application/commands.ts",
-    "packages/backend/src/modules/people/application/people.ts",
-    "packages/backend/src/modules/people/application/queries.ts",
-    "packages/backend/src/modules/resources/application/resources.ts",
-    "packages/backend/src/modules/service-planning/application/commands.ts",
-    "packages/backend/src/modules/service-planning/application/swaps.ts",
     "packages/shared/src/permissions.ts",
-  ],
-  "sonarjs/no-identical-functions": [
-    "packages/backend/src/modules/event-data/application/queries.ts",
-    "packages/backend/src/modules/events/application/event-queries.ts",
   ],
   "sonarjs/no-nested-conditional": [
     "apps/api/src/database.ts",
@@ -169,10 +132,6 @@ export const legacy = {
     "apps/web/src/pages/AdminPage.vue",
     "apps/web/src/pages/AgendaPage.vue",
     "apps/web/src/pages/AuthPage.vue",
-    "packages/backend/src/modules/accounts/application/account-links.ts",
-    "packages/backend/src/modules/agenda/domain/agenda.ts",
-    "packages/backend/src/modules/event-data/application/commands.ts",
-    "packages/backend/src/modules/events/application/series.ts",
   ],
   "vue/max-template-depth": [
     "apps/web/src/pages/AccessPage.vue",

@@ -18,7 +18,7 @@ const source = [
 
 test("typed lint catches unsafe access and floating promises in TS, Vue and API tests", async () => {
   for (const [filePath, code] of [
-    ["packages/foundation/src/agenda-timeline.ts", source],
+    ["packages/foundation/src/time.ts", source],
     ["apps/api/test/access.test.ts", source],
     [
       "apps/web/src/components/Feedback.vue",
@@ -47,7 +47,7 @@ test("typed lint catches unsafe access and floating promises in TS, Vue and API 
 test("Prettier owns formatting for TypeScript and Vue", async () => {
   for (const [filepath, code] of [
     [
-      "packages/foundation/src/agenda-timeline.ts",
+      "packages/foundation/src/time.ts",
       'export const profile={title:"test",enabled:true}',
     ],
     [

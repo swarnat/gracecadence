@@ -78,6 +78,36 @@ const staticImports = [
   },
 ];
 
+// Use cases use the shared guards from @gemeinde/foundation instead of copies.
+const backendGuards = [
+  {
+    selector: "MemberExpression[property.name='issues']",
+    message:
+      "Prüfe Eingaben mit parseInput aus @gemeinde/foundation statt safeParse und issues.",
+  },
+  {
+    selector:
+      "NewExpression[callee.name='UseCaseError'][arguments.0.value=/^(invalid|forbidden|not_found|conflict)$/]",
+    message:
+      "Verwende UseCaseError.invalid/forbidden/notFound/conflict, requireFound oder requireAllowed.",
+  },
+  {
+    selector:
+      "NewExpression[callee.name='UseCaseError'][arguments.1.value=/^(Forbidden|Eintrag nicht gefunden\\.)$/]",
+    message:
+      "Verwende UseCaseError.forbidden() oder UseCaseError.notFound() mit deutschem Standardtext.",
+  },
+  {
+    selector:
+      "Literal[value=/^Die Rechte-Simulation ist schreibgeschützt\\.$/]",
+    message: "Verwende assertWritable aus @gemeinde/foundation.",
+  },
+];
+const injectedTime = {
+  selector: "NewExpression[callee.name='Date'][arguments.length=0]",
+  message: "Lies die aktuelle Zeit über einen übergebenen Clock oder now().",
+};
+
 export default [
   {
     ignores: [
@@ -152,6 +182,30 @@ export default [
       "apps/web/src/**/*.{ts,vue}",
     ],
     rules: { "no-restricted-syntax": ["error", ...staticImports] },
+  },
+  {
+    files: ["packages/backend/src/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      // Repeats staticImports: a later block replaces the whole rule.
+      "no-restricted-syntax": ["error", ...staticImports, ...backendGuards],
+    },
+  },
+  {
+    files: [
+      "packages/backend/src/modules/*/domain/**/*.ts",
+      "packages/backend/src/modules/*/application/**/*.ts",
+    ],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      // Repeats the block above: a later block replaces the whole rule.
+      "no-restricted-syntax": [
+        "error",
+        ...staticImports,
+        ...backendGuards,
+        injectedTime,
+      ],
+    },
   },
   {
     files: [

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import process from "node:process";
@@ -180,4 +180,23 @@ test("binds database write scopes to their adapters and restricts raw SQL and Pr
     { filePath: "apps/api/src/infrastructure/agenda/agenda-queries.ts" },
   );
   assert.equal(readModel.errorCount, 0);
+});
+
+// Foundation holds technical building blocks only. A new file here needs a
+// review that it carries no domain concept; domain rules belong to a module
+// or, when web and server share them, to @gemeinde/contracts.
+test("keeps packages/foundation free of domain concepts", async () => {
+  const directory = "packages/foundation/src";
+  const files = (await readdir(directory))
+    .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
+    .sort();
+  assert.deepEqual(files, [
+    "errors.ts",
+    "index.ts",
+    "input.ts",
+    "objects.ts",
+    "pagination.ts",
+    "principal.ts",
+    "time.ts",
+  ]);
 });

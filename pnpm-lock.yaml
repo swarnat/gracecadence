@@ -296,9 +296,6 @@ importers:
       '@gemeinde/contracts':
         specifier: workspace:*
         version: link:../contracts
-      '@gemeinde/foundation':
-        specifier: workspace:*
-        version: link:../foundation
       zod:
         specifier: 'catalog:'
         version: 4.6.7

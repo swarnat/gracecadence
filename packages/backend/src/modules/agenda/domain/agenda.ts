@@ -16,6 +16,20 @@ export type AgendaItem = {
   teamId?: string | null;
 };
 
+/**
+ * A requested service or team. An omitted value keeps the saved one unless
+ * the item now names the other kind of responsibility.
+ */
+function responsible(
+  requested: string | null | undefined,
+  other: string | null | undefined,
+  saved: string | null | undefined,
+) {
+  if (requested !== undefined) return requested;
+  if (other) return null;
+  return saved ?? null;
+}
+
 export function resolveAgendaItems(
   previous: AgendaItem[],
   requested: AgendaItem[],
@@ -24,36 +38,26 @@ export function resolveAgendaItems(
   const ids = new Set<string>();
   return requested.map((item) => {
     if (ids.has(item.id))
-      throw new UseCaseError(
-        "invalid",
-        "Programmpunkte müssen eindeutige IDs haben.",
-      );
+      throw UseCaseError.invalid("Programmpunkte müssen eindeutige IDs haben.");
     ids.add(item.id);
     if (
       !Number.isInteger(item.duration) ||
       item.duration < 0 ||
       item.duration > 720
     )
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Die Dauer muss zwischen 0 und 720 Minuten liegen.",
       );
 
     const saved = byId.get(item.id);
-    const serviceId =
-      item.serviceId === undefined
-        ? item.teamId
-          ? null
-          : (saved?.serviceId ?? null)
-        : item.serviceId;
-    const teamId =
-      item.teamId === undefined
-        ? item.serviceId
-          ? null
-          : (saved?.teamId ?? null)
-        : item.teamId;
+    const serviceId = responsible(
+      item.serviceId,
+      item.teamId,
+      saved?.serviceId,
+    );
+    const teamId = responsible(item.teamId, item.serviceId, saved?.teamId);
     if (serviceId && teamId)
-      throw new UseCaseError("invalid", "Wähle einen Dienst oder ein Team.");
+      throw UseCaseError.invalid("Wähle einen Dienst oder ein Team.");
     const song =
       item.song &&
       item.song.arrangementId === undefined &&

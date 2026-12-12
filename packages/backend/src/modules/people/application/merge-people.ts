@@ -3,9 +3,14 @@ import {
   type MergePeopleCommand,
   type PersonField,
 } from "@gemeinde/contracts/people";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  requirePermission,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import { transferRelationship } from "../domain/merge.js";
-import { assert, assertWrite, type Actor } from "./people.js";
+import { type Actor } from "./people.js";
 
 type MergePerson = Record<PersonField, string | Date | null> & {
   id: string;
@@ -60,22 +65,16 @@ export async function mergePeople(
     ): Promise<T>;
   },
 ) {
-  assertWrite(actor);
-  assert(actor, "person.merge");
-  assert(actor, "person.edit", {}, 5);
-  assert(actor, "person.read", {}, 5);
-  const parsed = mergePeopleCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
+  assertWritable(actor);
+  requirePermission(actor, "person.merge");
+  requirePermission(actor, "person.edit", {}, 5);
+  requirePermission(actor, "person.read", {}, 5);
   const {
     personId: keepId,
     input: { sourceId: dropId, takeFromSource },
-  } = parsed.data;
+  } = parseInput(mergePeopleCommand, command);
   if (keepId === dropId)
-    throw new UseCaseError("invalid", "Wähle zwei verschiedene Personen aus.");
+    throw UseCaseError.invalid("Wähle zwei verschiedene Personen aus.");
 
   return port.inTransaction(async (tx) => {
     const [keep, drop] = await Promise.all([
@@ -83,12 +82,11 @@ export async function mergePeople(
       tx.loadActivePerson(dropId),
     ]);
     if (!keep || !drop)
-      throw new UseCaseError("invalid", "Beide Personen müssen aktiv sein.");
+      throw UseCaseError.invalid("Beide Personen müssen aktiv sein.");
     if (await tx.hasUserMemberships([keepId, dropId]))
-      assert(actor, "access.manage");
+      requirePermission(actor, "access.manage");
     if (keep.account && drop.account)
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Beide Personen haben ein Konto. Die Kontenzuordnung muss vor der Zusammenführung geklärt sein.",
       );
     const now = port.now();

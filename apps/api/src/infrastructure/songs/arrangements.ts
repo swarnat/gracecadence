@@ -9,7 +9,7 @@ import {
   arrangementView,
   type ArrangementView,
 } from "@gemeinde/contracts/songs";
-import { UseCaseError } from "@gemeinde/foundation";
+import { requireAllowed, UseCaseError } from "@gemeinde/foundation";
 import { songReadPermissions } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import { allows, type Access, type Actor } from "../../access";
@@ -41,19 +41,12 @@ export const arrangementMetadata = ({
     hasScore: scoreSize !== null,
     archivedAt: archivedAt?.toISOString() ?? null,
   });
-const missing = () =>
-  new UseCaseError(
-    "not_found",
-    "Das Lied, das Arrangement oder die Noten wurden nicht gefunden.",
-  );
+const arrangementMissing =
+  "Das Lied, das Arrangement oder die Noten wurden nicht gefunden.";
 function read(actor: Actor) {
-  if (
-    !songReadPermissions.some((permission) => allows(actor.rights, permission))
-  )
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  requireAllowed(
+    songReadPermissions.some((permission) => allows(actor.rights, permission)),
+  );
 }
 async function scoreData(content: Uint8Array) {
   if (content.byteLength > arrangementFileLimit)
@@ -111,7 +104,7 @@ export function createArrangementUseCases(
         select: { id: true },
       }))
     )
-      throw missing();
+      throw UseCaseError.notFound(arrangementMissing);
   }
   async function target(
     tx: Prisma.TransactionClient,
@@ -122,7 +115,7 @@ export function createArrangementUseCases(
       where: { songId, id },
       select: arrangementFields,
     });
-    if (!row) throw missing();
+    if (!row) throw UseCaseError.notFound(arrangementMissing);
     return row;
   }
   return {
@@ -138,13 +131,14 @@ export function createArrangementUseCases(
     },
     save: (actor, songId, input, id) =>
       write(actor, async (tx) => {
-        if (id && (await target(tx, songId, id)).archivedAt) throw missing();
+        if (id && (await target(tx, songId, id)).archivedAt)
+          throw UseCaseError.notFound(arrangementMissing);
         if (input.verseOrder?.length) {
           const song = await tx.song.findUnique({
             where: { id: songId },
             select: { fileName: true, content: true, lyrics: true },
           });
-          if (!song) throw missing();
+          if (!song) throw UseCaseError.notFound(arrangementMissing);
           validateArrangementVerseOrder(input.verseOrder, song);
         } else if (!id) await requireSong(songId, tx);
         return arrangementMetadata(
@@ -175,7 +169,8 @@ export function createArrangementUseCases(
       }),
     updateScore: (actor, songId, id, content) =>
       write(actor, async (tx) => {
-        if ((await target(tx, songId, id)).archivedAt) throw missing();
+        if ((await target(tx, songId, id)).archivedAt)
+          throw UseCaseError.notFound(arrangementMissing);
         return arrangementMetadata(
           await tx.songArrangement.update({
             where: { id },
@@ -187,7 +182,7 @@ export function createArrangementUseCases(
     async songBeamer(actor, songId, id) {
       read(actor);
       const file = await loadArrangementSongBeamer(db, songId, id);
-      if (!file) throw missing();
+      if (!file) throw UseCaseError.notFound(arrangementMissing);
       return file;
     },
     async score(actor, songId, id) {
@@ -196,7 +191,7 @@ export function createArrangementUseCases(
         where: { songId, id },
         select: { score: true },
       });
-      if (!file?.score) throw missing();
+      if (!file?.score) throw UseCaseError.notFound(arrangementMissing);
       return file.score;
     },
   };
