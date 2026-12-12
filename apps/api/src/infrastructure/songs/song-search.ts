@@ -7,7 +7,6 @@ type SongSearchRow = {
   title: string;
   author: string;
   melody: string;
-  tagIds: string[];
 };
 
 /** Full-text and fuzzy song search, ranked by title matches first. */
@@ -21,7 +20,7 @@ export function searchSongIndex(
   return db.rawRead<SongSearchRow>(
     "songs",
     Prisma.sql`
-      SELECT id, "fileName", title, author, melody, "tagIds"
+      SELECT id, "fileName", title, author, melody
       FROM "Song"
       CROSS JOIN (
         SELECT plainto_tsquery('public.german_unaccent'::regconfig, ${term}) AS terms,
@@ -31,7 +30,12 @@ export function searchSongIndex(
       WHERE ("search" @@ query.terms
         OR public.song_search_text(title || ' ' || author || ' ' || melody || ' ' || lyrics) LIKE query.literal
         OR public.song_search_text(title || ' ' || author || ' ' || melody || ' ' || lyrics) %> query.pattern)
-        AND (${tag}::text IS NULL OR "tagIds" @> ARRAY[${tag}::text])
+        AND (${tag}::text IS NULL OR EXISTS (
+          SELECT 1 FROM "SongTagAssignment" assignment
+          WHERE assignment."songId" = "Song".id
+            AND assignment."tagId" = ${tag}::text
+            AND assignment."archivedAt" IS NULL
+        ))
       ORDER BY (public.song_search_text(title) LIKE query.literal) DESC,
                (public.song_search_text(title) %> query.pattern) DESC,
                ts_rank_cd("search", query.terms) DESC,

@@ -46,12 +46,16 @@ const match = (value: string) => ({
   mode: "insensitive" as const,
 });
 
+type SearchRight = {
+  permission: "person.read" | "person.export";
+  level: number;
+};
+
 function people(
   db: DatabaseReadClient,
   actor: Actor,
   filters: PeopleFilter,
-  permission: "person.read" | "person.export",
-  level: number,
+  { permission, level }: SearchRight,
 ) {
   const combined = (classification: number) => ({
     AND: [
@@ -105,10 +109,10 @@ function searchable(db: DatabaseReadClient, actor: Actor) {
     },
     async search(
       filters: PeopleFilter,
-      permission: "person.read" | "person.export",
+      permission: SearchRight["permission"],
       level: number,
     ) {
-      return (await people(db, actor, filters, permission, level)).map(
+      return (await people(db, actor, filters, { permission, level })).map(
         (person) => ({ ...person, ...target(person) }),
       );
     },

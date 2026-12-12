@@ -14,9 +14,9 @@ import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { agendaIdsForPerson } from "./agenda-person-index";
 import { serviceForCampus, teamForCampus } from "../../service-planning-store";
-import { verifyWriteActor } from "../../security";
 import type { AgendaSongLookup } from "../../song-use-cases";
 import { loadAgendaAccess, type AgendaReadDb } from "./agenda-access";
+import { agendaWrite } from "./write";
 
 type AgendaWriteDb = AgendaReadDb & {
   eventAgenda: Pick<Prisma.TransactionClient["eventAgenda"], "upsert">;
@@ -68,11 +68,8 @@ export function createAgendaCommands(
     save: (actor, command) =>
       saveAgenda(command, actor, {
         inTransaction: (work) =>
-          db.writeOwned(
-            "agenda",
-            actor.personId,
-            (tx) => work(transaction(tx, actor, catalog)),
-            verifyWriteActor(auth, access, actor),
+          agendaWrite({ db, auth, access }, actor, (tx) =>
+            work(transaction(tx, actor, catalog)),
           ),
       }),
   };

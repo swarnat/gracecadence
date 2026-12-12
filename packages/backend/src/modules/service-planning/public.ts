@@ -55,3 +55,5 @@ export {
 } from "./application/swaps.js";
 export { requestDeadline } from "./domain/assignment.js";
 export { swapPossible } from "./domain/swap.js";
+export { countWorkload, workloadWindow } from "./domain/workload.js";
+export { serviceCapabilities } from "./application/capabilities.js";

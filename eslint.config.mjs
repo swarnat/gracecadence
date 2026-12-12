@@ -103,6 +103,13 @@ const backendGuards = [
     message: "Verwende assertWritable aus @gemeinde/foundation.",
   },
 ];
+// Memberships and service assignments change only through their own modules.
+const membershipWrites = {
+  selector:
+    "MemberExpression:matches([object.property.name=/^(membership|assignmentAttempt|position)$/], [object.property.value=/^(membership|assignmentAttempt|position)$/]):matches([property.name=/^(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)$/], [property.value=/^(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)$/])",
+  message:
+    "Ändere Mitgliedschaften und Dienstzuweisungen über die zuständigen Module.",
+};
 const injectedTime = {
   selector: "NewExpression[callee.name='Date'][arguments.length=0]",
   message: "Lies die aktuelle Zeit über einen übergebenen Clock oder now().",
@@ -287,22 +294,37 @@ export default [
     },
   },
   {
+    files: ["apps/api/src/infrastructure/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      // Repeats staticImports: a later block replaces the whole rule.
+      "no-restricted-syntax": ["error", ...staticImports, ...backendGuards],
+    },
+  },
+  {
     files: [
-      "apps/api/src/infrastructure/people/**/*.ts",
-      "apps/api/src/infrastructure/events/**/*.ts",
+      "apps/api/src/infrastructure/people/**/*.test.ts",
+      "apps/api/src/infrastructure/events/**/*.test.ts",
       "apps/api/src/people-store.ts",
     ],
     rules: {
       // Repeats staticImports: a later block replaces the whole rule.
+      "no-restricted-syntax": ["error", ...staticImports, membershipWrites],
+    },
+  },
+  {
+    files: [
+      "apps/api/src/infrastructure/people/**/*.ts",
+      "apps/api/src/infrastructure/events/**/*.ts",
+    ],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      // Repeats the infrastructure block: a later block replaces the whole rule.
       "no-restricted-syntax": [
         "error",
         ...staticImports,
-        {
-          selector:
-            "MemberExpression:matches([object.property.name=/^(membership|assignmentAttempt|position)$/], [object.property.value=/^(membership|assignmentAttempt|position)$/]):matches([property.name=/^(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)$/], [property.value=/^(create|createMany|createManyAndReturn|update|updateMany|updateManyAndReturn|upsert|delete|deleteMany)$/])",
-          message:
-            "Ändere Mitgliedschaften und Dienstzuweisungen über die zuständigen Module.",
-        },
+        ...backendGuards,
+        membershipWrites,
       ],
     },
   },

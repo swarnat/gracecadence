@@ -7,3 +7,4 @@ export {
   type DocumentFileQuery,
   type DocumentTransaction,
 } from "./application/use-cases.js";
+export { documentActor } from "./application/capabilities.js";

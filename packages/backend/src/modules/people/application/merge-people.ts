@@ -38,13 +38,13 @@ export interface MergePeopleTransaction {
     id: string,
     changes: Record<string, string | Date | null>,
   ): Promise<void>;
-  transferAccount(
-    accountId: string,
-    dropId: string,
-    keepId: string,
-    now: Date,
-    requiresVerification: boolean,
-  ): Promise<void>;
+  transferAccount(transfer: {
+    accountId: string;
+    fromPersonId: string;
+    toPersonId: string;
+    revokedAt: Date;
+    requiresVerification: boolean;
+  }): Promise<void>;
   revokeTokens(id: string, now: Date): Promise<void>;
   transferMemberships(dropId: string, keepId: string, now: Date): Promise<void>;
   transferAssignments(dropId: string, keepId: string): Promise<void>;
@@ -102,13 +102,13 @@ export async function mergePeople(
     await tx.checkAssignmentConflicts(dropId, keepId, now);
     await tx.updatePerson(keepId, changes);
     if (drop.account)
-      await tx.transferAccount(
-        drop.account.id,
-        dropId,
-        keepId,
-        now,
-        !actor.allows("access.manage"),
-      );
+      await tx.transferAccount({
+        accountId: drop.account.id,
+        fromPersonId: dropId,
+        toPersonId: keepId,
+        revokedAt: now,
+        requiresVerification: !actor.allows("access.manage"),
+      });
     await tx.revokeTokens(dropId, now);
     await tx.transferMemberships(dropId, keepId, now);
     await tx.transferAssignments(dropId, keepId);

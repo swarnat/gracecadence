@@ -93,7 +93,6 @@ export const auditPolicy = {
       youtubeUrl: true,
       spotifyUrl: true,
       songSelectUrl: true,
-      tagIds: true,
     },
   },
   SongArrangement: {
@@ -111,6 +110,7 @@ export const auditPolicy = {
     visible: ["verseOrder"],
   },
   SongTag: {},
+  SongTagAssignment: {},
   EventAgenda: { redact: ["items"] },
   Resource: {},
   Booking: {},

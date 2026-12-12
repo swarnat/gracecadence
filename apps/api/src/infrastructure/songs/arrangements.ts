@@ -1,23 +1,26 @@
 import { createHash } from "node:crypto";
 import {
   arrangementSongBeamerFile,
+  authorizeArrangementRead,
   authorizeArrangementWrite,
+  songActor,
   validateArrangementVerseOrder,
 } from "@gemeinde/backend/songs";
 import {
   arrangementFileLimit,
   arrangementView,
+  type ArrangementInput,
   type ArrangementView,
 } from "@gemeinde/contracts/songs";
-import { requireAllowed, UseCaseError } from "@gemeinde/foundation";
-import { songReadPermissions } from "@gemeinde/shared";
+import { UseCaseError } from "@gemeinde/foundation";
 import type { Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
-import type { Database } from "../../database";
+import type { Database, DatabaseReadClient } from "../../database";
 import { inspectPdf } from "../../pdf-inspection";
-import { verifyWriteActor } from "../../security";
 import type { ArrangementUseCases } from "../../song-use-cases";
+import type { WriteDeps } from "../write-transaction";
+import { songsWrite } from "./write";
 
 export const arrangementFields = {
   id: true,
@@ -43,11 +46,9 @@ export const arrangementMetadata = ({
   });
 const arrangementMissing =
   "Das Lied, das Arrangement oder die Noten wurden nicht gefunden.";
-function read(actor: Actor) {
-  requireAllowed(
-    songReadPermissions.some((permission) => allows(actor.rights, permission)),
-  );
-}
+const read = (actor: Actor) => {
+  authorizeArrangementRead(songActor(principal(actor)));
+};
 async function scoreData(content: Uint8Array) {
   if (content.byteLength > arrangementFileLimit)
     throw new UseCaseError(
@@ -77,108 +78,153 @@ export async function loadArrangementSongBeamer(
   return arrangementSongBeamerFile(id, row.song.content, verseOrder);
 }
 
+function write<T>(
+  deps: WriteDeps,
+  actor: Actor,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+) {
+  authorizeArrangementWrite(songActor(principal(actor)));
+  return songsWrite(deps, actor, work);
+}
+
+async function requireSong(
+  tx: Pick<DatabaseReadClient, "song">,
+  songId: string,
+) {
+  const song = await tx.song.findUnique({
+    where: { id: songId },
+    select: { id: true },
+  });
+  if (!song) throw UseCaseError.notFound(arrangementMissing);
+}
+
+async function target(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+) {
+  const row = await tx.songArrangement.findFirst({
+    where: { songId, id },
+    select: arrangementFields,
+  });
+  if (!row) throw UseCaseError.notFound(arrangementMissing);
+  return row;
+}
+
+/** The arrangement unless it is archived. */
+async function activeTarget(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+) {
+  const row = await target(tx, songId, id);
+  if (row.archivedAt) throw UseCaseError.notFound(arrangementMissing);
+  return row;
+}
+
+async function list(db: Database, actor: Actor, songId: string) {
+  read(actor);
+  await requireSong(db.readClient("songs"), songId);
+  const rows = await db.readClient("songs").songArrangement.findMany({
+    where: { songId },
+    select: arrangementFields,
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+  return rows.map(arrangementMetadata);
+}
+
+/** A verse order must name sections of the song; otherwise the song must exist. */
+async function checkSong(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  input: ArrangementInput,
+) {
+  if (!input.verseOrder?.length) return requireSong(tx, songId);
+  const song = await tx.song.findUnique({
+    where: { id: songId },
+    select: { fileName: true, content: true, lyrics: true },
+  });
+  if (!song) throw UseCaseError.notFound(arrangementMissing);
+  validateArrangementVerseOrder(input.verseOrder, song);
+}
+
+async function save(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  input: ArrangementInput,
+  id?: string,
+) {
+  if (id) await activeTarget(tx, songId, id);
+  await checkSong(tx, songId, input);
+  return arrangementMetadata(
+    id
+      ? await tx.songArrangement.update({
+          where: { id },
+          data: input,
+          select: arrangementFields,
+        })
+      : await tx.songArrangement.create({
+          data: { ...input, songId },
+          select: arrangementFields,
+        }),
+  );
+}
+
+async function archive(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+) {
+  const row = await target(tx, songId, id);
+  if (row.archivedAt) return arrangementMetadata(row);
+  return arrangementMetadata(
+    await tx.songArrangement.update({
+      where: { id },
+      data: { archivedAt: new Date() },
+      select: arrangementFields,
+    }),
+  );
+}
+
+async function updateScore(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+  content: Uint8Array,
+) {
+  await activeTarget(tx, songId, id);
+  return arrangementMetadata(
+    await tx.songArrangement.update({
+      where: { id },
+      data: await scoreData(content),
+      select: arrangementFields,
+    }),
+  );
+}
+
+async function score(db: Database, songId: string, id: string) {
+  const file = await db.readClient("songs").songArrangement.findFirst({
+    where: { songId, id },
+    select: { score: true },
+  });
+  if (!file?.score) throw UseCaseError.notFound(arrangementMissing);
+  return file.score;
+}
+
 export function createArrangementUseCases(
   db: Database,
   auth: Auth,
   access: Access,
 ): ArrangementUseCases {
-  const write = <T>(
-    actor: Actor,
-    work: (tx: Prisma.TransactionClient) => Promise<T>,
-  ) => {
-    authorizeArrangementWrite({
-      simulation: actor.simulation,
-      edit: allows(actor.rights, "song.edit"),
-    });
-    return db.writeOwned(
-      "songs",
-      actor.personId,
-      work,
-      verifyWriteActor(auth, access, actor),
-    );
-  };
-  async function requireSong(songId: string, tx = db.readClient("songs")) {
-    if (
-      !(await tx.song.findUnique({
-        where: { id: songId },
-        select: { id: true },
-      }))
-    )
-      throw UseCaseError.notFound(arrangementMissing);
-  }
-  async function target(
-    tx: Prisma.TransactionClient,
-    songId: string,
-    id: string,
-  ) {
-    const row = await tx.songArrangement.findFirst({
-      where: { songId, id },
-      select: arrangementFields,
-    });
-    if (!row) throw UseCaseError.notFound(arrangementMissing);
-    return row;
-  }
+  const deps: WriteDeps = { db, auth, access };
   return {
-    async list(actor, songId) {
-      read(actor);
-      await requireSong(songId);
-      const rows = await db.readClient("songs").songArrangement.findMany({
-        where: { songId },
-        select: arrangementFields,
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-      });
-      return rows.map(arrangementMetadata);
-    },
+    list: (actor, songId) => list(db, actor, songId),
     save: (actor, songId, input, id) =>
-      write(actor, async (tx) => {
-        if (id && (await target(tx, songId, id)).archivedAt)
-          throw UseCaseError.notFound(arrangementMissing);
-        if (input.verseOrder?.length) {
-          const song = await tx.song.findUnique({
-            where: { id: songId },
-            select: { fileName: true, content: true, lyrics: true },
-          });
-          if (!song) throw UseCaseError.notFound(arrangementMissing);
-          validateArrangementVerseOrder(input.verseOrder, song);
-        } else if (!id) await requireSong(songId, tx);
-        return arrangementMetadata(
-          id
-            ? await tx.songArrangement.update({
-                where: { id },
-                data: input,
-                select: arrangementFields,
-              })
-            : await tx.songArrangement.create({
-                data: { ...input, songId },
-                select: arrangementFields,
-              }),
-        );
-      }),
+      write(deps, actor, (tx) => save(tx, songId, input, id)),
     archive: (actor, songId, id) =>
-      write(actor, async (tx) => {
-        const row = await target(tx, songId, id);
-        return arrangementMetadata(
-          row.archivedAt
-            ? row
-            : await tx.songArrangement.update({
-                where: { id },
-                data: { archivedAt: new Date() },
-                select: arrangementFields,
-              }),
-        );
-      }),
+      write(deps, actor, (tx) => archive(tx, songId, id)),
     updateScore: (actor, songId, id, content) =>
-      write(actor, async (tx) => {
-        if ((await target(tx, songId, id)).archivedAt)
-          throw UseCaseError.notFound(arrangementMissing);
-        return arrangementMetadata(
-          await tx.songArrangement.update({
-            where: { id },
-            data: await scoreData(content),
-            select: arrangementFields,
-          }),
-        );
-      }),
+      write(deps, actor, (tx) => updateScore(tx, songId, id, content)),
     async songBeamer(actor, songId, id) {
       read(actor);
       const file = await loadArrangementSongBeamer(db, songId, id);
@@ -187,12 +233,7 @@ export function createArrangementUseCases(
     },
     async score(actor, songId, id) {
       read(actor);
-      const file = await db.readClient("songs").songArrangement.findFirst({
-        where: { songId, id },
-        select: { score: true },
-      });
-      if (!file?.score) throw UseCaseError.notFound(arrangementMissing);
-      return file.score;
+      return score(db, songId, id);
     },
   };
 }

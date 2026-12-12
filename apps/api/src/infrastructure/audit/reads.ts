@@ -7,6 +7,22 @@ const orderBy = [
   { id: "desc" },
 ] satisfies Prisma.AuditLogOrderByWithRelationInput[];
 
+/** The archive time as milliseconds; NaN when the person is not archived. */
+function archiveTime(archived: unknown) {
+  if (typeof archived === "string") return Date.parse(archived);
+  if (archived instanceof Date) return +archived;
+  return Number.NaN;
+}
+
+/** The archive time recorded in an audit snapshot, if it has one. */
+function auditedArchive(audit: Prisma.JsonValue | undefined) {
+  if (audit && typeof audit === "object" && !Array.isArray(audit))
+    return Object.hasOwn(audit, "archivedAt")
+      ? { archivedAt: audit.archivedAt }
+      : null;
+  return null;
+}
+
 async function archivedPeopleAt(
   db: Pick<Prisma.TransactionClient, "auditLog">,
   people: PersonArchiveState[],
@@ -26,21 +42,9 @@ async function archivedPeopleAt(
   const latest = new Map(entries.map((entry) => [entry.recordId, entry.after]));
   return new Set(
     people.flatMap((person) => {
-      const audit = latest.get(person.id);
-      const archived =
-        audit &&
-        typeof audit === "object" &&
-        !Array.isArray(audit) &&
-        Object.hasOwn(audit, "archivedAt")
-          ? audit.archivedAt
-          : person.archivedAt;
-      const time =
-        typeof archived === "string"
-          ? Date.parse(archived)
-          : archived instanceof Date
-            ? +archived
-            : Number.NaN;
-      return time <= +at ? [person.id] : [];
+      const archived = (auditedArchive(latest.get(person.id)) ?? person)
+        .archivedAt;
+      return archiveTime(archived) <= +at ? [person.id] : [];
     }),
   );
 }

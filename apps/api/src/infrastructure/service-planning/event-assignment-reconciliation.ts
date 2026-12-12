@@ -1,6 +1,9 @@
 import type { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
-import { cancelEventAssignmentsCommand } from "@gemeinde/contracts/service-planning";
+import {
+  cancelEventAssignmentsCommand,
+  type ReconcileEventAssignmentsCommand,
+} from "@gemeinde/contracts/service-planning";
 import { parseInput } from "@gemeinde/foundation";
 import {
   reconcileEventAssignments,
@@ -89,6 +92,165 @@ export async function cancelAssignments(
   return [...people];
 }
 
+type Tx = Prisma.TransactionClient;
+type Deps = { mail: Mail; config: AppConfig };
+
+function assignmentsTransaction(
+  tx: Tx,
+  mail: Mail,
+): Parameters<typeof reconcileEventAssignments>[1] {
+  return {
+    async activeAssignments(eventId) {
+      const assignments = await tx.assignmentAttempt.findMany({
+        where: {
+          state: { in: [...activeAssignmentStates] },
+          supersededAt: null,
+          person: { archivedAt: null },
+          position: { eventId, archivedAt: null },
+        },
+        select: {
+          id: true,
+          personId: true,
+          positionId: true,
+          state: true,
+          requestedAt: true,
+          expiresAt: true,
+          reminderAt: true,
+          remindedAt: true,
+          person: { select: { email: true } },
+        },
+      });
+      return assignments.map(({ person, state, ...assignment }) => ({
+        ...assignment,
+        pending: state === "REQUESTED",
+        email: person.email,
+      }));
+    },
+    expire: (assignment, at) =>
+      recordAssignmentAnswer(tx, assignment, "DECLINED", at),
+    async updateDeadline(id, expiresAt) {
+      await tx.assignmentAttempt.update({ where: { id }, data: { expiresAt } });
+    },
+    async queueJob(assignmentId, runAt, task) {
+      await mail.scheduleReminder(assignmentId, runAt, task);
+    },
+  };
+}
+
+type Accepted = { id: string; positionId: string; personId: string };
+type Reconfirmation = { now: Date; expiresAt: Date; reminderAt: Date };
+
+/** A moved commitment cannot be transferred using an offer for the old schedule. */
+async function cancelSwaps(tx: Tx, sourceAttemptId: string, now: Date) {
+  await tx.swapRequest.updateMany({
+    where: {
+      sourceAttemptId,
+      status: { in: ["OFFERED", "AWAITING_APPROVAL"] },
+    },
+    data: { status: "CANCELED", decidedAt: now },
+  });
+  const offers = await tx.swapOffer.findMany({
+    where: { swap: { sourceAttemptId } },
+    select: { id: true },
+  });
+  for (const offer of offers)
+    await tx.swapOffer.update({
+      where: { id: offer.id },
+      data: { digest: digest(randomUUID()) },
+    });
+}
+
+/** Replaces an accepted service by a request to confirm it again. */
+async function requestReconfirmation(
+  tx: Tx,
+  deps: Deps,
+  previous: Accepted,
+  { now, expiresAt, reminderAt }: Reconfirmation,
+) {
+  await cancelSwaps(tx, previous.id, now);
+  const id = randomUUID();
+  await tx.assignmentAttempt.update({
+    where: { id: previous.id },
+    data: { supersededAt: now },
+  });
+  await tx.assignmentAttempt.create({
+    data: {
+      id,
+      positionId: previous.positionId,
+      personId: previous.personId,
+      reconfirm: true,
+      digest: digest(serviceResponseToken(deps.config.env.APP_SECRET, id)),
+      requestedAt: now,
+      expiresAt,
+      reminderAt,
+    },
+  });
+  await tx.position.update({
+    where: { id: previous.positionId },
+    data: { state: "RECONFIRM_PENDING" },
+  });
+  await deps.mail.scheduleReminder(id, expiresAt, "expire");
+  if (reminderAt < expiresAt)
+    await deps.mail.scheduleReminder(id, reminderAt, "remind");
+  return id;
+}
+
+/** Asks everyone with an accepted service to confirm the new schedule. */
+async function reconfirmAccepted(
+  tx: Tx,
+  deps: Deps,
+  command: ReconcileEventAssignmentsCommand,
+) {
+  const accepted = await tx.assignmentAttempt.findMany({
+    where: {
+      state: "ACCEPTED",
+      supersededAt: null,
+      person: { archivedAt: null },
+      position: {
+        eventId: command.eventId,
+        archivedAt: null,
+        state: { in: ["ACCEPTED", "SWAP_PENDING"] },
+      },
+    },
+    select: { id: true, positionId: true, personId: true },
+  });
+  const settings = await tx.settings.findUnique({
+    where: { id: "parish" },
+    select: { reminderHours: true },
+  });
+  const schedule = {
+    now: command.now,
+    expiresAt: requestDeadline(command.startsAt, command.now),
+    reminderAt: new Date(+command.now + hours(settings?.reminderHours ?? 48)),
+  };
+  const links = new Map<string, string[]>();
+  for (const previous of accepted) {
+    const id = await requestReconfirmation(tx, deps, previous, schedule);
+    links.set(previous.personId, [...(links.get(previous.personId) ?? []), id]);
+  }
+  return links;
+}
+
+async function reconcile(
+  tx: Tx,
+  deps: Deps,
+  command: ReconcileEventAssignmentsCommand,
+) {
+  const effects = await reconcileEventAssignments(
+    command,
+    assignmentsTransaction(tx, deps.mail),
+  );
+  if (!command.reconfirm || command.startsAt <= command.now) return effects;
+  const links = await reconfirmAccepted(tx, deps, command);
+  return {
+    ...effects,
+    recipients: effects.recipients.map((recipient) => ({
+      ...recipient,
+      reconfirmIds: links.get(recipient.personId),
+    })),
+  };
+}
+
 export function createEventAssignmentReconciliation(
   db: Database,
   mail: Mail,
@@ -96,131 +258,15 @@ export function createEventAssignmentReconciliation(
 ): EventAssignmentReconciliation {
   return (command) =>
     db.joinOwnedWrite("service-planning", async (tx) => {
-      if (command.name === "service-assignments.cancel-event.v1") {
-        const parsed = parseInput(cancelEventAssignmentsCommand, command);
-        const changedPeople = await cancelAssignments(
-          tx,
-          mail,
-          { eventId: parsed.eventId },
-          parsed.now,
-        );
-        return { changedPeople, recipients: [] };
-      }
-      const effects = await reconcileEventAssignments(command, {
-        async activeAssignments(eventId) {
-          const assignments = await tx.assignmentAttempt.findMany({
-            where: {
-              state: { in: [...activeAssignmentStates] },
-              supersededAt: null,
-              person: { archivedAt: null },
-              position: { eventId, archivedAt: null },
-            },
-            select: {
-              id: true,
-              personId: true,
-              positionId: true,
-              state: true,
-              requestedAt: true,
-              expiresAt: true,
-              reminderAt: true,
-              remindedAt: true,
-              person: { select: { email: true } },
-            },
-          });
-          return assignments.map(({ person, state, ...assignment }) => ({
-            ...assignment,
-            pending: state === "REQUESTED",
-            email: person.email,
-          }));
-        },
-        expire: (assignment, at) =>
-          recordAssignmentAnswer(tx, assignment, "DECLINED", at),
-        async updateDeadline(id, expiresAt) {
-          await tx.assignmentAttempt.update({
-            where: { id },
-            data: { expiresAt },
-          });
-        },
-        async queueJob(assignmentId, runAt, task) {
-          await mail.scheduleReminder(assignmentId, runAt, task);
-        },
-      });
-      if (!command.reconfirm || command.startsAt <= command.now) return effects;
-      const accepted = await tx.assignmentAttempt.findMany({
-        where: {
-          state: "ACCEPTED",
-          supersededAt: null,
-          person: { archivedAt: null },
-          position: {
-            eventId: command.eventId,
-            archivedAt: null,
-            state: { in: ["ACCEPTED", "SWAP_PENDING"] },
-          },
-        },
-        select: { id: true, positionId: true, personId: true },
-      });
-      const reminder = await tx.settings.findUnique({
-        where: { id: "parish" },
-        select: { reminderHours: true },
-      });
-      const expiresAt = requestDeadline(command.startsAt, command.now);
-      const reminderAt = new Date(
-        +command.now + hours(reminder?.reminderHours ?? 48),
+      if (command.name !== "service-assignments.cancel-event.v1")
+        return reconcile(tx, { mail, config }, command);
+      const parsed = parseInput(cancelEventAssignmentsCommand, command);
+      const changedPeople = await cancelAssignments(
+        tx,
+        mail,
+        { eventId: parsed.eventId },
+        parsed.now,
       );
-      const links = new Map<string, string[]>();
-      for (const previous of accepted) {
-        // A moved commitment cannot be transferred using an offer for the old schedule.
-        await tx.swapRequest.updateMany({
-          where: {
-            sourceAttemptId: previous.id,
-            status: { in: ["OFFERED", "AWAITING_APPROVAL"] },
-          },
-          data: { status: "CANCELED", decidedAt: command.now },
-        });
-        const offers = await tx.swapOffer.findMany({
-          where: { swap: { sourceAttemptId: previous.id } },
-          select: { id: true },
-        });
-        for (const offer of offers)
-          await tx.swapOffer.update({
-            where: { id: offer.id },
-            data: { digest: digest(randomUUID()) },
-          });
-        const id = randomUUID();
-        await tx.assignmentAttempt.update({
-          where: { id: previous.id },
-          data: { supersededAt: command.now },
-        });
-        await tx.assignmentAttempt.create({
-          data: {
-            id,
-            positionId: previous.positionId,
-            personId: previous.personId,
-            reconfirm: true,
-            digest: digest(serviceResponseToken(config.env.APP_SECRET, id)),
-            requestedAt: command.now,
-            expiresAt,
-            reminderAt,
-          },
-        });
-        await tx.position.update({
-          where: { id: previous.positionId },
-          data: { state: "RECONFIRM_PENDING" },
-        });
-        await mail.scheduleReminder(id, expiresAt, "expire");
-        if (reminderAt < expiresAt)
-          await mail.scheduleReminder(id, reminderAt, "remind");
-        links.set(previous.personId, [
-          ...(links.get(previous.personId) ?? []),
-          id,
-        ]);
-      }
-      return {
-        ...effects,
-        recipients: effects.recipients.map((recipient) => ({
-          ...recipient,
-          reconfirmIds: links.get(recipient.personId),
-        })),
-      };
+      return { changedPeople, recipients: [] };
     });
 }

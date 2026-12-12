@@ -5,13 +5,15 @@ import {
   savePreference,
   type AvailabilityStore,
 } from "@gemeinde/backend/service-planning";
+import { serviceCapabilities } from "@gemeinde/backend/service-planning";
 import type { Absence, Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { activeMemberships, dateLabel, dateObject } from "../../primitives";
-import { verifyWriteActor } from "../../security";
 import type { AvailabilityUseCases } from "../../service-planning-command";
+import type { WriteDeps } from "../write-transaction";
+import { servicePlanningWrite } from "./write";
 
 const absence = ({ id, from, through, reason }: Absence) => ({
   id,
@@ -28,8 +30,43 @@ const eligible = (personId: string): Prisma.ServiceWhereInput => ({
     memberships: { some: { ...activeMemberships(), personId } },
   },
 });
+type PreferenceStore = Pick<AvailabilityStore, "preferences" | "preference">;
+
+function preferenceStore(tx: Prisma.TransactionClient): PreferenceStore {
+  return {
+    async preferences(personId) {
+      const services = await tx.service.findMany({
+        where: eligible(personId),
+        select: { id: true, name: true, preferences: { where: { personId } } },
+        orderBy: { name: "asc" },
+      });
+      return services.map(({ id, name, preferences: [row] }) => ({
+        serviceId: id,
+        serviceName: name,
+        preference: row?.preference ?? null,
+        monthlyLimit: row?.monthlyLimit ?? null,
+      }));
+    },
+    async preference(personId, serviceId, input) {
+      const service = await tx.service.findFirst({
+        where: { id: serviceId, ...eligible(personId) },
+        select: { name: true },
+      });
+      if (!service) return null;
+      const record = { personId, serviceId };
+      await tx.servicePreference.upsert({
+        where: { personId_serviceId: record },
+        create: { ...record, ...input },
+        update: input,
+      });
+      return { ...input, serviceId, serviceName: service.name };
+    },
+  };
+}
+
 function store(tx: Prisma.TransactionClient): AvailabilityStore {
   return {
+    ...preferenceStore(tx),
     async person(id) {
       const person = await tx.person.findFirst({
         where: { id, archivedAt: null },
@@ -80,76 +117,54 @@ function store(tx: Prisma.TransactionClient): AvailabilityStore {
         data: { archivedAt: new Date() },
       });
     },
-    async preferences(personId) {
-      const services = await tx.service.findMany({
-        where: eligible(personId),
-        select: { id: true, name: true, preferences: { where: { personId } } },
-        orderBy: { name: "asc" },
-      });
-      return services.map(({ id, name, preferences: [row] }) => ({
-        serviceId: id,
-        serviceName: name,
-        preference: row?.preference ?? null,
-        monthlyLimit: row?.monthlyLimit ?? null,
-      }));
-    },
-    async preference(personId, serviceId, input) {
-      const service = await tx.service.findFirst({
-        where: { id: serviceId, ...eligible(personId) },
-        select: { name: true },
-      });
-      if (!service) return null;
-      const record = { personId, serviceId };
-      await tx.servicePreference.upsert({
-        where: { personId_serviceId: record },
-        create: { ...record, ...input },
-        update: input,
-      });
-      return { ...input, serviceId, serviceName: service.name };
-    },
   };
 }
+
+/** The actor as the availability rules see it. */
+function availabilityActor(actor: Actor) {
+  const can = serviceCapabilities(principal(actor));
+  return {
+    ...actor,
+    edit: can.canEditAbsence,
+    reason: can.canReadAbsenceReason,
+  };
+}
+type AvailabilityActor = ReturnType<typeof availabilityActor>;
+
+function write<T>(
+  deps: WriteDeps,
+  actor: Actor,
+  work: (repo: AvailabilityStore, who: AvailabilityActor) => Promise<T>,
+) {
+  return servicePlanningWrite(deps, actor, (tx) =>
+    work(store(tx), availabilityActor(actor)),
+  );
+}
+
+function read<T>(db: Database, work: (repo: AvailabilityStore) => Promise<T>) {
+  return db.readOwned("service-planning", (tx) => work(store(tx)));
+}
+
 export function createAvailability(
   db: Database,
   auth: Auth,
   access: Access,
 ): AvailabilityUseCases {
-  const context = (actor: Actor) => ({
-    ...actor,
-    edit: (target: Parameters<typeof allows>[2]) =>
-      allows(actor.rights, "absence.edit", target),
-    reason: (target: Parameters<typeof allows>[2]) =>
-      allows(actor.rights, "person.read", target, 4),
-  });
-  const write = <T>(
-    actor: Actor,
-    work: (
-      repo: AvailabilityStore,
-      who: ReturnType<typeof context>,
-    ) => Promise<T>,
-  ) =>
-    db.writeOwned(
-      "service-planning",
-      actor.personId,
-      (tx) => work(store(tx), context(actor)),
-      verifyWriteActor(auth, access, actor),
-    );
+  const deps: WriteDeps = { db, auth, access };
   return {
     absences: (actor, id) =>
-      db.readOwned("service-planning", (tx) =>
-        listAbsences(store(tx), context(actor), id),
-      ),
+      read(db, (repo) => listAbsences(repo, availabilityActor(actor), id)),
     save: (actor, personId, input, id) =>
-      write(actor, (repo, who) =>
+      write(deps, actor, (repo, who) =>
         saveAbsence(repo, who, input, { personId, id }),
       ),
     remove: (actor, personId, id) =>
-      write(actor, (repo, who) => deleteAbsence(repo, who, personId, id)),
+      write(deps, actor, (repo, who) => deleteAbsence(repo, who, personId, id)),
     preferences: (actor) =>
-      db.readOwned("service-planning", (tx) =>
-        store(tx).preferences(actor.personId),
-      ),
+      read(db, (repo) => repo.preferences(actor.personId)),
     preference: (actor, serviceId, input) =>
-      write(actor, (repo, who) => savePreference(repo, who, serviceId, input)),
+      write(deps, actor, (repo, who) =>
+        savePreference(repo, who, serviceId, input),
+      ),
   };
 }

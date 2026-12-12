@@ -15,7 +15,7 @@ import type { AccessUseCases } from "../../access-use-cases";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { activeMemberships } from "../../primitives";
-import { verifyWriteActor } from "../../security";
+import { accessWrite } from "./write";
 
 function bundles(tx: Prisma.TransactionClient): BundleTransaction<Bundle> {
   return {
@@ -111,22 +111,16 @@ export function createAccessUseCases(
   auth: Auth,
   access: Access,
 ): AccessUseCases {
-  function port<Tx>(
+  const port = <Tx>(
     actor: Actor,
     transaction: (tx: Prisma.TransactionClient) => Tx,
-  ) {
-    return {
-      now: () => new Date(),
-      inTransaction<T>(work: (tx: Tx) => Promise<T>) {
-        return db.writeOwned(
-          "access",
-          actor.personId,
-          (tx) => access.preserveAccessManagers(() => work(transaction(tx))),
-          verifyWriteActor(auth, access, actor),
-        );
-      },
-    };
-  }
+  ) => ({
+    now: () => new Date(),
+    inTransaction: <T>(work: (tx: Tx) => Promise<T>) =>
+      accessWrite({ db, auth, access }, actor, (tx) =>
+        access.preserveAccessManagers(() => work(transaction(tx))),
+      ),
+  });
   return {
     changeBundle: (actor, request) =>
       changeRoleBundle<Bundle>(

@@ -3,13 +3,20 @@
 import process from "node:process";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
-import { relative } from "node:path";
+import { dirname, relative } from "node:path";
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const file = input.tool_input?.file_path;
-const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
-if (!file || !existsSync(file) || relative(root, file).startsWith(".."))
+const project = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
+if (!file || !existsSync(file) || relative(project, file).startsWith(".."))
   process.exit(0);
+// Lint from the checkout that contains the file, so agent worktrees under
+// .claude/worktrees use their own config instead of the ignored path.
+const root = execFileSync("git", ["rev-parse", "--show-toplevel"], {
+  cwd: dirname(file),
+  encoding: "utf8",
+}).trim();
+if (!existsSync(`${root}/node_modules/.bin/prettier`)) process.exit(0);
 
 const run = (bin, args) =>
   execFileSync(`${root}/node_modules/.bin/${bin}`, args, {

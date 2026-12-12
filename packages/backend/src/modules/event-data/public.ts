@@ -18,3 +18,7 @@ export type {
   EntryTransaction,
   TypeTransaction,
 } from "./application/ports.js";
+export {
+  canEditEventData,
+  eventDataActor,
+} from "./application/capabilities.js";

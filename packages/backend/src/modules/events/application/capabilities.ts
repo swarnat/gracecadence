@@ -30,3 +30,35 @@ export const eventCapabilities = (
 /** Event editors and calendar editors may both book resources for an event. */
 export const canEditEvent = (principal: EventPrincipal, target: Target) =>
   principal.allows(eventEdit, target) || principal.allows(calendarEdit, target);
+
+type CatalogPermission = "eventGroup.manage" | "venue.manage";
+type CatalogPrincipal = Principal<
+  CatalogPermission | typeof calendarEdit,
+  Target
+>;
+
+/** May manage templates of an event group, or use them in the calendar. */
+export const templateEditor = (principal: CatalogPrincipal) => ({
+  simulation: principal.simulation,
+  manage: (target: Target) => principal.allows("eventGroup.manage", target),
+  use: (target: Target) => principal.allows(calendarEdit, target),
+});
+
+/** May create and change the event groups or venues of a campus. */
+export const catalogManager = (
+  principal: CatalogPrincipal,
+  permission: CatalogPermission,
+) => ({
+  simulation: principal.simulation,
+  canManage: (campus: Target) => principal.allows(permission, campus),
+});
+
+type PersonTarget = { campusId: string | null; groupIds: string[] };
+/** Lowest read level: enough to see a person's absences and overlaps in a change preview. */
+const personListing = 1;
+
+/** Whether an event change preview may show details of a person. */
+export const previewShowsPerson =
+  (principal: Principal<"person.read", PersonTarget>) =>
+  (target: PersonTarget) =>
+    principal.allows("person.read", target, personListing);

@@ -8,13 +8,129 @@ import {
   songActor,
   updateSongDetails,
 } from "@gemeinde/backend/songs";
+import type { SongDetailsInput, SongQuery } from "@gemeinde/contracts/songs";
 import { Prisma } from "@prisma/client";
-import { principal, type Access } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import { verifyWriteActor } from "../../security";
 import type { AgendaSongLookup, SongUseCases } from "../../song-use-cases";
+import type { WriteDeps } from "../write-transaction";
+import { songsWrite } from "./write";
 import { loadSongDetail, songSummaryFields, usedSongTags } from "./catalog";
+import { replaceSongTags } from "./song-tags";
+
+interface SongDeps extends WriteDeps {
+  readonly lookup: AgendaSongLookup;
+}
+type Details = Parameters<typeof updateSongDetails>[2] extends (
+  id: string,
+  details: infer D,
+) => unknown
+  ? D
+  : never;
+type SongToImport = Parameters<
+  Parameters<typeof importSongBeamer>[2]["save"]
+>[0];
+
+const songsOf = (actor: Actor) => songActor(principal(actor));
+
+function search(deps: SongDeps, actor: Actor, filter: SongQuery) {
+  return searchSongCatalog(
+    { name: "songs.search.v1", filter },
+    songsOf(actor),
+    deps.lookup.search.bind(deps.lookup),
+  );
+}
+
+function detail(deps: SongDeps, actor: Actor, songId: string) {
+  return getSongLyrics(
+    { name: "songs.get-lyrics.v1", songId },
+    songsOf(actor),
+    deps.lookup.detail.bind(deps.lookup),
+  );
+}
+
+function download(deps: SongDeps, actor: Actor, songId: string) {
+  return downloadSongOriginal(
+    { name: "songs.download-original.v1", songId },
+    songsOf(actor),
+    (id) =>
+      deps.db.readClient("songs").song.findUnique({
+        where: { id },
+        select: { content: true, fileName: true },
+      }),
+  );
+}
+
+/** Saves links and tags together, so a failed save creates no tag. */
+async function saveDetails(
+  deps: SongDeps,
+  actor: Actor,
+  id: string,
+  details: Details,
+) {
+  const saved = await songsWrite(deps, actor, async (tx) => {
+    const song = await tx.song.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+    if (!song) return false;
+    await replaceSongTags(tx, id, details.tags);
+    await tx.song.update({
+      where: { id },
+      data: {
+        youtubeUrl: details.youtubeUrl,
+        spotifyUrl: details.spotifyUrl,
+        songSelectUrl: details.songSelectUrl,
+      },
+      select: { id: true },
+    });
+    return true;
+  });
+  return saved ? loadSongDetail(deps.db, id) : null;
+}
+
+function updateDetails(
+  deps: SongDeps,
+  actor: Actor,
+  songId: string,
+  input: SongDetailsInput,
+) {
+  return updateSongDetails(
+    { name: "songs.update-details.v1", songId, input },
+    songsOf(actor),
+    (id, details) => saveDetails(deps, actor, id, details),
+  );
+}
+
+function isUniqueViolation(error: unknown) {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === "P2002"
+  );
+}
+
+/** Stores a new song once; a parallel import of the same file wins the race. */
+async function saveImport(deps: SongDeps, actor: Actor, song: SongToImport) {
+  try {
+    return await songsWrite(deps, actor, (tx) =>
+      tx.song.upsert({
+        where: { digest: song.digest },
+        create: { ...song, content: new Uint8Array(song.content) },
+        update: {},
+        select: songSummaryFields,
+      }),
+    );
+  } catch (error) {
+    if (!isUniqueViolation(error)) throw error;
+    const existing = await deps.db.readClient("songs").song.findUnique({
+      where: { digest: song.digest },
+      select: songSummaryFields,
+    });
+    if (!existing) throw error;
+    return existing;
+  }
+}
 
 export function createSongUseCases(
   db: Database,
@@ -22,108 +138,21 @@ export function createSongUseCases(
   access: Access,
   lookup: AgendaSongLookup,
 ): SongUseCases {
+  const deps: SongDeps = { db, auth, access, lookup };
   return {
-    search: (actor, filter) =>
-      searchSongCatalog(
-        { name: "songs.search.v1", filter },
-        songActor(principal(actor)),
-        lookup.search.bind(lookup),
-      ),
-    detail: (actor, songId) =>
-      getSongLyrics(
-        { name: "songs.get-lyrics.v1", songId },
-        songActor(principal(actor)),
-        lookup.detail.bind(lookup),
-      ),
-    download: (actor, songId) =>
-      downloadSongOriginal(
-        { name: "songs.download-original.v1", songId },
-        songActor(principal(actor)),
-        (id) =>
-          db.readClient("songs").song.findUnique({
-            where: { id },
-            select: { content: true, fileName: true },
-          }),
-      ),
+    search: (actor, filter) => search(deps, actor, filter),
+    detail: (actor, songId) => detail(deps, actor, songId),
+    download: (actor, songId) => download(deps, actor, songId),
     tags: (actor) =>
-      listSongTags(
-        { name: "songs.tags.list.v1" },
-        songActor(principal(actor)),
-        () => usedSongTags(db),
+      listSongTags({ name: "songs.tags.list.v1" }, songsOf(actor), () =>
+        usedSongTags(db),
       ),
     updateDetails: (actor, songId, input) =>
-      updateSongDetails(
-        { name: "songs.update-details.v1", songId, input },
-        songActor(principal(actor)),
-        async (id, details) => {
-          // Tags and assignment change together, so a failed save creates no tag.
-          const saved = await db.writeOwned(
-            "songs",
-            actor.personId,
-            async (tx) => {
-              const song = await tx.song.findUnique({
-                where: { id },
-                select: { id: true },
-              });
-              if (!song) return false;
-              const tagIds: string[] = [];
-              for (const tag of details.tags) {
-                const row = await tx.songTag.upsert({
-                  where: { normalizedName: tag.key },
-                  create: { name: tag.name, normalizedName: tag.key },
-                  update: {},
-                  select: { id: true },
-                });
-                tagIds.push(row.id);
-              }
-              await tx.song.update({
-                where: { id },
-                data: {
-                  youtubeUrl: details.youtubeUrl,
-                  spotifyUrl: details.spotifyUrl,
-                  songSelectUrl: details.songSelectUrl,
-                  tagIds,
-                },
-                select: { id: true },
-              });
-              return true;
-            },
-            verifyWriteActor(auth, access, actor),
-          );
-          return saved ? loadSongDetail(db, id) : null;
-        },
-      ),
+      updateDetails(deps, actor, songId, input),
     importSong: (actor, command) =>
-      importSongBeamer(command, songActor(principal(actor)), {
+      importSongBeamer(command, songsOf(actor), {
         checksum: (bytes) => createHash("sha256").update(bytes).digest("hex"),
-        async save(song) {
-          try {
-            return await db.writeOwned(
-              "songs",
-              actor.personId,
-              (tx) =>
-                tx.song.upsert({
-                  where: { digest: song.digest },
-                  create: { ...song, content: new Uint8Array(song.content) },
-                  update: {},
-                  select: songSummaryFields,
-                }),
-              verifyWriteActor(auth, access, actor),
-            );
-          } catch (error) {
-            if (
-              !(error instanceof Prisma.PrismaClientKnownRequestError) ||
-              error.code !== "P2002"
-            )
-              throw error;
-            const existing = await db.readClient("songs").song.findUnique({
-              where: { digest: song.digest },
-              select: songSummaryFields,
-            });
-            if (!existing) throw error;
-            return existing;
-          }
-        },
+        save: (song) => saveImport(deps, actor, song),
       }),
   };
 }

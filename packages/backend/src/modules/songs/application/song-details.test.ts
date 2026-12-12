@@ -4,7 +4,12 @@ import { readSongBeamer } from "../domain/songbeamer.js";
 import { updateSongDetails } from "./song-details.js";
 
 const songId = "5f7c2e3a-8d0b-4c1e-9a6f-2b3c4d5e6f70";
-const actor = { simulation: false, canRead: true, canEdit: true };
+const actor = {
+  simulation: false,
+  canRead: true,
+  canEdit: true,
+  canArrange: true,
+};
 const input = {
   youtubeUrl: "https://www.youtube.com/watch?v=abc",
   spotifyUrl: null,
