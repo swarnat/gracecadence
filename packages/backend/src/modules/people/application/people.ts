@@ -81,10 +81,10 @@ export interface RelationshipTransaction extends PersonLookup {
   archive(id: string, now: Date): Promise<void>;
 }
 
-export interface InvitationRepository<View> extends IdentityLookup {
+interface InvitationRepository<View> extends IdentityLookup {
   invitation(id: string): Promise<View | null>;
 }
-export interface InvitationTransaction extends IdentityLookup {
+interface InvitationTransaction extends IdentityLookup {
   send(id: string, canManageAccess: boolean): Promise<void>;
 }
 

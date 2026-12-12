@@ -5,7 +5,7 @@ import {
 import { UseCaseError } from "@gemeinde/foundation";
 import type { AgendaItem } from "../domain/agenda.js";
 
-export interface AgendaReassignmentTransaction {
+interface AgendaReassignmentTransaction {
   findAssignments(
     personId: string,
   ): Promise<{ id: string; items: AgendaItem[] }[]>;

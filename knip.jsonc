@@ -32,6 +32,8 @@
     "packages/backend": {
       "entry": ["src/modules/*/public.ts", "src/**/*.test.ts"],
       "project": ["src/**/*.ts"],
+      // Module APIs only export what other workspaces use.
+      "includeEntryExports": true,
     },
     "packages/contracts": {
       "entry": ["src/*.ts", "!src/permission-catalog.ts"],

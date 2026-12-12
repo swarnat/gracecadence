@@ -4,7 +4,7 @@ import {
   saveAgenda,
   type AgendaWritePort,
   type AgendaWriteTransaction,
-} from "../public.js";
+} from "./save-agenda.js";
 
 const eventId = "00000000-0000-4000-8000-000000000001";
 const itemId = "00000000-0000-4000-8000-000000000002";

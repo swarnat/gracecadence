@@ -29,7 +29,7 @@ type DocumentDetails = { title: string; issueDate: string };
 type Transaction<Tx> = {
   inTransaction<T>(work: (tx: Tx) => Promise<T>): Promise<T>;
 };
-export interface SeriesTransaction<Series> {
+interface SeriesTransaction<Series> {
   create(input: DocumentSeriesInput): Promise<Series>;
   rename(id: string, name: string): Promise<Series>;
 }
@@ -166,7 +166,7 @@ export type DocumentFileQuery =
   | Query<"documents.preview-file.v1">
   | Query<"documents.get-published-file.v1">
   | Query<"document-series.get-latest-file.v1">;
-export type DocumentFileSelector =
+type DocumentFileSelector =
   | { kind: DocumentFileKind; documentId: string; publishedOnly: boolean }
   | { kind: DocumentFileKind; slug: string; publishedOnly: true };
 

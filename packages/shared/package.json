@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@gemeinde/contracts": "workspace:*",
-    "@gemeinde/foundation": "workspace:*",
     "zod": "catalog:"
   },
   "devDependencies": {

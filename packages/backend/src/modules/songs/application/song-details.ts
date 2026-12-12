@@ -16,7 +16,7 @@ import {
 import type { SongActor } from "./song-actor.js";
 
 /** Tags as the user typed them, plus the key that makes each one unique. */
-export type SongDetailsToStore = Omit<SongDetailsInput, "tags"> & {
+type SongDetailsToStore = Omit<SongDetailsInput, "tags"> & {
   tags: ReturnType<typeof normalizeSongTags>;
 };
 

@@ -15,9 +15,7 @@ import {
 type Answer = AnswerAssignmentCommand["answer"];
 export type AssignmentKey = { id: string } | { token: string };
 
-export interface AnswerAssignmentTransaction<
-  Assignment extends AssignmentState,
-> {
+interface AnswerAssignmentTransaction<Assignment extends AssignmentState> {
   load(key: AssignmentKey): Promise<Assignment | null>;
   record(assignment: Assignment, answer: Answer, at: Date): Promise<void>;
 }

@@ -86,7 +86,7 @@ function view(actor: ResourceActor, resource: Resource): ResourceView {
     canApprove: actor.can("resource.approve", target(resource)),
   };
 }
-export function bookingView(booking: Booking, showEvent = true): BookingView {
+function bookingView(booking: Booking, showEvent = true): BookingView {
   return {
     id: booking.id,
     resourceId: booking.resourceId,

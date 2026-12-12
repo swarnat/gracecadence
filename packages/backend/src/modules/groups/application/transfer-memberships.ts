@@ -14,7 +14,7 @@ type Membership = {
   validTo: Date | null;
 };
 
-export interface TransferMembershipsTransaction {
+interface TransferMembershipsTransaction {
   loadMemberships(id: string, groupId?: string): Promise<Membership[]>;
   transferMembership(membershipId: string, toPersonId: string): Promise<void>;
   archiveMembership(membershipId: string, now: Date): Promise<void>;

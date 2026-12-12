@@ -24,7 +24,7 @@ type Query<Name extends SongCatalogQuery["name"]> = Extract<
   SongCatalogQuery,
   { name: Name }
 >;
-export type SongToStore = Omit<
+type SongToStore = Omit<
   ReturnType<typeof readSongBeamer>,
   "sections" | "originalVerseOrder" | "ccli"
 > & {

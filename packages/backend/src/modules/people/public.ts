@@ -3,8 +3,6 @@ export {
   changeRelationship,
   getInvitation,
   sendInvitation,
-  type InvitationRepository,
-  type InvitationTransaction,
   type PersonState,
   type Actor as PeopleActor,
   type PersonTransaction,

@@ -1,4 +1,4 @@
-export type CalendarEntry = {
+type CalendarEntry = {
   id: string;
   title: string;
   location: string;

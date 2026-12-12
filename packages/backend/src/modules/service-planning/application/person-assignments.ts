@@ -6,7 +6,7 @@ import {
 import { parseInput, UseCaseError } from "@gemeinde/foundation";
 import { doubleAssigned } from "../domain/assignment.js";
 
-export interface PersonAssignmentTransaction {
+interface PersonAssignmentTransaction {
   releasableAssignments(
     personId: string,
     positions: "requested" | "active",
