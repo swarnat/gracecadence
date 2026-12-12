@@ -1,17 +1,17 @@
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
 import type { z } from "zod";
 import type { Actor } from "./access";
-import { Contract, Current, Input, Require } from "./http";
+import { Contract, Current, Input, Require, ApiSession } from "./http";
 
 type EventParam = z.infer<typeof dto.idParam>;
 type EntryParam = z.infer<typeof dto.eventEntryParam>;
 
 @ApiTags("Veranstaltungstypen und Einträge")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class EventDataController {
   constructor(

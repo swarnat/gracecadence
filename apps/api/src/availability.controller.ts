@@ -7,7 +7,7 @@ import {
   Post,
   Put,
 } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
 import {
   absenceInput,
@@ -19,12 +19,12 @@ import {
 } from "@gemeinde/contracts/service-planning";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
-import { Contract, Current, Input } from "./http";
+import { Contract, Current, Input, ApiSession } from "./http";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 
 const absenceParams = dto.idParam.extend({ absenceId: dto.id });
 @ApiTags("Verfügbarkeit")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class AvailabilityController {
   constructor(
@@ -38,7 +38,10 @@ export class AvailabilityController {
     response: absenceView.array(),
     summary: "Abwesenheiten auflisten",
   })
-  list(@Current() actor: Actor, @Input("params") { id }: { id: string }) {
+  list(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof dto.idParam>,
+  ) {
     return this.queries.execute(actor, {
       name: "absences.list.v1",
       personId: id,
@@ -54,7 +57,7 @@ export class AvailabilityController {
   })
   add(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
     @Input("body") input: AbsenceInput,
   ) {
     return this.commands.execute(actor, {
@@ -72,7 +75,7 @@ export class AvailabilityController {
   })
   update(
     @Current() actor: Actor,
-    @Input("params") { id, absenceId }: { id: string; absenceId: string },
+    @Input("params") { id, absenceId }: Input<typeof absenceParams>,
     @Input("body") input: AbsenceInput,
   ) {
     return this.commands.execute(actor, {
@@ -90,7 +93,7 @@ export class AvailabilityController {
   })
   remove(
     @Current() actor: Actor,
-    @Input("params") { id, absenceId }: { id: string; absenceId: string },
+    @Input("params") { id, absenceId }: Input<typeof absenceParams>,
   ) {
     return this.commands.execute(actor, {
       name: "absences.delete.v1",
@@ -117,7 +120,7 @@ export class AvailabilityController {
   })
   preference(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
     @Input("body") input: PreferenceInput,
   ) {
     return this.commands.execute(actor, {

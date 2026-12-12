@@ -1,19 +1,19 @@
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { directoryResource } from "@gemeinde/contracts/administration";
 import { deliveryStatus } from "@gemeinde/contracts/messaging";
 import { dto } from "@gemeinde/shared";
 import { z } from "zod";
 import type { Actor } from "./access";
-import { Contract, Current, Input, Require } from "./http";
+import { Contract, Current, Input, Require, ApiSession } from "./http";
 
 const resourceParam = z.object({ resource: directoryResource });
 const resourceId = resourceParam.extend({ id: dto.id });
 
 @ApiTags("Administration")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class AdminController {
   constructor(
@@ -167,7 +167,7 @@ export class AdminController {
   })
   editBundle(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.bundleInput>,
   ) {
     return this.registry.execute(actor, {
@@ -187,7 +187,7 @@ export class AdminController {
   })
   archiveBundle(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.archived>,
   ) {
     return this.registry.execute(actor, {
@@ -236,7 +236,7 @@ export class AdminController {
   })
   editGrant(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.grantInput>,
   ) {
     return this.registry.execute(actor, {
@@ -255,7 +255,7 @@ export class AdminController {
   })
   archiveGrant(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
   ) {
     return this.registry.execute(actor, {
       name: "access-grants.archive.v1",
@@ -334,7 +334,7 @@ export class AdminController {
   })
   editTemplate(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body")
     data: z.infer<typeof dto.mailTemplateInput> | z.infer<typeof dto.archived>,
   ) {

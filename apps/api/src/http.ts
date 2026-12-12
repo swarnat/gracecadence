@@ -20,6 +20,7 @@ import {
   ApiParam,
   ApiQuery,
   ApiResponse,
+  ApiCookieAuth,
   ApiSecurity,
 } from "@nestjs/swagger";
 type SchemaObject = Exclude<
@@ -35,6 +36,7 @@ import {
 import { isIPv6 } from "node:net";
 import { z } from "zod";
 import type { Actor } from "./access";
+import { COOKIE } from "./config";
 import { prismaErrorCode, prismaErrorCodes } from "./database-transaction";
 import type { Permission } from "@gemeinde/shared";
 
@@ -83,6 +85,8 @@ const responseContent = {
 const ROUTE = Symbol("route");
 export const PUBLIC = Symbol("public");
 export const REQUIREMENT = Symbol("requirement");
+/** Marks routes that authenticate with the session cookie in OpenAPI. */
+export const ApiSession = () => ApiCookieAuth(COOKIE);
 export const Public = () =>
   applyDecorators(SetMetadata(PUBLIC, true), ApiSecurity({}));
 /** Route-level permission gate; use cases still check their targets. */
@@ -199,6 +203,8 @@ export const Current = createParamDecorator(
   (_, context: ExecutionContext) =>
     context.switchToHttp().getRequest<AppRequest>().actor,
 );
+/** Parsed value of a contract schema, the type of an `@Input(...)` parameter. */
+export type Input<S extends z.ZodType> = z.output<S>;
 export const Input = createParamDecorator(
   (key: "body" | "params" | "query", context: ExecutionContext) =>
     context.switchToHttp().getRequest<AppRequest>().input?.[key],

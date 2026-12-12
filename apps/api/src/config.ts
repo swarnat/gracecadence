@@ -4,6 +4,7 @@ import { dto } from "@gemeinde/shared";
 import { isIP } from "node:net";
 import { z } from "zod";
 
+// eslint-disable-next-line no-restricted-syntax -- the one definition of the session cookie name
 export const COOKIE = "gemeinde_session";
 
 function isProxyAddress(value: string) {

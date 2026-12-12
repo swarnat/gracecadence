@@ -5,7 +5,7 @@ import {
   type PublicQueryRegistry,
 } from "./queries";
 import { Controller, Get, Inject, Patch, Post, Req, Sse } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
 import {
   eventTemplateInput,
@@ -30,6 +30,7 @@ import {
   Public,
   Require,
   type AppRequest,
+  ApiSession,
 } from "./http";
 import {
   CREDENTIAL_COMMANDS,
@@ -41,7 +42,7 @@ const catalogQuery = z.object({ eventId: dto.id.optional() });
 const templateParams = dto.idParam.extend({ templateId: dto.id });
 
 @ApiTags("Kalender und Dienste")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class PlanningController {
   constructor(
@@ -89,7 +90,7 @@ export class PlanningController {
   })
   listTemplates(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "event-templates.list.v1",
@@ -105,7 +106,7 @@ export class PlanningController {
   })
   templateOptions(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "event-templates.options.v1",
@@ -123,7 +124,7 @@ export class PlanningController {
   })
   createTemplate(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
     @Input("body") input: EventTemplateInput,
   ) {
     return this.commands.execute(actor, {
@@ -179,7 +180,7 @@ export class PlanningController {
   })
   editGroup(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.eventGroupInput>,
   ) {
     return this.commands.execute(actor, {
@@ -198,7 +199,7 @@ export class PlanningController {
   })
   archiveGroup(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.archived>,
   ) {
     return this.commands.execute(actor, {
@@ -251,7 +252,7 @@ export class PlanningController {
   })
   editVenue(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.venueInput>,
   ) {
     return this.commands.execute(actor, {
@@ -303,7 +304,7 @@ export class PlanningController {
   })
   editAppointment(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.scheduleInput>,
   ) {
     return this.commands.execute(actor, {
@@ -321,7 +322,7 @@ export class PlanningController {
   })
   archiveAppointment(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
   ) {
     return this.commands.execute(actor, {
       name: "appointments.archive-standalone.v1",
@@ -371,7 +372,7 @@ export class PlanningController {
   })
   updateSeries(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") input: z.infer<typeof seriesChangeInput>,
   ) {
     return this.commands.execute(actor, {
@@ -404,7 +405,10 @@ export class PlanningController {
     response: dto.eventDetail,
     summary: "Event mit sichtbaren Dienstpositionen",
   })
-  detail(@Current() actor: Actor, @Input("params") params: { id: string }) {
+  detail(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof dto.idParam>,
+  ) {
     return this.queries.execute(actor, {
       name: "events.get-details.v1",
       eventId: params.id,
@@ -420,7 +424,7 @@ export class PlanningController {
   })
   edit(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.scheduleInput>,
   ) {
     return this.commands.execute(actor, {
@@ -436,7 +440,10 @@ export class PlanningController {
     response: dto.ok,
     summary: "Event und Termin archivieren",
   })
-  archive(@Current() actor: Actor, @Input("params") params: { id: string }) {
+  archive(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof dto.idParam>,
+  ) {
     return this.commands.execute(actor, {
       name: "events.archive.v1",
       eventId: params.id,
@@ -453,7 +460,7 @@ export class PlanningController {
   })
   previewChange(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
     @Input("body") input: z.infer<typeof previewEventChangeInput>,
   ) {
     return this.queries.execute(actor, {
@@ -472,7 +479,7 @@ export class PlanningController {
   })
   change(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
     @Input("body") input: z.infer<typeof rescheduleEventInput>,
   ) {
     return this.commands.execute(actor, {
@@ -536,7 +543,7 @@ export class PlanningController {
   })
   editCategory(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body")
     data: z.infer<typeof dto.namedInput> | z.infer<typeof dto.archived>,
   ) {
@@ -599,7 +606,7 @@ export class PlanningController {
   })
   editService(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.serviceInput>,
   ) {
     return this.commands.execute(actor, {
@@ -618,7 +625,7 @@ export class PlanningController {
   })
   demand(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.demandInput>,
   ) {
     return this.commands.execute(actor, {
@@ -634,7 +641,10 @@ export class PlanningController {
     response: dto.assignmentCandidate.array(),
     summary: "Geeignete Mitglieder des verknüpften Teams",
   })
-  candidates(@Current() actor: Actor, @Input("params") params: { id: string }) {
+  candidates(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof dto.idParam>,
+  ) {
     return this.queries.execute(actor, {
       name: "service-assignments.list-candidates.v1",
       positionId: params.id,
@@ -648,7 +658,10 @@ export class PlanningController {
     code: 201,
     summary: "Einteilung zurückziehen und Position freigeben",
   })
-  withdraw(@Current() actor: Actor, @Input("params") params: { id: string }) {
+  withdraw(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof dto.idParam>,
+  ) {
     return this.commands.execute(actor, {
       name: "service-assignments.withdraw.v1",
       positionId: params.id,
@@ -665,7 +678,7 @@ export class PlanningController {
   })
   request(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.requestInput>,
   ) {
     return this.commands.execute(actor, {
@@ -707,7 +720,7 @@ export class PlanningController {
   })
   answer(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.answer>,
   ) {
     return this.commands.execute(actor, {

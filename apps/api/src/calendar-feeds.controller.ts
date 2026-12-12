@@ -7,7 +7,7 @@ import {
   Req,
   StreamableFile,
 } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import {
   calendarFeedInput,
   calendarFeedIssued,
@@ -25,6 +25,7 @@ import {
   Input,
   Public,
   type AppRequest,
+  ApiSession,
 } from "./http";
 import {
   PUBLIC_QUERY_REGISTRY,
@@ -39,8 +40,10 @@ function calendarFile(text: string, download = false) {
     disposition: download ? 'attachment; filename="termin.ics"' : undefined,
   });
 }
+const tokenParam = z.object({ token: calendarToken });
+
 @ApiTags("Kalenderabonnements")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class CalendarFeedsController {
   constructor(
@@ -79,7 +82,10 @@ export class CalendarFeedsController {
     response: dto.ok,
     summary: "Kalenderabonnement widerrufen",
   })
-  revoke(@Current() actor: Actor, @Input("params") { id }: { id: string }) {
+  revoke(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof dto.idParam>,
+  ) {
     return this.commands.execute(actor, {
       name: "calendar.feeds.revoke.v1",
       feedId: id,
@@ -88,13 +94,13 @@ export class CalendarFeedsController {
   @Public()
   @Get("calendar/feeds/:token.ics")
   @Contract({
-    params: z.object({ token: calendarToken }),
+    params: tokenParam,
     response: "calendar-file",
     summary: "Kalenderabonnement abrufen",
   })
   async read(
     @Req() req: AppRequest,
-    @Input("params") { token }: { token: string },
+    @Input("params") { token }: Input<typeof tokenParam>,
   ) {
     return calendarFile(
       await this.publicQueries.execute(
@@ -111,7 +117,7 @@ export class CalendarFeedsController {
   })
   async event(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof dto.idParam>,
   ) {
     return calendarFile(
       await this.queries.execute(actor, {

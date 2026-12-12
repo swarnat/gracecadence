@@ -23,7 +23,7 @@ import {
   type ArrangementInput,
   type SongDetailsInput,
 } from "@gemeinde/contracts/songs";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import {
   dto,
   songReadPermissions,
@@ -31,14 +31,21 @@ import {
 } from "@gemeinde/shared";
 import type { z } from "zod";
 import type { Actor } from "./access";
-import { attachment, Contract, Current, Input, Require } from "./http";
+import {
+  attachment,
+  Contract,
+  Current,
+  Input,
+  Require,
+  ApiSession,
+} from "./http";
 
 type IdParam = z.infer<typeof dto.idParam>;
 const arrangementParams = dto.idParam.extend({ arrangementId: dto.id });
 type ArrangementParams = z.infer<typeof arrangementParams>;
 
 @ApiTags("Lieddatenbank")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api/songs")
 export class SongsController {
   constructor(

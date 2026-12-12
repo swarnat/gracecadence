@@ -12,7 +12,7 @@ import {
 } from "./credential-commands";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Controller, Get, Inject, Post, Req, Res } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
 import type { Response } from "express";
 import type { z } from "zod";
@@ -25,12 +25,13 @@ import {
   Public,
   sessionCookie,
   type AppRequest,
+  ApiSession,
 } from "./http";
-import { AppConfig, COOKIE } from "./config";
+import { AppConfig } from "./config";
 
 const failedSignInDuration = 1000;
 @ApiTags("Konto")
-@ApiCookieAuth(COOKIE)
+@ApiSession()
 @Controller("api/auth")
 export class AuthController {
   constructor(

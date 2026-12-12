@@ -20,7 +20,7 @@ import {
   UseInterceptors,
 } from "@nestjs/common";
 import { FileFieldsInterceptor } from "@nestjs/platform-express";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { documentPermissions, dto } from "@gemeinde/shared";
 import { Writable } from "node:stream";
 import type { Request, Response } from "express";
@@ -34,6 +34,7 @@ import {
   parseInput,
   Public,
   Require,
+  ApiSession,
 } from "./http";
 
 type DocumentUploads = Partial<
@@ -114,7 +115,7 @@ type FileParam = z.infer<typeof dto.documentFileParam>;
 type LatestFileParam = z.infer<typeof dto.latestDocumentFileParam>;
 
 @ApiTags("Dokumente")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class DocumentsController {
   constructor(

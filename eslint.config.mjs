@@ -118,6 +118,17 @@ const apiGuards = [
     message:
       "Verwende das benannte Vertragsschema statt eines Index in options.",
   },
+  {
+    selector:
+      ":matches(Identifier, ObjectPattern)[decorators.0.expression.callee.name='Input'] > TSTypeAnnotation > TSTypeLiteral",
+    message:
+      "Leite den Typ eines @Input-Parameters aus dem Vertrag ab: Input<typeof schema>.",
+  },
+  {
+    selector: "Literal[value='gemeinde_session']",
+    message:
+      "Verwende COOKIE aus config.ts oder den Decorator ApiSession() aus http.ts.",
+  },
 ];
 const injectedTime = {
   selector: "NewExpression[callee.name='Date'][arguments.length=0]",

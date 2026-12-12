@@ -1,14 +1,13 @@
 import { Controller, Get, Inject, Post, Req } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
 import {
-  answer,
+  answer as swapAnswer,
   linkAnswer,
   linkInput,
   proposeSwapInput,
   swapApprovalInput,
   swapView,
-  type SwapAnswer,
 } from "@gemeinde/contracts/service-planning";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -23,6 +22,7 @@ import {
   Input,
   Public,
   type AppRequest,
+  ApiSession,
 } from "./http";
 import {
   PUBLIC_QUERY_REGISTRY,
@@ -32,7 +32,7 @@ import {
 } from "./queries";
 
 @ApiTags("Diensttausch")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class SwapController {
   constructor(
@@ -49,7 +49,10 @@ export class SwapController {
     response: dto.personLabel.array(),
     summary: "Mögliche Ersatzpersonen im Team",
   })
-  candidates(@Current() actor: Actor, @Input("params") { id }: { id: string }) {
+  candidates(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof dto.idParam>,
+  ) {
     return this.queries.execute(actor, {
       name: "service.swap.candidates.v1",
       positionId: id,
@@ -65,8 +68,8 @@ export class SwapController {
   })
   propose(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
-    @Input("body") input: { personId: string | null },
+    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("body") input: Input<typeof proposeSwapInput>,
   ) {
     return this.commands.execute(actor, {
       name: "service.swap.propose.v1",
@@ -88,7 +91,10 @@ export class SwapController {
     response: swapView.array(),
     summary: "Tausche zur Freigabe auflisten",
   })
-  pending(@Current() actor: Actor, @Input("params") { id }: { id: string }) {
+  pending(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof dto.idParam>,
+  ) {
     return this.queries.execute(actor, {
       name: "service.swap.pending-approval.v1",
       eventId: id,
@@ -97,15 +103,15 @@ export class SwapController {
   @Post("service-swaps/:id/respond")
   @Contract({
     params: dto.idParam,
-    body: answer,
+    body: swapAnswer,
     response: swapView,
     code: 200,
     summary: "Tauschangebot annehmen oder ablehnen",
   })
   respond(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
-    @Input("body") { answer }: { answer: SwapAnswer },
+    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("body") { answer }: Input<typeof swapAnswer>,
   ) {
     return this.commands.execute(actor, {
       name: "service.swap.respond.v1",
@@ -123,8 +129,8 @@ export class SwapController {
   })
   approve(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
-    @Input("body") { approve }: { approve: boolean },
+    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("body") { approve }: Input<typeof swapApprovalInput>,
   ) {
     return this.commands.execute(actor, {
       name: "service.swap.approve.v1",
@@ -140,7 +146,10 @@ export class SwapController {
     code: 200,
     summary: "Tauschangebot per Antwortlink lesen",
   })
-  preview(@Req() req: AppRequest, @Input("body") { token }: { token: string }) {
+  preview(
+    @Req() req: AppRequest,
+    @Input("body") { token }: Input<typeof linkInput>,
+  ) {
     return this.publicQueries.execute(
       { ip: clientAddress(req) },
       { name: "service.swap.preview-link.v1", token },
@@ -156,7 +165,7 @@ export class SwapController {
   })
   respondLink(
     @Req() req: AppRequest,
-    @Input("body") { token, answer }: { token: string; answer: SwapAnswer },
+    @Input("body") { token, answer }: Input<typeof linkAnswer>,
   ) {
     return this.credentials.execute(
       { ip: clientAddress(req) },

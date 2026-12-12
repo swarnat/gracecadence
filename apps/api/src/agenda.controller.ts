@@ -1,18 +1,18 @@
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { Controller, Get, Inject, Patch, StreamableFile } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
 import { arrangementView } from "@gemeinde/contracts/songs";
 import type { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
-import { attachment, Contract, Current, Input } from "./http";
+import { attachment, Contract, Current, Input, ApiSession } from "./http";
 
 type Id = z.infer<typeof dto.idParam>;
 type Agenda = z.infer<typeof dto.agendaInput>;
 
 @ApiTags("Ablaufpläne")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class AgendaController {
   constructor(

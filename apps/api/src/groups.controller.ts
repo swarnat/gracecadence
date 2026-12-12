@@ -1,14 +1,14 @@
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
 import type { z } from "zod";
 import { type Actor } from "./access";
-import { Contract, Current, Input, Require } from "./http";
+import { Contract, Current, Input, Require, ApiSession } from "./http";
 
 @ApiTags("Gruppen")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class GroupsController {
   constructor(
@@ -54,7 +54,7 @@ export class GroupsController {
   })
   editType(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.groupTypeInput>,
   ) {
     return this.registry.execute(actor, {
@@ -96,7 +96,7 @@ export class GroupsController {
   })
   edit(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.groupInput>,
   ) {
     return this.registry.execute(actor, {
@@ -115,7 +115,7 @@ export class GroupsController {
   })
   members(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("query") query: z.infer<typeof dto.atQuery>,
   ) {
     return this.queries.execute(actor, {
@@ -131,7 +131,10 @@ export class GroupsController {
     response: dto.member.array(),
     summary: "Verlauf der Mitgliedschaften",
   })
-  history(@Current() actor: Actor, @Input("params") params: { id: string }) {
+  history(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof dto.idParam>,
+  ) {
     return this.queries.execute(actor, {
       name: "memberships.list-history.v1",
       groupId: params.id,
@@ -148,7 +151,7 @@ export class GroupsController {
   })
   save(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof dto.idParam>,
     @Input("body") data: z.infer<typeof dto.memberInput>,
   ) {
     return this.registry.execute(actor, {
