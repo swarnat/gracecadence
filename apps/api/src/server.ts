@@ -17,7 +17,7 @@ const bodyLimit = "1mb";
 const loopbackHosts = ["127.0.0.1", "::1"];
 
 /** The API version, read from apps/api/package.json (src and dist alike). */
-export const apiVersion = z
+const apiVersion = z
   .object({ version: z.string() })
   .parse(
     JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8")),
