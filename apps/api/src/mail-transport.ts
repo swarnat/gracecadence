@@ -8,7 +8,7 @@ type Environment = AppConfig["env"];
 const localRelays = ["localhost", "127.0.0.1", "::1"];
 const smtpTimeouts = { connection: 8 * second, socket: 15 * second } as const;
 
-export type OutgoingMail = {
+type OutgoingMail = {
   id: string;
   to: string;
   subject: string;
