@@ -1,7 +1,6 @@
 import {
   permissionEntry,
   permissions,
-  type AccessQuery,
   type EffectivePermission,
   type PermissionEntry,
   type ScopeKind,
@@ -113,17 +112,20 @@ function grantPermissions(
     }));
 }
 
+/**
+ * Effective permissions of the given memberships at an instant. A historic
+ * resolution reads group states and bundle revisions as of that instant.
+ */
 export function resolveEffectivePermissions(
-  query: Extract<AccessQuery, { name: "access.resolve-effective.v1" }>,
   memberships: Membership[],
-  atInstant: Date,
+  { atInstant, historic }: { atInstant: Date; historic: boolean },
 ) {
   return memberships.flatMap((membership) => {
     const { group, role } = membership;
-    const state = query.at ? group.states[0]?.state : group.state;
+    const state = historic ? group.states[0]?.state : group.state;
     if (state !== "ACTIVE" || group.typeId !== role.typeId) return [];
     return group.grants.flatMap((grant) =>
-      grantPermissions(grant, membership, !!query.at, atInstant),
+      grantPermissions(grant, membership, historic, atInstant),
     );
   });
 }

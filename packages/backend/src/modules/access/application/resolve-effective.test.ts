@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { resolveEffectivePermissions } from "./resolve-effective.js";
 
 it("uses the selected historical bundle revision and group state", () => {
-  const personId = "00000000-0000-4000-8000-000000000001";
   const role = { id: "member", typeId: "permissions", name: "Mitglied" };
   const group = {
     id: "permissions-group",
@@ -33,34 +32,25 @@ it("uses the selected historical bundle revision and group state", () => {
       },
     ],
   };
-  const query = { name: "access.resolve-effective.v1", personId } as const;
   const instant = new Date("2024-02-01T22:59:59.999Z");
+  const current = { atInstant: instant, historic: false };
+  const historical = { atInstant: instant, historic: true };
   const memberships = [{ group, role }];
-  expect(
-    resolveEffectivePermissions(query, memberships, instant),
-  ).toMatchObject([
+  expect(resolveEffectivePermissions(memberships, current)).toMatchObject([
     { permission: "wiki.edit", level: 4, bundleName: "Aktuell" },
   ]);
-  const historical = { ...query, at: "2024-02-01" };
-  expect(
-    resolveEffectivePermissions(historical, memberships, instant),
-  ).toMatchObject([
+  expect(resolveEffectivePermissions(memberships, historical)).toMatchObject([
     { permission: "wiki.read", level: 2, bundleName: "Früher" },
   ]);
   expect(
     resolveEffectivePermissions(
-      historical,
       [{ group: { ...group, states: [{ state: "DRAFT" }] }, role }],
-      instant,
+      historical,
     ),
   ).toEqual([]);
 });
 
 it("grants the full permission catalog only through effective global access management", () => {
-  const query = {
-    name: "access.resolve-effective.v1",
-    personId: "00000000-0000-4000-8000-000000000001",
-  } as const;
   const role = { id: "member", typeId: "permissions", name: "Mitglied" };
   const grant = {
     id: "admin-grant",
@@ -81,7 +71,10 @@ it("grants the full permission catalog only through effective global access mana
   };
   const now = new Date("2026-12-01T10:00:00Z");
   const resolve = (subject = group) =>
-    resolveEffectivePermissions(query, [{ group: subject, role }], now);
+    resolveEffectivePermissions([{ group: subject, role }], {
+      atInstant: now,
+      historic: false,
+    });
   expect(resolve()).toEqual(
     Object.keys(permissions).map((permission) => ({
       permission,
@@ -103,10 +96,9 @@ it("grants the full permission catalog only through effective global access mana
     resolve({ ...group, grants: [{ ...grant, roleId: "other-role" }] }),
   ).toEqual([]);
   expect(
-    resolveEffectivePermissions(
-      { ...query, at: "2026-11-30" },
-      [{ group, role }],
-      now,
-    ),
+    resolveEffectivePermissions([{ group, role }], {
+      atInstant: now,
+      historic: true,
+    }),
   ).toEqual([]);
 });

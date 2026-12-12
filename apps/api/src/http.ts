@@ -36,7 +36,7 @@ import { isIPv6 } from "node:net";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { prismaErrorCode, prismaErrorCodes } from "./database-transaction";
-import type { Permission, Target } from "@gemeinde/shared";
+import type { Permission } from "@gemeinde/shared";
 
 type Contract = {
   body?: z.ZodType;
@@ -85,10 +85,10 @@ export const PUBLIC = Symbol("public");
 export const REQUIREMENT = Symbol("requirement");
 export const Public = () =>
   applyDecorators(SetMetadata(PUBLIC, true), ApiSecurity({}));
-export const Require = (
-  permission: Permission | readonly Permission[],
-  scopeResolver: (request: AppRequest) => Target = () => ({}),
-) => SetMetadata(REQUIREMENT, { permission, scopeResolver });
+/** Route-level permission gate; use cases still check their targets. */
+export type Requirement = { permission: Permission | readonly Permission[] };
+export const Require = (permission: Requirement["permission"]) =>
+  SetMetadata(REQUIREMENT, { permission } satisfies Requirement);
 
 export function Contract(contract: Contract) {
   const { body, formFiles, response, summary, params, query, code } = contract;
@@ -267,6 +267,7 @@ export const useCaseErrorStatus = {
   conflict: { status: 409, label: "Conflict" },
   gone: { status: 410, label: "Gone" },
   too_large: { status: 413, label: "Payload Too Large" },
+  unsupported_media_type: { status: 415, label: "Unsupported Media Type" },
   rate_limited: { status: 429, label: "Too Many Requests" },
 } as const satisfies Record<
   UseCaseErrorCode,

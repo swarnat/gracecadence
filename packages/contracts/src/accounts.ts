@@ -79,8 +79,6 @@ export type ConfirmTotpEnrollmentCommand = z.infer<
 >;
 export type DisableTotpCommand = z.infer<typeof disableTotpCommand>;
 
-export type ResolveSessionQuery = { name: "accounts.resolve-session.v1" };
-export type CheckSessionQuery = { name: "accounts.check-session.v1" };
 export const getCurrentAccountQuery = z.object({
   name: z.literal("accounts.get-current-account.v1"),
 });
@@ -89,10 +87,6 @@ export const getPasswordPolicyQuery = z.object({
   name: z.literal("accounts.get-password-policy.v1"),
 });
 export type GetPasswordPolicyQuery = z.infer<typeof getPasswordPolicyQuery>;
-export type SimulateAccountQuery = {
-  name: "accounts.simulate-account.v1";
-  personId: string;
-};
 export type GetInvitationStatusQuery = {
   name: "accounts.get-invitation-status.v1";
   personId: string;

@@ -1,8 +1,4 @@
-import {
-  ForbiddenException,
-  UnauthorizedException,
-  type ExecutionContext,
-} from "@nestjs/common";
+import type { ExecutionContext } from "@nestjs/common";
 import { from, lastValueFrom } from "rxjs";
 import { describe, expect, it, vi } from "vitest";
 import type { Access, Actor, Effective } from "./access";
@@ -64,13 +60,13 @@ function writeAuthorization(
 describe("Rechteprüfung im Schreibvorgang", () => {
   it("weist eine inzwischen beendete Sitzung ab", async () => {
     const { result, mutate } = writeAuthorization(false, [right]);
-    await expect(result).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(result).rejects.toMatchObject({ code: "unauthorized" });
     expect(mutate).not.toHaveBeenCalled();
   });
 
   it("liest Berechtigungen live und stoppt die Änderung nach einem Rechteentzug", async () => {
     const { result, mutate, access } = writeAuthorization(true, []);
-    await expect(result).rejects.toBeInstanceOf(ForbiddenException);
+    await expect(result).rejects.toMatchObject({ code: "forbidden" });
     expect(access.resolve).toHaveBeenCalledWith("person", undefined, true);
     expect(mutate).not.toHaveBeenCalled();
   });

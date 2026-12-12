@@ -5,6 +5,7 @@ export type UseCaseErrorCode =
   | "conflict"
   | "gone"
   | "too_large"
+  | "unsupported_media_type"
   | "unauthorized"
   | "rate_limited";
 
@@ -14,6 +15,7 @@ export const errorMessages = {
   forbidden: "Für diese Aktion fehlt die Berechtigung.",
   notFound: "Eintrag nicht gefunden.",
   readOnly: "Die Rechte-Simulation ist schreibgeschützt.",
+  unauthorized: "Bitte melde dich an.",
   periodOrder: "Das Ende muss nach dem Beginn liegen.",
 } as const;
 
@@ -36,6 +38,10 @@ export class UseCaseError extends Error {
     details?: readonly InputIssue[],
   ) {
     return new UseCaseError("invalid", message, details);
+  }
+
+  static unauthorized(message: string = errorMessages.unauthorized) {
+    return new UseCaseError("unauthorized", message);
   }
 
   static forbidden(message: string = errorMessages.forbidden) {

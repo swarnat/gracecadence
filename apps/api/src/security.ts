@@ -2,16 +2,17 @@ import {
   CanActivate,
   CallHandler,
   ExecutionContext,
-  ForbiddenException,
   Inject,
   Injectable,
   NestInterceptor,
-  UnauthorizedException,
-  UnsupportedMediaTypeException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { assertWritable, requireAllowed } from "@gemeinde/foundation";
-import { dto, type Permission, type Target } from "@gemeinde/shared";
+import {
+  assertWritable,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
+import { dto } from "@gemeinde/shared";
 import { Observable } from "rxjs";
 import { Access, allows, assert, type Actor, type Effective } from "./access";
 import { Auth } from "./auth";
@@ -22,6 +23,7 @@ import {
   getContract,
   PUBLIC,
   REQUIREMENT,
+  type Requirement,
   sessionCookie,
   validate,
 } from "./http";
@@ -37,28 +39,31 @@ export class Security implements CanActivate {
   async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest<AppRequest>();
     const contract = getContract(this.reflector, context);
-    if (!contract) throw new ForbiddenException();
+    // Every route declares a contract; a route without one is never served.
+    if (!contract) throw UseCaseError.forbidden();
     if (!isRead(req))
       verifyWriteRequest(req, contract.formFiles, this.config.env.APP_URL);
     if (!this.reflector.get(PUBLIC, context.getHandler()))
       req.actor = await this.authenticate(req);
     if (contract.formFiles && !req.is("multipart/form-data"))
-      throw new UnsupportedMediaTypeException("Datei-Upload erforderlich.");
+      throw new UseCaseError(
+        "unsupported_media_type",
+        "Datei-Upload erforderlich.",
+      );
     validate(contract, req);
     const requirement = this.reflector.get<Requirement | undefined>(
       REQUIREMENT,
       context.getHandler(),
     );
-    if (requirement && req.actor) checkRequirement(req, req.actor, requirement);
+    if (requirement && req.actor) checkRequirement(req.actor, requirement);
     return true;
   }
 
   private async authenticate(req: AppRequest) {
     const actor = await this.auth.resolveSession(
-      { name: "accounts.resolve-session.v1" },
       sessionCookie(req, this.config.sessionCookie),
     );
-    if (!actor) throw new UnauthorizedException("Bitte melde dich an.");
+    if (!actor) throw UseCaseError.unauthorized();
     const simulation = req.get("x-simulate-person");
     return simulation ? this.simulate(req, actor, simulation) : actor;
   }
@@ -69,30 +74,16 @@ export class Security implements CanActivate {
     // A simulated session may only read.
     if (!isRead(req)) assertWritable({ simulation: true });
     const input = dto.id.safeParse(simulation);
-    if (!input.success) throw new ForbiddenException("Ungültige Simulation.");
-    return this.auth.simulateAccount(
-      { name: "accounts.simulate-account.v1", personId: input.data },
-      actor,
-      canSimulate,
-    );
+    if (!input.success) throw UseCaseError.forbidden("Ungültige Simulation.");
+    return this.auth.simulateAccount(actor, input.data, canSimulate);
   }
 }
 
-type Requirement = {
-  permission: Permission | readonly Permission[];
-  scopeResolver: (request: AppRequest) => Target;
-};
-
-function checkRequirement(
-  req: AppRequest,
-  actor: Actor,
-  { permission, scopeResolver }: Requirement,
-) {
-  const target = scopeResolver(req);
-  if (typeof permission === "string") assert(actor, permission, target);
+function checkRequirement(actor: Actor, { permission }: Requirement) {
+  if (typeof permission === "string") assert(actor, permission);
   else
     requireAllowed(
-      permission.some((candidate) => allows(actor.rights, candidate, target)),
+      permission.some((candidate) => allows(actor.rights, candidate)),
     );
 }
 
@@ -109,9 +100,9 @@ function verifyWriteRequest(
     (origin && origin !== new URL(appUrl).origin) ||
     ["cross-site", "same-site"].includes(req.get("sec-fetch-site") ?? "")
   )
-    throw new ForbiddenException("Anfrage von einer fremden Website.");
+    throw UseCaseError.forbidden("Anfrage von einer fremden Website.");
   if (!formFiles && req.body && !req.is("application/json"))
-    throw new ForbiddenException("JSON-Anfrage erforderlich.");
+    throw UseCaseError.forbidden("JSON-Anfrage erforderlich.");
 }
 
 function effectiveRights(rights: Effective[]) {
@@ -129,18 +120,13 @@ function effectiveRights(rights: Effective[]) {
 export function verifyWriteActor(auth: Auth, access: Access, actor: Actor) {
   const initial = effectiveRights(actor.rights);
   return async () => {
-    if (
-      !(await auth.isCurrentSession(
-        { name: "accounts.check-session.v1" },
-        actor,
-      ))
-    )
-      throw new UnauthorizedException("Bitte melde dich an.");
+    if (!(await auth.isCurrentSession(actor)))
+      throw UseCaseError.unauthorized();
     if (
       initial !==
       effectiveRights(await access.resolve(actor.personId, undefined, true))
     )
-      throw new ForbiddenException(
+      throw UseCaseError.forbidden(
         "Deine Berechtigungen wurden geändert. Bitte wiederhole die Aktion.",
       );
   };

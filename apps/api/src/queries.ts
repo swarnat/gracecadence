@@ -70,8 +70,7 @@ async function watchAssignments(
   auth: Auth,
   personalUpdates: PersonalServiceUpdates,
 ) {
-  const sessionIsCurrent = () =>
-    auth.isCurrentSession({ name: "accounts.check-session.v1" }, actor);
+  const sessionIsCurrent = () => auth.isCurrentSession(actor);
   if (!(await sessionIsCurrent()))
     throw new UseCaseError("unauthorized", "Bitte melde dich an.");
   const key = actor.accountId;
@@ -484,17 +483,17 @@ export function createQueries(
         (actor: Actor) => administration.audit(actor),
       ),
       "role-bundles.list.v1": registerOperation(
-        accessQueries.options[1],
+        accessQueries.options[0],
         ["access.manage"],
         (actor: Actor) => access.listBundles(actor),
       ),
       "access-grants.list.v1": registerOperation(
-        accessQueries.options[2],
+        accessQueries.options[1],
         ["access.manage"],
         (actor: Actor) => access.listGrants(actor),
       ),
       "access.explain.v1": registerOperation(
-        accessQueries.options[3],
+        accessQueries.options[2],
         ["access.manage"],
         (actor: Actor, query) => access.explain(actor, query),
       ),

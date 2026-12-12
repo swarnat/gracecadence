@@ -2,12 +2,9 @@ import {
   signInCommand,
   signOutCommand,
   type AccountActor,
-  type CheckSessionQuery,
   type GetCurrentAccountQuery,
-  type ResolveSessionQuery,
   type SignInCommand,
   type SignOutCommand,
-  type SimulateAccountQuery,
 } from "@gemeinde/contracts/accounts";
 import {
   parseInput,
@@ -115,10 +112,10 @@ async function signIn(
 
 async function simulateAccount(
   port: AccountPorts,
-  query: SimulateAccountQuery,
   original: AccountActor,
+  personId: string,
 ) {
-  const person = requireFound(await port.read.person(query.personId));
+  const person = requireFound(await port.read.person(personId));
   const simulated = await actorFor(port, person, {
     account: person.account,
     sessionId: original.sessionId,
@@ -141,7 +138,8 @@ export function sessions(port: AccountPorts) {
       parseInput(signOutCommand, command);
       await revoke(port, raw);
     },
-    async resolveSession(_query: ResolveSessionQuery, raw: unknown) {
+    /** The actor of an active session token, or null. */
+    async resolveSession(raw: unknown) {
       if (!isSessionToken(raw)) return null;
       const session = await port.read.sessionByDigest(port.digest(raw));
       if (!activeSession(session, port.now())) return null;
@@ -151,7 +149,8 @@ export function sessions(port: AccountPorts) {
         simulation: false,
       });
     },
-    async isCurrentSession(_query: CheckSessionQuery, actor: SessionIdentity) {
+    /** Whether the actor's session is still active and not simulated. */
+    async isCurrentSession(actor: SessionIdentity) {
       return (
         !actor.simulation &&
         !!(await port.read.currentAccount(actor, port.now()))
@@ -161,13 +160,14 @@ export function sessions(port: AccountPorts) {
       const { personId, name, rights, simulation, totpEnabled } = actor;
       return { personId, name, rights, simulation, totpEnabled };
     },
+    /** The read-only actor of another person, for the permission simulation. */
     async simulateAccount(
-      query: SimulateAccountQuery,
       original: AccountActor,
+      personId: string,
       allowed: boolean,
     ) {
       requireAllowed(allowed && !original.simulation);
-      return simulateAccount(port, query, original);
+      return simulateAccount(port, original, personId);
     },
   };
 }

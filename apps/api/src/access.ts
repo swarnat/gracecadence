@@ -219,11 +219,10 @@ export class Access {
       historic: !!at,
       atInstant,
     });
-    const permissions = resolveEffectivePermissions(
-      { name: "access.resolve-effective.v1", personId, at },
-      memberships,
+    const permissions = resolveEffectivePermissions(memberships, {
       atInstant,
-    );
+      historic: !!at,
+    });
     const result = await withoutArchivedCampuses(db, permissions, atInstant);
     if (cacheable) {
       if (this.cache.size >= permissionCache.maxEntries) this.cache.clear();

@@ -98,11 +98,6 @@ export const grantCommand = z.discriminatedUnion("name", [
 ]);
 
 export const accessQueries = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("access.resolve-effective.v1"),
-    personId: id,
-    at: date.optional(),
-  }),
   z.object({ name: z.literal("role-bundles.list.v1") }),
   z.object({ name: z.literal("access-grants.list.v1") }),
   z.object({ name: z.literal("access.explain.v1"), input: explanationInput }),
