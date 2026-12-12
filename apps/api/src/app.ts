@@ -80,6 +80,7 @@ import {
   createSwapUseCases,
   registerSwapMailCheck,
 } from "./infrastructure/service-planning/swaps";
+import { registerServiceRequestMail } from "./infrastructure/service-planning/service-request-mail";
 import { SwapController } from "./swap.controller";
 import { EVENT_DATA_USE_CASES } from "./event-data-use-cases";
 import { createEventDataUseCases } from "./infrastructure/event-data/use-cases";
@@ -191,6 +192,7 @@ const MAIL_DELIVERY_CHECKS = Symbol("mail delivery checks");
         );
         registerScheduleMailChecks(db, mail);
         registerSwapMailCheck(db, mail);
+        registerServiceRequestMail(db, mail);
         return true;
       },
     },

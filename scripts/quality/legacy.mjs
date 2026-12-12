@@ -12,7 +12,6 @@ export const legacy = {
     "apps/api/src/infrastructure/events/event-commands.ts",
     "apps/api/src/infrastructure/resources/resources.ts",
     "apps/api/src/infrastructure/service-planning/swaps.ts",
-    "apps/api/src/mail.ts",
     "apps/api/src/planning.controller.ts",
     "apps/api/src/queries.ts",
   ],
@@ -55,7 +54,6 @@ export const legacy = {
     "apps/api/src/infrastructure/people/queries.ts",
     "apps/api/src/infrastructure/service-planning/commands.ts",
     "apps/api/src/infrastructure/service-planning/swaps.ts",
-    "apps/api/src/mail.ts",
     "apps/api/src/queries.ts",
   ],
   "sonarjs/cognitive-complexity": ["apps/api/src/pdf-inspection.ts"],
@@ -80,6 +78,5 @@ export const legacy = {
   "sonarjs/no-nested-conditional": [
     "apps/api/src/infrastructure/audit/reads.ts",
     "apps/api/src/infrastructure/service-planning/assignment-workflow.ts",
-    "apps/api/src/mail.ts",
   ],
 };

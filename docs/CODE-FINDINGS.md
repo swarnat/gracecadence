@@ -35,7 +35,7 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | ---- | ------- | ------------ | ---------------------------------------------------------------------------------------- | ------ |
 | C-01 | hoch    | Backend      | Eingabeprüfung und Simulationssperre 44- bzw. 18-mal kopiert und doppelt ausgeführt       | offen  |
 | C-02 | hoch    | Backend      | `Database` kennt Modulwissen; Audit-Regeln auf drei Mechanismen verteilt                  | behoben: Audit-Richtlinie pro Modell mit dmmf-Test, Roh-SQL in Lied- und Ablaufadapter, `retryableConflicts` |
-| C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | offen  |
+| C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | behoben: `JobQueue`, `MailTransport`, `MailOutbox`; Dienstplanungstexte im Dienstplanungsadapter; Stapel von 10 Mails mit Einzelabschluss |
 | C-04 | hoch    | API/Backend  | Durchreich-Kette: Command-Name steht 4- bis 5-mal pro Aktion im Code                      | offen  |
 | C-05 | hoch    | Web          | `AdminPage.vue` (1.053 Zeilen) mit neun Bereichen und kopierter Anlege-/Speicherlogik    | behoben |
 | C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | behoben |

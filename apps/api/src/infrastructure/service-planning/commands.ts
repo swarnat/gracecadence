@@ -30,6 +30,7 @@ import {
 
 import { cancelAssignments } from "./event-assignment-reconciliation";
 import { executeAssignmentAnswer } from "./assignment-workflow";
+import { serviceRequestMessage } from "./service-request-mail";
 
 const includeCategory = { category: true } as const;
 type Service = Prisma.ServiceGetPayload<{ include: typeof includeCategory }>;
@@ -172,13 +173,13 @@ function requests(
     async queueRequest(id, email, position) {
       await mail.enqueue(
         "request:" + id,
-        mail.serviceMessage(
-          email,
-          id,
-          position.service.name,
-          position.event.appointment,
-          false,
-        ),
+        serviceRequestMessage(mail, {
+          to: email,
+          attemptId: id,
+          service: position.service.name,
+          appointment: position.event.appointment,
+          reminder: false,
+        }),
         id,
       );
     },

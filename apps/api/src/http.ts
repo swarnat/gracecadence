@@ -32,11 +32,10 @@ import {
   UseCaseError,
   type UseCaseErrorCode,
 } from "@gemeinde/foundation";
-import { Prisma } from "@prisma/client";
 import { isIPv6 } from "node:net";
 import { z } from "zod";
 import type { Actor } from "./access";
-import { prismaErrorCodes } from "./database-transaction";
+import { prismaErrorCode, prismaErrorCodes } from "./database-transaction";
 import type { Permission, Target } from "@gemeinde/shared";
 
 type Contract = {
@@ -340,8 +339,8 @@ export function errorResponse(error: unknown): ErrorResponse {
     };
   }
   if (error instanceof UseCaseError) return useCaseErrorResponse(error);
-  if (error instanceof Prisma.PrismaClientKnownRequestError)
-    return prismaErrors[error.code] ?? internalError;
+  const prismaCode = prismaErrorCode(error);
+  if (prismaCode) return prismaErrors[prismaCode] ?? internalError;
   return clientErrorResponse(error) ?? internalError;
 }
 

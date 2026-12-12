@@ -11,6 +11,13 @@ export const prismaErrorCodes = {
   serializationFailure: "P2034",
 } as const;
 
+/** The Prisma error code of a known request error, if it is one. */
+export function prismaErrorCode(error: unknown) {
+  return error instanceof Prisma.PrismaClientKnownRequestError
+    ? error.code
+    : undefined;
+}
+
 /** Retry and timeout rules for audited write transactions. */
 export const transactionPolicy = {
   isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
@@ -39,10 +46,7 @@ export function isRetryable(
   attempt: number,
 ) {
   if (attempt + 1 >= transactionPolicy.maxAttempts) return false;
-  if (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === prismaErrorCodes.serializationFailure
-  )
+  if (prismaErrorCode(error) === prismaErrorCodes.serializationFailure)
     return true;
   return (
     error instanceof Error &&

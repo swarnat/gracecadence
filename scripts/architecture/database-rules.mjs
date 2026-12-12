@@ -39,7 +39,12 @@ const databaseOwnershipRule = {
     );
     const owner =
       /^infrastructure\/([^/]+)\//.exec(file)?.[1] ??
-      { "mail.ts": "mail", "seed.ts": "seed", "access.ts": "access" }[file];
+      {
+        "mail-outbox.ts": "mail",
+        "job-queue.ts": "mail",
+        "seed.ts": "seed",
+        "access.ts": "access",
+      }[file];
 
     function checkAccess(node, name) {
       if (rawOperations.has(name)) {

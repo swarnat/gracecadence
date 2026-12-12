@@ -168,16 +168,7 @@ const crossModuleReads: Partial<
     "Campus",
   ],
   groups: ["Campus", "Grant", "Service", "Person"],
-  mail: [
-    "Person",
-    "AssignmentAttempt",
-    "Position",
-    "Event",
-    "EventGroup",
-    "Appointment",
-    "Service",
-    "Venue",
-  ],
+  mail: ["Person"],
   people: [
     "Group",
     "GroupType",

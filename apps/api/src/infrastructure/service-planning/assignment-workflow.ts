@@ -19,6 +19,7 @@ import type { Mail } from "../../mail";
 import { digest } from "../../primitives";
 import { eligibleMembership } from "../../service-planning-store";
 import { recordAssignmentAnswer } from "../../service-assignment-record";
+import { serviceRequestMessage } from "./service-request-mail";
 
 const attemptInclude = {
   position: {
@@ -260,13 +261,13 @@ function jobs(
     async queueReminder({ id, position }, email) {
       await mail.enqueue(
         "reminder:" + id,
-        mail.serviceMessage(
-          email,
-          id,
-          position.service.name,
-          position.event.appointment,
-          true,
-        ),
+        serviceRequestMessage(mail, {
+          to: email,
+          attemptId: id,
+          service: position.service.name,
+          appointment: position.event.appointment,
+          reminder: true,
+        }),
         id,
       );
     },

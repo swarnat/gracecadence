@@ -1,0 +1,155 @@
+import { Logger } from "@nestjs/common";
+import { parishTimeZone, second } from "@gemeinde/foundation";
+import { fromPrisma, PgBoss, type Job, type JobResult } from "pg-boss";
+import type { Database } from "./database";
+
+/** Names of the pg-boss queues the API owns. */
+export const queueNames = {
+  mail: "gemeinde-mail",
+  failedMail: "gemeinde-mail-failed",
+  serviceReminders: "gemeinde-service-reminder",
+  swapExpirations: "gemeinde-service-swap-expiration",
+  calendarSeries: "gemeinde-calendar-series",
+} as const;
+type QueueName = (typeof queueNames)[keyof typeof queueNames];
+
+/** Attempts per job before pg-boss gives up; mails then count as failed. */
+export const MAIL_RETRY_LIMIT = 5;
+
+const retried = { retryLimit: MAIL_RETRY_LIMIT, retryBackoff: true } as const;
+const workerOptions = {
+  pollingIntervalSeconds: 1,
+  // Several jobs per fetch; each job settles on its own.
+  batchSize: 10,
+  burstWhenBatchFull: true,
+  perJobResults: true,
+} as const;
+const shutdownTimeout = 10 * second;
+const calendarSeriesSchedule = "15 2 * * *";
+
+export type ServiceJobTask = "expire" | "remind";
+
+/** pg-boss lifecycle and the API's job queues. */
+export class JobQueue {
+  private readonly logger = new Logger(JobQueue.name);
+  private boss?: PgBoss;
+
+  constructor(
+    private readonly databaseUrl: () => string,
+    private readonly db: Database,
+    private readonly createBoss = (connectionString: string) =>
+      new PgBoss({ connectionString }),
+  ) {}
+
+  private get queue() {
+    if (!this.boss)
+      throw new Error("Die Mail-Warteschlange wurde nicht gestartet.");
+    return this.boss;
+  }
+
+  async start() {
+    const boss = this.createBoss(this.databaseUrl());
+    boss.on("error", (error) => {
+      this.logger.error({
+        message: "Fehler in der Job-Warteschlange.",
+        error: error.name,
+        stack: error.stack,
+      });
+    });
+    this.boss = boss;
+    await boss.start();
+    await boss.createQueue(queueNames.failedMail);
+    await boss.createQueue(queueNames.mail, {
+      ...retried,
+      retryDelay: 5,
+      deadLetter: queueNames.failedMail,
+    });
+    await boss.updateQueue(queueNames.mail, {
+      deadLetter: queueNames.failedMail,
+    });
+    await boss.createQueue(queueNames.serviceReminders, {
+      ...retried,
+      retryDelay: 5,
+    });
+  }
+
+  async stop() {
+    await this.boss?.stop({ graceful: true, timeout: shutdownTimeout });
+  }
+
+  /**
+   * Handles each job of a batch on its own: a failing job is retried
+   * without failing the other jobs of its batch.
+   */
+  async workEach<Data extends object>(
+    name: QueueName,
+    handle: (job: Job<Data>) => Promise<void>,
+  ) {
+    await this.queue.work<Data, unknown, typeof workerOptions>(
+      name,
+      workerOptions,
+      async (jobs) => {
+        const results: JobResult[] = [];
+        for (const job of jobs)
+          results.push(await this.settle(name, job, handle));
+        return results;
+      },
+    );
+  }
+
+  private async settle<Data extends object>(
+    name: QueueName,
+    job: Job<Data>,
+    handle: (job: Job<Data>) => Promise<void>,
+  ): Promise<JobResult> {
+    try {
+      await handle(job);
+      return { id: job.id, status: "completed" };
+    } catch (error) {
+      this.logger.warn({
+        message: "Job fehlgeschlagen.",
+        queue: name,
+        id: job.id,
+        error: error instanceof Error ? error.message : "Unknown",
+      });
+      return { id: job.id, status: "failed" };
+    }
+  }
+
+  /** Sends a job in the current write transaction of the mail owner. */
+  async sendInTransaction(
+    name: QueueName,
+    data: object,
+    startAfter?: Date,
+  ): Promise<void> {
+    await this.db.joinOwnedWrite("mail", async (tx) => {
+      await this.queue.send(name, data, { db: fromPrisma(tx), startAfter });
+    });
+  }
+
+  async serviceReminders(
+    handler: (attemptId: string, task: ServiceJobTask) => Promise<void>,
+  ) {
+    await this.workEach<{ id: string; task: ServiceJobTask }>(
+      queueNames.serviceReminders,
+      ({ data }) => handler(data.id, data.task),
+    );
+  }
+
+  async swapExpirations(expire: (id: string) => Promise<void>) {
+    await this.queue.createQueue(queueNames.swapExpirations, retried);
+    await this.workEach<{ id: string }>(
+      queueNames.swapExpirations,
+      ({ data }) => expire(data.id),
+    );
+  }
+
+  async dailySeries(extend: () => Promise<void>) {
+    const name = queueNames.calendarSeries;
+    await this.queue.createQueue(name, retried);
+    await this.queue.schedule(name, calendarSeriesSchedule, undefined, {
+      tz: parishTimeZone,
+    });
+    await this.workEach(name, extend);
+  }
+}
