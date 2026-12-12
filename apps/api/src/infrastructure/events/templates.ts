@@ -108,13 +108,13 @@ export function createTemplateUseCases(
     save: (
       actor: Actor,
       groupId: string,
-      input: Parameters<typeof saveTemplate>[3],
+      input: Parameters<typeof saveTemplate>[2],
       id?: string,
     ) =>
       db.writeOwned(
         "events",
         actor.personId,
-        (tx) => saveTemplate(store(tx), context(actor), groupId, input, id),
+        (tx) => saveTemplate(store(tx), context(actor), input, { groupId, id }),
         verifyWriteActor(auth, access, actor),
       ),
     archive: (actor: Actor, groupId: string, id: string) =>

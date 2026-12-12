@@ -132,27 +132,32 @@ export async function updateEventSchedule<Event>(
     const moved = scheduleMoved(previous.schedule, schedule);
     const event = await tx.update(previous.event, schedule, moved);
     if (!moved) return { event, changedPeople: [] };
-    const changedPeople = await applyScheduleChange(
-      tx,
+    const changedPeople = await applyScheduleChange(tx, {
       event,
       eventId,
-      previous.schedule,
+      previous: previous.schedule,
       schedule,
-      port.now(),
+      now: port.now(),
       reconfirm,
-    );
+    });
     return { event, changedPeople };
   });
 }
 
+/** A moved event: its schedule before and after the change. */
+type ScheduleChange<Event> = {
+  event: Event;
+  eventId: string;
+  previous: EventSchedule;
+  schedule: EventSchedule;
+  now: Date;
+  /** Asks assigned people to confirm their service again. */
+  reconfirm: boolean;
+};
+
 export async function applyScheduleChange<Event>(
   tx: EventTransaction<Event>,
-  event: Event,
-  eventId: string,
-  previous: EventSchedule,
-  schedule: EventSchedule,
-  now: Date,
-  reconfirm: boolean,
+  { event, eventId, previous, schedule, now, reconfirm }: ScheduleChange<Event>,
 ) {
   const extras = await tx.extraRecipients(eventId);
   await tx.moveBookings(eventId, schedule);

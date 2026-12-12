@@ -12,10 +12,18 @@ export async function previewEventChange(
     editable: boolean;
     validVenue: boolean;
   },
-  assignments: AssignmentChangePreview,
-  agenda: AgendaChangeTasks,
-  bookings: () => Promise<EventChangePreview["bookings"]>,
-  visible: Parameters<AssignmentChangePreview["people"]>[3],
+  {
+    assignments,
+    agenda,
+    bookings,
+    visible,
+  }: {
+    assignments: AssignmentChangePreview;
+    agenda: AgendaChangeTasks;
+    bookings: () => Promise<EventChangePreview["bookings"]>;
+    /** Whether the actor may see a person's absences and overlaps. */
+    visible: Parameters<AssignmentChangePreview["people"]>[3];
+  },
 ): Promise<EventChangePreview> {
   requireAllowed(event.editable);
   if (!event.validVenue)

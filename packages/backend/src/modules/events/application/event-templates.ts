@@ -3,7 +3,11 @@ import type {
   EventTemplateOptions,
   EventTemplateView,
 } from "@gemeinde/contracts/events";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 type Target = { eventGroupId: string; campusId: string };
 type TemplateActor = {
@@ -32,13 +36,9 @@ async function allowed(
   const target = await store.group(groupId);
   if (!target)
     throw UseCaseError.notFound("Die Eventgruppe wurde nicht gefunden.");
-  if (
-    !(mode === "read"
-      ? actor.use(target) || actor.manage(target)
-      : actor.manage(target)) ||
-    (mode === "write" && actor.simulation)
-  )
-    throw UseCaseError.forbidden();
+  const mayUse = mode === "read" && actor.use(target);
+  requireAllowed(mayUse || actor.manage(target));
+  if (mode === "write") assertWritable(actor);
   return target;
 }
 export async function listTemplates(
@@ -60,9 +60,8 @@ export async function templateOptions(
 export async function saveTemplate(
   store: TemplateStore,
   actor: TemplateActor,
-  groupId: string,
   input: EventTemplateInput,
-  id?: string,
+  { groupId, id }: { groupId: string; id?: string },
 ) {
   const { campusId } = await allowed(store, actor, groupId, "write");
   if (id && !(await store.load(groupId, id)))

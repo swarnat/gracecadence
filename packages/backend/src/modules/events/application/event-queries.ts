@@ -10,14 +10,19 @@ export type CalendarSelection = ReturnType<typeof calendarPeriod> & {
   eventGroupId?: string;
 };
 
+function calendarSelection(filter: {
+  from: string;
+  to: string;
+  eventGroupId?: string;
+}): CalendarSelection {
+  return { ...calendarPeriod(filter), eventGroupId: filter.eventGroupId };
+}
+
 export function listCalendarEvents<Event>(
   query: Query<"events.list-calendar.v1">,
   list: (selection: CalendarSelection) => Promise<Event[]>,
 ) {
-  return list({
-    ...calendarPeriod(query.filter),
-    eventGroupId: query.filter.eventGroupId,
-  });
+  return list(calendarSelection(query.filter));
 }
 
 export async function getEventDetails<
@@ -48,10 +53,7 @@ export function listServicePlan<Detail>(
   query: Query<"service-plan.list.v1">,
   list: (selection: CalendarSelection) => Promise<Detail[]>,
 ) {
-  return list({
-    ...calendarPeriod(query.filter),
-    eventGroupId: query.filter.eventGroupId,
-  });
+  return list(calendarSelection(query.filter));
 }
 
 export function listVisibleEventGroups<Group>(
