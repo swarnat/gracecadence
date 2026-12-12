@@ -91,13 +91,12 @@ export function denied(): never {
 }
 
 export function invalidLink(): never {
-  throw new UseCaseError("invalid", "Der Link ist ungültig oder abgelaufen.");
+  throw UseCaseError.invalid("Der Link ist ungültig oder abgelaufen.");
 }
 
 export function assertPasswordLength(password: string, minimum: number) {
   if (password.length < minimum)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       `Das Passwort muss mindestens ${minimum} Zeichen lang sein.`,
     );
 }

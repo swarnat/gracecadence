@@ -72,10 +72,9 @@ export interface AgendaReadPort {
 
 async function readContext(port: AgendaReadPort, eventId: string) {
   const state = await port.load(eventId);
-  if (!state) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+  if (!state) throw UseCaseError.notFound();
   if (!state.canRead)
-    throw new UseCaseError(
-      "forbidden",
+    throw UseCaseError.forbidden(
       "Für diesen Ablaufplan fehlt die Berechtigung.",
     );
   return state;
@@ -179,7 +178,7 @@ export async function listAgendaArrangements(
   songId: string,
 ) {
   if (!(await readContext(port, eventId)).canChooseSongs)
-    throw new UseCaseError("forbidden", "Forbidden");
+    throw UseCaseError.forbidden();
   return port.arrangements([songId]);
 }
 
@@ -190,10 +189,9 @@ export async function getAgendaArrangementSongBeamer(
 ) {
   const { items } = await readContext(port, eventId);
   const song = items.find((item) => item.song?.arrangementId === id)?.song;
-  if (!song) throw new UseCaseError("forbidden", "Forbidden");
+  if (!song) throw UseCaseError.forbidden();
   const file = await port.arrangementSongBeamer(song.id, id);
-  if (!file)
-    throw new UseCaseError("not_found", "Die Lieddatei wurde nicht gefunden.");
+  if (!file) throw UseCaseError.notFound("Die Lieddatei wurde nicht gefunden.");
   return file;
 }
 
@@ -204,10 +202,10 @@ export async function getAgendaArrangementScore(
 ) {
   const { items } = await readContext(port, eventId);
   if (!items.some(({ song }) => song?.arrangementId === id))
-    throw new UseCaseError("forbidden", "Forbidden");
+    throw UseCaseError.forbidden();
   const bytes = await port.arrangementScore(id);
   if (!bytes)
-    throw new UseCaseError("not_found", "Die Notendatei wurde nicht gefunden.");
+    throw UseCaseError.notFound("Die Notendatei wurde nicht gefunden.");
   return bytes;
 }
 
@@ -216,7 +214,7 @@ export async function searchAgendaSongs(
   port: AgendaReadPort,
 ) {
   if (!(await readContext(port, query.eventId)).canChooseSongs)
-    throw new UseCaseError("forbidden", "Forbidden");
+    throw UseCaseError.forbidden();
   return port.searchSongs(query.filter);
 }
 
@@ -226,9 +224,9 @@ export async function getLinkedAgendaSong(
 ) {
   const { items } = await readContext(port, query.eventId);
   if (!items.some((item) => item.song?.id === query.songId))
-    throw new UseCaseError("forbidden", "Forbidden");
+    throw UseCaseError.forbidden();
   const song = await port.song(query.songId);
-  if (!song) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+  if (!song) throw UseCaseError.notFound();
   return song;
 }
 

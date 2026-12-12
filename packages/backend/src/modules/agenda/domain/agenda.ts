@@ -24,18 +24,14 @@ export function resolveAgendaItems(
   const ids = new Set<string>();
   return requested.map((item) => {
     if (ids.has(item.id))
-      throw new UseCaseError(
-        "invalid",
-        "Programmpunkte müssen eindeutige IDs haben.",
-      );
+      throw UseCaseError.invalid("Programmpunkte müssen eindeutige IDs haben.");
     ids.add(item.id);
     if (
       !Number.isInteger(item.duration) ||
       item.duration < 0 ||
       item.duration > 720
     )
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Die Dauer muss zwischen 0 und 720 Minuten liegen.",
       );
 
@@ -53,7 +49,7 @@ export function resolveAgendaItems(
           : (saved?.teamId ?? null)
         : item.teamId;
     if (serviceId && teamId)
-      throw new UseCaseError("invalid", "Wähle einen Dienst oder ein Team.");
+      throw UseCaseError.invalid("Wähle einen Dienst oder ein Team.");
     const song =
       item.song &&
       item.song.arrangementId === undefined &&

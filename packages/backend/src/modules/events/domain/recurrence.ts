@@ -91,7 +91,7 @@ export class Recurrence {
         (!validDay(until) || until < startDate || count !== undefined)) ||
       (count !== undefined && !integerIn(count, 1, 1000))
     )
-      throw new UseCaseError("invalid", "Die Wiederholungsregel ist ungültig.");
+      throw UseCaseError.invalid("Die Wiederholungsregel ist ungültig.");
     this.fields = {
       ...fields,
       weekdays: [...weekdays],
@@ -118,10 +118,7 @@ export class Recurrence {
   ): Occurrence[] {
     const { startDate, until, count, localTime, durationMinutes } = this.fields;
     if (!validDay(from) || !validDay(through))
-      throw new UseCaseError(
-        "invalid",
-        "Der Zeitraum der Wiederholung ist ungültig.",
-      );
+      throw UseCaseError.invalid("Der Zeitraum der Wiederholung ist ungültig.");
     const origin = midnight(startDate);
     const monday = +origin - (weekday(origin) - 1) * dayLength;
     const first = count !== undefined || from < startDate ? startDate : from;

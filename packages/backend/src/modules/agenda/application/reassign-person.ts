@@ -18,8 +18,7 @@ export async function reassignAgendaPerson(
 ) {
   const parsed = reassignAgendaPersonCommand.safeParse(command);
   if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Für die Umbuchung sind zwei Personen erforderlich.",
     );
   const { fromPersonId, toPersonId } = parsed.data;

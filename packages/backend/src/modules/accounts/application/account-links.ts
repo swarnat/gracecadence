@@ -11,7 +11,7 @@ import {
   type RequestPasswordResetCommand,
   type ResetPasswordCommand,
 } from "@gemeinde/contracts/accounts";
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput, UseCaseError } from "@gemeinde/foundation";
 import {
   activeLink,
   assertPasswordLength,
@@ -22,7 +22,6 @@ import {
   usableAccount,
   type LinkKind,
 } from "../domain/account.js";
-import { input } from "./input.js";
 import type { AccountPorts, AccountTransaction } from "./ports.js";
 
 export type InvitationStatus = {
@@ -82,8 +81,7 @@ export function accountLinks(port: AccountPorts) {
           !record.issuedByAccessManager &&
           (await tx.hasAccessIdentity(record.personId))
         )
-          throw new UseCaseError(
-            "invalid",
+          throw UseCaseError.invalid(
             "Für diese Identität ist eine Einladung der Rechteverwaltung erforderlich.",
           );
         const account = record.person.account;
@@ -94,8 +92,7 @@ export function accountLinks(port: AccountPorts) {
               account.verifiedForAccess ||
               account.archivedAt))
         )
-          throw new UseCaseError(
-            "conflict",
+          throw UseCaseError.conflict(
             "Die Einladung passt nicht mehr zur Person.",
           );
         if (account) {
@@ -118,7 +115,7 @@ export function accountLinks(port: AccountPorts) {
       } else {
         const account = record.person.account;
         if (!account || account.archivedAt || account.email !== record.email)
-          throw new UseCaseError("invalid", "Der Link ist ungültig.");
+          throw UseCaseError.invalid("Der Link ist ungültig.");
         await tx.changeCredentials(account.id, {
           passwordHash,
           totpPending: null,
@@ -132,14 +129,14 @@ export function accountLinks(port: AccountPorts) {
 
   return {
     getPasswordPolicy(query: GetPasswordPolicyQuery) {
-      input(getPasswordPolicyQuery, query);
+      parseInput(getPasswordPolicyQuery, query);
       return { minLength: port.passwordMinimum() };
     },
     async requestPasswordReset(
       command: RequestPasswordResetCommand,
       ip: string,
     ) {
-      const { email } = input(requestPasswordResetCommand, command).input;
+      const { email } = parseInput(requestPasswordResetCommand, command).input;
       await port.rateLimit("reset-ip:" + ip, 20, resetLinkAge);
       // Over the address limit, the request is dropped silently. Strangers
       // cannot block a reset with visible errors or flood the inbox.
@@ -161,34 +158,27 @@ export function accountLinks(port: AccountPorts) {
       tx: AccountTransaction,
       canManageAccess: boolean,
     ) => {
-      const { personId } = input(issueInvitationCommand, command);
+      const { personId } = parseInput(issueInvitationCommand, command);
       const person = await tx.person(personId);
-      if (!person)
-        throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+      if (!person) throw UseCaseError.notFound();
       if (!canManageAccess && (await tx.hasAccessIdentity(personId)))
-        throw new UseCaseError(
-          "forbidden",
+        throw UseCaseError.forbidden(
           "Für Änderungen an dieser Identität fehlt die Rechteverwaltung.",
         );
       if (!person.email)
-        throw new UseCaseError(
-          "invalid",
-          "Die Person braucht eine E-Mail-Adresse.",
-        );
+        throw UseCaseError.invalid("Die Person braucht eine E-Mail-Adresse.");
       if (
         person.account &&
         (!canManageAccess ||
           person.account.verifiedForAccess ||
           person.account.archivedAt)
       )
-        throw new UseCaseError(
-          "conflict",
+        throw UseCaseError.conflict(
           "Für diese Person besteht bereits ein Konto.",
         );
       const accountAtAddress = await tx.accountByEmail(person.email);
       if (accountAtAddress && accountAtAddress.id !== person.account?.id)
-        throw new UseCaseError(
-          "conflict",
+        throw UseCaseError.conflict(
           "Die E-Mail-Adresse ist bereits mit einem Konto verknüpft.",
         );
       await issue(tx, "INVITATION", personId, person.email, canManageAccess);
@@ -227,12 +217,16 @@ export function accountLinks(port: AccountPorts) {
       };
     },
     resetPassword(command: ResetPasswordCommand, ip: string) {
-      return redeem("RESET", input(resetPasswordCommand, command).input, ip);
+      return redeem(
+        "RESET",
+        parseInput(resetPasswordCommand, command).input,
+        ip,
+      );
     },
     acceptInvitation(command: AcceptInvitationCommand, ip: string) {
       return redeem(
         "INVITATION",
-        input(acceptInvitationCommand, command).input,
+        parseInput(acceptInvitationCommand, command).input,
         ip,
       );
     },

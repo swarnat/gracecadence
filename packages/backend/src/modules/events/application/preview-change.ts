@@ -1,7 +1,7 @@
 import type { AgendaChangeTasks } from "@gemeinde/contracts/agenda";
 import type { EventChangePreview } from "@gemeinde/contracts/events";
 import type { AssignmentChangePreview } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import { requireAllowed, UseCaseError } from "@gemeinde/foundation";
 import { eventSchedule } from "../domain/schedule.js";
 
 export async function previewEventChange(
@@ -17,13 +17,9 @@ export async function previewEventChange(
   bookings: () => Promise<EventChangePreview["bookings"]>,
   visible: Parameters<AssignmentChangePreview["people"]>[3],
 ): Promise<EventChangePreview> {
-  if (!event.editable)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  requireAllowed(event.editable);
   if (!event.validVenue)
-    throw new UseCaseError("not_found", "Der Ort wurde nicht gefunden.");
+    throw UseCaseError.notFound("Der Ort wurde nicht gefunden.");
   const period = eventSchedule(input);
   const [services, tasks, reservations] = await Promise.all([
     assignments.list(event.id),

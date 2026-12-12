@@ -1,5 +1,5 @@
 import type { ServicePlanningQuery } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import { requireAllowed, UseCaseError } from "@gemeinde/foundation";
 
 type Query<Name extends ServicePlanningQuery["name"]> = Extract<
   ServicePlanningQuery,
@@ -18,12 +18,8 @@ export async function listSelectableServices<Service>(
 ) {
   if (!query.eventId) return port.listManageable();
   const event = await port.loadEvent(query.eventId);
-  if (!event) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  if (!event.canAssign)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  if (!event) throw UseCaseError.notFound();
+  requireAllowed(event.canAssign);
   return port.listForCampus(event.campusId);
 }
 
@@ -43,12 +39,8 @@ export async function listAssignmentCandidates<
   },
 ) {
   const position = await port.load(query.positionId);
-  if (!position) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  if (!position.canAssign)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  if (!position) throw UseCaseError.notFound();
+  requireAllowed(position.canAssign);
   if (position.state !== "OPEN" || position.startsAt <= port.now()) return [];
   return port.list(position);
 }

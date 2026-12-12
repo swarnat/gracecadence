@@ -10,7 +10,14 @@ import {
   songReadPermissions,
   songWritePermissions,
 } from "@gemeinde/contracts/songs";
-import { UseCaseError, type Principal } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  type Principal,
+  requireAllowed,
+  requireFound,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import { readSongBeamer } from "../domain/songbeamer.js";
 import { songSections } from "../domain/songbeamer-sections.js";
 import { songSelectLink } from "./song-details.js";
@@ -45,23 +52,9 @@ export async function importSongBeamer(
     save(song: SongToStore): Promise<SongSummary>;
   },
 ) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  if (!actor.canImport)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-  const parsed = importSongBeamerCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { fileName, content } = parsed.data;
+  assertWritable(actor);
+  requireAllowed(actor.canImport);
+  const { fileName, content } = parseInput(importSongBeamerCommand, command);
   const song = readSongBeamer(fileName, content, songFileLimit);
   return port.save({
     fileName: song.fileName,
@@ -74,25 +67,13 @@ export async function importSongBeamer(
   });
 }
 
-function assertRead(actor: Actor) {
-  if (!actor.canRead)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
 export function searchSongCatalog(
   query: Query<"songs.search.v1">,
   actor: Actor,
   search: (filter: SongQuery) => Promise<SongList>,
 ) {
-  assertRead(actor);
+  requireAllowed(actor.canRead);
   return search(query.filter);
-}
-function required<T>(song: T | null): T {
-  if (song === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return song;
 }
 export function describeStoredSong({
   content,
@@ -139,14 +120,14 @@ export async function getSongLyrics(
   actor: Actor,
   load: (id: string) => Promise<SongDetail | null>,
 ) {
-  assertRead(actor);
-  return required(await load(query.songId));
+  requireAllowed(actor.canRead);
+  return requireFound(await load(query.songId));
 }
 export async function downloadSongOriginal<File>(
   query: Query<"songs.download-original.v1">,
   actor: Actor,
   load: (id: string) => Promise<File | null>,
 ) {
-  assertRead(actor);
-  return required(await load(query.songId));
+  requireAllowed(actor.canRead);
+  return requireFound(await load(query.songId));
 }

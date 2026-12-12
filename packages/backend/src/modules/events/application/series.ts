@@ -2,7 +2,12 @@ import type {
   CreateSeriesCommand,
   UpdateSeriesCommand,
 } from "@gemeinde/contracts/events";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  requireAllowed,
+  requireFound,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import {
   Recurrence,
   berlinDate,
@@ -74,24 +79,15 @@ function horizon(now: Date) {
   return next.toISOString().slice(0, 10);
 }
 
-const missing = () =>
-  new UseCaseError("not_found", "Serie, Termin oder Ort wurde nicht gefunden.");
-
-function required<T>(entry: T | null): T {
-  if (entry === null) throw missing();
-  return entry;
-}
+const seriesMissing = "Serie, Termin oder Ort wurde nicht gefunden.";
 async function permitted(
   actor: Actor,
   store: SeriesStore,
   eventGroupId: string,
 ) {
-  const target = required(await store.target(eventGroupId));
-  if (actor.simulation || !actor.canEdit(target))
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  const target = requireFound(await store.target(eventGroupId), seriesMissing);
+  assertWritable(actor);
+  requireAllowed(actor.canEdit(target));
   return target;
 }
 
@@ -146,24 +142,19 @@ export async function createSeries(
 ) {
   const { campusId } = await permitted(actor, store, input.eventGroupId);
   if ((await store.venueStatus(input.venueId, campusId)) !== "active")
-    throw missing();
+    throw UseCaseError.notFound(seriesMissing);
   if (
     input.templateId &&
     !(await store.validTemplate(input.templateId, input.eventGroupId))
   )
-    throw new UseCaseError(
-      "not_found",
-      "Die Eventvorlage wurde nicht gefunden.",
-    );
+    throw UseCaseError.notFound("Die Eventvorlage wurde nicht gefunden.");
   const rule = new Recurrence(input.rule);
   if (!rule.expand(rule.fields.startDate, horizon(now)).length)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Im Planungshorizont muss mindestens ein Serientermin liegen.",
     );
   if (rule.fields.startDate < shift(berlinDate(now), -366))
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Der Serienbeginn darf höchstens ein Jahr zurückliegen.",
     );
   const { id } = await store.save({ ...input, endsBefore: null });
@@ -234,7 +225,8 @@ function retainArchivedVenue(
   for (const date of plan.keys()) {
     const item = existing.get(date);
     if (item?.venueId === venueId) continue;
-    if (item || !originalDates.has(date)) throw missing();
+    if (item || !originalDates.has(date))
+      throw UseCaseError.notFound(seriesMissing);
     // Existing rules can reach beyond the materialized horizon. Wait for an active venue.
     plan.delete(date);
   }
@@ -264,22 +256,28 @@ export async function updateSeries(
   store: SeriesStore,
   now: Date,
 ) {
-  const occurrence = required(await store.occurrence(input.occurrenceId));
-  const previous = required(await store.load(occurrence.seriesId));
+  const occurrence = requireFound(
+    await store.occurrence(input.occurrenceId),
+    seriesMissing,
+  );
+  const previous = requireFound(
+    await store.load(occurrence.seriesId),
+    seriesMissing,
+  );
   const { campusId } = await permitted(actor, store, previous.eventGroupId);
   const venueId = input.schedule.venueId;
-  const venue = required(await store.venueStatus(venueId, campusId));
-  if (venue === "archived" && venueId !== occurrence.venueId) throw missing();
+  const venue = requireFound(
+    await store.venueStatus(venueId, campusId),
+    seriesMissing,
+  );
+  if (venue === "archived" && venueId !== occurrence.venueId)
+    throw UseCaseError.notFound(seriesMissing);
   if (occurrence.archived || (occurrence.detached && input.scope !== "single"))
-    throw new UseCaseError(
-      "conflict",
+    throw UseCaseError.conflict(
       "Der Termin kann in diesem Umfang nicht geändert werden.",
     );
   if (occurrence.revision !== input.expectedRevision)
-    throw new UseCaseError(
-      "conflict",
-      "Der Termin wurde zwischenzeitlich geändert.",
-    );
+    throw UseCaseError.conflict("Der Termin wurde zwischenzeitlich geändert.");
   const schedule = eventSchedule(input.schedule);
   if (input.scope === "single") {
     await store.change(

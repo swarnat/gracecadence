@@ -29,13 +29,11 @@ export function updateFields(
   for (const field of fields) {
     const old = byId.get(field.id);
     if (seen.has(field.id) || otherIds.has(field.id))
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Ein Feld darf nur einmal und nur in einem Bereich vorkommen.",
       );
     if (old && old.kind !== field.kind)
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         `Der Datentyp von „${field.label}“ ist fest. Lege bei Bedarf ein neues Feld an.`,
       );
     if (field.kind === "CHOICE") {
@@ -43,13 +41,11 @@ export function updateFields(
         !field.options.length ||
         new Set(field.options).size !== field.options.length
       )
-        throw new UseCaseError(
-          "invalid",
+        throw UseCaseError.invalid(
           `Gib für „${field.label}“ eindeutige Auswahloptionen an.`,
         );
     } else if (field.options.length) {
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Auswahloptionen sind nur für Auswahlfelder möglich.",
       );
     }
@@ -63,10 +59,7 @@ export function updateFields(
       .map((field) => ({ ...field, archived: true })),
   ];
   if (result.filter((field) => !field.archived).length > 30)
-    throw new UseCaseError(
-      "invalid",
-      "Es sind bis zu 30 Felder je Bereich möglich.",
-    );
+    throw UseCaseError.invalid("Es sind bis zu 30 Felder je Bereich möglich.");
   return result;
 }
 
@@ -83,8 +76,7 @@ export function validateValues(
       return !field || (field.archived && value !== null);
     })
   )
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Ein übermitteltes Feld ist in dieser Struktur nicht aktiv.",
     );
   const values = new Map(Object.entries(previous));
@@ -95,10 +87,7 @@ export function validateValues(
     const value = typeof raw === "string" ? raw.trim() : raw;
     if (value == null || value === "") {
       if (field.required)
-        throw new UseCaseError(
-          "invalid",
-          `„${field.label}“ ist ein Pflichtfeld.`,
-        );
+        throw UseCaseError.invalid(`„${field.label}“ ist ein Pflichtfeld.`);
       values.delete(field.id);
       continue;
     }
@@ -126,8 +115,7 @@ export function validateValues(
       }
     })();
     if (!valid)
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         `„${field.label}“ enthält einen ungültigen Wert.`,
       );
     values.set(field.id, value);

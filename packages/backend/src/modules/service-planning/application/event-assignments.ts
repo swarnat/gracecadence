@@ -3,7 +3,7 @@ import {
   type ReconcileEventAssignmentsCommand,
   type ScheduleAssignmentEffects,
 } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput } from "@gemeinde/foundation";
 import { requestDeadline } from "../domain/assignment.js";
 
 type ActiveAssignment = {
@@ -33,13 +33,10 @@ export async function reconcileEventAssignments(
   command: ReconcileEventAssignmentsCommand,
   tx: EventAssignmentsTransaction,
 ): Promise<ScheduleAssignmentEffects> {
-  const parsed = reconcileEventAssignmentsCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { eventId, startsAt, now } = parsed.data;
+  const { eventId, startsAt, now } = parseInput(
+    reconcileEventAssignmentsCommand,
+    command,
+  );
   const changedPeople = new Set<string>();
   const recipients = new Map<string, string>();
 

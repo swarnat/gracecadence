@@ -6,7 +6,7 @@ import {
   type CreateStandaloneAppointmentCommand,
   type UpdateStandaloneAppointmentCommand,
 } from "@gemeinde/contracts/events";
-import { UseCaseError } from "@gemeinde/foundation";
+import { assertWritable, parseInput, UseCaseError } from "@gemeinde/foundation";
 import { eventSchedule, type EventSchedule } from "../domain/schedule.js";
 
 type Campus = { campusId: string };
@@ -44,24 +44,12 @@ type AppointmentActor = {
   canEdit(campus: Campus): boolean;
 };
 
-function assertWritable(actor: AppointmentActor) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-}
-
 function requireEditable<T extends Campus>(
   actor: AppointmentActor,
   entry: T | null,
 ): T {
-  if (!entry) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  if (!actor.canEdit(entry))
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  if (!entry) throw UseCaseError.notFound();
+  if (!actor.canEdit(entry)) throw UseCaseError.forbidden();
   return entry;
 }
 
@@ -74,13 +62,7 @@ export async function createStandaloneAppointment<
   port: StandaloneAppointmentPort<Appointment, Venue>,
 ) {
   assertWritable(actor);
-  const parsed = createStandaloneAppointmentCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { input } = parsed.data;
+  const { input } = parseInput(createStandaloneAppointmentCommand, command);
   return port.inTransaction(async (tx) => {
     const venue = requireEditable(actor, await tx.loadVenue(input.venueId));
     return tx.create(eventSchedule(input), venue);
@@ -96,13 +78,10 @@ export async function updateStandaloneAppointment<
   port: StandaloneAppointmentPort<Appointment, Venue>,
 ) {
   assertWritable(actor);
-  const parsed = updateStandaloneAppointmentCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { appointmentId, input } = parsed.data;
+  const { appointmentId, input } = parseInput(
+    updateStandaloneAppointmentCommand,
+    command,
+  );
   return port.inTransaction(async (tx) => {
     const previous = requireEditable(
       actor,
@@ -125,13 +104,10 @@ export async function archiveStandaloneAppointment<
   port: StandaloneAppointmentPort<Appointment, Venue>,
 ) {
   assertWritable(actor);
-  const parsed = archiveStandaloneAppointmentCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { appointmentId } = parsed.data;
+  const { appointmentId } = parseInput(
+    archiveStandaloneAppointmentCommand,
+    command,
+  );
   await port.inTransaction(async (tx) => {
     requireEditable(actor, await tx.loadAppointment(appointmentId));
     await tx.archive(appointmentId, port.now());

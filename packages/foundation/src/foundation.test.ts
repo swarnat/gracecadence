@@ -124,6 +124,15 @@ describe("assertPeriod", () => {
     );
   });
 
+  it("rejects invalid dates", () => {
+    expect(
+      errorOf(() => assertPeriod(start, new Date("invalid"))).message,
+    ).toBe(errorMessages.periodOrder);
+    expect(errorOf(() => assertPeriod(new Date("invalid"), start)).code).toBe(
+      "invalid",
+    );
+  });
+
   it("limits the length", () => {
     const end = new Date(start.getTime() + days(94));
     const error = errorOf(() => assertPeriod(start, end, { maxDays: 93 }));

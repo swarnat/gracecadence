@@ -1,5 +1,5 @@
 import type { EventQuery } from "@gemeinde/contracts/events";
-import { UseCaseError } from "@gemeinde/foundation";
+import { requireAllowed, UseCaseError } from "@gemeinde/foundation";
 import { calendarPeriod } from "../domain/calendar-period.js";
 
 type Query<Name extends EventQuery["name"]> = Extract<
@@ -31,8 +31,8 @@ export async function getEventDetails<
   },
 ) {
   const event = await port.load(query.eventId);
-  if (!event) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  if (!event.canOpen) throw new UseCaseError("forbidden", "Forbidden");
+  if (!event) throw UseCaseError.notFound();
+  requireAllowed(event.canOpen);
   return port.loadPositions(event);
 }
 
@@ -73,11 +73,7 @@ export async function listSelectableVenues<Venue>(
 ) {
   if (!query.eventGroupId) return port.listVisible();
   const group = await port.loadEventGroup(query.eventGroupId);
-  if (!group) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  if (!group.canEdit)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  if (!group) throw UseCaseError.notFound();
+  requireAllowed(group.canEdit);
   return port.listForCampus(group.campusId);
 }

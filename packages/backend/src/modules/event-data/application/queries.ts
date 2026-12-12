@@ -4,7 +4,13 @@ import type {
   EventOverview,
   EventType,
 } from "@gemeinde/contracts/event-data";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  pageWindow,
+  requireAllowed,
+  requireFound,
+  slicePage,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import type { Field, Values } from "../domain/fields.js";
 import type {
   DataContext,
@@ -19,12 +25,6 @@ type Query<Name extends EventDataQuery["name"]> = Extract<
 >;
 type EntryLookup = Pick<EntryTransaction, "loadContext" | "loadEntry">;
 const entryPageSize = 25;
-
-export function requireEntry<T>(entry: T | null): T {
-  if (entry === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return entry;
-}
 
 export function canChangeType({ data, canEdit }: DataContext) {
   return (
@@ -69,11 +69,7 @@ export function listEventTypes(
   canManage: boolean,
   list: () => Promise<EventType[]>,
 ) {
-  if (!canManage)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  requireAllowed(canManage);
   return list();
 }
 
@@ -82,11 +78,7 @@ export function listEventTypeAgendaTeams<Team>(
   canManage: boolean,
   list: () => Promise<Team[]>,
 ) {
-  if (!canManage)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  requireAllowed(canManage);
   return list();
 }
 
@@ -114,7 +106,7 @@ export async function getEventData(
   query: Query<"event-data.get.v1">,
   port: DataRepository,
 ) {
-  return presentData(port, requireEntry(await port.loadContext(query.eventId)));
+  return presentData(port, requireFound(await port.loadContext(query.eventId)));
 }
 
 export async function listEventEntries(
@@ -122,32 +114,33 @@ export async function listEventEntries(
   port: Pick<DataRepository, "loadContext"> & {
     listEntries(
       dataId: string,
-      selection: { archived: boolean; skip: number; take: number },
+      selection: { archived: boolean; offset: number; limit: number },
     ): Promise<Entry[]>;
   },
 ) {
-  const { data, canEdit } = requireEntry(await port.loadContext(query.eventId));
+  const { data, canEdit } = requireFound(await port.loadContext(query.eventId));
   const archived = query.filter.archived === "true";
-  if (archived && !canEdit) throw new UseCaseError("forbidden", "Forbidden");
+  if (archived && !canEdit) throw UseCaseError.forbidden();
   if (!data?.type?.entriesEnabled) return { entries: [], hasMore: false };
   const columns = new Set(
     data.type.entryFields
       .filter((field) => !field.archived && field.inList)
       .map((field) => field.id),
   );
+  const page = Number(query.filter.page ?? 1);
   const records = await port.listEntries(data.id, {
     archived,
-    skip: (Number(query.filter.page ?? 1) - 1) * entryPageSize,
-    take: entryPageSize + 1,
+    ...pageWindow((page - 1) * entryPageSize, entryPageSize),
   });
+  const { items, hasMore } = slicePage(records, entryPageSize);
   return {
-    entries: records.slice(0, entryPageSize).map((entry) => ({
+    entries: items.map((entry) => ({
       ...entry,
       values: Object.fromEntries(
         Object.entries(entry.values).filter(([id]) => columns.has(id)),
       ),
     })),
-    hasMore: records.length > entryPageSize,
+    hasMore,
   };
 }
 
@@ -155,9 +148,9 @@ export async function getEventEntry(
   query: Query<"event-entries.get.v1">,
   port: EntryLookup,
 ) {
-  const { data, canEdit } = requireEntry(await port.loadContext(query.eventId));
-  const enabled = requireEntry(data?.type?.entriesEnabled ? data : null);
-  const entry = requireEntry(
+  const { data, canEdit } = requireFound(await port.loadContext(query.eventId));
+  const enabled = requireFound(data?.type?.entriesEnabled ? data : null);
+  const entry = requireFound(
     await port.loadEntry(enabled.id, query.entryId, canEdit),
   );
   return {

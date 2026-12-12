@@ -9,7 +9,13 @@ import {
   type SaveGroupCommand,
   type SaveGroupTypeCommand,
 } from "@gemeinde/contracts/groups";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  requireFound,
+  requirePermission,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import {
   membershipDates,
   planMembershipPeriod,
@@ -79,58 +85,27 @@ export interface MembershipTransaction<Member> {
   ): Promise<Member>;
 }
 
-export function requireRecord<T>(record: T | null): T {
-  if (record === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return record;
-}
 export function groupTarget(
   group: Pick<GroupState, "id" | "campusId">,
 ): Target {
   return { groupIds: [group.id], campusId: group.campusId };
 }
-export function assertPermission(
-  actor: GroupsActor,
-  permission: Permission,
-  target?: Target,
-) {
-  if (!actor.allows(permission, target))
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
-function assertWritable(actor: GroupsActor) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-}
-
 export async function saveGroupType<GroupType>(
   command: SaveGroupTypeCommand,
   actor: GroupsActor,
   port: Transaction<GroupTypeTransaction<GroupType>>,
 ) {
   assertWritable(actor);
-  assertPermission(actor, "group.type.manage");
-  const parsed = saveGroupTypeCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  requirePermission(actor, "group.type.manage");
+  const request = parseInput(saveGroupTypeCommand, command);
   return port.inTransaction(async (tx) => {
     const { roles, ...definition } = request.input;
     let id: string;
     if (request.name === "group-types.update.v1") {
       id = request.groupTypeId;
-      const previous = requireRecord(await tx.load(id));
+      const previous = requireFound(await tx.load(id));
       if (previous.purpose !== definition.purpose && (await tx.inUse(id)))
-        throw new UseCaseError(
-          "invalid",
+        throw UseCaseError.invalid(
           "Ein verwendeter Gruppentyp kann seine Kategorie nicht ändern.",
         );
       await tx.update(id, definition);
@@ -152,13 +127,10 @@ async function verifyHierarchy<Group extends GroupState>(
   let parent = parentId;
   while (parent) {
     if (visited.has(parent))
-      throw new UseCaseError(
-        "invalid",
-        "Die Gruppenhierarchie enthält einen Zyklus.",
-      );
+      throw UseCaseError.invalid("Die Gruppenhierarchie enthält einen Zyklus.");
     visited.add(parent);
-    const ancestor = requireRecord(await tx.load(parent));
-    assertPermission(actor, "group.read", groupTarget(ancestor));
+    const ancestor = requireFound(await tx.load(parent));
+    requirePermission(actor, "group.read", groupTarget(ancestor));
     parent = ancestor.parentId;
   }
 }
@@ -169,41 +141,34 @@ export async function saveGroup<Group extends GroupState>(
   port: Timed<GroupTransaction<Group>>,
 ) {
   assertWritable(actor);
-  const parsed = saveGroupCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  const request = parseInput(saveGroupCommand, command);
   const { input } = request;
   return port.inTransaction(async (tx) => {
     const previous =
       request.name === "groups.update.v1"
-        ? requireRecord(await tx.load(request.groupId))
+        ? requireFound(await tx.load(request.groupId))
         : null;
-    if (previous) assertPermission(actor, "group.edit", groupTarget(previous));
-    assertPermission(actor, "group.edit", {
+    if (previous) requirePermission(actor, "group.edit", groupTarget(previous));
+    requirePermission(actor, "group.edit", {
       groupIds: previous ? [previous.id] : [],
       campusId: input.campusId,
     });
     if (previous && (input.campusId ?? null) !== previous.campusId) {
-      assertPermission(actor, "group.edit", { campusId: previous.campusId });
-      assertPermission(actor, "group.edit", { campusId: input.campusId });
+      requirePermission(actor, "group.edit", { campusId: previous.campusId });
+      requirePermission(actor, "group.edit", { campusId: input.campusId });
     }
     if (input.campusId && !(await tx.campusExists(input.campusId)))
-      throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+      throw UseCaseError.notFound();
     if (
       previous &&
       previous.typeId !== input.typeId &&
       (await tx.inUse(previous.id))
     )
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Der Gruppentyp wird bereits von Mitgliedschaften, Rechten oder Diensten verwendet.",
       );
-    const type = requireRecord(await tx.loadType(input.typeId));
-    if (type.purpose === "USER") assertPermission(actor, "access.manage");
+    const type = requireFound(await tx.loadType(input.typeId));
+    if (type.purpose === "USER") requirePermission(actor, "access.manage");
     await verifyHierarchy(tx, actor, input.parentId, previous?.id);
     const group = previous
       ? await tx.update(previous.id, input)
@@ -224,33 +189,23 @@ export async function recordMembership<Member>(
   port: Timed<MembershipTransaction<Member>> & { today(): Date },
 ) {
   assertWritable(actor);
-  const parsed = recordMembershipCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { groupId, input } = parsed.data;
+  const { groupId, input } = parseInput(recordMembershipCommand, command);
   return port.inTransaction(async (tx) => {
-    const group = requireRecord(await tx.loadGroup(groupId));
-    assertPermission(actor, "membership.edit", groupTarget(group));
-    if (group.purpose === "USER") assertPermission(actor, "access.manage");
+    const group = requireFound(await tx.loadGroup(groupId));
+    requirePermission(actor, "membership.edit", groupTarget(group));
+    if (group.purpose === "USER") requirePermission(actor, "access.manage");
     if (group.state === "ARCHIVED")
-      throw new UseCaseError("invalid", "Die Gruppe ist archiviert.");
+      throw UseCaseError.invalid("Die Gruppe ist archiviert.");
     const { personId, roleId, state } = input;
-    if (!(await tx.personExists(personId)))
-      throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+    if (!(await tx.personExists(personId))) throw UseCaseError.notFound();
     if (
       (state === "ACTIVE" ||
         !(await tx.hasCurrentMembership(groupId, personId))) &&
       !(await tx.canAddPerson(personId, groupId))
     )
-      throw new UseCaseError(
-        "forbidden",
-        "Für diese Person fehlt die Berechtigung.",
-      );
+      throw UseCaseError.forbidden("Für diese Person fehlt die Berechtigung.");
     if (!(await tx.roleBelongsToType(roleId, group.typeId)))
-      throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+      throw UseCaseError.notFound();
     const { validFrom, requestedEnd } = membershipDates(
       input.validFrom,
       input.validTo,
@@ -278,8 +233,7 @@ export async function recordMembership<Member>(
       (!validTo || validTo > port.today())
     ) {
       if (await tx.requiresAccessVerification(personId))
-        throw new UseCaseError(
-          "conflict",
+        throw UseCaseError.conflict(
           "Prüfe die E-Mail-Adresse und verschicke im Personenprofil eine neue Kontoeinladung, bevor du Rechte vergibst.",
         );
       await tx.revokeDelegatedInvitations(personId);

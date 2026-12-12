@@ -9,7 +9,7 @@ import {
   type SignOutCommand,
   type SimulateAccountQuery,
 } from "@gemeinde/contracts/accounts";
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput, UseCaseError } from "@gemeinde/foundation";
 import {
   activeSession,
   attemptWindow,
@@ -24,7 +24,6 @@ import {
 import { maySimulate } from "../domain/simulation.js";
 import type { AccountPorts } from "./ports.js";
 import { consumeFactor } from "./totp.js";
-import { input } from "./input.js";
 
 export function sessions(port: AccountPorts) {
   async function revoke(raw: unknown) {
@@ -58,7 +57,7 @@ export function sessions(port: AccountPorts) {
       command: SignInCommand,
       context: { ip: string; previousToken: unknown },
     ) {
-      const { email, password, code } = input(
+      const { email, password, code } = parseInput(
         signInCommand,
         command,
       ).credentials;
@@ -103,7 +102,7 @@ export function sessions(port: AccountPorts) {
       return raw;
     },
     async signOut(command: SignOutCommand, raw: unknown) {
-      input(signOutCommand, command);
+      parseInput(signOutCommand, command);
       await revoke(raw);
     },
     async resolveSession(_query: ResolveSessionQuery, raw: unknown) {
@@ -127,14 +126,9 @@ export function sessions(port: AccountPorts) {
       original: AccountActor,
       allowed: boolean,
     ) {
-      if (!allowed || original.simulation)
-        throw new UseCaseError(
-          "forbidden",
-          "Für diese Aktion fehlt die Berechtigung.",
-        );
+      if (!allowed || original.simulation) throw UseCaseError.forbidden();
       const person = await port.read.person(query.personId);
-      if (!person)
-        throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+      if (!person) throw UseCaseError.notFound();
       const simulated = await actor(
         person,
         person.account,
@@ -142,8 +136,7 @@ export function sessions(port: AccountPorts) {
         true,
       );
       if (!maySimulate(original.rights, simulated.rights))
-        throw new UseCaseError(
-          "forbidden",
+        throw UseCaseError.forbidden(
           "Diese Person hat Rechte, die du selbst nicht hast. Die Simulation ist daher nicht möglich.",
         );
       return { ...simulated, accountId: original.accountId };

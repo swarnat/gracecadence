@@ -1,4 +1,8 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import {
   swapApproval,
   swapPossible,
@@ -119,20 +123,11 @@ export type SwapPort<Swap extends SwapState> = SwapReadPort<Swap> & {
 };
 
 const swapWindow = 7 * 86_400_000;
-const missing = () =>
-  new UseCaseError("not_found", "Der Diensttausch wurde nicht gefunden.");
-const forbidden = () =>
-  new UseCaseError(
-    "forbidden",
-    "Für diesen Diensttausch fehlt die Berechtigung.",
-  );
+const swapMissing = "Der Diensttausch wurde nicht gefunden.";
+const swapForbidden = "Für diesen Diensttausch fehlt die Berechtigung.";
 const gone = () =>
   new UseCaseError("gone", "Dieses Tauschangebot ist nicht mehr verfügbar.");
 const openStates = ["OFFERED", "AWAITING_APPROVAL"];
-
-function assertWrite(actor: SwapActor) {
-  if (actor.simulation) throw forbidden();
-}
 
 async function ownPosition<Swap extends SwapState, Candidate extends Person>(
   tx: SwapReader<Swap, Candidate>,
@@ -140,9 +135,9 @@ async function ownPosition<Swap extends SwapState, Candidate extends Person>(
   positionId: string,
 ) {
   const position = await tx.ownPosition(positionId, actor.personId);
-  if (!position) throw missing();
-  if (!actor.allows("service.swap", position.target)) throw forbidden();
-  if (!position.sourceAttemptId) throw forbidden();
+  if (!position) throw UseCaseError.notFound(swapMissing);
+  requireAllowed(actor.allows("service.swap", position.target), swapForbidden);
+  if (!position.sourceAttemptId) throw UseCaseError.forbidden(swapForbidden);
   return { ...position, sourceAttemptId: position.sourceAttemptId };
 }
 
@@ -168,21 +163,20 @@ export async function proposeSwap<Swap extends SwapState>(
   personId: string | null,
   port: SwapPort<Swap>,
 ) {
-  assertWrite(actor);
+  assertWritable(actor);
   return port.inTransaction(async (tx) => {
     const position = await ownPosition(tx, actor, positionId);
     const now = port.now();
     if (!swapPossible(position.facts, now))
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Für diesen Dienst ist derzeit kein Tausch möglich.",
       );
-    if (personId === actor.personId) throw forbidden();
+    requireAllowed(personId !== actor.personId, swapForbidden);
     const people = await tx.candidates(positionId, {
       only: personId,
       exclude: actor.personId,
     });
-    if (!people.length) throw forbidden();
+    if (!people.length) throw UseCaseError.forbidden(swapForbidden);
     const expiresAt = new Date(Math.min(+position.startsAt, +now + swapWindow));
     const swap = await tx.createSwap({
       positionId,
@@ -229,7 +223,10 @@ async function transfer<Swap extends SwapState>(
   now: Date,
 ) {
   if (!swapPossible(swap.facts, now, "pending")) throw gone();
-  if (!(await tx.isCandidate(swap.positionId, personId))) throw forbidden();
+  requireAllowed(
+    await tx.isCandidate(swap.positionId, personId),
+    swapForbidden,
+  );
   await tx.transferAssignment(swap, personId, now);
   await tx.setPositionState(swap.positionId, "ACCEPTED");
   const done = await tx.updateSwap(swap.id, {
@@ -253,17 +250,18 @@ export async function respondToSwap<Swap extends SwapState>(
   answer: Answer,
   port: SwapPort<Swap>,
 ) {
-  if ("actor" in key) assertWrite(key.actor);
+  if ("actor" in key) assertWritable(key.actor);
   return port.inTransaction(async (tx) => {
     const offer = await tx.loadOffer(
       "token" in key
         ? { token: key.token }
         : { swapId: key.swapId, personId: key.actor.personId },
     );
-    if (!offer) throw "token" in key ? gone() : forbidden();
+    if (!offer)
+      throw "token" in key ? gone() : UseCaseError.forbidden(swapForbidden);
     const { swap } = offer;
     if ("actor" in key && !key.actor.allows("service.swap", swap.target))
-      throw forbidden();
+      throw UseCaseError.forbidden(swapForbidden);
     const now = port.now();
     if (
       !swapResponse(
@@ -282,7 +280,7 @@ export async function respondToSwap<Swap extends SwapState>(
     tx.attribute(offer.personId);
     if (answer === "ACCEPTED") {
       if (!(await tx.isCandidate(swap.positionId, offer.personId)))
-        throw forbidden();
+        throw UseCaseError.forbidden(swapForbidden);
       if (!swap.needsApproval) return transfer(tx, swap, offer.personId, now);
       const waiting = await tx.updateSwap(swap.id, {
         status: "AWAITING_APPROVAL",
@@ -326,11 +324,11 @@ export async function approveSwap<Swap extends SwapState>(
   approve: boolean,
   port: SwapPort<Swap>,
 ) {
-  assertWrite(actor);
+  assertWritable(actor);
   return port.inTransaction(async (tx) => {
     const swap = await tx.loadSwap(swapId);
-    if (!swap) throw missing();
-    if (!actor.allows("service.assign", swap.target)) throw forbidden();
+    if (!swap) throw UseCaseError.notFound(swapMissing);
+    requireAllowed(actor.allows("service.assign", swap.target), swapForbidden);
     const now = port.now();
     if (!swapApproval(swap.status, approve, swap.expiresAt, now)) return swap;
     return approve && swap.replacementId
@@ -376,8 +374,8 @@ export async function listSwapsAwaitingApproval<Swap extends SwapState>(
 ) {
   return port.read(async (tx) => {
     const target = await tx.eventTarget(eventId);
-    if (!target) throw missing();
-    if (!actor.allows("service.assign", target)) throw forbidden();
+    if (!target) throw UseCaseError.notFound(swapMissing);
+    requireAllowed(actor.allows("service.assign", target), swapForbidden);
     return tx.awaitingApproval(eventId, port.now());
   });
 }

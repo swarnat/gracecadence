@@ -2,7 +2,7 @@ import {
   transferMembershipsCommand,
   type TransferMembershipsCommand,
 } from "@gemeinde/contracts/groups";
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput, UseCaseError } from "@gemeinde/foundation";
 import { unoccupied } from "../domain/membership.js";
 
 type Membership = {
@@ -28,15 +28,12 @@ export async function transferMemberships(
   command: TransferMembershipsCommand,
   tx: TransferMembershipsTransaction,
 ) {
-  const parsed = transferMembershipsCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { fromPersonId, toPersonId, archivedAt } = parsed.data;
+  const { fromPersonId, toPersonId, archivedAt } = parseInput(
+    transferMembershipsCommand,
+    command,
+  );
   if (fromPersonId === toPersonId)
-    throw new UseCaseError("invalid", "Wähle zwei verschiedene Personen aus.");
+    throw UseCaseError.invalid("Wähle zwei verschiedene Personen aus.");
 
   for (const membership of await tx.loadMemberships(fromPersonId)) {
     let versions = await tx.loadMemberships(toPersonId, membership.groupId);

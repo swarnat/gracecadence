@@ -27,8 +27,7 @@ export function swapApproval(
   if ((approve && status === "ACCEPTED") || (!approve && status === "DECLINED"))
     return false;
   if (status !== "AWAITING_APPROVAL" || expiresAt <= now)
-    throw new UseCaseError(
-      "conflict",
+    throw UseCaseError.conflict(
       "Dieser Tausch kann nicht mehr freigegeben werden.",
     );
   return true;

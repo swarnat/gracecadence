@@ -7,8 +7,8 @@ import {
   type Target,
 } from "@gemeinde/contracts/access";
 import { personFields } from "@gemeinde/contracts/people";
-import { UseCaseError } from "@gemeinde/foundation";
-import { assertAccess, type AccessActor } from "./commands.js";
+import { requireAllowed, UseCaseError } from "@gemeinde/foundation";
+import type { AccessActor } from "./commands.js";
 
 type Query<Name extends AccessQuery["name"]> = Extract<
   AccessQuery,
@@ -20,7 +20,7 @@ export function listRoleBundles<Bundle>(
   actor: AccessActor,
   list: () => Promise<Bundle[]>,
 ) {
-  assertAccess(actor.canManage);
+  requireAllowed(actor.canManage);
   return list();
 }
 
@@ -29,7 +29,7 @@ export function listAccessGrants<Grant>(
   actor: AccessActor,
   list: () => Promise<Grant[]>,
 ) {
-  assertAccess(actor.canManage);
+  requireAllowed(actor.canManage);
   return list();
 }
 
@@ -41,12 +41,12 @@ export async function explainAccess(
     resolve(personId: string, at?: string): Promise<EffectivePermission[]>;
   },
 ): Promise<AccessExplanation> {
-  assertAccess(actor.canExplain);
+  requireAllowed(actor.canExplain);
   const { personId, permission, field, at, targetPersonId } = query.input;
   const target = targetPersonId
     ? await port.target(targetPersonId, at)
     : query.input.target;
-  if (!target) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+  if (!target) throw UseCaseError.notFound();
   const sources = (await port.resolve(personId, at)).filter(
     (right) =>
       right.permission === permission && matchesScope(right.scope, target),

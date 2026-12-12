@@ -3,7 +3,7 @@ import {
   type CheckPersonAssignmentConflicts,
   type PersonAssignmentCommand,
 } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput, UseCaseError } from "@gemeinde/foundation";
 import { doubleAssigned } from "../domain/assignment.js";
 
 export interface PersonAssignmentTransaction {
@@ -27,8 +27,7 @@ export async function checkPersonAssignmentConflicts(
     now,
   );
   if (doubleAssigned(assignments, toPersonId, fromPersonId))
-    throw new UseCaseError(
-      "conflict",
+    throw UseCaseError.conflict(
       "Für denselben kommenden Dienst sind beide Personen eingeteilt. Kläre zuerst die doppelte Besetzung.",
     );
 }
@@ -37,26 +36,18 @@ export async function changePersonAssignments(
   command: PersonAssignmentCommand,
   tx: PersonAssignmentTransaction,
 ) {
-  const parsed = personAssignmentCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  if (parsed.data.name === "service-assignments.release-for-person.v1") {
-    const { personId, positions } = parsed.data;
+  const request = parseInput(personAssignmentCommand, command);
+  if (request.name === "service-assignments.release-for-person.v1") {
+    const { personId, positions } = request;
     for (const assignment of await tx.releasableAssignments(
       personId,
       positions,
     ))
       await tx.decline(assignment);
   } else {
-    const { fromPersonId, toPersonId } = parsed.data;
+    const { fromPersonId, toPersonId } = request;
     if (fromPersonId === toPersonId)
-      throw new UseCaseError(
-        "invalid",
-        "Wähle zwei verschiedene Personen aus.",
-      );
+      throw UseCaseError.invalid("Wähle zwei verschiedene Personen aus.");
     await tx.transferAssignments(fromPersonId, toPersonId);
   }
 }

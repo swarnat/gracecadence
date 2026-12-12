@@ -8,7 +8,14 @@ import {
   type Permission,
   type ScopeKind,
 } from "@gemeinde/contracts/access";
-import { UseCaseError, type Principal } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  type Principal,
+  requireAllowed,
+  requireFound,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import {
   checkScope,
   uniquePermissions,
@@ -62,26 +69,9 @@ export interface GrantTransaction<Grant extends { archivedAt: Date | null }> {
   archiveGrant(id: string, at: Date, activeOnly: boolean): Promise<Grant>;
   createGrant(input: GrantInput): Promise<Grant>;
 }
-export function assertAccess(allowed: boolean) {
-  if (!allowed)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
-
 function assertWrite(actor: AccessActor) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  assertAccess(actor.canManage);
-}
-function required<T>(entry: T | null): T {
-  if (entry === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return entry;
+  assertWritable(actor);
+  requireAllowed(actor.canManage);
 }
 const allowedScopes = (permission: Permission) =>
   permissions[permission].scopes;
@@ -92,13 +82,7 @@ export async function changeRoleBundle<Bundle extends { id: string }>(
   port: TimedTransaction<BundleTransaction<Bundle>>,
 ) {
   assertWrite(actor);
-  const parsed = bundleCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  const request = parseInput(bundleCommand, command);
   if (
     request.name === "role-bundles.archive.v1" ||
     request.name === "role-bundles.restore.v1"
@@ -143,16 +127,10 @@ export async function changeAccessGrant<
   port: TimedTransaction<GrantTransaction<Grant>>,
 ) {
   assertWrite(actor);
-  const parsed = grantCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  const request = parseInput(grantCommand, command);
   if (request.name === "access-grants.archive.v1") {
     return port.inTransaction(async (tx) => {
-      const grant = required(await tx.loadGrant(request.grantId));
+      const grant = requireFound(await tx.loadGrant(request.grantId));
       return grant.archivedAt
         ? grant
         : tx.archiveGrant(request.grantId, port.now(), false);
@@ -161,22 +139,24 @@ export async function changeAccessGrant<
   const { input } = request;
   validateGrantChoice(input);
   return port.inTransaction(async (tx) => {
-    const group = required(await tx.loadGroup(input.recipientId));
+    const group = requireFound(await tx.loadGroup(input.recipientId));
     if (group.purpose !== "USER" || group.state === "ARCHIVED")
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Der Empfänger muss eine Benutzergruppe sein.",
       );
     if (
       (input.roleId &&
         !(await tx.roleBelongsToType(input.roleId, group.typeId))) ||
       (input.scope !== "GLOBAL" &&
-        !(await tx.targetExists(input.scope, required(input.scopeId ?? null))))
+        !(await tx.targetExists(
+          input.scope,
+          requireFound(input.scopeId ?? null),
+        )))
     )
-      throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+      throw UseCaseError.notFound();
     const keys = input.bundleId
-      ? required(await tx.loadBundlePermissions(input.bundleId))
-      : [required(input.permission ?? null)];
+      ? requireFound(await tx.loadBundlePermissions(input.bundleId))
+      : [requireFound(input.permission ?? null)];
     checkScope(input.scope, keys, allowedScopes);
     if (request.name === "access-grants.replace.v1")
       await tx.archiveGrant(request.grantId, port.now(), true);

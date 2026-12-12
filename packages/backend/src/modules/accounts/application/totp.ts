@@ -6,7 +6,7 @@ import {
   type DisableTotpCommand,
   type StartTotpEnrollmentCommand,
 } from "@gemeinde/contracts/accounts";
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput, UseCaseError } from "@gemeinde/foundation";
 import {
   attemptWindow,
   denied,
@@ -14,7 +14,6 @@ import {
   type Account,
   type SessionIdentity,
 } from "../domain/account.js";
-import { input } from "./input.js";
 import type { AccountPorts, AccountTransaction } from "./ports.js";
 
 async function currentAccount(
@@ -61,7 +60,10 @@ export function totp(port: AccountPorts) {
       command: StartTotpEnrollmentCommand,
       actor: SessionIdentity,
     ) {
-      const { password } = input(startTotpEnrollmentCommand, command).input;
+      const { password } = parseInput(
+        startTotpEnrollmentCommand,
+        command,
+      ).input;
       await limit(actor);
       const secret = port.createTotpSecret();
       return port.write(actor.personId, async (tx) => {
@@ -69,10 +71,7 @@ export function totp(port: AccountPorts) {
         if (!(await port.verifyPassword(account.passwordHash, password)))
           denied();
         if (account.totpSecret)
-          throw new UseCaseError(
-            "conflict",
-            "Der zweite Faktor ist bereits aktiv.",
-          );
+          throw UseCaseError.conflict("Der zweite Faktor ist bereits aktiv.");
         await tx.changeCredentials(account.id, {
           totpPending: port.sealEnrollment({
             secret,
@@ -87,7 +86,7 @@ export function totp(port: AccountPorts) {
       command: ConfirmTotpEnrollmentCommand,
       actor: SessionIdentity,
     ) {
-      const { code } = input(confirmTotpEnrollmentCommand, command).input;
+      const { code } = parseInput(confirmTotpEnrollmentCommand, command).input;
       await limit(actor);
       const codes = Array.from({ length: 10 }, () => port.createRecoveryCode());
       await port.write(actor.personId, async (tx) => {
@@ -100,7 +99,7 @@ export function totp(port: AccountPorts) {
           pending.sessionId !== actor.sessionId ||
           account.totpSecret
         )
-          throw new UseCaseError("invalid", "Starte zuerst die Einrichtung.");
+          throw UseCaseError.invalid("Starte zuerst die Einrichtung.");
         const step = port.totpStep(account.email, pending.secret, code, now);
         if (step === null) denied();
         await tx.changeCredentials(account.id, {
@@ -117,7 +116,7 @@ export function totp(port: AccountPorts) {
       return { codes };
     },
     async disableTotp(command: DisableTotpCommand, actor: SessionIdentity) {
-      const { password, code } = input(disableTotpCommand, command).input;
+      const { password, code } = parseInput(disableTotpCommand, command).input;
       await limit(actor);
       await port.write(actor.personId, async (tx) => {
         const account = await currentAccount(tx, actor, port.now());

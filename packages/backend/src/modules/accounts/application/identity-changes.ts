@@ -1,8 +1,8 @@
+import { parseInput } from "@gemeinde/foundation";
 import {
   accountIdentityChange,
   type AccountIdentityChange,
 } from "@gemeinde/contracts/accounts";
-import { input } from "./input.js";
 
 export interface IdentityChangeTransaction {
   revokeInvitations(
@@ -26,7 +26,7 @@ export async function applyAccountIdentityChange(
   tx: IdentityChangeTransaction,
   now: () => Date,
 ) {
-  const change = input(accountIdentityChange, command);
+  const change = parseInput(accountIdentityChange, command);
   switch (change.name) {
     case "accounts.revoke-invitations.v1":
       await tx.revokeInvitations(

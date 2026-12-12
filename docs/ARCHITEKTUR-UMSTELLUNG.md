@@ -339,6 +339,8 @@ Die REST-Adapter übergeben versionierte Befehle an die [Command-Registrierung](
 
 [Anmeldung, Passwort-Links und Dienstantworten per E-Mail](../apps/api/src/credential-commands.ts) verwenden dieselbe Registrierung mit einem eigenen Kontext für die vom REST-Adapter ermittelte IP-Adresse und das Sitzungscookie. Der jeweilige Handler prüft die Anmeldedaten oder das Token. REST behält seine bestehenden Pfade, Antwortformate und Cookie-Verarbeitung. Interne Commands für Modulübergänge und Hintergrundjobs werden weiterhin direkt über die jeweiligen Modulgrenzen aufgerufen.
 
+Die Use Cases prüfen ihre Eingabe, den Schreibschutz und die Rechte weiterhin selbst, weil andere Module und Hintergrundjobs sie ohne Registrierung direkt aufrufen. Die Registrierung prüft zusätzlich die nicht vertrauenswürdige HTTP-Eingabe. Beide verwenden dieselben Bausteine aus `@gemeinde/foundation`: `parseInput`, `assertWritable`, `requirePermission`, `requireAllowed`, `requireFound` und die Fabrikmethoden von `UseCaseError`. Kopien dieser Prüfungen entfallen damit; die doppelte Prüfung an Registrierung und Use Case ist bewusst als zweite Verteidigungslinie gewählt. ESLint verbietet in `packages/backend` eigene `safeParse`-Auswertungen, wiederholte Standardfehler und `new Date()` in Domain und Application.
+
 Die Tests prüfen typisierte Ergebnisse, unbekannte Befehle, ungültige Eingaben und Schreibschutz in der Simulation. Die REST-Integrationstests prüfen die vorhandenen Rechte- und Konfliktfälle über die neue Verdrahtung. Weitere Schnittstellen brauchen eine ausdrückliche Auswahl der jeweils erlaubten Befehle.
 
 ## Zentrale Registrierung lesender REST-Aktionen

@@ -8,7 +8,13 @@ import {
   type DocumentSeriesInput,
   type DocumentQuery,
 } from "@gemeinde/contracts/documents";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  requireAllowed,
+  requireFound,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import {
   validateDocumentUpload,
   type DocumentFileKind,
@@ -46,40 +52,17 @@ export interface DocumentTransaction<
   publishAt(id: string, at: Date | null): Promise<View>;
 }
 
-function assertManage(actor: Actor) {
-  if (!actor.canManage)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
 function assertWrite(actor: Actor) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  assertManage(actor);
+  assertWritable(actor);
+  requireAllowed(actor.canManage);
 }
-function required<T>(record: T | null): T {
-  if (record === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return record;
-}
-
 export async function changeDocumentSeries<Series>(
   command: DocumentSeriesCommand,
   actor: Actor,
   port: Transaction<SeriesTransaction<Series>>,
 ) {
   assertWrite(actor);
-  const parsed = documentSeriesCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  const request = parseInput(documentSeriesCommand, command);
   return port.inTransaction((tx) =>
     request.name === "document-series.create.v1"
       ? tx.create(request.input)
@@ -97,23 +80,17 @@ export async function changeDocument<View extends { publishedAt: Date | null }>(
   },
 ) {
   assertWrite(actor);
-  const parsed = documentCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  const request = parseInput(documentCommand, command);
   if (
     request.name === "documents.publish.v1" ||
     request.name === "documents.withdraw.v1"
   ) {
     return port.inTransaction(async (tx) => {
-      const document = required(await tx.load(request.documentId));
+      const document = requireFound(await tx.load(request.documentId));
       const published = request.name === "documents.publish.v1";
       if (!!document.publishedAt === published) return document;
       if (published) {
-        const content = required(
+        const content = requireFound(
           await tx.pdfForPublication(request.documentId),
         );
         await port.inspectPdf(content);
@@ -124,11 +101,9 @@ export async function changeDocument<View extends { publishedAt: Date | null }>(
 
   const { pdf, cover } = request.files;
   if (request.name === "documents.upload-draft.v1") {
-    if (!pdf)
-      throw new UseCaseError("invalid", "Eine PDF-Datei ist erforderlich.");
+    if (!pdf) throw UseCaseError.invalid("Eine PDF-Datei ist erforderlich.");
     if (request.input.seriesId && !cover)
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Für Ausgaben einer Serie ist ein Titelbild erforderlich.",
       );
   }
@@ -153,9 +128,8 @@ export async function changeDocument<View extends { publishedAt: Date | null }>(
     let id: string;
     if (request.name === "documents.update-draft.v1") {
       id = request.documentId;
-      if (required(await tx.load(id)).publishedAt)
-        throw new UseCaseError(
-          "conflict",
+      if (requireFound(await tx.load(id)).publishedAt)
+        throw UseCaseError.conflict(
           "Ziehe die Veröffentlichung vor der Bearbeitung zurück.",
         );
       await tx.update(id, request.input);
@@ -164,11 +138,11 @@ export async function changeDocument<View extends { publishedAt: Date | null }>(
         request.input.seriesId &&
         !(await tx.seriesExists(request.input.seriesId))
       )
-        throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+        throw UseCaseError.notFound();
       id = await tx.create(request.input);
     }
     for (const file of files) await tx.saveFile(id, file);
-    return required(await tx.load(id));
+    return requireFound(await tx.load(id));
   });
 }
 
@@ -177,7 +151,7 @@ export function listDocumentSeries<Series>(
   actor: Actor,
   list: () => Promise<Series[]>,
 ) {
-  assertManage(actor);
+  requireAllowed(actor.canManage);
   return list();
 }
 export function listDocumentEditions<View>(
@@ -185,7 +159,7 @@ export function listDocumentEditions<View>(
   actor: Actor,
   list: (id?: string) => Promise<View[]>,
 ) {
-  assertManage(actor);
+  requireAllowed(actor.canManage);
   return list(query.seriesId);
 }
 export type DocumentFileQuery =
@@ -203,10 +177,10 @@ export async function getDocumentFile<File>(
 ) {
   const kind: DocumentFileKind = query.file === "ausgabe.pdf" ? "PDF" : "COVER";
   if (query.name === "documents.preview-file.v1") {
-    if (!actor) throw new UseCaseError("forbidden", "Forbidden");
-    assertManage(actor);
+    if (!actor) throw UseCaseError.forbidden();
+    requireAllowed(actor.canManage);
   }
-  return required(
+  return requireFound(
     await load(
       query.name === "document-series.get-latest-file.v1"
         ? { kind, slug: query.slug, publishedOnly: true }

@@ -2,7 +2,7 @@ import {
   saveAgendaCommand,
   type SaveAgendaCommand,
 } from "@gemeinde/contracts/agenda";
-import { UseCaseError } from "@gemeinde/foundation";
+import { assertWritable, parseInput, UseCaseError } from "@gemeinde/foundation";
 import {
   agendaChanges,
   referenceChanges,
@@ -44,36 +44,22 @@ export async function saveAgenda(
   actor: { simulation: boolean },
   port: AgendaWritePort,
 ) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  const parsed = saveAgendaCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { eventId, input } = parsed.data;
+  assertWritable(actor);
+  const { eventId, input } = parseInput(saveAgendaCommand, command);
 
   await port.inTransaction(async (tx) => {
     const current = await tx.load(eventId);
-    if (!current)
-      throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+    if (!current) throw UseCaseError.notFound();
     if (!current.canRead)
-      throw new UseCaseError(
-        "forbidden",
+      throw UseCaseError.forbidden(
         "Für diesen Ablaufplan fehlt die Berechtigung.",
       );
     if (!(current.canEdit || current.canAssign || current.canChooseSongs))
-      throw new UseCaseError(
-        "forbidden",
+      throw UseCaseError.forbidden(
         "Für Änderungen an diesem Ablaufplan fehlt die Berechtigung.",
       );
     if (current.revision !== input.revision)
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Der Ablaufplan wurde inzwischen geändert. Lade ihn erneut.",
       );
 
@@ -84,8 +70,7 @@ export async function saveAgenda(
       (!current.canAssign && changes.assignments) ||
       (!current.canChooseSongs && changes.songs)
     )
-      throw new UseCaseError(
-        "forbidden",
+      throw UseCaseError.forbidden(
         "Für diese Änderung am Ablaufplan fehlt die Berechtigung.",
       );
 
@@ -100,21 +85,18 @@ export async function saveAgenda(
       teams.length ? tx.countAssignableTeams(teams, current.campusId) : 0,
     ]);
     if (validServices !== services.length || validTeams !== teams.length)
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Wähle einen aktiven Dienst oder ein aktives Team für den Standort der Veranstaltung.",
       );
     if (
       people.length &&
       (await tx.countVisiblePeople(people)) !== people.length
     )
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Wähle eine sichtbare, aktive Person aus der Kartei.",
       );
     if (songs.length && (await tx.countSongs(songs)) !== songs.length)
-      throw new UseCaseError(
-        "invalid",
+      throw UseCaseError.invalid(
         "Ein ausgewähltes Lied ist nicht mehr vorhanden.",
       );
 
@@ -128,8 +110,7 @@ export async function saveAgenda(
       )
         continue;
       if (!(await tx.validArrangement(song.id, song.arrangementId)))
-        throw new UseCaseError(
-          "invalid",
+        throw UseCaseError.invalid(
           "Wähle ein verfügbares Arrangement für dieses Lied.",
         );
     }

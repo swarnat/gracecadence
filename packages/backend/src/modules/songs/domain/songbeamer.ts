@@ -34,8 +34,7 @@ function decodeSongBeamer(content: Uint8Array) {
       return decodeWindows1252(content);
     }
   } catch {
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Die Lieddatei enthält eine ungültige Zeichenkodierung.",
     );
   }
@@ -49,8 +48,7 @@ function songDocument(content: Uint8Array) {
     lines.push({ text: parts[index] ?? "", ending: parts[index + 1] ?? "" });
   const firstSlide = lines.findIndex(({ text }) => isSlideSeparator(text));
   if (firstSlide < 0 || decoded.includes("\0"))
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Die Datei enthält keinen gültigen SongBeamer-Folientrenner.",
     );
   return {
@@ -62,13 +60,11 @@ function songDocument(content: Uint8Array) {
 function songFileName(filename: string, size: number, limit: number) {
   const fileName = filename.split(/[\\/]/).at(-1) ?? "";
   if (!/^.{1,250}\.sng$/iu.test(fileName) || /\p{Cc}/u.test(fileName))
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Wähle eine SongBeamer-Datei mit der Endung .sng.",
     );
   if (size > limit)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Eine Lieddatei darf höchstens 1 MiB groß sein.",
     );
   return fileName;

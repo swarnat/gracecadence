@@ -16,8 +16,7 @@ export function validateArrangementVerseOrder(
     ({ position }) => position === null,
   );
   if (missing)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       `Der Versmarker „${missing.label}“ in der Versfolge ist diesem Lied nicht eindeutig zugeordnet.`,
     );
 }
@@ -26,11 +25,7 @@ export function authorizeArrangementWrite(actor: {
   simulation: boolean;
   edit: boolean;
 }) {
-  if (actor.simulation || !actor.edit)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  if (actor.simulation || !actor.edit) throw UseCaseError.forbidden();
 }
 
 export function arrangementSongBeamerFile(

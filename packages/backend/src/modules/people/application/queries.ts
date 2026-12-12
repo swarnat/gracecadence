@@ -4,9 +4,12 @@ import {
   type PersonField,
   type PersonInput,
 } from "@gemeinde/contracts/people";
-import { UseCaseError } from "@gemeinde/foundation";
 import {
-  assert,
+  requireAllowed,
+  requirePermission,
+  UseCaseError,
+} from "@gemeinde/foundation";
+import {
   find,
   type Actor,
   type PersonScope,
@@ -58,11 +61,11 @@ async function search<Person extends VisibleRow, View extends VisiblePerson>(
   permission: "person.read" | "person.export" = "person.read",
   minimum = 1,
 ) {
-  if (filter.archived === "true") assert(actor, "person.archive");
+  if (filter.archived === "true") requirePermission(actor, "person.archive");
   if (filter.groupId) {
     const group = await port.loadGroup(filter.groupId);
-    if (!group) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-    assert(actor, "group.read", group);
+    if (!group) throw UseCaseError.notFound();
+    requirePermission(actor, "group.read", group);
   }
   return port.search(filter, permission, minimum);
 }
@@ -208,7 +211,7 @@ export async function exportPeopleCsv<
   canExport: boolean,
   port: SearchPort<Person, View>,
 ) {
-  if (!canExport) throw new UseCaseError("forbidden", "Forbidden");
+  requireAllowed(canExport);
   const records = (
     await search(actor, query.filter, port, "person.export")
   ).flatMap((person) => {

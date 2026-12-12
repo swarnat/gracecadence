@@ -8,10 +8,13 @@ import {
   type PersonInput,
   type PreviewPeopleImportQuery,
 } from "@gemeinde/contracts/people";
-import { UseCaseError } from "@gemeinde/foundation";
 import {
-  assert,
-  assertWrite,
+  assertWritable,
+  parseInput,
+  requirePermission,
+  UseCaseError,
+} from "@gemeinde/foundation";
+import {
   createPersonRecord,
   type Actor,
   type PersonTransaction,
@@ -33,10 +36,7 @@ async function preview(
   try {
     grid = port.parse(input.csv);
   } catch {
-    throw new UseCaseError(
-      "invalid",
-      "Die CSV-Datei hat ein ungültiges Format.",
-    );
+    throw UseCaseError.invalid("Die CSV-Datei hat ein ungültiges Format.");
   }
   const fields = Object.keys(personFields) as PersonField[];
   const { mapping } = input;
@@ -46,8 +46,7 @@ async function preview(
     new Set(headers).size !== headers.length ||
     lines.length > 1000
   )
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Erwartet werden eindeutige Spalten und höchstens 1.000 Datenzeilen.",
     );
   const mapped = lines.map((line, index) => {
@@ -107,8 +106,8 @@ export function previewPeopleImport(
   actor: Actor,
   port: ImportPreviewPort,
 ) {
-  assert(actor, "person.import");
-  assert(actor, "person.read", {}, 5);
+  requirePermission(actor, "person.import");
+  requirePermission(actor, "person.read", {}, 5);
   return preview(query.input, port);
 }
 
@@ -121,26 +120,17 @@ export async function importPeople<View>(
     ): Promise<T>;
   },
 ) {
-  assertWrite(actor);
-  assert(actor, "person.import");
-  assert(actor, "person.edit", {}, 5);
-  const parsed = importPeopleCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { input } = parsed.data;
+  assertWritable(actor);
+  requirePermission(actor, "person.import");
+  requirePermission(actor, "person.edit", {}, 5);
+  const { input } = parseInput(importPeopleCommand, command);
   return port.inTransaction(async (tx) => {
-    assert(actor, "person.read", {}, 5);
+    requirePermission(actor, "person.read", {}, 5);
     const { rows } = await preview(input, tx);
     const selected = new Set(input.rows);
     const chosen = rows.filter((row) => selected.has(row.row));
     if (chosen.length !== selected.size || chosen.some((row) => !row.valid))
-      throw new UseCaseError(
-        "invalid",
-        "Die Auswahl enthält ungültige Zeilen.",
-      );
+      throw UseCaseError.invalid("Die Auswahl enthält ungültige Zeilen.");
     for (const row of chosen)
       await createPersonRecord(tx, actor, personInput.parse(row.values));
     return { count: chosen.length };

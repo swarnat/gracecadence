@@ -3,7 +3,7 @@ import type {
   DirectoryResource,
 } from "@gemeinde/contracts/administration";
 import type { EffectivePermission } from "@gemeinde/contracts/access";
-import { assertAllowed } from "./commands.js";
+import { requireAllowed } from "@gemeinde/foundation";
 
 type Query<Name extends AdministrationQuery["name"]> = Extract<
   AdministrationQuery,
@@ -66,7 +66,7 @@ export function listDirectoryForManagement<Entry>(
   canManageSettings: boolean,
   list: (resource: DirectoryResource) => Promise<Entry[]>,
 ) {
-  assertAllowed(canManageSettings);
+  requireAllowed(canManageSettings);
   return list(query.resource);
 }
 
@@ -75,6 +75,6 @@ export function listRecentAudit<Entry>(
   canReadAudit: boolean,
   list: (take: number) => Promise<Entry[]>,
 ) {
-  assertAllowed(canReadAudit);
+  requireAllowed(canReadAudit);
   return list(200);
 }

@@ -5,7 +5,13 @@ import {
   type DirectoryResource,
   type UpdateParishSettingsCommand,
 } from "@gemeinde/contracts/administration";
-import { UseCaseError, type Principal } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  type Principal,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 type AdministrationActor = {
   simulation: boolean;
@@ -32,21 +38,9 @@ export interface DirectoryTransaction<Entry> {
   hasActiveEventGroups(campusId: string): Promise<boolean>;
 }
 
-export function assertAllowed(allowed: boolean) {
-  if (!allowed)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
-
 function assertWrite(actor: AdministrationActor) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  assertAllowed(actor.canManageSettings);
+  assertWritable(actor);
+  requireAllowed(actor.canManageSettings);
 }
 
 export async function changeDirectoryEntry<Entry>(
@@ -55,13 +49,7 @@ export async function changeDirectoryEntry<Entry>(
   port: Port<DirectoryTransaction<Entry>> & { now(): Date },
 ) {
   assertWrite(actor);
-  const parsed = directoryCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  const request = parseInput(directoryCommand, command);
   const resource = request.name.startsWith("campuses.")
     ? "campuses"
     : "person-statuses";
@@ -79,8 +67,7 @@ export async function changeDirectoryEntry<Entry>(
           resource === "campuses" &&
           (await tx.hasActiveEventGroups(request.entryId))
         )
-          throw new UseCaseError(
-            "conflict",
+          throw UseCaseError.conflict(
             "Der Standort wird noch von aktiven Eventgruppen verwendet.",
           );
         return tx.setArchivedAt(resource, request.entryId, port.now());
@@ -99,11 +86,6 @@ export async function updateParishSettings<View>(
   }>,
 ) {
   assertWrite(actor);
-  const parsed = updateParishSettingsCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  return port.inTransaction((tx) => tx.save(parsed.data.input));
+  const { input } = parseInput(updateParishSettingsCommand, command);
+  return port.inTransaction((tx) => tx.save(input));
 }

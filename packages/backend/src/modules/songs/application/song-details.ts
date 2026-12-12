@@ -6,7 +6,12 @@ import {
   type SongTag,
   type UpdateSongDetailsCommand,
 } from "@gemeinde/contracts/songs";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 type Actor = { simulation: boolean; canRead: boolean; canImport: boolean };
 
@@ -55,30 +60,16 @@ export async function updateSongDetails(
     details: SongDetailsToStore,
   ) => Promise<SongDetail | null>,
 ) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  if (!actor.canImport)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-  const parsed = updateSongDetailsCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { songId, input } = parsed.data;
+  assertWritable(actor);
+  requireAllowed(actor.canImport);
+  const { songId, input } = parseInput(updateSongDetailsCommand, command);
   const song = await save(songId, {
     youtubeUrl: input.youtubeUrl,
     spotifyUrl: input.spotifyUrl,
     songSelectUrl: input.songSelectUrl,
     tags: normalizeSongTags(input.tags),
   });
-  if (!song) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+  if (!song) throw UseCaseError.notFound();
   return song;
 }
 
@@ -87,10 +78,6 @@ export function listSongTags(
   actor: Actor,
   load: () => Promise<SongTag[]>,
 ) {
-  if (!actor.canRead)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+  requireAllowed(actor.canRead);
   return load();
 }
