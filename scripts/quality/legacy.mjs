@@ -180,19 +180,10 @@ export const legacy = {
     "apps/web/src/pages/GroupsPage.vue",
     "apps/web/src/pages/PersonPage.vue",
   ],
-  "tests/no-fixed-delay": [
-    "apps/api/test/api.test.ts",
-    "apps/api/test/environment.ts",
-    "apps/api/test/mailbox.ts",
-  ],
   "tests/playwright": [
     "tests/e2e/roadmap.spec.ts",
     "tests/e2e/series-edit.spec.ts",
     "tests/e2e/song-arrangements.spec.ts",
   ],
-  "tests/max-lines": [
-    "apps/api/test/api.test.ts",
-    "apps/api/test/series-review-regression.test.ts",
-    "tests/e2e/roadmap.spec.ts",
-  ],
+  "tests/max-lines": ["tests/e2e/roadmap.spec.ts"],
 };

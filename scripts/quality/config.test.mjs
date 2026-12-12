@@ -19,7 +19,7 @@ const source = [
 test("typed lint catches unsafe access and floating promises in TS, Vue and API tests", async () => {
   for (const [filePath, code] of [
     ["packages/foundation/src/agenda-timeline.ts", source],
-    ["apps/api/test/api.test.ts", source],
+    ["apps/api/test/access.test.ts", source],
     [
       "apps/web/src/components/Feedback.vue",
       '<script setup lang="ts">\n' +
@@ -122,12 +122,19 @@ test("Knip reports dead files, exports and dependencies in an app workspace", as
 test("Vitest discovers database files in the API workspace and only unit files at the root", async () => {
   const { stdout } = await promisify(execFile)(
     process.execPath,
-    [resolve("node_modules/vitest/vitest.mjs"), "list", "--filesOnly", "test/"],
+    [
+      resolve("node_modules/vitest/vitest.mjs"),
+      "list",
+      "--filesOnly",
+      "--config",
+      "test/vitest.config.ts",
+    ],
     { cwd: resolve("apps/api") },
   );
   for (const file of [
-    "api.test.ts",
-    "series-review-regression.test.ts",
+    "accounts-auth.test.ts",
+    "people-privacy.test.ts",
+    "series-occurrence-notices.test.ts",
     "service-scope-reconfirmation.test.ts",
   ])
     assert(
