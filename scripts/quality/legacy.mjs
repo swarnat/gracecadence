@@ -41,7 +41,6 @@ export const legacy = {
     "apps/api/src/infrastructure/songs/arrangements.ts",
     "apps/api/src/infrastructure/songs/use-cases.ts",
     "apps/api/src/queries.ts",
-    "apps/api/src/seed.ts",
   ],
   "max-params": [
     "apps/api/src/auth.controller.ts",
@@ -56,7 +55,6 @@ export const legacy = {
     "apps/api/src/infrastructure/service-planning/swaps.ts",
     "apps/api/src/queries.ts",
   ],
-  "sonarjs/cognitive-complexity": ["apps/api/src/pdf-inspection.ts"],
   "sonarjs/no-duplicate-string": [
     "apps/api/src/admin.controller.ts",
     "apps/api/src/commands.ts",

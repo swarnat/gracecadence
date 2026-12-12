@@ -1,20 +1,9 @@
 import { canEditEvent } from "@gemeinde/backend/events";
 import "reflect-metadata";
-import { Controller, Get, Logger, Module } from "@nestjs/common";
-import {
-  NestFactory,
-  APP_FILTER,
-  APP_GUARD,
-  APP_INTERCEPTOR,
-} from "@nestjs/core";
+import { Controller, Get, Module } from "@nestjs/common";
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
-import type { NestExpressApplication } from "@nestjs/platform-express";
-import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { dto } from "@gemeinde/shared";
-import cookieParser from "cookie-parser";
-import express, { type Response, type Request } from "express";
-import { existsSync } from "node:fs";
-import { resolve } from "node:path";
 import { Contract, Public, Errors, HttpLogging } from "./http";
 import { Access, allows, principal } from "./access";
 import {
@@ -58,7 +47,7 @@ import {
   createPublicQueries,
 } from "./queries";
 import { COMMAND_REGISTRY, createCommands } from "./commands";
-import { AppConfig, COOKIE } from "./config";
+import { AppConfig } from "./config";
 import { Database } from "./database";
 import { DOCUMENT_USE_CASES } from "./document-use-cases";
 import { createDocumentUseCases } from "./infrastructure/documents/use-cases";
@@ -505,114 +494,4 @@ const MAIL_DELIVERY_CHECKS = Symbol("mail delivery checks");
     { provide: APP_INTERCEPTOR, useClass: HttpLogging },
   ],
 })
-class AppModule {}
-
-export async function createApp(logger = true) {
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- Nest's documented factory accepts a plain options object.
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    logger: logger ? ["log", "warn", "error"] : false,
-    bodyParser: false,
-  });
-  const server = app.getHttpAdapter().getInstance();
-  server.disable("x-powered-by");
-  app.use((_req: Request, res: Response, next: () => void) => {
-    res.setHeader(
-      "Content-Security-Policy",
-      [
-        "default-src 'self'",
-        "base-uri 'none'",
-        "object-src 'none'",
-        "frame-ancestors 'none'",
-        "form-action 'self'",
-        "img-src 'self' data:",
-        "style-src 'self' 'unsafe-inline'",
-      ].join("; "),
-    );
-    next();
-  });
-  app.use((req: Request, res: Response, next: () => void) => {
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Referrer-Policy", "no-referrer");
-    res.setHeader("X-Frame-Options", "DENY");
-    const path = req.path.toLowerCase();
-    if (
-      /^\/api(?:\/|$)/.test(path) ||
-      path === "/health" ||
-      path === "/health/"
-    )
-      res.setHeader("Cache-Control", "no-store");
-    next();
-  });
-  app.use(express.json({ limit: "1mb" }));
-  app.use(cookieParser());
-  return app;
-}
-
-export function describeApi(
-  app: Awaited<ReturnType<typeof createApp>>,
-  cookieName = COOKIE,
-) {
-  const options = new DocumentBuilder()
-    .setTitle("Gemeindeplanung")
-    .setDescription(
-      "Personen, Gruppen, Kalender, Dienste, Lieder und Dokumente",
-    )
-    .setVersion("0.2.0")
-    .addCookieAuth(cookieName, { type: "apiKey" }, COOKIE)
-    .build();
-  const document = SwaggerModule.createDocument(app, options);
-  document.openapi = "3.1.0";
-  return document;
-}
-
-export async function start() {
-  const app = await createApp();
-  const config = app.get(AppConfig);
-  const cfg = config.env;
-  const server = app.getHttpAdapter().getInstance();
-  if (cfg.TRUST_PROXY.length) server.set("trust proxy", cfg.TRUST_PROXY);
-  if (
-    config.secureCookies &&
-    !cfg.TRUST_PROXY.length &&
-    !["127.0.0.1", "::1"].includes(cfg.API_HOST)
-  )
-    new Logger("Bootstrap").warn(
-      "Bei einem Reverse-Proxy muss TRUST_PROXY dessen IP-Adressen oder Netze enthalten.",
-    );
-  if (config.secureCookies) {
-    app.use((_req: Request, res: Response, next: () => void) => {
-      res.setHeader("Strict-Transport-Security", "max-age=31536000");
-      next();
-    });
-  }
-  const web = resolve(__dirname, "../../web/dist");
-  if (
-    cfg.ENABLE_API_DOCS === "true" ||
-    (cfg.ENABLE_API_DOCS === undefined &&
-      !config.secureCookies &&
-      process.env.NODE_ENV !== "production")
-  )
-    SwaggerModule.setup(
-      "api/docs",
-      app,
-      describeApi(app, config.sessionCookie),
-    );
-  if (existsSync(web)) {
-    app.use(express.static(web, { index: false }));
-    server.get(
-      /^(?!\/(?:api(?:\/|$)|health(?:\/|$)|assets(?:\/|$))).*$/i,
-      (req: Request, res: Response, next: () => void) => {
-        if (!req.accepts("html") || /\.[a-z0-9]+$/i.test(req.path)) {
-          next();
-          return;
-        }
-        res.setHeader("Cache-Control", "no-cache");
-        res.sendFile(resolve(web, "index.html"));
-      },
-    );
-  }
-  // Keep /health and /api on the same origin for cookie authentication.
-  app.enableShutdownHooks();
-  await app.listen(cfg.API_PORT, cfg.API_HOST);
-  return app;
-}
+export class AppModule {}

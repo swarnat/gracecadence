@@ -307,6 +307,21 @@ export default [
     },
   },
   {
+    // Environment variables are parsed and validated in config.ts only.
+    files: ["apps/api/src/**/*.ts"],
+    ignores: ["apps/api/src/config.ts", "**/*.test.ts"],
+    rules: {
+      "no-restricted-properties": [
+        "error",
+        {
+          object: "process",
+          property: "env",
+          message: "Lies Umgebungsvariablen über AppConfig aus config.ts.",
+        },
+      ],
+    },
+  },
+  {
     // Use cases and adapters raise UseCaseError; only the HTTP layer maps
     // errors to Nest exceptions. Controllers follow once they are cleaned up.
     files: [
@@ -345,12 +360,16 @@ export default [
     plugins: { sonarjs },
     rules: { [rule]: options },
   })),
-  {
-    // Legacy files keep the former limit until they are split.
-    files: legacy["sonarjs/cognitive-complexity"],
-    plugins: { sonarjs },
-    rules: { "sonarjs/cognitive-complexity": ["error", 25] },
-  },
+  // Legacy files keep the former limit until they are split.
+  ...(legacy["sonarjs/cognitive-complexity"]?.length
+    ? [
+        {
+          files: legacy["sonarjs/cognitive-complexity"],
+          plugins: { sonarjs },
+          rules: { "sonarjs/cognitive-complexity": ["error", 25] },
+        },
+      ]
+    : []),
   ...Object.entries(testRules).map(([key, [rule, options]]) => ({
     files: tests,
     ignores: legacy[key] ?? [],

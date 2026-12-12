@@ -45,7 +45,7 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma√
 | C-10 | mittel  | API          | Rate-Limits, Uploads und Session-Cookie mit Magic Values und Kopien                       | offen  |
 | C-11 | mittel  | API          | Controller-Parameter von Hand typisiert, nicht aus dem Vertrag abgeleitet                 | offen  |
 | C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | offen  |
-| C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | offen  |
+| C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | teilweise: HTTP-Start in `server.ts`, `http-hardening.ts`, `spa.ts`, Version aus `package.json`, `process.env` nur in `config.ts`; offen: `@Module` teilen, Nebenwirkungs-Provider, `queries.ts` |
 | C-14 | mittel  | Pakete       | `packages/shared` ist keine Kompatibilit√§tsfassade mehr, sondern ein Sammelbecken         | offen  |
 | C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | offen  |
 | C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | offen  |
