@@ -18,7 +18,8 @@ void run(() => store.ensure(...menuResources).then(() => undefined));
 const visibleAreas = useAdminAreas();
 /** The path names the area; `?bereich=` keeps older links working. */
 const current = computed(() => {
-  const requested = route.params.area ?? route.query.bereich;
+  // An absent optional param is "", so fall back with || rather than ??.
+  const requested = route.params.area || route.query.bereich;
   return (
     visibleAreas.value.find((area) => area.key === requested) ??
     visibleAreas.value[0]
