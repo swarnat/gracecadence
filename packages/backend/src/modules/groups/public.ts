@@ -3,7 +3,6 @@ export {
   recordMembership,
   saveGroup,
   saveGroupType,
-  type GroupsActor,
   type GroupTransaction,
   type GroupTypeTransaction,
   type MembershipTransaction,
