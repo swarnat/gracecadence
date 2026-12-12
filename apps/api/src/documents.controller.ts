@@ -10,19 +10,19 @@ import {
   Controller,
   Get,
   Inject,
-  PayloadTooLargeException,
   Req,
   Patch,
   Post,
   Res,
   StreamableFile,
-  UploadedFiles,
   UseInterceptors,
 } from "@nestjs/common";
 import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import { ApiTags } from "@nestjs/swagger";
 import { documentPermissions, dto } from "@gemeinde/shared";
 import { Writable } from "node:stream";
+import { UseCaseError } from "@gemeinde/foundation";
+import { mebibytes, uploadedFile } from "./upload";
 import type { Request, Response } from "express";
 import type { z } from "zod";
 import type { Actor } from "./access";
@@ -37,9 +37,16 @@ import {
   ApiSession,
 } from "./http";
 
-type DocumentUploads = Partial<
-  Record<"pdf" | "cover", { buffer: Buffer<ArrayBuffer> }[]>
->;
+const coverTooLarge = `Das Titelbild darf höchstens ${mebibytes(dto.documentCoverLimit)} MiB groß sein.`;
+const pdfTooLarge = `Das PDF darf höchstens ${mebibytes(dto.documentPdfLimit)} MiB groß sein.`;
+
+/** Both optional files; the use case decides whether a PDF is required. */
+function documentFiles(request: Request) {
+  return {
+    pdf: uploadedFile(request, "pdf")?.buffer,
+    cover: uploadedFile(request, "cover")?.buffer,
+  };
+}
 
 const ReadDocument = Require(documentPermissions);
 const UploadDocument = UseInterceptors(
@@ -67,10 +74,9 @@ const UploadDocument = UseInterceptors(
               size += chunk.length;
               if (size > limit) {
                 callback(
-                  new PayloadTooLargeException(
-                    cover
-                      ? "Das Titelbild darf höchstens 3 MiB groß sein."
-                      : "Das PDF darf höchstens 15 MiB groß sein.",
+                  new UseCaseError(
+                    "too_large",
+                    cover ? coverTooLarge : pdfTooLarge,
                   ),
                 );
                 return;
@@ -203,12 +209,12 @@ export class DocumentsController {
   create(
     @Current() actor: Actor,
     @Body() body: unknown,
-    @UploadedFiles() files: DocumentUploads | undefined,
+    @Req() request: Request,
   ) {
     return this.registry.execute(actor, {
       name: "documents.upload-draft.v1",
       input: parseInput(dto.documentInput, body),
-      files: { pdf: files?.pdf?.[0]?.buffer, cover: files?.cover?.[0]?.buffer },
+      files: documentFiles(request),
     });
   }
 
@@ -226,13 +232,13 @@ export class DocumentsController {
     @Current() actor: Actor,
     @Input("params") { id }: IdParam,
     @Body() body: unknown,
-    @UploadedFiles() files: DocumentUploads | undefined,
+    @Req() request: Request,
   ) {
     return this.registry.execute(actor, {
       name: "documents.update-draft.v1",
       documentId: id,
       input: parseInput(dto.documentDetailsInput, body),
-      files: { pdf: files?.pdf?.[0]?.buffer, cover: files?.cover?.[0]?.buffer },
+      files: documentFiles(request),
     });
   }
 

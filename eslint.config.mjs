@@ -378,15 +378,10 @@ export default [
     },
   },
   {
-    // Use cases and adapters raise UseCaseError; only the HTTP layer maps
-    // errors to Nest exceptions. Controllers follow once they are cleaned up.
-    files: [
-      "apps/api/src/access.ts",
-      "apps/api/src/database*.ts",
-      "apps/api/src/mail*.ts",
-      "apps/api/src/job-queue.ts",
-    ],
-    ignores: ["**/*.test.ts"],
+    // Controllers, guards, use cases and adapters raise UseCaseError; only
+    // http.ts maps errors to HTTP responses.
+    files: ["apps/api/src/**/*.ts"],
+    ignores: ["apps/api/src/http.ts", "**/*.test.ts"],
     rules: {
       "no-restricted-imports": [
         "error",

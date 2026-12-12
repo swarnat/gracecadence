@@ -1,7 +1,6 @@
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import {
-  BadRequestException,
   Controller,
   Get,
   Inject,
@@ -9,10 +8,7 @@ import {
   Patch,
   Put,
   StreamableFile,
-  UploadedFiles,
-  UseInterceptors,
 } from "@nestjs/common";
-import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import {
   arrangementFileLimit,
   arrangementInput,
@@ -31,6 +27,7 @@ import {
 } from "@gemeinde/shared";
 import type { z } from "zod";
 import type { Actor } from "./access";
+import { RequiredFile, singleFileUpload, type UploadedFile } from "./upload";
 import {
   attachment,
   Contract,
@@ -152,16 +149,7 @@ export class SongsController {
   }
   @Put(":id/arrangements/:arrangementId/score")
   @Require("song.edit")
-  @UseInterceptors(
-    FileFieldsInterceptor([{ name: "file", maxCount: 1 }], {
-      limits: {
-        files: 1,
-        fields: 0,
-        parts: 2,
-        fileSize: arrangementFileLimit + 1,
-      },
-    }),
-  )
+  @singleFileUpload({ field: "file", limit: arrangementFileLimit })
   @Contract({
     params: arrangementParams,
     body: arrangementUpload,
@@ -172,11 +160,9 @@ export class SongsController {
   uploadScore(
     @Current() actor: Actor,
     @Input("params") { id, arrangementId }: ArrangementParams,
-    @UploadedFiles()
-    files: { file?: { buffer: Buffer<ArrayBuffer> }[] } | undefined,
+    @RequiredFile({ field: "file", message: "Wähle eine PDF-Datei aus." })
+    file: UploadedFile,
   ) {
-    const file = files?.file?.[0];
-    if (!file) throw new BadRequestException("Wähle eine PDF-Datei aus.");
     return this.registry.execute(actor, {
       name: "songs.arrangements.save-score.v1",
       songId: id,
@@ -256,17 +242,7 @@ export class SongsController {
 
   @Post()
   @Require(songWritePermissions)
-  @UseInterceptors(
-    FileFieldsInterceptor([{ name: "file", maxCount: 1 }], {
-      limits: {
-        files: 1,
-        fields: 0,
-        parts: 2,
-        fileSize: dto.songFileLimit + 1,
-      },
-      defParamCharset: "utf8",
-    }),
-  )
+  @singleFileUpload({ field: "file", limit: dto.songFileLimit })
   @Contract({
     body: dto.songUpload,
     formFiles: { file: true },
@@ -276,13 +252,9 @@ export class SongsController {
   })
   async importSong(
     @Current() actor: Actor,
-    @UploadedFiles()
-    files:
-      | { file?: { originalname: string; buffer: Buffer<ArrayBuffer> }[] }
-      | undefined,
+    @RequiredFile({ field: "file", message: "Wähle eine .sng-Datei aus." })
+    file: UploadedFile,
   ) {
-    const file = files?.file?.[0];
-    if (!file) throw new BadRequestException("Wähle eine .sng-Datei aus.");
     return this.registry.execute(actor, {
       name: "songs.import-songbeamer.v1",
       fileName: file.originalname,
