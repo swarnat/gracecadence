@@ -20,7 +20,7 @@ const songPageSize = 30;
 const activeAssignment = { archivedAt: null };
 
 /** Tags in display order. */
-export function sortSongTags(tags: SongTag[]) {
+function sortSongTags(tags: SongTag[]) {
   return tags.sort((a, b) => a.name.localeCompare(b.name, "de"));
 }
 
