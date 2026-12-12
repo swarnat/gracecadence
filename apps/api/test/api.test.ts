@@ -471,6 +471,100 @@ describe("API auf PostgreSQL und Mailpit", () => {
     ).toBe(401);
   });
 
+  it("speichert Links und Schlagworte und leitet SongSelect aus der CCLI-Nummer ab", async () => {
+    const upload = (title: string, header = "") => {
+      const data = new FormData();
+      data.set(
+        "file",
+        new Blob([`#Title=${title}\r\n${header}---\r\nVers 1\r\n${title}`]),
+        `${title}.sng`,
+      );
+      return data;
+    };
+    type Detail = {
+      id: string;
+      ccli: string | null;
+      songSelectUrl: string | null;
+      songSelectLink: string | null;
+      youtubeUrl: string | null;
+      tags: { id: string; name: string }[];
+    };
+    const first = await office.add<{ id: string }>(
+      "/api/songs",
+      upload("Schlagwortlied", "#CCLI=7138371\r\n"),
+    );
+    const second = await office.add<{ id: string }>(
+      "/api/songs",
+      upload("Zweites Schlagwortlied"),
+    );
+    expect(await office.json<Detail>("/api/songs/" + first.id)).toMatchObject({
+      ccli: "7138371",
+      songSelectUrl: null,
+      songSelectLink: "https://songselect.ccli.com/songs/7138371/",
+      tags: [],
+    });
+    const details = (id: string) => "/api/songs/" + id + "/details";
+    const body = {
+      youtubeUrl: "https://youtu.be/abc",
+      spotifyUrl: null,
+      songSelectUrl: null,
+      tags: ["Lobpreis", "lobpreis", "Advent"],
+    };
+    expect((await client().call(details(first.id), "PUT", body)).status).toBe(
+      401,
+    );
+    expect(
+      (
+        await office.call(details(first.id), "PUT", {
+          ...body,
+          youtubeUrl: "https://example.com/watch",
+        })
+      ).status,
+    ).toBe(400);
+    const saved = await office.json<Detail>(details(first.id), "PUT", body);
+    expect(saved).toMatchObject({
+      youtubeUrl: "https://youtu.be/abc",
+      songSelectLink: "https://songselect.ccli.com/songs/7138371/",
+    });
+    expect(saved.tags.map(({ name }) => name)).toEqual(["Advent", "Lobpreis"]);
+    const lobpreis = saved.tags.find(({ name }) => name === "Lobpreis");
+    assert(lobpreis);
+    const other = await office.json<Detail>(details(second.id), "PUT", {
+      ...body,
+      youtubeUrl: null,
+      songSelectUrl: "https://songselect.ccli.com/songs/1234/",
+      tags: ["LOBPREIS"],
+    });
+    expect(other.tags).toEqual([lobpreis]);
+    expect(other.songSelectLink).toBe(
+      "https://songselect.ccli.com/songs/1234/",
+    );
+
+    const tagged = await office.json<{
+      items: { id: string; tags: { name: string }[] }[];
+    }>("/api/songs?tag=" + lobpreis.id);
+    expect(tagged.items.map(({ id }) => id).sort()).toEqual(
+      [first.id, second.id].sort(),
+    );
+    expect(
+      (
+        await office.json<{ items: { id: string }[] }>(
+          "/api/songs?q=" +
+            encodeURIComponent("Zweites") +
+            "&tag=" +
+            lobpreis.id,
+        )
+      ).items.map(({ id }) => id),
+    ).toEqual([second.id]);
+
+    await office.json(details(first.id), "PUT", { ...body, tags: [] });
+    const names = (
+      await office.json<{ name: string }[]>("/api/songs/tags")
+    ).map(({ name }) => name);
+    expect(names).toContain("Lobpreis");
+    expect(names).not.toContain("Advent");
+  });
+
   it("findet deutsche Liedzeilen ohne Akzente und mit Tippfehlern in 5000 Testliedern", async () => {
     const lyricMatch = randomUUID();
     const titleMatch = randomUUID();

@@ -51,6 +51,7 @@ import type { DocumentUseCases } from "./document-use-cases";
 import {
   arrangementCommands,
   importSongBeamerCommand,
+  updateSongDetailsCommand,
 } from "@gemeinde/contracts/songs";
 import type { ArrangementUseCases, SongUseCases } from "./song-use-cases";
 import {
@@ -466,6 +467,12 @@ export function createCommands(
         documentCommand.options[3],
         ["document.manage"],
         documents.change.bind(documents),
+      ),
+      "songs.update-details.v1": registerCommand(
+        updateSongDetailsCommand,
+        ["song.edit", "settings.manage"],
+        (actor: Actor, { songId, input }) =>
+          songs.updateDetails(actor, songId, input),
       ),
       "songs.import-songbeamer.v1": registerCommand(
         importSongBeamerCommand,

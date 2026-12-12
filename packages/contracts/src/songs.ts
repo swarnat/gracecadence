@@ -9,6 +9,7 @@ export const songReadPermissions = [
 
 export const songQuery = z.object({
   q: z.string().trim().max(150).optional(),
+  tag: id.optional(),
   page: z.coerce.number().int().min(1).max(100_000).default(1),
 });
 export const songSummary = z.object({
@@ -18,6 +19,73 @@ export const songSummary = z.object({
   author: z.string(),
   melody: z.string(),
 });
+export const songTag = z.object({ id, name: z.string() });
+export const songTagLimit = 30;
+export const songTagName = z
+  .string()
+  .trim()
+  .min(1, "Ein Schlagwort darf nicht leer sein.")
+  .max(50, "Ein Schlagwort darf höchstens 50 Zeichen lang sein.")
+  .regex(
+    /^[^\p{Cc}\p{Zl}\p{Zp}]+$/u,
+    "Das Schlagwort enthält ein Steuerzeichen.",
+  );
+
+/** Allowed hosts per link kind. Only https links to these services are stored. */
+export const songLinkHosts = {
+  youtubeUrl: [
+    "youtube.com",
+    "www.youtube.com",
+    "m.youtube.com",
+    "music.youtube.com",
+    "youtu.be",
+  ],
+  spotifyUrl: ["open.spotify.com"],
+  songSelectUrl: ["songselect.ccli.com"],
+} as const;
+const songLinkLabels = {
+  youtubeUrl: "YouTube",
+  spotifyUrl: "Spotify",
+  songSelectUrl: "SongSelect",
+} as const;
+
+function songLink(kind: keyof typeof songLinkHosts) {
+  const hosts: readonly string[] = songLinkHosts[kind];
+  return z
+    .string()
+    .trim()
+    .max(500, "Ein Link darf höchstens 500 Zeichen lang sein.")
+    .refine(
+      (value) => {
+        try {
+          const url = new URL(value);
+          return (
+            url.protocol === "https:" &&
+            !url.username &&
+            !url.password &&
+            hosts.includes(url.hostname.toLowerCase())
+          );
+        } catch {
+          return false;
+        }
+      },
+      `Gib einen https-Link zu ${songLinkLabels[kind]} an (${hosts.join(", ")}).`,
+    )
+    .nullable();
+}
+
+export const songDetailsInput = z.object({
+  youtubeUrl: songLink("youtubeUrl"),
+  spotifyUrl: songLink("spotifyUrl"),
+  songSelectUrl: songLink("songSelectUrl"),
+  tags: songTagName
+    .array()
+    .max(
+      songTagLimit,
+      `Ein Lied kann höchstens ${songTagLimit} Schlagworte haben.`,
+    ),
+});
+export const songListItem = songSummary.extend({ tags: songTag.array() });
 const songSection = z.object({
   position: z.number().int().positive(),
   kind: z.enum(["marker", "custom", "unmarked"]),
@@ -30,18 +98,27 @@ const originalOrderEntry = z.object({
   position: z.number().int().positive().nullable(),
 });
 export const songDetail = songSummary.extend({
+  ccli: z.string().nullable(),
+  youtubeUrl: z.string().nullable(),
+  spotifyUrl: z.string().nullable(),
+  songSelectUrl: z.string().nullable(),
+  /** Stored SongSelect link, otherwise derived from the CCLI song number. */
+  songSelectLink: z.string().nullable(),
+  tags: songTag.array(),
   lyrics: z.string(),
   sections: songSection.array(),
   originalVerseOrder: originalOrderEntry.array(),
 });
 export const songList = z.object({
-  items: songSummary.array(),
+  items: songListItem.array(),
   hasMore: z.boolean(),
 });
 
 export type SongQuery = z.infer<typeof songQuery>;
 export type SongList = z.infer<typeof songList>;
 export type SongDetail = z.infer<typeof songDetail>;
+export type SongTag = z.infer<typeof songTag>;
+export type SongDetailsInput = z.infer<typeof songDetailsInput>;
 
 export const songFileLimit = 1024 * 1024;
 export const songUpload = z.object({});
@@ -50,12 +127,19 @@ export const importSongBeamerCommand = z.object({
   fileName: z.string(),
   content: z.instanceof(Uint8Array),
 });
+export const updateSongDetailsCommand = z.object({
+  name: z.literal("songs.update-details.v1"),
+  songId: id,
+  input: songDetailsInput,
+});
 export const songQueries = z.discriminatedUnion("name", [
   z.object({ name: z.literal("songs.search.v1"), filter: songQuery }),
   z.object({ name: z.literal("songs.get-lyrics.v1"), songId: id }),
   z.object({ name: z.literal("songs.download-original.v1"), songId: id }),
+  z.object({ name: z.literal("songs.tags.list.v1") }),
 ]);
 export type ImportSongBeamerCommand = z.infer<typeof importSongBeamerCommand>;
+export type UpdateSongDetailsCommand = z.infer<typeof updateSongDetailsCommand>;
 export type SongCatalogQuery = z.infer<typeof songQueries>;
 export type SongSummary = z.infer<typeof songSummary>;
 

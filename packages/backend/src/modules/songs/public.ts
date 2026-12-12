@@ -8,6 +8,11 @@ export {
   type SongToStore,
 } from "./application/use-cases.js";
 export {
+  listSongTags,
+  updateSongDetails,
+  type SongDetailsToStore,
+} from "./application/song-details.js";
+export {
   arrangementSongBeamerFile,
   authorizeArrangementWrite,
   validateArrangementVerseOrder,

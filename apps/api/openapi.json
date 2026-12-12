@@ -18994,6 +18994,274 @@
         "tags": ["Veranstaltungstypen und Einträge"]
       }
     },
+    "/api/songs/tags": {
+      "get": {
+        "operationId": "SongsController_tags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "name"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Verwendete Schlagworte der Lieddatenbank auflisten",
+        "tags": ["Lieddatenbank"]
+      }
+    },
+    "/api/songs/{id}/details": {
+      "put": {
+        "operationId": "SongsController_updateDetails",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "youtubeUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "spotifyUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "songSelectUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tags": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+                    }
+                  }
+                },
+                "required": [
+                  "youtubeUrl",
+                  "spotifyUrl",
+                  "songSelectUrl",
+                  "tags"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fileName": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "melody": {
+                      "type": "string"
+                    },
+                    "ccli": {
+                      "type": ["string", "null"]
+                    },
+                    "youtubeUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "spotifyUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectLink": {
+                      "type": ["string", "null"]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "lyrics": {
+                      "type": "string"
+                    },
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "position": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["marker", "custom", "unmarked"]
+                          },
+                          "label": {
+                            "type": ["string", "null"]
+                          },
+                          "marker": {
+                            "type": ["string", "null"]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "position",
+                          "kind",
+                          "label",
+                          "marker",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "originalVerseOrder": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["label", "position"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fileName",
+                    "title",
+                    "author",
+                    "melody",
+                    "ccli",
+                    "youtubeUrl",
+                    "spotifyUrl",
+                    "songSelectUrl",
+                    "songSelectLink",
+                    "tags",
+                    "lyrics",
+                    "sections",
+                    "originalVerseOrder"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Links und Schlagworte eines Lieds speichern",
+        "tags": ["Lieddatenbank"]
+      }
+    },
     "/api/songs/{id}/arrangements": {
       "get": {
         "operationId": "SongsController_arrangements",
@@ -19999,6 +20267,16 @@
             }
           },
           {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -20039,6 +20317,24 @@
                           },
                           "melody": {
                             "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["id", "name"],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -20046,7 +20342,8 @@
                           "fileName",
                           "title",
                           "author",
-                          "melody"
+                          "melody",
+                          "tags"
                         ],
                         "additionalProperties": false
                       }
@@ -20172,6 +20469,39 @@
                     "melody": {
                       "type": "string"
                     },
+                    "ccli": {
+                      "type": ["string", "null"]
+                    },
+                    "youtubeUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "spotifyUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectLink": {
+                      "type": ["string", "null"]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
+                      }
+                    },
                     "lyrics": {
                       "type": "string"
                     },
@@ -20241,6 +20571,12 @@
                     "title",
                     "author",
                     "melody",
+                    "ccli",
+                    "youtubeUrl",
+                    "spotifyUrl",
+                    "songSelectUrl",
+                    "songSelectLink",
+                    "tags",
                     "lyrics",
                     "sections",
                     "originalVerseOrder"
@@ -21840,6 +22176,16 @@
             }
           },
           {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -21880,6 +22226,24 @@
                           },
                           "melody": {
                             "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["id", "name"],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -21887,7 +22251,8 @@
                           "fileName",
                           "title",
                           "author",
-                          "melody"
+                          "melody",
+                          "tags"
                         ],
                         "additionalProperties": false
                       }
@@ -21962,6 +22327,39 @@
                     "melody": {
                       "type": "string"
                     },
+                    "ccli": {
+                      "type": ["string", "null"]
+                    },
+                    "youtubeUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "spotifyUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectLink": {
+                      "type": ["string", "null"]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
+                      }
+                    },
                     "lyrics": {
                       "type": "string"
                     },
@@ -22031,6 +22429,12 @@
                     "title",
                     "author",
                     "melody",
+                    "ccli",
+                    "youtubeUrl",
+                    "spotifyUrl",
+                    "songSelectUrl",
+                    "songSelectLink",
+                    "tags",
                     "lyrics",
                     "sections",
                     "originalVerseOrder"

@@ -67,18 +67,12 @@ async function prepareDatabase(url: string) {
     `;
     expect(columns).toEqual([]);
     for (const { id, arrangementId, content } of songs) {
-      await db.song.create({
-        data: {
-          id,
-          title: "Bestandslied",
-          fileName: "Bestandslied.sng",
-          author: "",
-          melody: "",
-          lyrics: lyrics.replaceAll("\r\n", "\n"),
-          digest: id,
-          content: new Uint8Array(content),
-        },
-      });
+      // Raw SQL, because the current client also expects later Song columns.
+      await db.$executeRaw`
+        INSERT INTO "Song" (id, digest, "fileName", title, author, melody, lyrics, content)
+        VALUES (${id}, ${id}, 'Bestandslied.sng', 'Bestandslied', '', '',
+                ${lyrics.replaceAll("\r\n", "\n")}, ${new Uint8Array(content)})
+      `;
       await db.$executeRaw`
         INSERT INTO "SongArrangement" (id, "songId", name, "defaultKey", "songBeamerVariant")
         VALUES (${arrangementId}, ${id}, 'Bestandsfassung', 'F', 'Alt.sng')

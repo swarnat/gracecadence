@@ -9,12 +9,14 @@ import type { z } from "zod";
 import { api, result, saveDownload } from "../api";
 import Feedback from "../components/Feedback.vue";
 import SongArrangements from "../components/SongArrangements.vue";
+import SongDetails from "../components/SongDetails.vue";
 import SongLyrics from "../components/SongLyrics.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { useSession } from "../session";
 import { useTask } from "../task";
 
-type Song = z.infer<typeof dto.songSummary>;
+type Song = z.infer<typeof dto.songListItem>;
+type SongDetail = z.infer<typeof dto.songDetail>;
 const session = useSession();
 const canRead = computed(() =>
   songReadPermissions.some((permission) => session.can(permission)),
@@ -27,9 +29,11 @@ const canImport = computed(
 const { run, error, busy, notice } = useTask();
 const { run: runDetail, error: detailError, busy: detailBusy } = useTask();
 const songs = ref<Song[]>([]);
-const selectedSong = ref<z.infer<typeof dto.songDetail>>();
+const selectedSong = ref<SongDetail>();
 const search = ref("");
 const query = ref("");
+const tags = ref<z.infer<typeof dto.songTag>[]>([]);
+const tag = ref("");
 const page = ref(1);
 const hasMore = ref(false);
 const failures = ref<string[]>([]);
@@ -38,12 +42,27 @@ const fileInput = ref<HTMLInputElement>();
 
 async function load(nextPage: number, q = query.value) {
   const response = await result(
-    api.GET("/api/songs", { params: { query: { q, page: nextPage } } }),
+    api.GET("/api/songs", {
+      params: { query: { q, tag: tag.value || undefined, page: nextPage } },
+    }),
   );
   songs.value = response.items;
   hasMore.value = response.hasMore;
   query.value = q;
   page.value = nextPage;
+}
+
+async function loadTags() {
+  tags.value = await result(api.GET("/api/songs/tags"));
+  if (tag.value && !tags.value.some(({ id }) => id === tag.value))
+    tag.value = "";
+}
+
+function detailsSaved(song: SongDetail) {
+  selectedSong.value = song;
+  const listed = songs.value.find(({ id }) => id === song.id);
+  if (listed) listed.tags = song.tags;
+  void run(loadTags);
 }
 
 function selectFiles(event: Event) {
@@ -101,7 +120,7 @@ function download(song: Song) {
   });
 }
 
-if (canRead.value) void run(() => load(1));
+if (canRead.value) void run(() => Promise.all([load(1), loadTags()]).then());
 </script>
 
 <template>
@@ -141,6 +160,15 @@ if (canRead.value) void run(() => load(1));
           Titel, Autor, Melodie oder Liedtext
           <input v-model="search" type="search" maxlength="150" />
         </label>
+        <label v-if="tags.length" class="field">
+          Schlagwort
+          <select v-model="tag" @change="run(() => load(1, search.trim()))">
+            <option value="">Alle Schlagworte</option>
+            <option v-for="option in tags" :key="option.id" :value="option.id">
+              {{ option.name }}
+            </option>
+          </select>
+        </label>
         <q-btn
           type="submit"
           color="primary"
@@ -159,6 +187,15 @@ if (canRead.value) void run(() => load(1));
               {{ [song.author, song.melody].filter(Boolean).join(" · ") }}
             </div>
             <div class="small muted">{{ song.fileName }}</div>
+            <ul
+              v-if="song.tags.length"
+              class="song-tags"
+              :aria-label="`Schlagworte zu ${song.title}`"
+            >
+              <li v-for="item in song.tags" :key="item.id" class="gp-badge">
+                # {{ item.name }}
+              </li>
+            </ul>
           </div>
           <div class="actions">
             <q-btn
@@ -206,6 +243,13 @@ if (canRead.value) void run(() => load(1));
     >
       <q-card v-if="selectedSong" class="dialog-panel song-lyrics-dialog">
         <h2 id="song-lyrics-title">{{ selectedSong.title }}</h2>
+        <SongDetails
+          :key="selectedSong.id"
+          class="song-lyrics-dialog__details"
+          :song="selectedSong"
+          :writable="canImport"
+          @saved="detailsSaved"
+        />
         <div class="song-lyrics-dialog__body">
           <SongLyrics
             class="song-lyrics-dialog__pane"
@@ -238,9 +282,17 @@ if (canRead.value) void run(() => load(1));
   padding: 0;
   margin: 0;
 }
-.song-list li {
+.song-list > li {
   border-bottom: 1px solid var(--line);
   padding: 0.5rem 0;
   overflow-wrap: anywhere;
+}
+.song-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
 }
 </style>

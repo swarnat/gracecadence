@@ -74,6 +74,12 @@ function songFileName(filename: string, size: number, limit: number) {
   return fileName;
 }
 
+/** CCLI song numbers are plain digits; anything else is ignored. */
+function ccliSongNumber(value: string | undefined) {
+  const number = value?.trim() ?? "";
+  return /^\d{1,10}$/.test(number) ? number : null;
+}
+
 export function readSongBeamer(
   filename: string,
   content: Uint8Array,
@@ -102,6 +108,7 @@ export function readSongBeamer(
     title: metadata.get("title") || fileName.slice(0, -4),
     author: metadata.get("author") || "",
     melody: metadata.get("melody") || "",
+    ccli: ccliSongNumber(metadata.get("ccli")),
     lyrics: lyrics.trim(),
     sections,
     originalVerseOrder: resolveVerseOrder(

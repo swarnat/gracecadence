@@ -13,6 +13,7 @@ import {
 import { UseCaseError, type Principal } from "@gemeinde/foundation";
 import { readSongBeamer } from "../domain/songbeamer.js";
 import { songSections } from "../domain/songbeamer-sections.js";
+import { songSelectLink } from "./song-details.js";
 
 type Query<Name extends SongCatalogQuery["name"]> = Extract<
   SongCatalogQuery,
@@ -31,7 +32,7 @@ export function songActor(principal: Principal<SongPermission>): Actor {
 }
 export type SongToStore = Omit<
   ReturnType<typeof readSongBeamer>,
-  "sections" | "originalVerseOrder"
+  "sections" | "originalVerseOrder" | "ccli"
 > & {
   digest: string;
 };
@@ -96,13 +97,24 @@ function required<T>(song: T | null): T {
 export function describeStoredSong({
   content,
   ...summary
-}: SongSummary & { content: Uint8Array; lyrics: string }): SongDetail {
-  const { sections, originalVerseOrder } = describeSongText({
+}: Omit<
+  SongDetail,
+  "ccli" | "songSelectLink" | "sections" | "originalVerseOrder"
+> & {
+  content: Uint8Array;
+}): SongDetail {
+  const { sections, originalVerseOrder, ccli } = describeSongText({
     fileName: summary.fileName,
     content,
     lyrics: summary.lyrics,
   });
-  return { ...summary, sections, originalVerseOrder };
+  return {
+    ...summary,
+    ccli,
+    songSelectLink: songSelectLink(summary.songSelectUrl, ccli),
+    sections,
+    originalVerseOrder,
+  };
 }
 
 export function describeSongText(song: {
@@ -114,7 +126,11 @@ export function describeSongText(song: {
     return readSongBeamer(song.fileName, song.content, songFileLimit);
   } catch (error) {
     if (!(error instanceof UseCaseError)) throw error;
-    return { sections: songSections(song.lyrics), originalVerseOrder: [] };
+    return {
+      sections: songSections(song.lyrics),
+      originalVerseOrder: [],
+      ccli: null,
+    };
   }
 }
 

@@ -18,7 +18,10 @@ import {
   arrangementInput,
   arrangementUpload,
   arrangementView,
+  songDetailsInput,
+  songTag,
   type ArrangementInput,
+  type SongDetailsInput,
 } from "@gemeinde/contracts/songs";
 import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
 import {
@@ -42,6 +45,37 @@ export class SongsController {
     @Inject(QUERY_REGISTRY) private readonly queries: QueryRegistry,
     @Inject(COMMAND_REGISTRY) private readonly registry: CommandRegistry,
   ) {}
+
+  // Declared before ":id" so that "tags" is not read as a song id.
+  @Get("tags")
+  @Require(songReadPermissions)
+  @Contract({
+    response: songTag.array(),
+    summary: "Verwendete Schlagworte der Lieddatenbank auflisten",
+  })
+  tags(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "songs.tags.list.v1" });
+  }
+
+  @Put(":id/details")
+  @Require(songWritePermissions)
+  @Contract({
+    params: dto.idParam,
+    body: songDetailsInput,
+    response: dto.songDetail,
+    summary: "Links und Schlagworte eines Lieds speichern",
+  })
+  updateDetails(
+    @Current() actor: Actor,
+    @Input("params") { id }: IdParam,
+    @Input("body") input: SongDetailsInput,
+  ) {
+    return this.registry.execute(actor, {
+      name: "songs.update-details.v1",
+      songId: id,
+      input,
+    });
+  }
 
   @Get(":id/arrangements")
   @Contract({

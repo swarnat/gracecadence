@@ -1,5 +1,9 @@
 # Konto und eigene Dienste
 
+## Lokale Testumgebung öffnen
+
+Wenn du die Gemeindeplanung lokal ausprobieren möchtest, richte zuerst die `.env`-Datei nach der Anleitung in `README.md` ein. Du brauchst Make, Node.js ab 22.12, pnpm 10 und Docker mit Docker Compose. Starte im Projektordner `make start`. Öffne anschließend `http://localhost:5173` im Browser und melde dich mit der E-Mail-Adresse und dem Passwort des eingerichteten Bürokontos an. E-Mails aus der Testumgebung findest du in Mailpit unter `http://localhost:18025`.
+
 ## Konto aktivieren und anmelden
 
 1. Öffne den Einladungslink aus der E-Mail deiner Gemeinde. Er ist sieben Tage lang gültig.

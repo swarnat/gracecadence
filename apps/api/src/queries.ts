@@ -462,6 +462,11 @@ export function createQueries(
         ["song.read", "song.edit", "settings.manage"],
         (actor: Actor, query) => songs.download(actor, query.songId),
       ),
+      "songs.tags.list.v1": registerOperation(
+        songQueries.options[3],
+        ["song.read", "song.edit", "settings.manage"],
+        (actor: Actor) => songs.tags(actor),
+      ),
       "directory.list-visible.v1": registerOperation(
         administrationQueries.options[0],
         [],

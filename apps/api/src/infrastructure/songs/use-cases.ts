@@ -3,8 +3,10 @@ import {
   downloadSongOriginal,
   getSongLyrics,
   importSongBeamer,
+  listSongTags,
   searchSongCatalog,
   songActor,
+  updateSongDetails,
 } from "@gemeinde/backend/songs";
 import { Prisma } from "@prisma/client";
 import { principal, type Access } from "../../access";
@@ -12,7 +14,7 @@ import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { verifyWriteActor } from "../../security";
 import type { AgendaSongLookup, SongUseCases } from "../../song-use-cases";
-import { songSummaryFields } from "./catalog";
+import { loadSongDetail, songSummaryFields, usedSongTags } from "./catalog";
 
 export function createSongUseCases(
   db: Database,
@@ -42,6 +44,54 @@ export function createSongUseCases(
             where: { id },
             select: { content: true, fileName: true },
           }),
+      ),
+    tags: (actor) =>
+      listSongTags(
+        { name: "songs.tags.list.v1" },
+        songActor(principal(actor)),
+        () => usedSongTags(db),
+      ),
+    updateDetails: (actor, songId, input) =>
+      updateSongDetails(
+        { name: "songs.update-details.v1", songId, input },
+        songActor(principal(actor)),
+        async (id, details) => {
+          // Tags and assignment change together, so a failed save creates no tag.
+          const saved = await db.writeOwned(
+            "songs",
+            actor.personId,
+            async (tx) => {
+              const song = await tx.song.findUnique({
+                where: { id },
+                select: { id: true },
+              });
+              if (!song) return false;
+              const tagIds: string[] = [];
+              for (const tag of details.tags) {
+                const row = await tx.songTag.upsert({
+                  where: { normalizedName: tag.key },
+                  create: { name: tag.name, normalizedName: tag.key },
+                  update: {},
+                  select: { id: true },
+                });
+                tagIds.push(row.id);
+              }
+              await tx.song.update({
+                where: { id },
+                data: {
+                  youtubeUrl: details.youtubeUrl,
+                  spotifyUrl: details.spotifyUrl,
+                  songSelectUrl: details.songSelectUrl,
+                  tagIds,
+                },
+                select: { id: true },
+              });
+              return true;
+            },
+            verifyWriteActor(auth, access, actor),
+          );
+          return saved ? loadSongDetail(db, id) : null;
+        },
       ),
     importSong: (actor, command) =>
       importSongBeamer(command, songActor(principal(actor)), {

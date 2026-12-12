@@ -12,6 +12,17 @@ Für die Lieddatenbank brauchst du global eines der Rechte **Lieddatenbank sehen
 
 Im Liedtext werden Marker wie `Vers 1`, `Vers1a`, `Vers1b`, `Verse2`, `Pre-Chorus` oder benutzerdefinierte Marker (`$$M=`) als Abschnittsnamen angezeigt. Bei Markern mit Nummer bleibt die Schreibweise aus der Datei erhalten, mit oder ohne Leerzeichen vor der Nummer. Ein Abschnitt endet am nächsten Folientrenner `---` oder am Dateiende. Folien ohne Marker erscheinen als nummerierte, unbenannte Abschnitte. Wenn du solche Folien einzeln in eine Versfolge aufnehmen möchtest, gib ihnen in SongBeamer eindeutige Marker wie `Unbekannt 1` und `Unbekannt 2`.
 
+## Links und Schlagworte
+
+Oben unter **Liedtext ansehen** findest du die Links eines Lieds als Schaltflächen **YouTube ↗**, **Spotify ↗** und **SongSelect ↗**. Sie öffnen sich in einem neuen Tab. Darunter stehen die Schlagworte. Enthält die SongBeamer-Datei eine CCLI-Liednummer (`#CCLI=`), wird sie als **CCLI-Liednummer** angezeigt. Der SongSelect-Link entsteht dann automatisch als `https://songselect.ccli.com/songs/<Liednummer>/`.
+
+1. Wähle **Links und Schlagworte bearbeiten**. Dafür brauchst du **Lieder bearbeiten** oder **Gemeindeeinstellungen verwalten**. In der Personensimulation ist die Schaltfläche ausgeblendet.
+2. Trage unter **YouTube-Link**, **Spotify-Link** und **SongSelect-Link** die Adressen ein. Erlaubt sind nur `https`-Links zu YouTube (`youtube.com`, `youtu.be`), Spotify (`open.spotify.com`) und SongSelect (`songselect.ccli.com`). Ein leeres Feld entfernt den Link. Lässt du **SongSelect-Link** leer, gilt wieder der automatisch erzeugte Link aus der CCLI-Liednummer.
+3. Wähle unter **Schlagworte** vorhandene Schlagworte aus der Liste aus. Für ein neues Schlagwort tippst du es ein und drückst **Enter**. Die Liste zeigt dabei „Enter legt … als neues Schlagwort an“. Mit **×** am Schlagwort entfernst du es wieder. Groß- und Kleinschreibung sowie doppelte Leerzeichen spielen keine Rolle: „lobpreis“ wird dem vorhandenen Schlagwort „Lobpreis“ zugeordnet. Ein Lied kann bis zu 30 Schlagworte mit je höchstens 50 Zeichen haben.
+4. Wähle **Speichern**. Neue Schlagworte werden erst beim Speichern angelegt. Mit **Abbrechen** verwirfst du die Änderungen.
+
+In der Liederliste stehen die Schlagworte unter jedem Lied. Über das Auswahlfeld **Schlagwort** zeigst du nur Lieder mit diesem Schlagwort an, auch zusammen mit einem Suchbegriff. **Alle Schlagworte** hebt den Filter auf. Das Auswahlfeld bietet nur Schlagworte an, die mindestens einem Lied zugeordnet sind.
+
 ## Arrangements und Versfolgen bearbeiten
 
 1. Öffne **Liedtext ansehen** und wähle unter **Arrangements** die Aktion **Arrangement anlegen**. Gib den **Namen des Arrangements** und die **Standardtonart** an. Unter **SongBeamer-Variante (.sng)** kannst du den Dateinamen einer Fassung im Liedordner von SongBeamer angeben. Für Änderungen brauchst du global **Lieder bearbeiten**.

@@ -5,7 +5,10 @@ import {
   QBtnToggle,
   QCard,
   QDialog,
+  QItem,
+  QItemSection,
   QLinearProgress,
+  QSelect,
   Quasar,
 } from "quasar";
 import quasarDe from "quasar/lang/de";
@@ -137,7 +140,16 @@ createApp(App)
   .use(pinia)
   .use(i18n)
   .use(Quasar, {
-    components: { QBtn, QBtnToggle, QCard, QDialog, QLinearProgress },
+    components: {
+      QBtn,
+      QBtnToggle,
+      QCard,
+      QDialog,
+      QItem,
+      QItemSection,
+      QLinearProgress,
+      QSelect,
+    },
     lang: quasarDe,
   })
   .use(router)

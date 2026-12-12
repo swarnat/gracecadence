@@ -1,5 +1,5 @@
 import { describeStoredSong } from "@gemeinde/backend/songs";
-import type { SongQuery } from "@gemeinde/contracts/songs";
+import type { SongQuery, SongTag } from "@gemeinde/contracts/songs";
 import type { Database } from "../../database";
 import type { AgendaSongLookup } from "../../song-use-cases";
 import {
@@ -15,17 +15,79 @@ export const songSummaryFields = {
   author: true,
   melody: true,
 } as const;
-async function searchSongs(db: Database, { q, page }: SongQuery) {
+/** Loads tag names for the given ids, sorted by name. Unknown ids are skipped. */
+async function songTagsById(db: Database, ids: string[]) {
+  if (!ids.length) return new Map<string, SongTag>();
+  const tags = await db.readClient("songs").songTag.findMany({
+    where: { id: { in: [...new Set(ids)] } },
+    select: { id: true, name: true },
+  });
+  return new Map(tags.map((tag) => [tag.id, tag]));
+}
+
+function songTagList(tagIds: string[], tags: Map<string, SongTag>) {
+  return tagIds
+    .flatMap((id) => tags.get(id) ?? [])
+    .sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+
+async function searchSongs(db: Database, { q, tag, page }: SongQuery) {
   const offset = (page - 1) * 30;
   const rows = q
-    ? await db.searchSongIndex(q, offset, 31)
+    ? await db.searchSongIndex(q, tag ?? null, offset, 31)
     : await db.readClient("songs").song.findMany({
+        where: tag ? { tagIds: { has: tag } } : {},
         orderBy: [{ title: "asc" }, { id: "asc" }],
-        select: songSummaryFields,
+        select: { ...songSummaryFields, tagIds: true },
         skip: offset,
         take: 31,
       });
-  return { items: rows.slice(0, 30), hasMore: rows.length > 30 };
+  const visible = rows.slice(0, 30);
+  const tags = await songTagsById(
+    db,
+    visible.flatMap(({ tagIds }) => tagIds),
+  );
+  return {
+    items: visible.map(({ tagIds, ...song }) => ({
+      ...song,
+      tags: songTagList(tagIds, tags),
+    })),
+    hasMore: rows.length > 30,
+  };
+}
+
+/** Tags that at least one song uses, sorted by name. */
+export async function usedSongTags(db: Database) {
+  const songs = await db.readClient("songs").song.findMany({
+    where: { tagIds: { isEmpty: false } },
+    select: { tagIds: true },
+  });
+  const tags = await songTagsById(
+    db,
+    songs.flatMap(({ tagIds }) => tagIds),
+  );
+  return [...tags.values()].sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+
+export async function loadSongDetail(db: Database, id: string) {
+  const song = await db.readClient("songs").song.findUnique({
+    where: { id },
+    select: {
+      ...songSummaryFields,
+      lyrics: true,
+      content: true,
+      youtubeUrl: true,
+      spotifyUrl: true,
+      songSelectUrl: true,
+      tagIds: true,
+    },
+  });
+  if (!song) return null;
+  const { tagIds, ...stored } = song;
+  return describeStoredSong({
+    ...stored,
+    tags: songTagList(tagIds, await songTagsById(db, tagIds)),
+  });
 }
 
 export function createSongLookup(db: Database): AgendaSongLookup {
@@ -58,13 +120,7 @@ export function createSongLookup(db: Database): AgendaSongLookup {
       return row?.score ?? null;
     },
     search: (filter) => searchSongs(db, filter),
-    async detail(id) {
-      const song = await db.readClient("songs").song.findUnique({
-        where: { id },
-        select: { ...songSummaryFields, lyrics: true, content: true },
-      });
-      return song ? describeStoredSong(song) : null;
-    },
+    detail: (id) => loadSongDetail(db, id),
     titles: (ids) =>
       db.readClient("songs").song.findMany({
         where: { id: { in: ids } },

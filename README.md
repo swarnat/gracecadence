@@ -12,7 +12,7 @@ Der [Originalexport des Designsystems](docs/design-system/README.md) enthält To
 
 ## Lokal starten
 
-Voraussetzungen sind Node.js ab 22.12, pnpm 10, Docker und Docker Compose.
+Voraussetzungen sind Make, Node.js ab 22.12, pnpm 10, Docker und Docker Compose.
 
 ```sh
 cp .env.example .env
@@ -22,12 +22,10 @@ openssl rand -hex 32
 Trage den erzeugten Wert in `APP_SECRET` und ein individuelles Passwort in `ADMIN_PASSWORD` ein. Setze `PASSWORD_MIN_LENGTH` auf die gewünschte Mindestlänge (8 bis 128, Standard 12). Die Einstellung gilt für das erste Bürokonto, Einladungen und zurückgesetzte Passwörter. Eine Änderung wird beim nächsten Start der API wirksam. `ADMIN_EMAIL` ist die E-Mail-Adresse des ersten Bürokontos. Die Mailadresse und das Passwort werden nur beim ersten Anlegen des Kontos verwendet.
 
 ```sh
-pnpm install
-docker compose up -d --wait
-pnpm db:migrate
-pnpm db:seed
-pnpm dev
+make start
 ```
+
+`make start` installiert die Abhängigkeiten, startet PostgreSQL und Mailpit, führt die Datenbankmigrationen aus, legt die Startdaten an und startet API und Web-Oberfläche. Mit `Strg+C` beendest du API und Web-Oberfläche. Mit `docker compose stop` hältst du auch PostgreSQL und Mailpit an.
 
 - Die Oberfläche ist unter <http://localhost:5173> erreichbar.
 - Mailpit sammelt lokale Einladungen, Dienstanfragen und Erinnerungen unter <http://localhost:18025>.

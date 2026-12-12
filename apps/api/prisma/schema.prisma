@@ -606,11 +606,22 @@ model Song {
   lyrics   String
   content  Bytes
   search   Unsupported("tsvector")?
+  youtubeUrl    String?
+  spotifyUrl    String?
+  songSelectUrl String?
+  tagIds        String[] @default([])
 
   arrangements SongArrangement[]
 
   @@index([search], type: Gin)
   @@index([title, id])
+  @@index([tagIds], type: Gin)
+}
+
+model SongTag {
+  id             String @id @default(uuid())
+  name           String
+  normalizedName String @unique
 }
 
 model EventAgenda {

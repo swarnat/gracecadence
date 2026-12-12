@@ -286,7 +286,10 @@ export {
   songQuery,
   songSummary,
   songDetail,
+  songDetailsInput,
   songList,
+  songListItem,
+  songTag,
 } from "@gemeinde/contracts/songs";
 
 export const agendaResult = agendaInput.extend({

@@ -171,6 +171,10 @@ export class Database implements OnApplicationShutdown {
                     title: true,
                     author: true,
                     melody: true,
+                    youtubeUrl: true,
+                    spotifyUrl: true,
+                    songSelectUrl: true,
+                    tagIds: true,
                   } as const)
                 : model === "SongArrangement"
                   ? ({
@@ -303,7 +307,12 @@ export class Database implements OnApplicationShutdown {
     });
   }
 
-  searchSongIndex(term: string, offset: number, limit: number) {
+  searchSongIndex(
+    term: string,
+    tag: string | null,
+    offset: number,
+    limit: number,
+  ) {
     const literal = "%" + term.replace(/[\\%_]/g, "\\$&") + "%";
     return this.namedRead.run(
       true,
@@ -315,18 +324,20 @@ export class Database implements OnApplicationShutdown {
             title: string;
             author: string;
             melody: string;
+            tagIds: string[];
           }[]
         >`
-        SELECT id, "fileName", title, author, melody
+        SELECT id, "fileName", title, author, melody, "tagIds"
         FROM "Song"
         CROSS JOIN (
           SELECT plainto_tsquery('public.german_unaccent'::regconfig, ${term}) AS terms,
                  public.song_search_text(${term}) AS pattern,
                  public.song_search_text(${literal}) AS literal
         ) AS query
-        WHERE "search" @@ query.terms
+        WHERE ("search" @@ query.terms
           OR public.song_search_text(title || ' ' || author || ' ' || melody || ' ' || lyrics) LIKE query.literal
-          OR public.song_search_text(title || ' ' || author || ' ' || melody || ' ' || lyrics) %> query.pattern
+          OR public.song_search_text(title || ' ' || author || ' ' || melody || ' ' || lyrics) %> query.pattern)
+          AND (${tag}::text IS NULL OR "tagIds" @> ARRAY[${tag}::text])
         ORDER BY (public.song_search_text(title) LIKE query.literal) DESC,
                  (public.song_search_text(title) %> query.pattern) DESC,
                  ts_rank_cd("search", query.terms) DESC,

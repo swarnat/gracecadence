@@ -49,6 +49,7 @@ export const modelWriteOwners = {
   AuditLog: "audit",
   Song: "songs",
   SongArrangement: "songs",
+  SongTag: "songs",
   EventAgenda: "agenda",
   Resource: "resources",
   Booking: "resources",

@@ -2,9 +2,11 @@ import type {
   ImportSongBeamerCommand,
   SongBeamerFile,
   SongDetail,
+  SongDetailsInput,
   SongList,
   SongQuery,
   SongSummary,
+  SongTag,
   ArrangementInput,
   ArrangementView,
 } from "@gemeinde/contracts/songs";
@@ -39,6 +41,12 @@ export interface ArrangementUseCases {
 export interface SongUseCases {
   search(actor: Actor, filter: SongQuery): Promise<SongList>;
   detail(actor: Actor, songId: string): Promise<SongDetail>;
+  tags(actor: Actor): Promise<SongTag[]>;
+  updateDetails(
+    actor: Actor,
+    songId: string,
+    input: SongDetailsInput,
+  ): Promise<SongDetail>;
   importSong(
     actor: Actor,
     command: ImportSongBeamerCommand,

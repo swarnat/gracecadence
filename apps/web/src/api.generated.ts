@@ -1695,6 +1695,40 @@ export interface paths {
     patch: operations["EventDataController_archiveEntry"];
     trace?: never;
   };
+  "/api/songs/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Verwendete Schlagworte der Lieddatenbank auflisten */
+    get: operations["SongsController_tags"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/songs/{id}/details": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Links und Schlagworte eines Lieds speichern */
+    put: operations["SongsController_updateDetails"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/songs/{id}/arrangements": {
     parameters: {
       query?: never;
@@ -9127,6 +9161,89 @@ export interface operations {
       };
     };
   };
+  SongsController_tags: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+          }[];
+        };
+      };
+    };
+  };
+  SongsController_updateDetails: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          youtubeUrl: string | null;
+          spotifyUrl: string | null;
+          songSelectUrl: string | null;
+          tags: string[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            fileName: string;
+            title: string;
+            author: string;
+            melody: string;
+            ccli: string | null;
+            youtubeUrl: string | null;
+            spotifyUrl: string | null;
+            songSelectUrl: string | null;
+            songSelectLink: string | null;
+            tags: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            lyrics: string;
+            sections: {
+              position: number;
+              /** @enum {string} */
+              kind: "marker" | "custom" | "unmarked";
+              label: string | null;
+              marker: string | null;
+              text: string;
+            }[];
+            originalVerseOrder: {
+              label: string;
+              position: number | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
   SongsController_arrangements: {
     parameters: {
       query?: never;
@@ -9566,6 +9683,7 @@ export interface operations {
     parameters: {
       query?: {
         q?: string;
+        tag?: string;
         page?: number;
       };
       header?: never;
@@ -9587,6 +9705,11 @@ export interface operations {
               title: string;
               author: string;
               melody: string;
+              tags: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              }[];
             }[];
             hasMore: boolean;
           };
@@ -9650,6 +9773,16 @@ export interface operations {
             title: string;
             author: string;
             melody: string;
+            ccli: string | null;
+            youtubeUrl: string | null;
+            spotifyUrl: string | null;
+            songSelectUrl: string | null;
+            songSelectLink: string | null;
+            tags: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
             lyrics: string;
             sections: {
               position: number;
@@ -10141,6 +10274,7 @@ export interface operations {
     parameters: {
       query?: {
         q?: string;
+        tag?: string;
         page?: number;
       };
       header?: never;
@@ -10164,6 +10298,11 @@ export interface operations {
               title: string;
               author: string;
               melody: string;
+              tags: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              }[];
             }[];
             hasMore: boolean;
           };
@@ -10195,6 +10334,16 @@ export interface operations {
             title: string;
             author: string;
             melody: string;
+            ccli: string | null;
+            youtubeUrl: string | null;
+            spotifyUrl: string | null;
+            songSelectUrl: string | null;
+            songSelectLink: string | null;
+            tags: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
             lyrics: string;
             sections: {
               position: number;
