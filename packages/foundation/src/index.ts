@@ -2,6 +2,7 @@ export {
   errorMessages,
   requireFound,
   UseCaseError,
+  type InputIssue,
   type UseCaseErrorCode,
 } from "./errors.js";
 export { parseInput, type InputSchema } from "./input.js";

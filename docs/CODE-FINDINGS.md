@@ -34,18 +34,18 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | ID   | Schwere | Bereich      | Kurzbeschreibung                                                                         | Status |
 | ---- | ------- | ------------ | ---------------------------------------------------------------------------------------- | ------ |
 | C-01 | hoch    | Backend      | Eingabeprüfung und Simulationssperre 44- bzw. 18-mal kopiert und doppelt ausgeführt       | offen  |
-| C-02 | hoch    | Backend      | `Database` kennt Modulwissen; Audit-Regeln auf drei Mechanismen verteilt                  | offen  |
-| C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | offen  |
+| C-02 | hoch    | Backend      | `Database` kennt Modulwissen; Audit-Regeln auf drei Mechanismen verteilt                  | behoben: Audit-Richtlinie pro Modell mit dmmf-Test, Roh-SQL in Lied- und Ablaufadapter, `retryableConflicts` |
+| C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | behoben: `JobQueue`, `MailTransport`, `MailOutbox`; Dienstplanungstexte im Dienstplanungsadapter; Stapel von 10 Mails mit Einzelabschluss |
 | C-04 | hoch    | API/Backend  | Durchreich-Kette: Command-Name steht 4- bis 5-mal pro Aktion im Code                      | offen  |
 | C-05 | hoch    | Web          | `AdminPage.vue` (1.053 Zeilen) mit neun Bereichen und kopierter Anlege-/Speicherlogik    | behoben |
 | C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | behoben |
 | C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | Web-Teil behoben |
-| C-08 | mittel  | Backend      | Fehler nach dem Commit (`afterCommit`) brechen folgende Effekte ab                        | offen  |
-| C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | offen  |
+| C-08 | mittel  | Backend      | Fehler nach dem Commit (`afterCommit`) brechen folgende Effekte ab                        | behoben: Effekte einzeln mit Protokoll, `transactionPolicy`, `prismaErrorCodes` |
+| C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | teilweise: eine Fehlertabelle, ein Fehlerformat mit `code` und `details`, `access.ts` wirft `UseCaseError`; Controller und `security.ts` nutzen noch Nest-Exceptions |
 | C-10 | mittel  | API          | Rate-Limits, Uploads und Session-Cookie mit Magic Values und Kopien                       | offen  |
 | C-11 | mittel  | API          | Controller-Parameter von Hand typisiert, nicht aus dem Vertrag abgeleitet                 | offen  |
 | C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | offen  |
-| C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | offen  |
+| C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | teilweise: HTTP-Start in `server.ts`, `http-hardening.ts`, `spa.ts`, Version aus `package.json`, `process.env` nur in `config.ts`; offen: `@Module` teilen, Nebenwirkungs-Provider, `queries.ts` |
 | C-14 | mittel  | Pakete       | `packages/shared` ist keine Kompatibilitätsfassade mehr, sondern ein Sammelbecken         | offen  |
 | C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | offen  |
 | C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | offen  |
@@ -684,7 +684,7 @@ Ergänze bei jeder für Nutzer sichtbaren Änderung die passende Seite unter `pa
 
 | ID   | Stand am 12.12.2026                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| W-01 | Offen. `access.ts:160-208` (`preserveAccessManagers`), Zeitangleichung im `auth.controller.ts:59-76`, Monatslimit in `infrastructure/service-planning/queries.ts:137-229`. |
+| W-01 | Teilweise. `preserveAccessManagers` liegt als Domainregel in `modules/access/domain/access-managers.ts`. Offen: Zeitangleichung im `auth.controller.ts:59-76`, Monatslimit in `infrastructure/service-planning/queries.ts:137-229`. |
 | W-02 | Offen. 39-mal `allows(` in `apps/api/src/infrastructure`. Neu: `songs/arrangements.ts:51` leitet die Leseberechtigung selbst ab.       |
 | W-04 | Offen. Prisma-Typen in Ports, zum Beispiel `groups-use-cases.ts:13-18`. Sieben `*Row`-Bezüge in `packages/backend`.                    |
 | W-05 | Offen. Die Übergänge in `dependency-cruiser.mjs:4-40` haben weiterhin keine Begründung. Siehe H-08.                                   |

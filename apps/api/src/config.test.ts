@@ -1,6 +1,10 @@
 import { ConfigService } from "@nestjs/config";
 import { describe, expect, it } from "vitest";
-import { AppConfig, passwordMinimumSetting } from "./config";
+import {
+  AppConfig,
+  passwordMinimumSetting,
+  readSeedEnvironment,
+} from "./config";
 
 function config(
   APP_URL: string,
@@ -68,4 +72,51 @@ describe("Passwort-Mindestlänge", () => {
       expect(passwordMinimumSetting.safeParse(value).success).toBe(false);
     },
   );
+});
+
+describe("Weitere Einstellungen", () => {
+  function withEnv(values: Record<string, string>) {
+    return new AppConfig(
+      new ConfigService({
+        APP_URL: "http://localhost:5173",
+        APP_SECRET: "b".repeat(64),
+        DATABASE_URL: "postgresql://localhost/test",
+        ...values,
+      }),
+    );
+  }
+
+  it("zeigt die API-Dokumentation nur lokal oder auf Wunsch", () => {
+    expect(withEnv({}).apiDocsEnabled).toBe(true);
+    expect(withEnv({ NODE_ENV: "production" }).apiDocsEnabled).toBe(false);
+    expect(
+      withEnv({ NODE_ENV: "production", ENABLE_API_DOCS: "true" })
+        .apiDocsEnabled,
+    ).toBe(true);
+    expect(withEnv({ ENABLE_API_DOCS: "false" }).apiDocsEnabled).toBe(false);
+  });
+
+  it("prüft die Startdaten mit dem Schema der Umgebung", () => {
+    expect(
+      readSeedEnvironment({
+        ADMIN_EMAIL: "buero@example.org",
+        ADMIN_PASSWORD: "x",
+        PASSWORD_MIN_LENGTH: "14",
+      }),
+    ).toEqual({
+      ADMIN_EMAIL: "buero@example.org",
+      ADMIN_PASSWORD: "x",
+      PASSWORD_MIN_LENGTH: 14,
+    });
+    expect(readSeedEnvironment({ ADMIN_EMAIL: "a@example.org" })).toMatchObject(
+      { PASSWORD_MIN_LENGTH: 12 },
+    );
+    expect(() =>
+      readSeedEnvironment({
+        ADMIN_EMAIL: "a@example.org",
+        PASSWORD_MIN_LENGTH: "3",
+      }),
+    ).toThrow();
+    expect(() => readSeedEnvironment({})).toThrow();
+  });
 });

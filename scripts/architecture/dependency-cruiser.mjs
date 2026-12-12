@@ -158,6 +158,20 @@ export default {
         path: [backend, "^apps/api/"],
       },
     ),
+    {
+      // Prisma values (clients, errors, SQL helpers) stay in the database
+      // layer and the module adapters. Type imports are fine everywhere.
+      name: "prisma-values-stay-in-database-layer",
+      severity: "error",
+      from: {
+        path: "^apps/api/src/[^/]+\\.ts$",
+        pathNot: "^apps/api/src/database[^/]*\\.ts$",
+      },
+      to: {
+        path: "node_modules/@prisma/client/",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
     forbid(
       "rest-uses-operation-registries",
       { path: "^apps/api/src/[^/]+\\.controller\\.ts$" },

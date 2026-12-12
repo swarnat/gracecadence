@@ -1,6 +1,7 @@
 {
   "name": "@gemeinde/api",
   "private": true,
+  "version": "0.2.0",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "dev": "prisma generate && tsc-watch --project tsconfig.build.json --onSuccess 'node --env-file-if-exists=../../.env dist/main.js'",

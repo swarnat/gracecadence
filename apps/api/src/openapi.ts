@@ -1,5 +1,5 @@
 import { writeFileSync } from "node:fs";
-import { createApp, describeApi } from "./app";
+import { createApp, describeApi } from "./server";
 
 async function run() {
   const app = await createApp(false);
