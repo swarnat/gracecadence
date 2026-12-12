@@ -91,12 +91,16 @@ test("importiert eine SongBeamer-Datei, findet sie über den Liedtext und lädt 
   await expect(page.getByText("Licht für alle", { exact: true })).toBeVisible();
   await page.getByRole("searchbox").fill("im Dunkeln");
   await page.getByRole("button", { name: "Suchen" }).click();
-  await page.getByRole("button", { name: "Liedtext ansehen" }).click();
+  // Songs of other specs may match the fuzzy search as well.
+  const row = page
+    .getByRole("listitem")
+    .filter({ has: page.getByText("Licht für alle", { exact: true }) });
+  await row.getByRole("button", { name: "Liedtext ansehen" }).click();
   await expect(
     page.getByRole("dialog").getByText("Ein Licht im Dunkeln"),
   ).toBeVisible();
   await page.getByRole("button", { name: "Schließen" }).click();
   const downloading = page.waitForEvent("download");
-  await page.getByRole("button", { name: ".sng herunterladen" }).click();
+  await row.getByRole("button", { name: ".sng herunterladen" }).click();
   expect((await downloading).suggestedFilename()).toBe("Licht für alle.sng");
 });

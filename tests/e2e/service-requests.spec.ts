@@ -75,7 +75,7 @@ test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und
   await eventDialog.getByLabel("Eventgruppe").selectOption(sunday.id);
   await eventDialog.getByLabel("Beginn").fill(eventDay + "T10:00");
   await eventDialog.getByLabel("Ende").fill(eventDay + "T10:45");
-  await eventDialog.getByLabel("Ort").selectOption(hall.id);
+  await eventDialog.getByLabel("Ort", { exact: true }).selectOption(hall.id);
   await eventDialog.getByRole("button", { name: "Speichern" }).click();
   await expect(
     page.getByRole("heading", { name: "Sonntagsgottesdienst M2" }),
@@ -311,7 +311,7 @@ test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und
       const editing = page.getByRole("dialog");
       await editing.getByLabel("Beginn").fill(eventDay + "T11:00");
       await editing.getByLabel("Ende").fill(eventDay + "T11:45");
-      await editing.getByLabel("Ort").selectOption(house.id);
+      await editing.getByLabel("Ort", { exact: true }).selectOption(house.id);
       await editing.getByRole("button", { name: "Speichern" }).click();
       await editing
         .getByRole("button", { name: "Änderung bestätigen" })
