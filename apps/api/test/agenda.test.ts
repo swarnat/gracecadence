@@ -144,6 +144,7 @@ describe("Ablaufplan", () => {
         message: "Für diese Aktion fehlt die Berechtigung.",
         error: "Forbidden",
         statusCode: 403,
+        code: "forbidden",
         status: 403,
       },
     });

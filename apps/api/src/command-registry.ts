@@ -1,4 +1,4 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { parseInput, UseCaseError } from "@gemeinde/foundation";
 import type { Permission } from "@gemeinde/shared";
 import type { z } from "zod";
 
@@ -14,14 +14,9 @@ export function registerOperation<S extends CommandSchema, Context, Result>(
     schema,
     permissions,
     async run(context: Context, input: unknown): Promise<Result> {
-      const parsed = schema.safeParse(input);
-      if (!parsed.success)
-        throw new UseCaseError(
-          "invalid",
-          parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-        );
+      const command = parseInput(schema, input);
       // The use case resolves the target and checks its permissions in its transaction.
-      return handler(context, parsed.data);
+      return handler(context, command);
     },
   };
 }

@@ -17,17 +17,25 @@ export const errorMessages = {
   periodOrder: "Das Ende muss nach dem Beginn liegen.",
 } as const;
 
+/** One rejected input field: its dotted path and the reason. */
+export type InputIssue = { path: string; message: string };
+
 export class UseCaseError extends Error {
   constructor(
     readonly code: UseCaseErrorCode,
     message: string,
+    /** The rejected fields of an `invalid` input, if known. */
+    readonly details?: readonly InputIssue[],
   ) {
     super(message);
     this.name = "UseCaseError";
   }
 
-  static invalid(message: string = errorMessages.invalid) {
-    return new UseCaseError("invalid", message);
+  static invalid(
+    message: string = errorMessages.invalid,
+    details?: readonly InputIssue[],
+  ) {
+    return new UseCaseError("invalid", message, details);
   }
 
   static forbidden(message: string = errorMessages.forbidden) {

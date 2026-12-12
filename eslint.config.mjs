@@ -307,6 +307,31 @@ export default [
     },
   },
   {
+    // Use cases and adapters raise UseCaseError; only the HTTP layer maps
+    // errors to Nest exceptions. Controllers follow once they are cleaned up.
+    files: [
+      "apps/api/src/access.ts",
+      "apps/api/src/database*.ts",
+      "apps/api/src/mail*.ts",
+      "apps/api/src/job-queue.ts",
+    ],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["@nestjs/common"],
+              importNamePattern: "Exception$",
+              message: "Wirf UseCaseError aus @gemeinde/foundation.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: typed,
     plugins: { sonarjs },
     rules: {

@@ -17,7 +17,6 @@ export const legacy = {
     "apps/api/src/queries.ts",
   ],
   "max-lines-per-function": [
-    "apps/api/src/access.ts",
     "apps/api/src/commands.ts",
     "apps/api/src/infrastructure/accounts/calendar-feeds.ts",
     "apps/api/src/infrastructure/accounts/store.ts",
@@ -59,11 +58,7 @@ export const legacy = {
     "apps/api/src/mail.ts",
     "apps/api/src/queries.ts",
   ],
-  "sonarjs/cognitive-complexity": [
-    "apps/api/src/http.ts",
-    "apps/api/src/pdf-inspection.ts",
-    "apps/api/src/security.ts",
-  ],
+  "sonarjs/cognitive-complexity": ["apps/api/src/pdf-inspection.ts"],
   "sonarjs/no-duplicate-string": [
     "apps/api/src/admin.controller.ts",
     "apps/api/src/commands.ts",
@@ -83,7 +78,6 @@ export const legacy = {
     "packages/shared/src/permissions.ts",
   ],
   "sonarjs/no-nested-conditional": [
-    "apps/api/src/http.ts",
     "apps/api/src/infrastructure/audit/reads.ts",
     "apps/api/src/infrastructure/service-planning/assignment-workflow.ts",
     "apps/api/src/mail.ts",

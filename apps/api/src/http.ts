@@ -1,7 +1,6 @@
 import {
   applyDecorators,
   ArgumentsHost,
-  BadRequestException,
   CallHandler,
   Catch,
   createParamDecorator,
@@ -28,11 +27,16 @@ type SchemaObject = Exclude<
   { $ref: string }
 >;
 import type { Request, Response } from "express";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  errorMessages,
+  UseCaseError,
+  type UseCaseErrorCode,
+} from "@gemeinde/foundation";
 import { Prisma } from "@prisma/client";
 import { isIPv6 } from "node:net";
 import { z } from "zod";
 import type { Actor } from "./access";
+import { prismaErrorCodes } from "./database-transaction";
 import type { Permission, Target } from "@gemeinde/shared";
 
 type Contract = {
@@ -207,13 +211,13 @@ export function parseInput<T extends z.ZodType>(
 ): z.output<T> {
   const result = schema.safeParse(data);
   if (!result.success)
-    throw new BadRequestException({
-      message: "Die Eingaben sind ungültig.",
-      details: result.error.issues.map(({ path, message }) => ({
+    throw UseCaseError.invalid(
+      errorMessages.invalid,
+      result.error.issues.map(({ path, message }) => ({
         path: path.join("."),
         message,
       })),
-    });
+    );
   return result.data;
 }
 
@@ -255,40 +259,90 @@ export class HttpLogging implements NestInterceptor {
   }
 }
 
-function useCaseErrorResponse(error: UseCaseError) {
-  const statuses = {
-    invalid: 400,
-    unauthorized: 401,
-    rate_limited: 429,
-    forbidden: 403,
-    not_found: 404,
-    conflict: 409,
-    gone: 410,
-    too_large: 413,
-  } as const;
-  const labels = {
-    invalid: "Bad Request",
-    unauthorized: "Unauthorized",
-    rate_limited: "Too Many Requests",
-    forbidden: "Forbidden",
-    not_found: "Not Found",
-    conflict: "Conflict",
-    gone: "Gone",
-    too_large: "Payload Too Large",
-  } as const;
-  const status = statuses[error.code];
-  const message =
-    error.code === "rate_limited"
-      ? error.message
-      : {
-          message: error.message,
-          ...(error.message === labels[error.code]
-            ? {}
-            : { error: labels[error.code] }),
-          statusCode: status,
-          ...(error.code === "conflict" ? { code: error.code } : {}),
-        };
-  return { status, message };
+/** HTTP status and reason phrase for each use case error code. */
+export const useCaseErrorStatus = {
+  invalid: { status: 400, label: "Bad Request" },
+  unauthorized: { status: 401, label: "Unauthorized" },
+  forbidden: { status: 403, label: "Forbidden" },
+  not_found: { status: 404, label: "Not Found" },
+  conflict: { status: 409, label: "Conflict" },
+  gone: { status: 410, label: "Gone" },
+  too_large: { status: 413, label: "Payload Too Large" },
+  rate_limited: { status: 429, label: "Too Many Requests" },
+} as const satisfies Record<
+  UseCaseErrorCode,
+  { status: number; label: string }
+>;
+
+type ErrorResponse = { status: number; body: Record<string, unknown> };
+
+function useCaseErrorResponse(error: UseCaseError): ErrorResponse {
+  const { status, label } = useCaseErrorStatus[error.code];
+  return {
+    status,
+    body: {
+      message: error.message,
+      ...(error.message === label ? {} : { error: label }),
+      statusCode: status,
+      code: error.code,
+      ...(error.details ? { details: error.details } : {}),
+    },
+  };
+}
+
+const prismaErrors: Partial<Record<string, ErrorResponse>> = {
+  [prismaErrorCodes.uniqueConstraint]: conflictResponse(),
+  [prismaErrorCodes.foreignKeyConstraint]: conflictResponse(),
+  [prismaErrorCodes.serializationFailure]: conflictResponse(),
+  [prismaErrorCodes.recordNotFound]: {
+    status: 404,
+    body: { message: errorMessages.notFound },
+  },
+};
+
+function conflictResponse(): ErrorResponse {
+  return {
+    status: 409,
+    body: { message: "Die Änderung steht mit vorhandenen Daten in Konflikt." },
+  };
+}
+
+/** Body parser and multipart errors that carry a client status. */
+const clientErrors: Partial<Record<number, string>> = {
+  400: errorMessages.invalid,
+  413: "Die Anfrage ist zu groß.",
+  415: "Das Format der Anfrage wird nicht unterstützt.",
+};
+
+const internalError: ErrorResponse = {
+  status: 500,
+  body: { message: "Interner Serverfehler." },
+};
+
+function clientErrorResponse(error: unknown): ErrorResponse | undefined {
+  if (
+    !(error instanceof Error) ||
+    !("status" in error) ||
+    typeof error.status !== "number"
+  )
+    return undefined;
+  const message = clientErrors[error.status];
+  return message ? { status: error.status, body: { message } } : undefined;
+}
+
+/** The status and JSON body for any error a request handler raised. */
+export function errorResponse(error: unknown): ErrorResponse {
+  if (error instanceof HttpException) {
+    const body = error.getResponse();
+    return {
+      status: error.getStatus(),
+      body: typeof body === "string" ? { message: body } : { ...body },
+    };
+  }
+  if (error instanceof UseCaseError) return useCaseErrorResponse(error);
+  if (error instanceof Prisma.PrismaClientKnownRequestError)
+    return prismaErrors[error.code] ?? internalError;
+  return clientErrorResponse(error) ?? internalError;
 }
 
 @Catch()
@@ -297,50 +351,23 @@ export class Errors implements ExceptionFilter {
 
   catch(error: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse<Response>();
-    let status = 500;
-    let message: string | object = "Interner Serverfehler.";
-    if (error instanceof HttpException) {
-      status = error.getStatus();
-      message = error.getResponse();
-    } else if (error instanceof UseCaseError) {
-      ({ status, message } = useCaseErrorResponse(error));
-    } else if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (["P2002", "P2003", "P2034"].includes(error.code)) {
-        status = 409;
-        message = "Die Änderung steht mit vorhandenen Daten in Konflikt.";
-      } else if (error.code === "P2025") {
-        status = 404;
-        message = "Eintrag nicht gefunden.";
-      }
-    } else if (
-      error instanceof Error &&
-      "status" in error &&
-      typeof error.status === "number" &&
-      [400, 413, 415].includes(error.status)
-    ) {
-      status = error.status;
-      message =
-        status === 413
-          ? "Die Anfrage ist zu groß."
-          : status === 415
-            ? "Das Format der Anfrage wird nicht unterstützt."
-            : "Die Eingaben sind ungültig.";
-    }
-    if (status === 500) {
-      const stack =
-        error instanceof Error
-          ? error.stack
-              ?.split("\n")
-              .filter((line) => line.trimStart().startsWith("at "))
-              .slice(0, 6)
-          : undefined;
-      this.logger.error({
-        error: error instanceof Error ? error.name : "Unknown",
-        stack,
-      });
-    }
-    const payload = typeof message === "string" ? { message } : message;
-    res.status(status).json({ error: { ...payload, status } });
+    const { status, body } = errorResponse(error);
+    if (status === internalError.status) this.logInternal(error);
+    res.status(status).json({ error: { ...body, status } });
+  }
+
+  private logInternal(error: unknown) {
+    const stack =
+      error instanceof Error
+        ? error.stack
+            ?.split("\n")
+            .filter((line) => line.trimStart().startsWith("at "))
+            .slice(0, 6)
+        : undefined;
+    this.logger.error({
+      error: error instanceof Error ? error.name : "Unknown",
+      stack,
+    });
   }
 }
 

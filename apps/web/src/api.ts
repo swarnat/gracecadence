@@ -41,12 +41,15 @@ export async function result<T>(
       }
     | null
     | undefined;
+  const message = payload?.error?.message;
+  // Registry errors repeat their first issue as the message.
   const details = payload?.error?.details
-    ?.map((detail) => detail.path + " · " + detail.message)
+    ?.filter((detail) => detail.message !== message)
+    .map((detail) => detail.path + " · " + detail.message)
     .join(", ");
   throw new ApiError(
     response.status,
-    (payload?.error?.message ?? "HTTP " + response.status) +
+    (message ?? "HTTP " + response.status) +
       (details ? " (" + details + ")" : ""),
   );
 }

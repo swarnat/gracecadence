@@ -41,7 +41,7 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | behoben |
 | C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | Web-Teil behoben |
 | C-08 | mittel  | Backend      | Fehler nach dem Commit (`afterCommit`) brechen folgende Effekte ab                        | behoben: Effekte einzeln mit Protokoll, `transactionPolicy`, `prismaErrorCodes` |
-| C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | offen  |
+| C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | teilweise: eine Fehlertabelle, ein Fehlerformat mit `code` und `details`, `access.ts` wirft `UseCaseError`; Controller und `security.ts` nutzen noch Nest-Exceptions |
 | C-10 | mittel  | API          | Rate-Limits, Uploads und Session-Cookie mit Magic Values und Kopien                       | offen  |
 | C-11 | mittel  | API          | Controller-Parameter von Hand typisiert, nicht aus dem Vertrag abgeleitet                 | offen  |
 | C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | offen  |
@@ -684,7 +684,7 @@ Ergänze bei jeder für Nutzer sichtbaren Änderung die passende Seite unter `pa
 
 | ID   | Stand am 12.12.2026                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| W-01 | Offen. `access.ts:160-208` (`preserveAccessManagers`), Zeitangleichung im `auth.controller.ts:59-76`, Monatslimit in `infrastructure/service-planning/queries.ts:137-229`. |
+| W-01 | Teilweise. `preserveAccessManagers` liegt als Domainregel in `modules/access/domain/access-managers.ts`. Offen: Zeitangleichung im `auth.controller.ts:59-76`, Monatslimit in `infrastructure/service-planning/queries.ts:137-229`. |
 | W-02 | Offen. 39-mal `allows(` in `apps/api/src/infrastructure`. Neu: `songs/arrangements.ts:51` leitet die Leseberechtigung selbst ab.       |
 | W-04 | Offen. Prisma-Typen in Ports, zum Beispiel `groups-use-cases.ts:13-18`. Sieben `*Row`-Bezüge in `packages/backend`.                    |
 | W-05 | Offen. Die Übergänge in `dependency-cruiser.mjs:4-40` haben weiterhin keine Begründung. Siehe H-08.                                   |

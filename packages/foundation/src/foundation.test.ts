@@ -51,6 +51,25 @@ describe("parseInput", () => {
     const error = errorOf(() => parseInput(schema, { title: "" }));
     expect(error.code).toBe("invalid");
     expect(error.message).toBe("Titel fehlt.");
+    expect(error.details).toEqual([{ path: "", message: "Titel fehlt." }]);
+  });
+
+  it("lists every issue with its path as details", () => {
+    const nested = {
+      safeParse: () => ({
+        success: false as const,
+        error: {
+          issues: [
+            { message: "Fehlt.", path: ["items", 0, "title"] },
+            { message: "Zu lang.", path: ["name"] },
+          ],
+        },
+      }),
+    };
+    expect(errorOf(() => parseInput(nested, {})).details).toEqual([
+      { path: "items.0.title", message: "Fehlt." },
+      { path: "name", message: "Zu lang." },
+    ]);
   });
 
   it("falls back to the standard text without an issue message", () => {
