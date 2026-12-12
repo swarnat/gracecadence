@@ -1,3 +1,4 @@
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
@@ -29,6 +30,7 @@ export default defineConfig({
   test: {
     include: ["{apps,packages}/*/src/**/*.test.ts"],
     maxWorkers: 4,
+    allowOnly: !process.env.CI,
     coverage: {
       provider: "v8",
       include: [
@@ -39,6 +41,33 @@ export default defineConfig({
       exclude: ["**/*.test.ts", "**/*.d.ts", "**/api.generated.ts"],
       reporter: ["text", "html", "json", "json-summary", "lcovonly"],
       reportsDirectory: "coverage/unit",
+      // Ratchet: raise these values when coverage improves. Never lower a
+      // value to make a change pass. Values are fixed because partial runs
+      // would corrupt an automatic update.
+      thresholds: {
+        statements: 11,
+        branches: 8,
+        functions: 6,
+        lines: 11,
+        "apps/web/src/**": {
+          statements: 1,
+          branches: 0,
+          functions: 1,
+          lines: 1,
+        },
+        "packages/backend/src/**": {
+          statements: 20,
+          branches: 20,
+          functions: 22,
+          lines: 19,
+        },
+        "packages/foundation/src/**": {
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
+      },
     },
   },
 });

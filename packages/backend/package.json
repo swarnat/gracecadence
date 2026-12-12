@@ -66,6 +66,6 @@
     "@gemeinde/foundation": "workspace:*"
   },
   "devDependencies": {
-    "vitest": "4.1.12"
+    "vitest": "catalog:"
   }
 }

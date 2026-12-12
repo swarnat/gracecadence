@@ -1,11 +1,67 @@
 import { databaseOwnershipConfig } from "./scripts/architecture/database-rules.mjs";
+import { legacy } from "./scripts/quality/legacy.mjs";
+import comments from "@eslint-community/eslint-plugin-eslint-comments/configs";
 import js from "@eslint/js";
+import playwright from "eslint-plugin-playwright";
 import prettier from "eslint-config-prettier/flat";
 import sonarjs from "eslint-plugin-sonarjs";
 import ts from "typescript-eslint";
 import vue from "eslint-plugin-vue";
 
 const typed = ["**/*.{ts,cts,mts,vue}"];
+const source = ["{apps,packages}/*/src/**/*.{ts,vue}"];
+const sourceIgnores = ["**/*.test.ts", "**/api.generated.ts"];
+const tests = ["**/*.test.ts", "apps/api/test/**/*.ts", "tests/**/*.ts"];
+
+/**
+ * Size, duplication and nesting limits for production code. Each rule gets
+ * its own block so that scripts/quality/legacy.mjs can exempt a file from one
+ * rule only. scripts/quality/config.test.mjs keeps that list shrinking.
+ */
+export const structureRules = {
+  "max-lines": [
+    "error",
+    { max: 400, skipBlankLines: true, skipComments: true },
+  ],
+  "max-lines-per-function": [
+    "error",
+    { max: 80, skipBlankLines: true, skipComments: true },
+  ],
+  "max-params": ["error", 4],
+  "max-depth": ["error", 4],
+  "no-alert": "error",
+  "sonarjs/cognitive-complexity": ["error", 15],
+  "sonarjs/no-identical-functions": "error",
+  "sonarjs/no-duplicate-string": ["error", { threshold: 3 }],
+  "sonarjs/no-nested-conditional": "error",
+  "vue/max-template-depth": ["error", { maxDepth: 8 }],
+  "@typescript-eslint/consistent-type-assertions": [
+    "error",
+    { assertionStyle: "as", objectLiteralTypeAssertions: "never" },
+  ],
+};
+
+export const testRules = {
+  "tests/max-lines": [
+    "max-lines",
+    ["error", { max: 800, skipBlankLines: true, skipComments: true }],
+  ],
+  "tests/no-fixed-delay": [
+    "no-restricted-syntax",
+    [
+      "error",
+      {
+        selector: "CallExpression[callee.name='delay']",
+        message:
+          "Warte auf ein Signal (expect.poll, vi.waitFor) statt auf eine feste Zeit.",
+      },
+      {
+        selector: "CallExpression[callee.property.name='waitForTimeout']",
+        message: "Warte auf einen Zustand der Seite statt auf eine feste Zeit.",
+      },
+    ],
+  ],
+};
 
 // Dependency-cruiser cannot follow computed imports.
 const staticImports = [
@@ -33,7 +89,17 @@ export default [
       "**/.vitepress/cache/**",
     ],
   },
+  { linterOptions: { reportUnusedDisableDirectives: "error" } },
   js.configs.recommended,
+  comments.recommended,
+  {
+    rules: {
+      "@eslint-community/eslint-comments/require-description": [
+        "error",
+        { ignore: ["eslint-enable"] },
+      ],
+    },
+  },
   ...ts.configs.strictTypeChecked.map((config) => ({
     ...config,
     files: typed,
@@ -114,10 +180,27 @@ export default [
       "sonarjs/no-identical-expressions": "error",
     },
   },
+  ...Object.entries(structureRules).map(([rule, options]) => ({
+    files: source,
+    ignores: [...sourceIgnores, ...(legacy[rule] ?? [])],
+    plugins: { sonarjs },
+    rules: { [rule]: options },
+  })),
   {
-    files: ["{apps,packages}/*/src/**/*.{ts,vue}"],
-    ignores: ["**/*.test.ts"],
+    // Legacy files keep the former limit until they are split.
+    files: legacy["sonarjs/cognitive-complexity"],
+    plugins: { sonarjs },
     rules: { "sonarjs/cognitive-complexity": ["error", 25] },
+  },
+  ...Object.entries(testRules).map(([key, [rule, options]]) => ({
+    files: tests,
+    ignores: legacy[key] ?? [],
+    rules: { [rule]: options },
+  })),
+  {
+    ...playwright.configs["flat/recommended"],
+    files: ["tests/e2e/**/*.ts"],
+    ignores: legacy["tests/playwright"] ?? [],
   },
   {
     // In-memory SeriesStore implementations deliberately preserve the async port.

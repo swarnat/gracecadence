@@ -18,13 +18,13 @@
     "vue": "^3.5.22",
     "vue-i18n": "^11.1.12",
     "vue-router": "^4.5.1",
-    "zod": "^4.6.7"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@types/qrcode": "1.5.6",
-    "@vitejs/plugin-vue": "^5.2.4",
-    "vite": "^6.3.6",
-    "vitest": "4.1.12",
+    "@vitejs/plugin-vue": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
     "vue-tsc": "^3.1.1"
   }
 }

@@ -11,10 +11,10 @@
   "dependencies": {
     "@gemeinde/contracts": "workspace:*",
     "@gemeinde/foundation": "workspace:*",
-    "zod": "^4.1.12"
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "vitest": "4.1.12"
+    "vitest": "catalog:"
   },
   "type": "module"
 }

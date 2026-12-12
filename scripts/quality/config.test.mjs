@@ -152,3 +152,46 @@ test("Vitest discovers database files in the API workspace and only unit files a
     units,
   );
 });
+
+test("CI only runs package scripts, so local and CI checks stay identical", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const workflow = await readFile(".github/workflows/ci.yml", "utf8");
+  const { scripts } = JSON.parse(await readFile("package.json", "utf8"));
+  const tools = new Set([
+    "pnpm install --frozen-lockfile",
+    "pnpm exec playwright install --with-deps chromium",
+  ]);
+  const steps = [...workflow.matchAll(/^\s*- run: (.+)$/gm)].map(
+    ([, command]) => command.trim(),
+  );
+  assert(steps.length > 0);
+  for (const command of steps) {
+    if (tools.has(command)) continue;
+    const match = /^pnpm ([\w:-]+)$/.exec(command);
+    assert(match, "Call a package script instead: " + command);
+    assert(match[1] in scripts, "Unknown package script: " + command);
+  }
+});
+
+test("workspaces take shared tool and library versions from the pnpm catalog", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const workspace = await readFile("pnpm-workspace.yaml", "utf8");
+  const catalog = [
+    ...workspace
+      .slice(workspace.indexOf("catalog:"))
+      .matchAll(/^ {2}"?([@\w/.-]+)"?:/gm),
+  ].map(([, name]) => name);
+  const manifests = ["package.json"];
+  for (const dir of ["apps", "packages"])
+    for (const name of await readdir(dir))
+      manifests.push(`${dir}/${name}/package.json`);
+  const drift = [];
+  for (const manifest of manifests) {
+    const pkg = JSON.parse(await readFile(manifest, "utf8"));
+    for (const section of ["dependencies", "devDependencies"])
+      for (const [name, version] of Object.entries(pkg[section] ?? {}))
+        if (catalog.includes(name) && version !== "catalog:")
+          drift.push(`${manifest}: ${name}@${version}`);
+  }
+  assert.deepEqual(drift, [], "Use catalog: for these dependencies");
+});

@@ -1,31 +1,30 @@
-export type UseCaseErrorCode =
-  | "invalid"
-  | "forbidden"
-  | "not_found"
-  | "conflict"
-  | "gone"
-  | "too_large"
-  | "unauthorized"
-  | "rate_limited";
-
-export class UseCaseError extends Error {
-  constructor(
-    readonly code: UseCaseErrorCode,
-    message: string,
-  ) {
-    super(message);
-    this.name = "UseCaseError";
-  }
-}
-
-/**
- * The acting person as the application layer sees them: whether writes are
- * simulated, and a check of a permission against an optional target. Each
- * module derives its own capabilities from it.
- */
-export type Principal<Permission extends string = string, Target = unknown> = {
-  simulation: boolean;
-  allows(permission: Permission, target?: Target, level?: number): boolean;
-};
-
+export {
+  errorMessages,
+  requireFound,
+  UseCaseError,
+  type UseCaseErrorCode,
+} from "./errors.js";
+export { parseInput, type InputSchema } from "./input.js";
+export {
+  assertWritable,
+  requireAllowed,
+  requirePermission,
+  type Principal,
+} from "./principal.js";
+export {
+  assertPeriod,
+  day,
+  days,
+  hour,
+  hours,
+  minute,
+  minutes,
+  parishDay,
+  parishTimeZone,
+  second,
+  systemClock,
+  type Clock,
+} from "./time.js";
+export { pageWindow, slicePage } from "./pagination.js";
+export { keysOf } from "./objects.js";
 export { agendaTimeline } from "./agenda-timeline.js";

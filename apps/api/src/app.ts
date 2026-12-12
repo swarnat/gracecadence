@@ -506,8 +506,7 @@ const MAIL_DELIVERY_CHECKS = Symbol("mail delivery checks");
 class AppModule {}
 
 export async function createApp(logger = true) {
-  // Nest's documented factory accepts a plain options object.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- Nest's documented factory accepts a plain options object.
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: logger ? ["log", "warn", "error"] : false,
     bodyParser: false,

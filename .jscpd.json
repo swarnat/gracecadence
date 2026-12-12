@@ -1,0 +1,18 @@
+{
+  "minTokens": 50,
+  "minLines": 5,
+  "format": ["typescript", "javascript", "markup", "css"],
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/api.generated.ts",
+    "**/migrations/**",
+    "**/*.json"
+  ],
+  "reporters": ["console"],
+  "absolute": false,
+  "gitignore": true,
+  "maxLines": 100000,
+  "maxSize": "2mb"
+}
