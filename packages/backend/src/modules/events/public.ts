@@ -47,6 +47,9 @@ export { scheduleMoved } from "./domain/schedule.js";
 export {
   calendarEditor,
   canEditEvent,
+  catalogManager,
   eventCapabilities,
   eventEditor,
+  previewShowsPerson,
+  templateEditor,
 } from "./application/capabilities.js";

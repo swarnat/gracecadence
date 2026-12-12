@@ -3,14 +3,16 @@ import {
   archiveTemplate,
   listTemplates,
   saveTemplate,
+  templateEditor,
   templateOptions,
   type TemplateStore,
 } from "@gemeinde/backend/events";
 import type { EventTemplate, Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import { verifyWriteActor } from "../../security";
+import type { WriteDeps } from "../write-transaction";
+import { eventsWrite } from "./write";
 
 export const templateRow = (row: EventTemplate) => ({
   ...row,
@@ -84,26 +86,23 @@ function store(tx: Prisma.TransactionClient): TemplateStore {
     },
   };
 }
+type TemplateDeps = WriteDeps;
+const editor = (actor: Actor) => templateEditor(principal(actor));
+
 export function createTemplateUseCases(
   db: Database,
   auth: Auth,
   access: Access,
 ) {
-  const context = (actor: Actor) => ({
-    simulation: actor.simulation,
-    manage: (target: { campusId: string; eventGroupId: string }) =>
-      allows(actor.rights, "eventGroup.manage", target),
-    use: (target: { campusId: string; eventGroupId: string }) =>
-      allows(actor.rights, "calendar.edit", target),
-  });
+  const deps: TemplateDeps = { db, auth, access };
   return {
     list: (actor: Actor, groupId: string) =>
       db.readOwned("events", (tx) =>
-        listTemplates(store(tx), context(actor), groupId),
+        listTemplates(store(tx), editor(actor), groupId),
       ),
     options: (actor: Actor, groupId: string) =>
       db.readOwned("events", (tx) =>
-        templateOptions(store(tx), context(actor), groupId),
+        templateOptions(store(tx), editor(actor), groupId),
       ),
     save: (
       actor: Actor,
@@ -111,18 +110,12 @@ export function createTemplateUseCases(
       input: Parameters<typeof saveTemplate>[2],
       id?: string,
     ) =>
-      db.writeOwned(
-        "events",
-        actor.personId,
-        (tx) => saveTemplate(store(tx), context(actor), input, { groupId, id }),
-        verifyWriteActor(auth, access, actor),
+      eventsWrite(deps, actor, (tx) =>
+        saveTemplate(store(tx), editor(actor), input, { groupId, id }),
       ),
     archive: (actor: Actor, groupId: string, id: string) =>
-      db.writeOwned(
-        "events",
-        actor.personId,
-        (tx) => archiveTemplate(store(tx), context(actor), groupId, id),
-        verifyWriteActor(auth, access, actor),
+      eventsWrite(deps, actor, (tx) =>
+        archiveTemplate(store(tx), editor(actor), groupId, id),
       ),
   };
 }

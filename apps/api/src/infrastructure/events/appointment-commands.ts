@@ -15,7 +15,8 @@ import type {
 } from "../../appointment-command";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import { verifyWriteActor } from "../../security";
+import type { WriteDeps } from "../write-transaction";
+import { eventsWrite } from "./write";
 
 function transaction(
   tx: Prisma.TransactionClient,
@@ -71,42 +72,37 @@ function transaction(
   };
 }
 
+interface AppointmentDeps extends WriteDeps {
+  readonly bookings: EventResourceBookings;
+}
+
+function port(
+  deps: AppointmentDeps,
+  actor: Actor,
+): StandaloneAppointmentPort<StandaloneAppointmentView, Venue> {
+  return {
+    now: () => new Date(),
+    inTransaction: (work) =>
+      eventsWrite(deps, actor, (tx) =>
+        work(transaction(tx, deps.bookings, actor.personId)),
+      ),
+  };
+}
+
 export function createAppointmentCommands(
   db: Database,
   auth: Auth,
   access: Access,
   bookings: EventResourceBookings,
 ): AppointmentCommands {
-  const port = (
-    actor: Actor,
-  ): StandaloneAppointmentPort<StandaloneAppointmentView, Venue> => ({
-    now: () => new Date(),
-    inTransaction: (work) =>
-      db.writeOwned(
-        "events",
-        actor.personId,
-        (tx) => work(transaction(tx, bookings, actor.personId)),
-        verifyWriteActor(auth, access, actor),
-      ),
-  });
+  const deps: AppointmentDeps = { db, auth, access, bookings };
+  const editor = (actor: Actor) => calendarEditor(principal(actor));
   return {
     create: (actor, command) =>
-      createStandaloneAppointment(
-        command,
-        calendarEditor(principal(actor)),
-        port(actor),
-      ),
+      createStandaloneAppointment(command, editor(actor), port(deps, actor)),
     update: (actor, command) =>
-      updateStandaloneAppointment(
-        command,
-        calendarEditor(principal(actor)),
-        port(actor),
-      ),
+      updateStandaloneAppointment(command, editor(actor), port(deps, actor)),
     archive: (actor, command) =>
-      archiveStandaloneAppointment(
-        command,
-        calendarEditor(principal(actor)),
-        port(actor),
-      ),
+      archiveStandaloneAppointment(command, editor(actor), port(deps, actor)),
   };
 }
