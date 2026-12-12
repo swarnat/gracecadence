@@ -180,10 +180,4 @@ export const legacy = {
     "apps/web/src/pages/GroupsPage.vue",
     "apps/web/src/pages/PersonPage.vue",
   ],
-  "tests/playwright": [
-    "tests/e2e/roadmap.spec.ts",
-    "tests/e2e/series-edit.spec.ts",
-    "tests/e2e/song-arrangements.spec.ts",
-  ],
-  "tests/max-lines": ["tests/e2e/roadmap.spec.ts"],
 };
