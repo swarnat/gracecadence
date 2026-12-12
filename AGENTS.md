@@ -10,7 +10,6 @@ Prisma-Abfragen laufen im Datenbankkontext des zuständigen Moduls. Verwende fü
 
 Registriere fachliche REST-Aktionen mit ihrem versionierten Schema in der Command- oder Query-Registrierung. Der REST-Adapter übersetzt die Eingabe in den registrierten Command oder die registrierte Query. Zielbezogene Rechte, Transaktionen und Fachregeln bleiben im Use Case.
 
-
 ## Automated review follow-up for pull / merge requests
 
 1. After creating a pull request (PR) or merge request (MR), keep the task open and wait five minutes before checking for automated reviews. Inspect review submissions, inline comments and unresolved review threads, bot comments, and review-related check runs for the latest pushed commit.
