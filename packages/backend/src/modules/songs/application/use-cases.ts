@@ -7,36 +7,23 @@ import {
   type SongList,
   type SongQuery,
   type SongSummary,
-  songReadPermissions,
-  songWritePermissions,
+  songSelectLink,
 } from "@gemeinde/contracts/songs";
 import {
   assertWritable,
   parseInput,
-  type Principal,
   requireAllowed,
   requireFound,
   UseCaseError,
 } from "@gemeinde/foundation";
 import { readSongBeamer } from "../domain/songbeamer.js";
 import { songSections } from "../domain/songbeamer-sections.js";
-import { songSelectLink } from "./song-details.js";
+import type { SongActor } from "./song-actor.js";
 
 type Query<Name extends SongCatalogQuery["name"]> = Extract<
   SongCatalogQuery,
   { name: Name }
 >;
-type Actor = { simulation: boolean; canRead: boolean; canImport: boolean };
-type SongPermission = (typeof songReadPermissions)[number];
-
-/** Song capabilities: reading is enough for search and lyrics, writing imports. */
-export function songActor(principal: Principal<SongPermission>): Actor {
-  return {
-    simulation: principal.simulation,
-    canRead: songReadPermissions.some((p) => principal.allows(p)),
-    canImport: songWritePermissions.some((p) => principal.allows(p)),
-  };
-}
 export type SongToStore = Omit<
   ReturnType<typeof readSongBeamer>,
   "sections" | "originalVerseOrder" | "ccli"
@@ -46,14 +33,14 @@ export type SongToStore = Omit<
 
 export async function importSongBeamer(
   command: ImportSongBeamerCommand,
-  actor: Actor,
+  actor: SongActor,
   port: {
     checksum(data: Uint8Array): string;
     save(song: SongToStore): Promise<SongSummary>;
   },
 ) {
   assertWritable(actor);
-  requireAllowed(actor.canImport);
+  requireAllowed(actor.canEdit);
   const { fileName, content } = parseInput(importSongBeamerCommand, command);
   const song = readSongBeamer(fileName, content, songFileLimit);
   return port.save({
@@ -69,7 +56,7 @@ export async function importSongBeamer(
 
 export function searchSongCatalog(
   query: Query<"songs.search.v1">,
-  actor: Actor,
+  actor: SongActor,
   search: (filter: SongQuery) => Promise<SongList>,
 ) {
   requireAllowed(actor.canRead);
@@ -117,7 +104,7 @@ export function describeSongText(song: {
 
 export async function getSongLyrics(
   query: Query<"songs.get-lyrics.v1">,
-  actor: Actor,
+  actor: SongActor,
   load: (id: string) => Promise<SongDetail | null>,
 ) {
   requireAllowed(actor.canRead);
@@ -125,7 +112,7 @@ export async function getSongLyrics(
 }
 export async function downloadSongOriginal<File>(
   query: Query<"songs.download-original.v1">,
-  actor: Actor,
+  actor: SongActor,
   load: (id: string) => Promise<File | null>,
 ) {
   requireAllowed(actor.canRead);
