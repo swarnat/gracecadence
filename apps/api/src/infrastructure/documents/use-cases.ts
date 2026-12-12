@@ -9,15 +9,20 @@ import {
   type DocumentFileQuery,
   type DocumentTransaction,
 } from "@gemeinde/backend/documents";
+import type { DocumentItem } from "@gemeinde/contracts/documents";
 import type { DocumentSeries, Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import type { DocumentUseCases, DocumentView } from "../../document-use-cases";
 import { dateObject } from "../../primitives";
 import { inspectPdf } from "../../pdf-inspection";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { documentsWrite } from "./write";
+
+type DocumentView = Omit<DocumentItem, "publishedAt"> & {
+  publishedAt: Date | null;
+};
 
 const documentSelect = {
   id: true,
@@ -211,43 +216,54 @@ async function loadFile(
   );
 }
 
+/** Validators for conditional requests of public files. */
+type FileRequest = { ifNoneMatch?: string };
+
 export function createDocumentUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-): DocumentUseCases {
+) {
   const deps: WriteDeps = { db, auth, access };
   return {
-    changeSeries: (actor, command) =>
+    changeSeries: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeDocumentSeries>,
+    ) =>
       changeDocumentSeries<DocumentSeries>(
         command,
         capabilities(actor),
         port(deps, actor, series),
       ),
-    change: (actor, command) =>
+    change: (actor: Actor, command: UseCaseInput<typeof changeDocument>) =>
       changeDocument<DocumentView>(
         command,
         capabilities(actor),
         port(deps, actor, documents),
       ),
-    listSeries: (actor) =>
-      listDocumentSeries(
-        { name: "document-series.list.v1" },
-        capabilities(actor),
-        () =>
-          db.readClient("documents").documentSeries.findMany({
-            orderBy: [{ name: "asc" }, { slug: "asc" }],
-          }),
+    listSeries: (
+      actor: Actor,
+      query: UseCaseInput<typeof listDocumentSeries>,
+    ) =>
+      listDocumentSeries(query, capabilities(actor), () =>
+        db.readClient("documents").documentSeries.findMany({
+          orderBy: [{ name: "asc" }, { slug: "asc" }],
+        }),
       ),
-    list: (actor, seriesId) =>
-      listDocumentEditions(
-        { name: "documents.list-editions.v1", seriesId },
-        capabilities(actor),
-        (selected) => listEditions(db, selected),
+    list: (actor: Actor, query: UseCaseInput<typeof listDocumentEditions>) =>
+      listDocumentEditions(query, capabilities(actor), (selected) =>
+        listEditions(db, selected),
       ),
-    file: (query: DocumentFileQuery, actor, ifNoneMatch) =>
-      getDocumentFile(query, actor && capabilities(actor), (selection) =>
-        loadFile(db, selection, ifNoneMatch),
+    /** A draft or published file for document managers. */
+    previewFile: (actor: Actor, query: DocumentFileQuery) =>
+      getDocumentFile(query, capabilities(actor), (selection) =>
+        loadFile(db, selection),
+      ),
+    /** A published file for everyone, answered from the ETag if unchanged. */
+    publishedFile: (request: FileRequest, query: DocumentFileQuery) =>
+      getDocumentFile(query, undefined, (selection) =>
+        loadFile(db, selection, request.ifNoneMatch),
       ),
   };
 }
+export type DocumentUseCases = ReturnType<typeof createDocumentUseCases>;

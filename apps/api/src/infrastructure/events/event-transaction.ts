@@ -1,4 +1,5 @@
 import type { EventTransaction } from "@gemeinde/backend/events";
+import { outboxEvents } from "@gemeinde/contracts/events";
 import type { AgendaChangeTasks } from "@gemeinde/contracts/agenda";
 import type { EventResourceBookings } from "@gemeinde/contracts/resources";
 import type { Prisma } from "@prisma/client";
@@ -110,7 +111,7 @@ async function recordChange(
     data: {
       eventId: event.id,
       revision: notice.revision,
-      name: "appointment.rescheduled.v1",
+      name: outboxEvents.appointmentRescheduled,
       payload: {
         changeNoticeId: notice.id,
         appointmentId: event.appointmentId,

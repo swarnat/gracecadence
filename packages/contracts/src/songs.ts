@@ -160,11 +160,26 @@ export const updateSongDetailsCommand = z.object({
   songId: id,
   input: songDetailsInput,
 });
+export const songsSearchQuery = z.object({
+  name: z.literal("songs.search.v1"),
+  filter: songQuery,
+});
+export const songsGetLyricsQuery = z.object({
+  name: z.literal("songs.get-lyrics.v1"),
+  songId: id,
+});
+export const songsDownloadOriginalQuery = z.object({
+  name: z.literal("songs.download-original.v1"),
+  songId: id,
+});
+export const songsTagsListQuery = z.object({
+  name: z.literal("songs.tags.list.v1"),
+});
 export const songQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("songs.search.v1"), filter: songQuery }),
-  z.object({ name: z.literal("songs.get-lyrics.v1"), songId: id }),
-  z.object({ name: z.literal("songs.download-original.v1"), songId: id }),
-  z.object({ name: z.literal("songs.tags.list.v1") }),
+  songsSearchQuery,
+  songsGetLyricsQuery,
+  songsDownloadOriginalQuery,
+  songsTagsListQuery,
 ]);
 export type ImportSongBeamerCommand = z.infer<typeof importSongBeamerCommand>;
 export type UpdateSongDetailsCommand = z.infer<typeof updateSongDetailsCommand>;

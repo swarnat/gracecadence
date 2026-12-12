@@ -142,8 +142,12 @@ it("excludes hidden event-group commitments from both workload indicators", asyn
   const db = new Database();
   try {
     const queries = createServicePlanningQueries(db);
+    const candidates = {
+      name: "service-assignments.list-candidates.v1",
+      positionId: target.position.id,
+    } as const;
     const before = requireFixture(
-      (await queries.candidates(actor, target.position.id)).find(
+      (await queries.candidates(actor, candidates)).find(
         (p) => p.id === person.id,
       ),
     );
@@ -153,7 +157,7 @@ it("excludes hidden event-group commitments from both workload indicators", asyn
     });
     await accept(hidden.position.id);
     const after = requireFixture(
-      (await queries.candidates(actor, target.position.id)).find(
+      (await queries.candidates(actor, candidates)).find(
         (p) => p.id === person.id,
       ),
     );

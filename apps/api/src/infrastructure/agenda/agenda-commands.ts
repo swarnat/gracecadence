@@ -6,16 +6,14 @@ import {
 import { dto } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import { personWhere, type Access, type Actor } from "../../access";
-import type {
-  AgendaCommands,
-  AgendaPersonReassignment,
-} from "../../agenda-command";
+import type { AgendaPersonReassignment } from "../../agenda-command";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { agendaIdsForPerson } from "./agenda-person-index";
 import { serviceForCampus, teamForCampus } from "../../service-planning-store";
 import type { AgendaSongLookup } from "../../song-use-cases";
 import { loadAgendaAccess, type AgendaReadDb } from "./agenda-access";
+import type { UseCaseInput } from "../use-case-input";
 import { agendaWrite } from "./write";
 
 type AgendaWriteDb = AgendaReadDb & {
@@ -63,9 +61,9 @@ export function createAgendaCommands(
   auth: Auth,
   access: Access,
   catalog: AgendaSongLookup,
-): AgendaCommands {
+) {
   return {
-    save: (actor, command) =>
+    save: (actor: Actor, command: UseCaseInput<typeof saveAgenda>) =>
       saveAgenda(command, actor, {
         inTransaction: (work) =>
           agendaWrite({ db, auth, access }, actor, (tx) =>
@@ -74,6 +72,8 @@ export function createAgendaCommands(
       }),
   };
 }
+
+export type AgendaCommands = ReturnType<typeof createAgendaCommands>;
 
 export function createAgendaPersonReassignment(
   db: Database,

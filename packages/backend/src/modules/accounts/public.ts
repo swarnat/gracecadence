@@ -4,8 +4,11 @@ import { sessions } from "./application/sessions.js";
 import { totp } from "./application/totp.js";
 
 export { sessionAge } from "./domain/account.js";
-export type { AccountReader, AccountTransaction } from "./application/ports.js";
-export type { InvitationStatus } from "./application/account-links.js";
+export type {
+  AccountReader,
+  AccountTransaction,
+  CredentialContext,
+} from "./application/ports.js";
 
 export function createAccountUseCases(port: AccountPorts) {
   return { ...sessions(port), ...accountLinks(port), ...totp(port) };

@@ -11,7 +11,11 @@ import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { activeMemberships, dateLabel, dateObject } from "../../primitives";
-import type { AvailabilityUseCases } from "../../service-planning-command";
+import type {
+  availabilityCommands,
+  availabilityQueries,
+} from "@gemeinde/contracts/service-planning";
+import type { z } from "zod";
 import type { WriteDeps } from "../write-transaction";
 import { servicePlanningWrite } from "./write";
 
@@ -145,26 +149,38 @@ function read<T>(db: Database, work: (repo: AvailabilityStore) => Promise<T>) {
   return db.readOwned("service-planning", (tx) => work(store(tx)));
 }
 
-export function createAvailability(
-  db: Database,
-  auth: Auth,
-  access: Access,
-): AvailabilityUseCases {
+type Command<Kind extends keyof typeof availabilityCommands> = z.output<
+  (typeof availabilityCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof availabilityQueries> = z.output<
+  (typeof availabilityQueries)[Kind]
+>;
+
+export function createAvailability(db: Database, auth: Auth, access: Access) {
   const deps: WriteDeps = { db, auth, access };
   return {
-    absences: (actor, id) =>
-      read(db, (repo) => listAbsences(repo, availabilityActor(actor), id)),
-    save: (actor, personId, input, id) =>
-      write(deps, actor, (repo, who) =>
-        saveAbsence(repo, who, input, { personId, id }),
+    absences: (actor: Actor, { personId }: Query<"absences">) =>
+      read(db, (repo) =>
+        listAbsences(repo, availabilityActor(actor), personId),
       ),
-    remove: (actor, personId, id) =>
-      write(deps, actor, (repo, who) => deleteAbsence(repo, who, personId, id)),
-    preferences: (actor) =>
+    create: (actor: Actor, { personId, input }: Command<"create">) =>
+      write(deps, actor, (repo, who) =>
+        saveAbsence(repo, who, input, { personId }),
+      ),
+    update: (actor: Actor, { personId, absenceId, input }: Command<"update">) =>
+      write(deps, actor, (repo, who) =>
+        saveAbsence(repo, who, input, { personId, id: absenceId }),
+      ),
+    remove: (actor: Actor, { personId, absenceId }: Command<"delete">) =>
+      write(deps, actor, (repo, who) =>
+        deleteAbsence(repo, who, personId, absenceId),
+      ),
+    preferences: (actor: Actor) =>
       read(db, (repo) => repo.preferences(actor.personId)),
-    preference: (actor, serviceId, input) =>
+    preference: (actor: Actor, { serviceId, input }: Command<"preference">) =>
       write(deps, actor, (repo, who) =>
         savePreference(repo, who, serviceId, input),
       ),
   };
 }
+export type AvailabilityUseCases = ReturnType<typeof createAvailability>;

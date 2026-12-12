@@ -9,10 +9,10 @@ import {
 } from "@gemeinde/backend/administration";
 import type { Campus, Prisma, Settings } from "@prisma/client";
 import { principal, scopesFor, type Access, type Actor } from "../../access";
-import type { AdministrationUseCases } from "../../administration-use-cases";
 import type { AuditReads } from "../../audit-reads";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { administrationWrite } from "./write";
 
@@ -102,9 +102,13 @@ function directoryPort(db: Database) {
   };
 }
 
-function directory(db: Database, actor: Actor) {
+function directory(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listVisibleDirectory>,
+) {
   return listVisibleDirectory<Campus>(
-    { name: "directory.list-visible.v1" },
+    query,
     {
       rights: actor.rights,
       canReadStatus:
@@ -127,33 +131,46 @@ export function createAdministrationUseCases(
   auth: Auth,
   access: Access,
   audit: AuditReads,
-): AdministrationUseCases {
+) {
   const deps: WriteDeps = { db, auth, access };
   return {
-    changeEntry: (actor, command) =>
+    changeEntry: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeDirectoryEntry>,
+    ) =>
       changeDirectoryEntry<Campus>(
         command,
         capabilities(actor),
         port(deps, actor, directoryEntries),
       ),
-    updateSettings: (actor, command) =>
+    updateSettings: (
+      actor: Actor,
+      command: UseCaseInput<typeof updateParishSettings>,
+    ) =>
       updateParishSettings<Settings>(
         command,
         capabilities(actor),
         port(deps, actor, settingsStore),
       ),
-    directory: (actor) => directory(db, actor),
-    listEntries: (actor, resource) =>
+    directory: (
+      actor: Actor,
+      query: UseCaseInput<typeof listVisibleDirectory>,
+    ) => directory(db, actor, query),
+    listEntries: (
+      actor: Actor,
+      query: UseCaseInput<typeof listDirectoryForManagement>,
+    ) =>
       listDirectoryForManagement<Campus>(
-        { name: "directory.list-for-management.v1", resource },
+        query,
         capabilities(actor).canManageSettings,
         (kind) => listEntries(db, kind),
       ),
-    audit: (actor) =>
-      listRecentAudit(
-        { name: "audit.list-recent.v1" },
-        capabilities(actor).canReadAudit,
-        audit.recent.bind(audit),
+    audit: (actor: Actor, query: UseCaseInput<typeof listRecentAudit>) =>
+      listRecentAudit(query, capabilities(actor).canReadAudit, (take) =>
+        audit.recent(take),
       ),
   };
 }
+export type AdministrationUseCases = ReturnType<
+  typeof createAdministrationUseCases
+>;

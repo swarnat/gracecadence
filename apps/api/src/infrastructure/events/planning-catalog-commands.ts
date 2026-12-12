@@ -10,7 +10,7 @@ import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { serializeEventGroup } from "../../event-view";
-import type { PlanningCatalogCommands } from "../../planning-catalog-command";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { eventsWrite } from "./write";
 
@@ -65,7 +65,7 @@ function venues(tx: Prisma.TransactionClient): VenueTransaction<Venue> {
 async function changeGroup(
   deps: WriteDeps,
   actor: Actor,
-  command: Parameters<PlanningCatalogCommands["changeEventGroup"]>[1],
+  command: UseCaseInput<typeof changeEventGroup>,
 ) {
   const group = await changeEventGroup<EventGroup>(
     command,
@@ -83,11 +83,14 @@ export function createPlanningCatalogCommands(
   db: Database,
   auth: Auth,
   access: Access,
-): PlanningCatalogCommands {
+) {
   const deps: WriteDeps = { db, auth, access };
   return {
-    changeEventGroup: (actor, command) => changeGroup(deps, actor, command),
-    changeVenue: (actor, command) =>
+    changeEventGroup: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeEventGroup>,
+    ) => changeGroup(deps, actor, command),
+    changeVenue: (actor: Actor, command: UseCaseInput<typeof changeVenue>) =>
       changeVenue<Venue>(
         command,
         catalogManager(principal(actor), "venue.manage"),
@@ -98,3 +101,6 @@ export function createPlanningCatalogCommands(
       ),
   };
 }
+export type PlanningCatalogCommands = ReturnType<
+  typeof createPlanningCatalogCommands
+>;

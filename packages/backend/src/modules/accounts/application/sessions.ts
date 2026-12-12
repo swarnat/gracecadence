@@ -2,7 +2,6 @@ import {
   signInCommand,
   signOutCommand,
   type AccountActor,
-  type GetCurrentAccountQuery,
   type SignInCommand,
   type SignOutCommand,
 } from "@gemeinde/contracts/accounts";
@@ -24,7 +23,7 @@ import {
   type SessionIdentity,
 } from "../domain/account.js";
 import { maySimulate } from "../domain/simulation.js";
-import type { AccountPorts } from "./ports.js";
+import type { AccountPorts, CredentialContext } from "./ports.js";
 import { consumeFactor } from "./totp.js";
 
 async function revoke(port: AccountPorts, raw: unknown) {
@@ -86,7 +85,7 @@ async function verifyPassword(
 async function signIn(
   port: AccountPorts,
   command: SignInCommand,
-  context: { ip: string; previousToken: unknown },
+  context: CredentialContext,
 ) {
   const credentials = parseInput(signInCommand, command).credentials;
   const account = await verifyPassword(port, credentials, context.ip);
@@ -130,13 +129,11 @@ async function simulateAccount(
 
 export function sessions(port: AccountPorts) {
   return {
-    signIn: (
-      command: SignInCommand,
-      context: { ip: string; previousToken: unknown },
-    ) => signIn(port, command, context),
-    async signOut(command: SignOutCommand, raw: unknown) {
+    signIn: (context: CredentialContext, command: SignInCommand) =>
+      signIn(port, command, context),
+    signOut: async (context: CredentialContext, command: SignOutCommand) => {
       parseInput(signOutCommand, command);
-      await revoke(port, raw);
+      await revoke(port, context.previousToken);
     },
     /** The actor of an active session token, or null. */
     async resolveSession(raw: unknown) {
@@ -156,7 +153,7 @@ export function sessions(port: AccountPorts) {
         !!(await port.read.currentAccount(actor, port.now()))
       );
     },
-    getCurrentAccount(_query: GetCurrentAccountQuery, actor: AccountActor) {
+    getCurrentAccount: (actor: AccountActor) => {
       const { personId, name, rights, simulation, totpEnabled } = actor;
       return { personId, name, rights, simulation, totpEnabled };
     },

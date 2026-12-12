@@ -1,0 +1,66 @@
+import {
+  eventDataAssignTypeCommand,
+  eventDataGetQuery,
+  eventDataListOverviewQuery,
+  eventDataSaveValuesCommand,
+  eventEntriesArchiveCommand,
+  eventEntriesCreateCommand,
+  eventEntriesGetQuery,
+  eventEntriesListQuery,
+  eventEntriesRestoreCommand,
+  eventEntriesUpdateCommand,
+  eventTypesCreateCommand,
+  eventTypesListAgendaTeamsQuery,
+  eventTypesListQuery,
+  eventTypesUpdateCommand,
+} from "@gemeinde/contracts/event-data";
+import type { Provider } from "@nestjs/common";
+import { Access } from "../access";
+import { Auth } from "../auth";
+import { operation } from "../command-registry";
+import { Database } from "../database";
+import {
+  createEventDataUseCases,
+  type EventDataUseCases,
+} from "../infrastructure/event-data/use-cases";
+import { recordProvider } from "./record-provider";
+
+const EVENT_DATA_USE_CASES = Symbol("event data use cases");
+export const EVENT_DATA_OPERATIONS = Symbol("event data operations");
+
+function eventDataOperations({ eventData }: { eventData: EventDataUseCases }) {
+  return {
+    commands: [
+      operation(eventTypesCreateCommand, eventData.changeType),
+      operation(eventTypesUpdateCommand, eventData.changeType),
+      operation(eventDataAssignTypeCommand, eventData.changeData),
+      operation(eventDataSaveValuesCommand, eventData.changeData),
+      operation(eventEntriesCreateCommand, eventData.changeEntry),
+      operation(eventEntriesUpdateCommand, eventData.changeEntry),
+      operation(eventEntriesArchiveCommand, eventData.changeEntry),
+      operation(eventEntriesRestoreCommand, eventData.changeEntry),
+    ],
+    queries: [
+      operation(eventTypesListQuery, eventData.listTypes),
+      operation(eventTypesListAgendaTeamsQuery, eventData.listAgendaTeams),
+      operation(eventDataListOverviewQuery, eventData.listOverview),
+      operation(eventDataGetQuery, eventData.getData),
+      operation(eventEntriesListQuery, eventData.listEntries),
+      operation(eventEntriesGetQuery, eventData.getEntry),
+    ],
+  };
+}
+export type EventDataOperations = ReturnType<typeof eventDataOperations>;
+
+export const eventDataProviders: Provider[] = [
+  {
+    provide: EVENT_DATA_USE_CASES,
+    inject: [Database, Auth, Access],
+    useFactory: createEventDataUseCases,
+  },
+  recordProvider(
+    EVENT_DATA_OPERATIONS,
+    { eventData: EVENT_DATA_USE_CASES },
+    eventDataOperations,
+  ),
+];

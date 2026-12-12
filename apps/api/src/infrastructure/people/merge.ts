@@ -94,7 +94,6 @@ export function mergeTransaction(
       }),
     checkAssignmentConflicts: (fromPersonId, toPersonId, now) =>
       assignments.checkConflicts({
-        name: "service-assignments.check-person-merge.v1",
         fromPersonId,
         toPersonId,
         now,

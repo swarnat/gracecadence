@@ -25,6 +25,7 @@ export {
   type PersonViewTransaction,
 } from "./application/views.js";
 
+export { mayExportPeople } from "./application/export-access.js";
 export {
   searchPeople,
   getPersonDetails,

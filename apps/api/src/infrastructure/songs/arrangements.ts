@@ -9,6 +9,8 @@ import {
 import {
   arrangementFileLimit,
   arrangementView,
+  type arrangementCommands,
+  type arrangementQueries,
   type ArrangementInput,
   type ArrangementView,
 } from "@gemeinde/contracts/songs";
@@ -18,9 +20,16 @@ import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
 import { inspectPdf } from "../../pdf-inspection";
-import type { ArrangementUseCases } from "../../song-use-cases";
 import type { WriteDeps } from "../write-transaction";
+import type { z } from "zod";
 import { songsWrite } from "./write";
+
+type Command<Kind extends keyof typeof arrangementCommands> = z.output<
+  (typeof arrangementCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof arrangementQueries> = z.output<
+  (typeof arrangementQueries)[Kind]
+>;
 
 export const arrangementFields = {
   id: true,
@@ -215,25 +224,38 @@ export function createArrangementUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-): ArrangementUseCases {
+) {
   const deps: WriteDeps = { db, auth, access };
   return {
-    list: (actor, songId) => list(db, actor, songId),
-    save: (actor, songId, input, id) =>
-      write(deps, actor, (tx) => save(tx, songId, input, id)),
-    archive: (actor, songId, id) =>
-      write(deps, actor, (tx) => archive(tx, songId, id)),
-    updateScore: (actor, songId, id, content) =>
-      write(deps, actor, (tx) => updateScore(tx, songId, id, content)),
-    async songBeamer(actor, songId, id) {
+    list: (actor: Actor, { songId }: Query<"list">) => list(db, actor, songId),
+    create: (actor: Actor, { songId, input }: Command<"create">) =>
+      write(deps, actor, (tx) => save(tx, songId, input)),
+    update: (
+      actor: Actor,
+      { songId, arrangementId, input }: Command<"update">,
+    ) => write(deps, actor, (tx) => save(tx, songId, input, arrangementId)),
+    archive: (actor: Actor, { songId, arrangementId }: Command<"archive">) =>
+      write(deps, actor, (tx) => archive(tx, songId, arrangementId)),
+    updateScore: (
+      actor: Actor,
+      { songId, arrangementId, content }: Command<"score">,
+    ) =>
+      write(deps, actor, (tx) =>
+        updateScore(tx, songId, arrangementId, content),
+      ),
+    songBeamer: async (
+      actor: Actor,
+      { songId, arrangementId }: Query<"songBeamer">,
+    ) => {
       read(actor);
-      const file = await loadArrangementSongBeamer(db, songId, id);
+      const file = await loadArrangementSongBeamer(db, songId, arrangementId);
       if (!file) throw UseCaseError.notFound(arrangementMissing);
       return file;
     },
-    async score(actor, songId, id) {
+    score: (actor: Actor, { songId, arrangementId }: Query<"score">) => {
       read(actor);
-      return score(db, songId, id);
+      return score(db, songId, arrangementId);
     },
   };
 }
+export type ArrangementUseCases = ReturnType<typeof createArrangementUseCases>;

@@ -112,7 +112,13 @@ const membershipWrites = {
 };
 
 // Conventions of the REST adapter and the composition root in apps/api/src.
-const apiGuards = [];
+const apiGuards = [
+  {
+    selector: "MemberExpression[object.property.name='options'][computed=true]",
+    message:
+      "Verwende das benannte Vertragsschema statt eines Index in options.",
+  },
+];
 const injectedTime = {
   selector: "NewExpression[callee.name='Date'][arguments.length=0]",
   message: "Lies die aktuelle Zeit über einen übergebenen Clock oder now().",

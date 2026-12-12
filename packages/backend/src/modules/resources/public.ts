@@ -9,5 +9,4 @@ export {
   saveResource,
   type ResourceActor,
   type ResourceStore,
-  type ResourceUseCases,
 } from "./application/resources.js";

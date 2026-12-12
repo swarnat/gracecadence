@@ -142,14 +142,14 @@ async function disableTotp(
 export function totp(port: AccountPorts) {
   return {
     startTotpEnrollment: (
-      command: StartTotpEnrollmentCommand,
       actor: SessionIdentity,
+      command: StartTotpEnrollmentCommand,
     ) => startTotpEnrollment(port, command, actor),
     confirmTotpEnrollment: (
-      command: ConfirmTotpEnrollmentCommand,
       actor: SessionIdentity,
+      command: ConfirmTotpEnrollmentCommand,
     ) => confirmTotpEnrollment(port, command, actor),
-    disableTotp: (command: DisableTotpCommand, actor: SessionIdentity) =>
+    disableTotp: (actor: SessionIdentity, command: DisableTotpCommand) =>
       disableTotp(port, command, actor),
   };
 }

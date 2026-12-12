@@ -8,6 +8,7 @@ import {
 import type { Prisma } from "@prisma/client";
 import { eventWhere, principal, type Actor } from "../../access";
 import type { DatabaseReadClient } from "../../database";
+import type { UseCaseInput } from "../use-case-input";
 import { absentPeople } from "./absences";
 import { activeEvents, eventTarget } from "../../event-view";
 import { personLabel } from "../../primitives";
@@ -137,24 +138,21 @@ async function listCandidates(read: Read, actor: Actor, position: Position) {
 export function assignmentCandidates(
   read: Read,
   actor: Actor,
-  positionId: string,
+  query: UseCaseInput<typeof listAssignmentCandidates>,
 ) {
   const can = serviceCapabilities(principal(actor));
-  return listAssignmentCandidates(
-    { name: "service-assignments.list-candidates.v1", positionId },
-    {
-      async load(id) {
-        const position = await findAssignablePosition(read, id);
-        return (
-          position && {
-            ...position,
-            startsAt: position.event.appointment.startsAt,
-            canAssign: can.canAssign(eventTarget(position.event)),
-          }
-        );
-      },
-      list: (position) => listCandidates(read, actor, position),
-      now: () => new Date(),
+  return listAssignmentCandidates(query, {
+    async load(id) {
+      const position = await findAssignablePosition(read, id);
+      return (
+        position && {
+          ...position,
+          startsAt: position.event.appointment.startsAt,
+          canAssign: can.canAssign(eventTarget(position.event)),
+        }
+      );
     },
-  );
+    list: (position) => listCandidates(read, actor, position),
+    now: () => new Date(),
+  });
 }

@@ -12,8 +12,8 @@ import { groupWhere, principal, type Access, type Actor } from "../../access";
 import type { AuditReads } from "../../audit-reads";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import type { GroupsUseCases } from "../../groups-use-cases";
 import { dateObject, dayOf } from "../../primitives";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { member, membershipReader } from "./members";
 import {
@@ -73,8 +73,12 @@ async function recordMember(
   );
 }
 
-function listTypes({ db }: GroupsDeps, actor: Actor) {
-  return listGroupTypes({ name: "group-types.list.v1" }, principal(actor), () =>
+function listTypes(
+  { db }: GroupsDeps,
+  actor: Actor,
+  query: UseCaseInput<typeof listGroupTypes>,
+) {
+  return listGroupTypes(query, principal(actor), () =>
     db.readClient("groups").groupType.findMany({
       include: { roles: { orderBy: { name: "asc" } } },
       orderBy: { name: "asc" },
@@ -82,16 +86,17 @@ function listTypes({ db }: GroupsDeps, actor: Actor) {
   );
 }
 
-function listGroups({ db }: GroupsDeps, actor: Actor) {
-  return listVisibleGroups(
-    { name: "groups.list-visible.v1" },
-    principal(actor),
-    () =>
-      db.readClient("groups").group.findMany({
-        where: groupWhere(actor, "group.read"),
-        include: includeType,
-        orderBy: { name: "asc" },
-      }),
+function listGroups(
+  { db }: GroupsDeps,
+  actor: Actor,
+  query: UseCaseInput<typeof listVisibleGroups>,
+) {
+  return listVisibleGroups(query, principal(actor), () =>
+    db.readClient("groups").group.findMany({
+      where: groupWhere(actor, "group.read"),
+      include: includeType,
+      orderBy: { name: "asc" },
+    }),
   );
 }
 
@@ -103,35 +108,29 @@ export function createGroupsUseCases(
   auth: Auth,
   access: Access,
   audit: AuditReads,
-): GroupsUseCases {
+) {
   const deps: GroupsDeps = { db, auth, access, audit };
   return {
-    saveType: (actor, command) =>
+    saveType: (actor: Actor, command: UseCaseInput<typeof saveGroupType>) =>
       saveGroupType<GroupType>(
         command,
         principal(actor),
         port(deps, actor, types),
       ),
-    saveGroup: (actor, command) =>
+    saveGroup: (actor: Actor, command: UseCaseInput<typeof saveGroup>) =>
       saveGroup<Group>(
         command,
         principal(actor),
         port(deps, actor, groups, []),
       ),
-    recordMembership: (actor, command) => recordMember(deps, actor, command),
-    listTypes: (actor) => listTypes(deps, actor),
-    listGroups: (actor) => listGroups(deps, actor),
-    listMembers: (actor, groupId, at) =>
-      listMemberships(
-        { name: "memberships.list-at-date.v1", groupId, at },
-        principal(actor),
-        members(deps, actor),
-      ),
-    listHistory: (actor, groupId) =>
-      listMemberships(
-        { name: "memberships.list-history.v1", groupId },
-        principal(actor),
-        members(deps, actor),
-      ),
+    recordMembership: (actor: Actor, command: RecordMembershipCommand) =>
+      recordMember(deps, actor, command),
+    listTypes: (actor: Actor, query: UseCaseInput<typeof listGroupTypes>) =>
+      listTypes(deps, actor, query),
+    listGroups: (actor: Actor, query: UseCaseInput<typeof listVisibleGroups>) =>
+      listGroups(deps, actor, query),
+    listMembers: (actor: Actor, query: UseCaseInput<typeof listMemberships>) =>
+      listMemberships(query, principal(actor), members(deps, actor)),
   };
 }
+export type GroupsUseCases = ReturnType<typeof createGroupsUseCases>;

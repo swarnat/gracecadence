@@ -6,6 +6,11 @@ import {
   renderCalendar,
 } from "@gemeinde/backend/accounts";
 import { agendaItems } from "@gemeinde/contracts/agenda";
+import type {
+  calendarFeedCommands,
+  calendarFeedQueries,
+} from "@gemeinde/contracts/accounts";
+import type { z } from "zod";
 import type { Prisma } from "@prisma/client";
 import {
   allows,
@@ -14,7 +19,6 @@ import {
   type Actor,
   type Effective,
 } from "../../access";
-import type { CalendarFeedUseCases } from "../../account-reads";
 import type { AppConfig } from "../../config";
 import type { Database } from "../../database";
 import { digest } from "../../primitives";
@@ -291,18 +295,30 @@ async function read(deps: CalendarDeps, token: string) {
   );
 }
 
+type Command<Kind extends keyof typeof calendarFeedCommands> = z.output<
+  (typeof calendarFeedCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof calendarFeedQueries> = z.output<
+  (typeof calendarFeedQueries)[Kind]
+>;
+
 export function createCalendarFeeds(
   db: Database,
   access: Access,
   config: AppConfig,
   verify: (actor: Actor) => () => Promise<void>,
-): CalendarFeedUseCases {
+) {
   const deps: CalendarDeps = { db, access, config, verify };
   return {
-    issue: (actor, eventGroupId) => issue(deps, actor, eventGroupId),
-    revoke: (actor, id) => revoke(deps, actor, id),
-    list: (actor) => list(db, actor),
-    event: (actor, id) => singleEvent(db, actor, id),
-    read: (token) => read(deps, token),
+    issue: (actor: Actor, { input }: Command<"issue">) =>
+      issue(deps, actor, input.eventGroupId),
+    revoke: (actor: Actor, { feedId }: Command<"revoke">) =>
+      revoke(deps, actor, feedId),
+    list: (actor: Actor) => list(db, actor),
+    event: (actor: Actor, { eventId }: Query<"event">) =>
+      singleEvent(db, actor, eventId),
+    /** The subscribed calendar; the caller limits the attempts. */
+    read: ({ token }: Query<"read">) => read(deps, token),
   };
 }
+export type CalendarFeedUseCases = ReturnType<typeof createCalendarFeeds>;

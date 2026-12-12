@@ -77,6 +77,9 @@ export interface AccountTransaction extends AccountReader {
   revokeRecoveryCodes(personId: string, now: Date): Promise<void>;
 }
 
+/** The caller of a credential command: its address and any old session. */
+export type CredentialContext = { ip: string; previousToken?: unknown };
+
 export interface AccountPorts {
   read: AccountReader;
   write<T>(

@@ -10,15 +10,20 @@ import {
   canReadAgenda,
   type AgendaReadPort,
 } from "@gemeinde/backend/agenda";
-import { agendaTemplate } from "@gemeinde/contracts/agenda";
+import {
+  agendaTemplate,
+  type agendaArrangementQueries,
+  type exportSongBeamerQuery,
+} from "@gemeinde/contracts/agenda";
+import type { z } from "zod";
 import { dto } from "@gemeinde/shared";
 import { principal, type Actor } from "../../access";
-import type { AgendaQueries } from "../../agenda-query";
 import type { Database } from "../../database";
 import { agendaIdsForPerson } from "./agenda-person-index";
 import { activeEvents } from "../../event-view";
 import { serviceForCampus, teamForCampus } from "../../service-planning-store";
 import type { AgendaSongLookup } from "../../song-use-cases";
+import type { UseCaseInput } from "../use-case-input";
 import { loadAgendaAccess } from "./agenda-access";
 
 const serviceFields = { id: true, name: true, teamId: true } as const;
@@ -165,39 +170,42 @@ function readPort(
   };
 }
 
-export function createAgendaQueries(
-  db: Database,
-  catalog: AgendaSongLookup,
-): AgendaQueries {
+type ArrangementQuery<Kind extends keyof typeof agendaArrangementQueries> =
+  z.output<(typeof agendaArrangementQueries)[Kind]>;
+
+export function createAgendaQueries(db: Database, catalog: AgendaSongLookup) {
+  const port = (actor: Actor) => readPort(db, actor, catalog);
   return {
-    arrangements: (actor, eventId, songId) =>
-      listAgendaArrangements(readPort(db, actor, catalog), eventId, songId),
-    exportSongBeamer: (actor, eventId) =>
-      exportSongBeamerAgenda(readPort(db, actor, catalog), eventId),
-    songBeamer: (actor, eventId, id) =>
-      getAgendaArrangementSongBeamer(readPort(db, actor, catalog), eventId, id),
-    score: (actor, eventId, id) =>
-      getAgendaArrangementScore(readPort(db, actor, catalog), eventId, id),
-    get: (actor, eventId) =>
-      getAgenda(
-        { name: "agenda.get.v1", eventId },
-        readPort(db, actor, catalog, true),
-      ),
-    listMyTasks: (actor) =>
-      listMyAgendaTasks(
-        { name: "agenda.list-my-tasks.v1" },
-        actor,
-        readPort(db, actor, catalog),
-      ),
-    searchSongs: (actor, eventId, filter) =>
-      searchAgendaSongs(
-        { name: "agenda.search-songs.v1", eventId, filter },
-        readPort(db, actor, catalog),
-      ),
-    getLinkedSong: (actor, eventId, songId) =>
-      getLinkedAgendaSong(
-        { name: "agenda.get-linked-song.v1", eventId, songId },
-        readPort(db, actor, catalog),
-      ),
+    arrangements: (
+      actor: Actor,
+      { eventId, songId }: ArrangementQuery<"list">,
+    ) => listAgendaArrangements(port(actor), eventId, songId),
+    exportSongBeamer: (
+      actor: Actor,
+      { eventId }: z.output<typeof exportSongBeamerQuery>,
+    ) => exportSongBeamerAgenda(port(actor), eventId),
+    songBeamer: (
+      actor: Actor,
+      { eventId, arrangementId }: ArrangementQuery<"songBeamer">,
+    ) => getAgendaArrangementSongBeamer(port(actor), eventId, arrangementId),
+    score: (
+      actor: Actor,
+      { eventId, arrangementId }: ArrangementQuery<"score">,
+    ) => getAgendaArrangementScore(port(actor), eventId, arrangementId),
+    get: (actor: Actor, query: UseCaseInput<typeof getAgenda>) =>
+      getAgenda(query, readPort(db, actor, catalog, true)),
+    listMyTasks: (
+      actor: Actor,
+      query: UseCaseInput<typeof listMyAgendaTasks>,
+    ) => listMyAgendaTasks(query, actor, port(actor)),
+    searchSongs: (
+      actor: Actor,
+      query: UseCaseInput<typeof searchAgendaSongs>,
+    ) => searchAgendaSongs(query, port(actor)),
+    getLinkedSong: (
+      actor: Actor,
+      query: UseCaseInput<typeof getLinkedAgendaSong>,
+    ) => getLinkedAgendaSong(query, port(actor)),
   };
 }
+export type AgendaQueries = ReturnType<typeof createAgendaQueries>;

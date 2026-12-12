@@ -29,6 +29,13 @@ function rawQueryError(code: string, message: string) {
   );
 }
 
+function decision(input: {
+  status: "CONFIRMED" | "REJECTED";
+  reason?: string;
+}) {
+  return { name: "resources.decide.v1", bookingId: "booking", input } as const;
+}
+
 function adapter() {
   const writeOwned = vi.fn<() => Promise<never>>();
   const resources = createResources(
@@ -63,7 +70,7 @@ it.each<{ sqlstate: string; error: unknown }>([
     writeOwned.mockRejectedValueOnce(error).mockRejectedValueOnce(conflict);
 
     await expect(
-      resources.decide(actor, "booking", { status: "CONFIRMED" }),
+      resources.decide(actor, decision({ status: "CONFIRMED" })),
     ).rejects.toBe(conflict);
     expect(writeOwned).toHaveBeenCalledTimes(2);
   },
@@ -75,7 +82,7 @@ it("begrenzt die Wiederholung der Freigabe auf eine neue Transaktion", async () 
   writeOwned.mockRejectedValue(error);
 
   await expect(
-    resources.decide(actor, "booking", { status: "CONFIRMED" }),
+    resources.decide(actor, decision({ status: "CONFIRMED" })),
   ).rejects.toBe(error);
   expect(writeOwned).toHaveBeenCalledTimes(2);
 });
@@ -90,7 +97,7 @@ it.each([
   writeOwned.mockRejectedValue(error);
 
   await expect(
-    resources.decide(actor, "booking", { status: "CONFIRMED" }),
+    resources.decide(actor, decision({ status: "CONFIRMED" })),
   ).rejects.toBe(error);
   expect(writeOwned).toHaveBeenCalledTimes(1);
 });
@@ -101,10 +108,7 @@ it("wiederholt keine Ablehnung bei derselben Prisma-Fehlerform", async () => {
   writeOwned.mockRejectedValue(error);
 
   await expect(
-    resources.decide(actor, "booking", {
-      status: "REJECTED",
-      reason: "Belegt",
-    }),
+    resources.decide(actor, decision({ status: "REJECTED", reason: "Belegt" })),
   ).rejects.toBe(error);
   expect(writeOwned).toHaveBeenCalledTimes(1);
 });

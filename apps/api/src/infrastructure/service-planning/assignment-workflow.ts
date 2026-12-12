@@ -21,6 +21,7 @@ import { digest } from "../../primitives";
 import { eligibleMembership } from "../../service-planning-store";
 import { recordAssignmentAnswer } from "../../service-assignment-record";
 import { serviceRequestMessage } from "./service-request-mail";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { servicePlanningWrite, systemWrite } from "./write";
 
@@ -193,15 +194,15 @@ export async function executeAssignmentAnswer(
   return { personId: result.personId, entry: personalService(result) };
 }
 
-export async function previewPersonalService(db: Database, token: string) {
+export async function previewPersonalService(
+  db: Database,
+  query: UseCaseInput<typeof previewAssignmentLink>,
+) {
   return personalService(
-    await previewAssignmentLink(
-      { name: "service-assignments.preview-link.v1", token },
-      {
-        load: (key) => loadAssignment(db.readClient("service-planning"), key),
-        now: () => new Date(),
-      },
-    ),
+    await previewAssignmentLink(query, {
+      load: (key) => loadAssignment(db.readClient("service-planning"), key),
+      now: () => new Date(),
+    }),
   );
 }
 
@@ -233,27 +234,27 @@ async function upcomingAttempts(
 
 const answerable = new Set<string>(["REQUESTED", "ACCEPTED"]);
 
-export async function listPersonalServices(db: Database, actor: Actor) {
+export async function listPersonalServices(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listPersonalAssignments>,
+) {
   const read = db.readClient("service-planning");
-  const results = await listPersonalAssignments(
-    { name: "service-assignments.list-mine.v1" },
-    actor.personId,
-    {
-      now: () => new Date(),
-      async list(id, now) {
-        const attempts = await upcomingAttempts(read, id, now);
-        return Promise.all(
-          attempts.map(async (attempt) =>
-            assignmentState(
-              attempt,
-              answerable.has(attempt.state) &&
-                (await responseAllowed(read, attempt, actor)),
-            ),
+  const results = await listPersonalAssignments(query, actor.personId, {
+    now: () => new Date(),
+    async list(id, now) {
+      const attempts = await upcomingAttempts(read, id, now);
+      return Promise.all(
+        attempts.map(async (attempt) =>
+          assignmentState(
+            attempt,
+            answerable.has(attempt.state) &&
+              (await responseAllowed(read, attempt, actor)),
           ),
-        );
-      },
+        ),
+      );
     },
-  );
+  });
   return results.map((entry) => personalService(entry, actor));
 }
 

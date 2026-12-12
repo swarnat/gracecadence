@@ -23,9 +23,13 @@ import {
   usableAccount,
   type LinkKind,
 } from "../domain/account.js";
-import type { AccountPorts, AccountTransaction } from "./ports.js";
+import type {
+  AccountPorts,
+  AccountTransaction,
+  CredentialContext,
+} from "./ports.js";
 
-export type InvitationStatus = {
+type InvitationStatus = {
   email: string;
   createdAt: Date | null;
   expiresAt: Date | null;
@@ -239,8 +243,10 @@ export function accountLinks(port: AccountPorts) {
       parseInput(getPasswordPolicyQuery, query);
       return { minLength: port.passwordMinimum() };
     },
-    requestPasswordReset: (command: RequestPasswordResetCommand, ip: string) =>
-      requestPasswordReset(port, command, ip),
+    requestPasswordReset: (
+      { ip }: CredentialContext,
+      command: RequestPasswordResetCommand,
+    ) => requestPasswordReset(port, command, ip),
     issueInvitation: (
       command: IssueInvitationCommand,
       tx: AccountTransaction,
@@ -248,12 +254,15 @@ export function accountLinks(port: AccountPorts) {
     ) => issueInvitation(port, command, { tx, canManageAccess }),
     getInvitationStatus: (query: GetInvitationStatusQuery) =>
       getInvitationStatus(port, query),
-    resetPassword: (command: ResetPasswordCommand, ip: string) =>
+    resetPassword: ({ ip }: CredentialContext, command: ResetPasswordCommand) =>
       redeem(port, "RESET", {
         data: parseInput(resetPasswordCommand, command).input,
         ip,
       }),
-    acceptInvitation: (command: AcceptInvitationCommand, ip: string) =>
+    acceptInvitation: (
+      { ip }: CredentialContext,
+      command: AcceptInvitationCommand,
+    ) =>
       redeem(port, "INVITATION", {
         data: parseInput(acceptInvitationCommand, command).input,
         ip,

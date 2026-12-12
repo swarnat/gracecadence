@@ -1,4 +1,9 @@
-import { templateDemand } from "@gemeinde/contracts/events";
+import {
+  templateDemand,
+  type templateCommands,
+  type templateQueries,
+} from "@gemeinde/contracts/events";
+import type { z } from "zod";
 import {
   archiveTemplate,
   listTemplates,
@@ -87,6 +92,12 @@ function store(tx: Prisma.TransactionClient): TemplateStore {
   };
 }
 type TemplateDeps = WriteDeps;
+type Command<Kind extends keyof typeof templateCommands> = z.output<
+  (typeof templateCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof templateQueries> = z.output<
+  (typeof templateQueries)[Kind]
+>;
 const editor = (actor: Actor) => templateEditor(principal(actor));
 
 export function createTemplateUseCases(
@@ -96,26 +107,34 @@ export function createTemplateUseCases(
 ) {
   const deps: TemplateDeps = { db, auth, access };
   return {
-    list: (actor: Actor, groupId: string) =>
+    list: (actor: Actor, { eventGroupId }: Query<"list">) =>
       db.readOwned("events", (tx) =>
-        listTemplates(store(tx), editor(actor), groupId),
+        listTemplates(store(tx), editor(actor), eventGroupId),
       ),
-    options: (actor: Actor, groupId: string) =>
+    options: (actor: Actor, { eventGroupId }: Query<"options">) =>
       db.readOwned("events", (tx) =>
-        templateOptions(store(tx), editor(actor), groupId),
+        templateOptions(store(tx), editor(actor), eventGroupId),
       ),
-    save: (
+    create: (actor: Actor, { eventGroupId, input }: Command<"create">) =>
+      eventsWrite(deps, actor, (tx) =>
+        saveTemplate(store(tx), editor(actor), input, {
+          groupId: eventGroupId,
+        }),
+      ),
+    update: (
       actor: Actor,
-      groupId: string,
-      input: Parameters<typeof saveTemplate>[2],
-      id?: string,
+      { eventGroupId, templateId, input }: Command<"update">,
     ) =>
       eventsWrite(deps, actor, (tx) =>
-        saveTemplate(store(tx), editor(actor), input, { groupId, id }),
+        saveTemplate(store(tx), editor(actor), input, {
+          groupId: eventGroupId,
+          id: templateId,
+        }),
       ),
-    archive: (actor: Actor, groupId: string, id: string) =>
+    archive: (actor: Actor, { eventGroupId, templateId }: Command<"archive">) =>
       eventsWrite(deps, actor, (tx) =>
-        archiveTemplate(store(tx), editor(actor), groupId, id),
+        archiveTemplate(store(tx), editor(actor), eventGroupId, templateId),
       ),
   };
 }
+export type EventTemplateUseCases = ReturnType<typeof createTemplateUseCases>;

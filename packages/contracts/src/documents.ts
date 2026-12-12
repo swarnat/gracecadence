@@ -35,52 +35,71 @@ const files = z.object({
   pdf: z.instanceof(Uint8Array).optional(),
   cover: z.instanceof(Uint8Array).optional(),
 });
+export const documentSeriesCreateCommand = z.object({
+  name: z.literal("document-series.create.v1"),
+  input: documentSeriesInput,
+});
+export const documentSeriesRenameCommand = z.object({
+  name: z.literal("document-series.rename.v1"),
+  seriesId: id,
+  title: name,
+});
 export const documentSeriesCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("document-series.create.v1"),
-    input: documentSeriesInput,
-  }),
-  z.object({
-    name: z.literal("document-series.rename.v1"),
-    seriesId: id,
-    title: name,
-  }),
+  documentSeriesCreateCommand,
+  documentSeriesRenameCommand,
 ]);
+export const documentsUploadDraftCommand = z.object({
+  name: z.literal("documents.upload-draft.v1"),
+  input: documentInput,
+  files,
+});
+export const documentsUpdateDraftCommand = z.object({
+  name: z.literal("documents.update-draft.v1"),
+  documentId: id,
+  input: documentDetailsInput,
+  files,
+});
+export const documentsPublishCommand = z.object({
+  name: z.literal("documents.publish.v1"),
+  documentId: id,
+});
+export const documentsWithdrawCommand = z.object({
+  name: z.literal("documents.withdraw.v1"),
+  documentId: id,
+});
 export const documentCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("documents.upload-draft.v1"),
-    input: documentInput,
-    files,
-  }),
-  z.object({
-    name: z.literal("documents.update-draft.v1"),
-    documentId: id,
-    input: documentDetailsInput,
-    files,
-  }),
-  z.object({ name: z.literal("documents.publish.v1"), documentId: id }),
-  z.object({ name: z.literal("documents.withdraw.v1"), documentId: id }),
+  documentsUploadDraftCommand,
+  documentsUpdateDraftCommand,
+  documentsPublishCommand,
+  documentsWithdrawCommand,
 ]);
+export const documentSeriesListQuery = z.object({
+  name: z.literal("document-series.list.v1"),
+});
+export const documentsListEditionsQuery = z.object({
+  name: z.literal("documents.list-editions.v1"),
+  ...documentQuery.shape,
+});
+export const documentsPreviewFileQuery = z.object({
+  name: z.literal("documents.preview-file.v1"),
+  documentId: id,
+  file: documentFile,
+});
+export const documentsGetPublishedFileQuery = z.object({
+  name: z.literal("documents.get-published-file.v1"),
+  documentId: id,
+  file: documentFile,
+});
+export const documentSeriesGetLatestFileQuery = z.object({
+  name: z.literal("document-series.get-latest-file.v1"),
+  ...latestDocumentFileParam.shape,
+});
 export const documentQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("document-series.list.v1") }),
-  z.object({
-    name: z.literal("documents.list-editions.v1"),
-    ...documentQuery.shape,
-  }),
-  z.object({
-    name: z.literal("documents.preview-file.v1"),
-    documentId: id,
-    file: documentFile,
-  }),
-  z.object({
-    name: z.literal("documents.get-published-file.v1"),
-    documentId: id,
-    file: documentFile,
-  }),
-  z.object({
-    name: z.literal("document-series.get-latest-file.v1"),
-    ...latestDocumentFileParam.shape,
-  }),
+  documentSeriesListQuery,
+  documentsListEditionsQuery,
+  documentsPreviewFileQuery,
+  documentsGetPublishedFileQuery,
+  documentSeriesGetLatestFileQuery,
 ]);
 
 export type DocumentSeriesCommand = z.infer<typeof documentSeriesCommand>;

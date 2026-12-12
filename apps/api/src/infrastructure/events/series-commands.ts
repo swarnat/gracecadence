@@ -7,8 +7,11 @@ import {
   type EventTransaction,
 } from "@gemeinde/backend/events";
 import type { Prisma } from "@prisma/client";
+import type {
+  CreateSeriesCommand,
+  UpdateSeriesCommand,
+} from "@gemeinde/contracts/events";
 import { principal, type Actor } from "../../access";
-import type { EventCommands } from "../../event-command";
 import { eventInclude, type EventRow } from "../../event-view";
 import {
   eventTransactionFor,
@@ -19,7 +22,6 @@ import {
 import type { SeriesEffects } from "./series";
 import { eventsWrite } from "./write";
 
-type Command<K extends keyof EventCommands> = Parameters<EventCommands[K]>[1];
 interface EffectScope {
   readonly deps: EventDeps;
   readonly tx: Prisma.TransactionClient;
@@ -30,7 +32,7 @@ interface EffectScope {
 export function createEventSeries(
   deps: EventDeps,
   actor: Actor,
-  { input }: Command<"createSeries">,
+  { input }: CreateSeriesCommand,
 ) {
   return eventsWrite(deps, actor, (tx) =>
     createSeries(
@@ -87,7 +89,7 @@ async function occurrenceArchived(
 export function updateEventSeries(
   deps: EventDeps,
   actor: Actor,
-  command: Command<"updateSeries">,
+  command: UpdateSeriesCommand,
 ) {
   return eventsWrite(deps, actor, (tx) => {
     const scope: EffectScope = {

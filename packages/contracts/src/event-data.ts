@@ -106,72 +106,96 @@ export const eventDataOverview = z.object({
   ),
 });
 
+export const eventTypesCreateCommand = z.object({
+  name: z.literal("event-types.create.v1"),
+  input: eventTypeInput,
+});
+export const eventTypesUpdateCommand = z.object({
+  name: z.literal("event-types.update.v1"),
+  typeId: id,
+  input: eventTypeUpdate,
+});
 export const eventTypeCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("event-types.create.v1"), input: eventTypeInput }),
-  z.object({
-    name: z.literal("event-types.update.v1"),
-    typeId: id,
-    input: eventTypeUpdate,
-  }),
+  eventTypesCreateCommand,
+  eventTypesUpdateCommand,
 ]);
 
+export const eventDataAssignTypeCommand = z.object({
+  name: z.literal("event-data.assign-type.v1"),
+  eventId: id,
+  input: eventTypeAssignment,
+});
+export const eventDataSaveValuesCommand = z.object({
+  name: z.literal("event-data.save-values.v1"),
+  eventId: id,
+  input: eventDataUpdate,
+});
 export const eventDataCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("event-data.assign-type.v1"),
-    eventId: id,
-    input: eventTypeAssignment,
-  }),
-  z.object({
-    name: z.literal("event-data.save-values.v1"),
-    eventId: id,
-    input: eventDataUpdate,
-  }),
+  eventDataAssignTypeCommand,
+  eventDataSaveValuesCommand,
 ]);
 
+export const eventEntriesCreateCommand = z.object({
+  name: z.literal("event-entries.create.v1"),
+  eventId: id,
+  input: eventEntryInput,
+});
+export const eventEntriesUpdateCommand = z.object({
+  name: z.literal("event-entries.update.v1"),
+  eventId: id,
+  entryId: id,
+  input: eventEntryUpdate,
+});
+export const eventEntriesArchiveCommand = z.object({
+  name: z.literal("event-entries.archive.v1"),
+  eventId: id,
+  entryId: id,
+  revision,
+});
+export const eventEntriesRestoreCommand = z.object({
+  name: z.literal("event-entries.restore.v1"),
+  eventId: id,
+  entryId: id,
+  revision,
+});
 export const eventEntryCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("event-entries.create.v1"),
-    eventId: id,
-    input: eventEntryInput,
-  }),
-  z.object({
-    name: z.literal("event-entries.update.v1"),
-    eventId: id,
-    entryId: id,
-    input: eventEntryUpdate,
-  }),
-  z.object({
-    name: z.literal("event-entries.archive.v1"),
-    eventId: id,
-    entryId: id,
-    revision,
-  }),
-  z.object({
-    name: z.literal("event-entries.restore.v1"),
-    eventId: id,
-    entryId: id,
-    revision,
-  }),
+  eventEntriesCreateCommand,
+  eventEntriesUpdateCommand,
+  eventEntriesArchiveCommand,
+  eventEntriesRestoreCommand,
 ]);
 
+export const eventTypesListQuery = z.object({
+  name: z.literal("event-types.list.v1"),
+});
+export const eventDataListOverviewQuery = z.object({
+  name: z.literal("event-data.list-overview.v1"),
+  filter: eventQuery,
+});
+export const eventDataGetQuery = z.object({
+  name: z.literal("event-data.get.v1"),
+  eventId: id,
+});
+export const eventEntriesListQuery = z.object({
+  name: z.literal("event-entries.list.v1"),
+  eventId: id,
+  filter: eventEntryQuery,
+});
+export const eventEntriesGetQuery = z.object({
+  name: z.literal("event-entries.get.v1"),
+  eventId: id,
+  entryId: id,
+});
+export const eventTypesListAgendaTeamsQuery = z.object({
+  name: z.literal("event-types.list-agenda-teams.v1"),
+});
 export const eventDataQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("event-types.list.v1") }),
-  z.object({
-    name: z.literal("event-data.list-overview.v1"),
-    filter: eventQuery,
-  }),
-  z.object({ name: z.literal("event-data.get.v1"), eventId: id }),
-  z.object({
-    name: z.literal("event-entries.list.v1"),
-    eventId: id,
-    filter: eventEntryQuery,
-  }),
-  z.object({
-    name: z.literal("event-entries.get.v1"),
-    eventId: id,
-    entryId: id,
-  }),
-  z.object({ name: z.literal("event-types.list-agenda-teams.v1") }),
+  eventTypesListQuery,
+  eventDataListOverviewQuery,
+  eventDataGetQuery,
+  eventEntriesListQuery,
+  eventEntriesGetQuery,
+  eventTypesListAgendaTeamsQuery,
 ]);
 
 export type EventTypeCommand = z.infer<typeof eventTypeCommand>;

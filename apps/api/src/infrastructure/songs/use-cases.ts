@@ -8,12 +8,12 @@ import {
   songActor,
   updateSongDetails,
 } from "@gemeinde/backend/songs";
-import type { SongDetailsInput, SongQuery } from "@gemeinde/contracts/songs";
 import { Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import type { AgendaSongLookup, SongUseCases } from "../../song-use-cases";
+import type { AgendaSongLookup } from "../../song-use-cases";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { songsWrite } from "./write";
 import { loadSongDetail, songSummaryFields, usedSongTags } from "./catalog";
@@ -34,31 +34,16 @@ type SongToImport = Parameters<
 
 const songsOf = (actor: Actor) => songActor(principal(actor));
 
-function search(deps: SongDeps, actor: Actor, filter: SongQuery) {
-  return searchSongCatalog(
-    { name: "songs.search.v1", filter },
-    songsOf(actor),
-    deps.lookup.search.bind(deps.lookup),
-  );
-}
-
-function detail(deps: SongDeps, actor: Actor, songId: string) {
-  return getSongLyrics(
-    { name: "songs.get-lyrics.v1", songId },
-    songsOf(actor),
-    deps.lookup.detail.bind(deps.lookup),
-  );
-}
-
-function download(deps: SongDeps, actor: Actor, songId: string) {
-  return downloadSongOriginal(
-    { name: "songs.download-original.v1", songId },
-    songsOf(actor),
-    (id) =>
-      deps.db.readClient("songs").song.findUnique({
-        where: { id },
-        select: { content: true, fileName: true },
-      }),
+function download(
+  deps: SongDeps,
+  actor: Actor,
+  query: UseCaseInput<typeof downloadSongOriginal>,
+) {
+  return downloadSongOriginal(query, songsOf(actor), (id) =>
+    deps.db.readClient("songs").song.findUnique({
+      where: { id },
+      select: { content: true, fileName: true },
+    }),
   );
 }
 
@@ -88,19 +73,6 @@ async function saveDetails(
     return true;
   });
   return saved ? loadSongDetail(deps.db, id) : null;
-}
-
-function updateDetails(
-  deps: SongDeps,
-  actor: Actor,
-  songId: string,
-  input: SongDetailsInput,
-) {
-  return updateSongDetails(
-    { name: "songs.update-details.v1", songId, input },
-    songsOf(actor),
-    (id, details) => saveDetails(deps, actor, id, details),
-  );
 }
 
 function isUniqueViolation(error: unknown) {
@@ -137,22 +109,36 @@ export function createSongUseCases(
   auth: Auth,
   access: Access,
   lookup: AgendaSongLookup,
-): SongUseCases {
+) {
   const deps: SongDeps = { db, auth, access, lookup };
   return {
-    search: (actor, filter) => search(deps, actor, filter),
-    detail: (actor, songId) => detail(deps, actor, songId),
-    download: (actor, songId) => download(deps, actor, songId),
-    tags: (actor) =>
-      listSongTags({ name: "songs.tags.list.v1" }, songsOf(actor), () =>
-        usedSongTags(db),
+    search: (actor: Actor, query: UseCaseInput<typeof searchSongCatalog>) =>
+      searchSongCatalog(query, songsOf(actor), (filter) =>
+        lookup.search(filter),
       ),
-    updateDetails: (actor, songId, input) =>
-      updateDetails(deps, actor, songId, input),
-    importSong: (actor, command) =>
+    detail: (actor: Actor, query: UseCaseInput<typeof getSongLyrics>) =>
+      getSongLyrics(query, songsOf(actor), (id) => lookup.detail(id)),
+    download: (
+      actor: Actor,
+      query: UseCaseInput<typeof downloadSongOriginal>,
+    ) => download(deps, actor, query),
+    tags: (actor: Actor, query: UseCaseInput<typeof listSongTags>) =>
+      listSongTags(query, songsOf(actor), () => usedSongTags(db)),
+    updateDetails: (
+      actor: Actor,
+      command: UseCaseInput<typeof updateSongDetails>,
+    ) =>
+      updateSongDetails(command, songsOf(actor), (id, details) =>
+        saveDetails(deps, actor, id, details),
+      ),
+    importSong: (
+      actor: Actor,
+      command: UseCaseInput<typeof importSongBeamer>,
+    ) =>
       importSongBeamer(command, songsOf(actor), {
         checksum: (bytes) => createHash("sha256").update(bytes).digest("hex"),
         save: (song) => saveImport(deps, actor, song),
       }),
   };
 }
+export type SongUseCases = ReturnType<typeof createSongUseCases>;

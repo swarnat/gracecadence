@@ -19,20 +19,20 @@ import { principal, scopesFor, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { Mail } from "../../mail";
-import type { MessagingUseCases } from "../../messaging-use-cases";
-import type { PeopleQueries } from "../../people-query";
+import type { MailRecipientSource } from "../../people-query";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { messagingWrite } from "./write";
 
 interface MessagingDeps extends WriteDeps {
-  readonly people: PeopleQueries;
+  readonly people: MailRecipientSource;
   readonly mail: Mail;
 }
 type MessagingInjections = [
   db: Database,
   auth: Auth,
   access: Access,
-  people: PeopleQueries,
+  people: MailRecipientSource,
   mail: Mail,
 ];
 /** Mails one person may queue per hour. */
@@ -93,15 +93,16 @@ function port<Tx>(
   };
 }
 
-function listTemplates(deps: MessagingDeps, actor: Actor) {
-  return listMailTemplates(
-    { name: "mail-templates.list.v1" },
-    capabilities(actor).canListTemplates,
-    () =>
-      deps.db.readClient("messaging").mailTemplate.findMany({
-        where: { archivedAt: null },
-        orderBy: { name: "asc" },
-      }),
+function listTemplates(
+  deps: MessagingDeps,
+  actor: Actor,
+  query: UseCaseInput<typeof listMailTemplates>,
+) {
+  return listMailTemplates(query, capabilities(actor).canListTemplates, () =>
+    deps.db.readClient("messaging").mailTemplate.findMany({
+      where: { archivedAt: null },
+      orderBy: { name: "asc" },
+    }),
   );
 }
 
@@ -131,23 +132,32 @@ function queue(
 
 export function createMessagingUseCases(
   ...[db, auth, access, people, mail]: MessagingInjections
-): MessagingUseCases {
+) {
   const deps: MessagingDeps = { db, auth, access, people, mail };
   return {
-    recipients: (actor, filter) =>
-      listEligibleRecipients(
-        { name: "mail-recipients.list.v1", filter },
-        ({ groupId, q }) => people.recipients(actor, groupId, q),
+    recipients: (
+      actor: Actor,
+      query: UseCaseInput<typeof listEligibleRecipients>,
+    ) =>
+      listEligibleRecipients(query, ({ groupId, q }) =>
+        people.recipients(actor, groupId, q),
       ),
-    deliveryStatus: (actor) =>
+    deliveryStatus: (
+      actor: Actor,
+      query: UseCaseInput<typeof getMailDeliveryStatus>,
+    ) =>
       getMailDeliveryStatus(
-        { name: "mail-delivery.get-status.v1" },
+        query,
         capabilities(actor).canSeeDeliveryStatus,
         (since) => mail.countFailures(since),
         new Date(),
       ),
-    templates: (actor) => listTemplates(deps, actor),
-    changeTemplate: (actor, command) => changeTemplate(deps, actor, command),
-    queue: (actor, command) => queue(deps, actor, command),
+    templates: (actor: Actor, query: UseCaseInput<typeof listMailTemplates>) =>
+      listTemplates(deps, actor, query),
+    changeTemplate: (actor: Actor, command: MailTemplateCommand) =>
+      changeTemplate(deps, actor, command),
+    queue: (actor: Actor, command: QueueMailMessageCommand) =>
+      queue(deps, actor, command),
   };
 }
+export type MessagingUseCases = ReturnType<typeof createMessagingUseCases>;

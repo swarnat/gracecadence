@@ -21,7 +21,6 @@ import { groupTarget } from "@gemeinde/backend/groups";
 import type { Mail } from "../../mail";
 import type { PersonalServiceUpdates } from "../../personal-service-updates";
 import { digest, serviceResponseToken } from "../../primitives";
-import type { ServicePlanningCommands } from "../../service-planning-command";
 import {
   candidateFilter,
   findAssignablePosition,
@@ -31,6 +30,7 @@ import {
 import { cancelAssignments } from "./event-assignment-reconciliation";
 import { executeAssignmentAnswer } from "./assignment-workflow";
 import { serviceRequestMessage } from "./service-request-mail";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { writePort } from "./write";
 
@@ -210,7 +210,7 @@ const assignActor = (actor: Actor) => {
 function changeCategory(
   deps: CommandDeps,
   actor: Actor,
-  command: Parameters<typeof changeServiceCategory>[0],
+  command: UseCaseInput<typeof changeServiceCategory>,
 ) {
   return changeServiceCategory<ServiceCategory>(
     command,
@@ -225,7 +225,7 @@ function changeCategory(
 function changeCatalogService(
   deps: CommandDeps,
   actor: Actor,
-  command: Parameters<typeof changeService>[0],
+  command: UseCaseInput<typeof changeService>,
 ) {
   const can = serviceCapabilities(principal(actor));
   return changeService<Service>(
@@ -238,10 +238,13 @@ function changeCatalogService(
   );
 }
 
+type AnswerCommand = Parameters<typeof executeAssignmentAnswer>[1];
+
+/** Answers an assignment as the actor or, without one, through the mailed link. */
 async function answer(
   deps: CommandDeps,
-  command: Parameters<typeof executeAssignmentAnswer>[1],
-  actor?: Actor,
+  actor: Actor | undefined,
+  command: AnswerCommand,
 ) {
   const { personId, entry } = await executeAssignmentAnswer(
     deps,
@@ -271,7 +274,7 @@ function withdrawal(deps: CommandDeps, tx: Prisma.TransactionClient) {
 async function withdrawAssignment(
   deps: CommandDeps,
   actor: Actor,
-  command: Parameters<typeof withdrawServiceAssignment>[0],
+  command: UseCaseInput<typeof withdrawServiceAssignment>,
 ) {
   const people = await withdrawServiceAssignment(
     command,
@@ -285,7 +288,7 @@ async function withdrawAssignment(
 async function requestAssignment(
   deps: CommandDeps,
   actor: Actor,
-  command: Parameters<typeof requestServiceAssignment>[0],
+  command: UseCaseInput<typeof requestServiceAssignment>,
 ) {
   const result = await requestServiceAssignment<RequestPosition>(
     command,
@@ -310,23 +313,37 @@ type CommandInjections = [
 
 export function createServicePlanningCommands(
   ...[db, auth, access, mail, config, updates]: CommandInjections
-): ServicePlanningCommands {
+) {
   const deps: CommandDeps = { db, auth, access, mail, config, updates };
   return {
-    changeCategory: (actor, command) => changeCategory(deps, actor, command),
-    answerMine: (actor, command) => answer(deps, command, actor),
-    answerLink: (command) => answer(deps, command),
-    changeService: (actor, command) =>
-      changeCatalogService(deps, actor, command),
-    setDemand: (actor, command) =>
+    changeCategory: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeServiceCategory>,
+    ) => changeCategory(deps, actor, command),
+    answerMine: (actor: Actor, command: AnswerCommand) =>
+      answer(deps, actor, command),
+    /** Answers through the mailed link; the caller limits the attempts. */
+    answerLink: (command: AnswerCommand) => answer(deps, undefined, command),
+    changeService: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeService>,
+    ) => changeCatalogService(deps, actor, command),
+    setDemand: (actor: Actor, command: UseCaseInput<typeof setServiceDemand>) =>
       setServiceDemand(
         command,
         assignActor(actor),
         writePort(deps, actor, demand),
       ),
-    withdrawAssignment: (actor, command) =>
-      withdrawAssignment(deps, actor, command),
-    requestAssignment: (actor, command) =>
-      requestAssignment(deps, actor, command),
+    withdrawAssignment: (
+      actor: Actor,
+      command: UseCaseInput<typeof withdrawServiceAssignment>,
+    ) => withdrawAssignment(deps, actor, command),
+    requestAssignment: (
+      actor: Actor,
+      command: UseCaseInput<typeof requestServiceAssignment>,
+    ) => requestAssignment(deps, actor, command),
   };
 }
+export type ServicePlanningCommands = ReturnType<
+  typeof createServicePlanningCommands
+>;

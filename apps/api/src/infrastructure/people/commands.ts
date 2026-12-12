@@ -16,9 +16,9 @@ import type { AgendaPersonReassignment } from "../../agenda-command";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
-import type { PeopleCommands } from "../../people-command";
 import { peopleActor } from "../../people-store";
 import type { PersonAssignmentChanges } from "../../service-planning-command";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { mergeTransaction, type MergeDeps } from "./merge";
 import {
@@ -45,9 +45,6 @@ interface PeopleDeps extends WriteDeps {
   readonly assignments: PersonAssignmentChanges;
   readonly merge: MergeDeps;
 }
-type Command<Name extends keyof PeopleCommands> = Parameters<
-  PeopleCommands[Name]
->[1];
 
 /**
  * The transaction port of a people command. With `protectAccess`, the write
@@ -78,12 +75,15 @@ const personPort =
 function invitationStatus({ auth }: PeopleDeps) {
   return (personId: string) =>
     auth.getInvitationStatus({
-      name: "accounts.get-invitation-status.v1",
       personId,
     });
 }
 
-function merge(deps: PeopleDeps, actor: Actor, command: Command<"merge">) {
+function merge(
+  deps: PeopleDeps,
+  actor: Actor,
+  command: UseCaseInput<typeof mergePeople>,
+) {
   return mergePeople(
     command,
     peopleActor(actor),
@@ -91,22 +91,23 @@ function merge(deps: PeopleDeps, actor: Actor, command: Command<"merge">) {
   );
 }
 
-function listViews({ db }: PeopleDeps, actor: Actor) {
-  return listPersonViews(
-    { name: "people.list-views.v1" },
-    actor.accountId,
-    (accountId) =>
-      db.readClient("people").savedView.findMany({
-        where: { accountId, archivedAt: null },
-        orderBy: { name: "asc" },
-      }),
+function listViews(
+  { db }: PeopleDeps,
+  actor: Actor,
+  query: UseCaseInput<typeof listPersonViews>,
+) {
+  return listPersonViews(query, actor.accountId, (accountId) =>
+    db.readClient("people").savedView.findMany({
+      where: { accountId, archivedAt: null },
+      orderBy: { name: "asc" },
+    }),
   );
 }
 
 function importCsv(
   deps: PeopleDeps,
   actor: Actor,
-  command: Command<"importCsv">,
+  command: UseCaseInput<typeof importPeople>,
 ) {
   return importPeople<PersonView>(
     command,
@@ -121,7 +122,7 @@ function importCsv(
 function updatePerson(
   deps: PeopleDeps,
   actor: Actor,
-  command: Command<"changePerson">,
+  command: UseCaseInput<typeof changePerson>,
 ) {
   return changePerson<PersonView>(
     command,
@@ -138,7 +139,7 @@ function updatePerson(
 function invite(
   deps: PeopleDeps,
   actor: Actor,
-  command: Command<"sendInvitation">,
+  command: UseCaseInput<typeof sendInvitation>,
 ) {
   return sendInvitation(command, peopleActor(actor), {
     ...port(deps, actor, (tx) => ({
@@ -154,15 +155,15 @@ function invite(
   });
 }
 
-function invitation(deps: PeopleDeps, actor: Actor, personId: string) {
-  return getInvitation(
-    { name: "people.get-invitation.v1", personId },
-    peopleActor(actor),
-    {
-      ...identity(deps.db.readClient("people")),
-      invitation: invitationStatus(deps),
-    },
-  );
+function invitation(
+  deps: PeopleDeps,
+  actor: Actor,
+  query: UseCaseInput<typeof getInvitation>,
+) {
+  return getInvitation(query, peopleActor(actor), {
+    ...identity(deps.db.readClient("people")),
+    invitation: invitationStatus(deps),
+  });
 }
 
 export function createPeopleCommands(
@@ -175,7 +176,7 @@ export function createPeopleCommands(
     assignments,
     accounts,
   ]: PeopleCommandProviders
-): PeopleCommands {
+) {
   const deps: PeopleDeps = {
     db,
     auth,
@@ -185,30 +186,47 @@ export function createPeopleCommands(
       reassignAgendaPerson,
       memberships,
       assignments,
-      changeIdentity: auth.changeIdentityInTransaction.bind(auth),
-      accountReference: accounts.accountReference.bind(accounts),
+      changeIdentity: (command) => auth.changeIdentityInTransaction(command),
+      accountReference: (personId) => accounts.accountReference(personId),
     },
   };
   return {
-    merge: (actor, command) => merge(deps, actor, command),
-    changeView: (actor, command) =>
-      changePersonView<SavedView>(command, actor, port(deps, actor, views)),
-    listViews: (actor) => listViews(deps, actor),
-    importCsv: (actor, command) => importCsv(deps, actor, command),
-    previewImport: (actor, query) =>
+    merge: (actor: Actor, command: UseCaseInput<typeof mergePeople>) =>
+      merge(deps, actor, command),
+    changeView: (
+      actor: Actor,
+      command: UseCaseInput<typeof changePersonView>,
+    ) => changePersonView<SavedView>(command, actor, port(deps, actor, views)),
+    listViews: (actor: Actor, query: UseCaseInput<typeof listPersonViews>) =>
+      listViews(deps, actor, query),
+    importCsv: (actor: Actor, command: UseCaseInput<typeof importPeople>) =>
+      importCsv(deps, actor, command),
+    previewImport: (
+      actor: Actor,
+      query: UseCaseInput<typeof previewPeopleImport>,
+    ) =>
       previewPeopleImport(
         query,
         peopleActor(actor),
         importPreviewPort(db.readClient("people")),
       ),
-    changePerson: (actor, command) => updatePerson(deps, actor, command),
-    changeRelationship: (actor, command) =>
+    changePerson: (actor: Actor, command: UseCaseInput<typeof changePerson>) =>
+      updatePerson(deps, actor, command),
+    changeRelationship: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeRelationship>,
+    ) =>
       changeRelationship(
         command,
         peopleActor(actor),
         port(deps, actor, relationships),
       ),
-    sendInvitation: (actor, command) => invite(deps, actor, command),
-    getInvitation: (actor, personId) => invitation(deps, actor, personId),
+    sendInvitation: (
+      actor: Actor,
+      command: UseCaseInput<typeof sendInvitation>,
+    ) => invite(deps, actor, command),
+    getInvitation: (actor: Actor, query: UseCaseInput<typeof getInvitation>) =>
+      invitation(deps, actor, query),
   };
 }
+export type PeopleCommands = ReturnType<typeof createPeopleCommands>;

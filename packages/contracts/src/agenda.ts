@@ -70,19 +70,28 @@ export const saveAgendaCommand = z.object({
 });
 export type SaveAgendaCommand = z.infer<typeof saveAgendaCommand>;
 
+export const agendaGetQuery = z.object({
+  name: z.literal("agenda.get.v1"),
+  eventId: id,
+});
+export const agendaSearchSongsQuery = z.object({
+  name: z.literal("agenda.search-songs.v1"),
+  eventId: id,
+  filter: songQuery,
+});
+export const agendaGetLinkedSongQuery = z.object({
+  name: z.literal("agenda.get-linked-song.v1"),
+  eventId: id,
+  songId: id,
+});
+export const agendaListMyTasksQuery = z.object({
+  name: z.literal("agenda.list-my-tasks.v1"),
+});
 export const agendaQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("agenda.get.v1"), eventId: id }),
-  z.object({
-    name: z.literal("agenda.search-songs.v1"),
-    eventId: id,
-    filter: songQuery,
-  }),
-  z.object({
-    name: z.literal("agenda.get-linked-song.v1"),
-    eventId: id,
-    songId: id,
-  }),
-  z.object({ name: z.literal("agenda.list-my-tasks.v1") }),
+  agendaGetQuery,
+  agendaSearchSongsQuery,
+  agendaGetLinkedSongQuery,
+  agendaListMyTasksQuery,
 ]);
 export type AgendaQuery = z.infer<typeof agendaQueries>;
 

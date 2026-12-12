@@ -76,31 +76,63 @@ export const explanation = z.object({
   sources: z.array(effective),
 });
 
+export const roleBundlesCreateCommand = z.object({
+  name: z.literal("role-bundles.create.v1"),
+  input: bundleInput,
+});
+export const roleBundlesUpdateCommand = z.object({
+  name: z.literal("role-bundles.update.v1"),
+  bundleId: id,
+  input: bundleInput,
+});
+export const roleBundlesArchiveCommand = z.object({
+  name: z.literal("role-bundles.archive.v1"),
+  bundleId: id,
+});
+export const roleBundlesRestoreCommand = z.object({
+  name: z.literal("role-bundles.restore.v1"),
+  bundleId: id,
+});
 export const bundleCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("role-bundles.create.v1"), input: bundleInput }),
-  z.object({
-    name: z.literal("role-bundles.update.v1"),
-    bundleId: id,
-    input: bundleInput,
-  }),
-  z.object({ name: z.literal("role-bundles.archive.v1"), bundleId: id }),
-  z.object({ name: z.literal("role-bundles.restore.v1"), bundleId: id }),
+  roleBundlesCreateCommand,
+  roleBundlesUpdateCommand,
+  roleBundlesArchiveCommand,
+  roleBundlesRestoreCommand,
 ]);
 
+export const accessGrantsCreateCommand = z.object({
+  name: z.literal("access-grants.create.v1"),
+  input: grantInput,
+});
+export const accessGrantsReplaceCommand = z.object({
+  name: z.literal("access-grants.replace.v1"),
+  grantId: id,
+  input: grantInput,
+});
+export const accessGrantsArchiveCommand = z.object({
+  name: z.literal("access-grants.archive.v1"),
+  grantId: id,
+});
 export const grantCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("access-grants.create.v1"), input: grantInput }),
-  z.object({
-    name: z.literal("access-grants.replace.v1"),
-    grantId: id,
-    input: grantInput,
-  }),
-  z.object({ name: z.literal("access-grants.archive.v1"), grantId: id }),
+  accessGrantsCreateCommand,
+  accessGrantsReplaceCommand,
+  accessGrantsArchiveCommand,
 ]);
 
+export const roleBundlesListQuery = z.object({
+  name: z.literal("role-bundles.list.v1"),
+});
+export const accessGrantsListQuery = z.object({
+  name: z.literal("access-grants.list.v1"),
+});
+export const accessExplainQuery = z.object({
+  name: z.literal("access.explain.v1"),
+  input: explanationInput,
+});
 export const accessQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("role-bundles.list.v1") }),
-  z.object({ name: z.literal("access-grants.list.v1") }),
-  z.object({ name: z.literal("access.explain.v1"), input: explanationInput }),
+  roleBundlesListQuery,
+  accessGrantsListQuery,
+  accessExplainQuery,
 ]);
 
 export type BundleCommand = z.infer<typeof bundleCommand>;

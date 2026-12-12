@@ -1,6 +1,7 @@
 import {
   BeforeApplicationShutdown,
   Injectable,
+  OnApplicationBootstrap,
   OnModuleInit,
 } from "@nestjs/common";
 import { parishTimeZone } from "@gemeinde/foundation";
@@ -44,7 +45,9 @@ export function describeAppointment(appointment: ScheduledAppointment) {
  * queue, the SMTP transport and the outbox and starts them with the app.
  */
 @Injectable()
-export class Mail implements OnModuleInit, BeforeApplicationShutdown {
+export class Mail
+  implements OnModuleInit, OnApplicationBootstrap, BeforeApplicationShutdown
+{
   private readonly jobs: JobQueue;
   private readonly transport: MailTransport;
   private readonly outbox: MailOutbox;
@@ -66,6 +69,13 @@ export class Mail implements OnModuleInit, BeforeApplicationShutdown {
   async onModuleInit() {
     this.transport.start();
     await this.jobs.start();
+  }
+
+  /**
+   * Starts delivery after every module has registered its delivery checks in
+   * its own `onModuleInit`, so no queued mail skips a check at startup.
+   */
+  async onApplicationBootstrap() {
     await this.outbox.start();
   }
 

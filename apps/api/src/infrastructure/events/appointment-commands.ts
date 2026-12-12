@@ -7,16 +7,18 @@ import {
   calendarEditor,
 } from "@gemeinde/backend/events";
 import type { EventResourceBookings } from "@gemeinde/contracts/resources";
-import type { Prisma, Venue } from "@prisma/client";
+import type { Appointment, Prisma, Venue } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
-import type {
-  AppointmentCommands,
-  StandaloneAppointmentView,
-} from "../../appointment-command";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { eventsWrite } from "./write";
+
+type StandaloneAppointmentView = Appointment & {
+  venue: Venue;
+  canEdit: boolean;
+};
 
 function transaction(
   tx: Prisma.TransactionClient,
@@ -94,15 +96,23 @@ export function createAppointmentCommands(
   auth: Auth,
   access: Access,
   bookings: EventResourceBookings,
-): AppointmentCommands {
+) {
   const deps: AppointmentDeps = { db, auth, access, bookings };
   const editor = (actor: Actor) => calendarEditor(principal(actor));
   return {
-    create: (actor, command) =>
-      createStandaloneAppointment(command, editor(actor), port(deps, actor)),
-    update: (actor, command) =>
-      updateStandaloneAppointment(command, editor(actor), port(deps, actor)),
-    archive: (actor, command) =>
+    create: (
+      actor: Actor,
+      command: UseCaseInput<typeof createStandaloneAppointment>,
+    ) => createStandaloneAppointment(command, editor(actor), port(deps, actor)),
+    update: (
+      actor: Actor,
+      command: UseCaseInput<typeof updateStandaloneAppointment>,
+    ) => updateStandaloneAppointment(command, editor(actor), port(deps, actor)),
+    archive: (
+      actor: Actor,
+      command: UseCaseInput<typeof archiveStandaloneAppointment>,
+    ) =>
       archiveStandaloneAppointment(command, editor(actor), port(deps, actor)),
   };
 }
+export type AppointmentCommands = ReturnType<typeof createAppointmentCommands>;

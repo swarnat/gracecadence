@@ -34,36 +34,72 @@ export const directory = z.object({
 });
 
 export const directoryResource = z.enum(["campuses", "person-statuses"]);
+const directoryShapes = {
+  create: { input: namedInput },
+  rename: { entryId: id, input: namedInput },
+  archive: { entryId: id },
+  restore: { entryId: id },
+};
+export const campusesCreateCommand = z.object({
+  name: z.literal("campuses.create.v1"),
+  ...directoryShapes.create,
+});
+export const campusesRenameCommand = z.object({
+  name: z.literal("campuses.rename.v1"),
+  ...directoryShapes.rename,
+});
+export const campusesArchiveCommand = z.object({
+  name: z.literal("campuses.archive.v1"),
+  ...directoryShapes.archive,
+});
+export const campusesRestoreCommand = z.object({
+  name: z.literal("campuses.restore.v1"),
+  ...directoryShapes.restore,
+});
+export const personStatusesCreateCommand = z.object({
+  name: z.literal("person-statuses.create.v1"),
+  ...directoryShapes.create,
+});
+export const personStatusesRenameCommand = z.object({
+  name: z.literal("person-statuses.rename.v1"),
+  ...directoryShapes.rename,
+});
+export const personStatusesArchiveCommand = z.object({
+  name: z.literal("person-statuses.archive.v1"),
+  ...directoryShapes.archive,
+});
+export const personStatusesRestoreCommand = z.object({
+  name: z.literal("person-statuses.restore.v1"),
+  ...directoryShapes.restore,
+});
 export const directoryCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.enum(["campuses.create.v1", "person-statuses.create.v1"]),
-    input: namedInput,
-  }),
-  z.object({
-    name: z.enum(["campuses.rename.v1", "person-statuses.rename.v1"]),
-    entryId: id,
-    input: namedInput,
-  }),
-  z.object({
-    name: z.enum(["campuses.archive.v1", "person-statuses.archive.v1"]),
-    entryId: id,
-  }),
-  z.object({
-    name: z.enum(["campuses.restore.v1", "person-statuses.restore.v1"]),
-    entryId: id,
-  }),
+  campusesCreateCommand,
+  campusesRenameCommand,
+  campusesArchiveCommand,
+  campusesRestoreCommand,
+  personStatusesCreateCommand,
+  personStatusesRenameCommand,
+  personStatusesArchiveCommand,
+  personStatusesRestoreCommand,
 ]);
 export const updateParishSettingsCommand = z.object({
   name: z.literal("parish.update-settings.v1"),
   input: settings,
 });
+export const directoryListVisibleQuery = z.object({
+  name: z.literal("directory.list-visible.v1"),
+});
+export const directoryListForManagementQuery = z.object({
+  name: z.literal("directory.list-for-management.v1"),
+  resource: directoryResource,
+});
+export const auditListRecentQuery = z.object({
+  name: z.literal("audit.list-recent.v1"),
+});
 export const administrationQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("directory.list-visible.v1") }),
-  z.object({
-    name: z.literal("directory.list-for-management.v1"),
-    resource: directoryResource,
-  }),
-  z.object({ name: z.literal("audit.list-recent.v1") }),
+  directoryListVisibleQuery,
+  directoryListForManagementQuery,
+  auditListRecentQuery,
 ]);
 export type DirectoryResource = z.infer<typeof directoryResource>;
 export type DirectoryCommand = z.infer<typeof directoryCommand>;

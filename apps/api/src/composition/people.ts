@@ -1,0 +1,105 @@
+import {
+  getInvitationQuery,
+  importPeopleCommand,
+  mergePeopleCommand,
+  peopleAddRelationshipCommand,
+  peopleArchiveCommand,
+  peopleArchiveRelationshipCommand,
+  peopleArchiveViewCommand,
+  peopleCreateCommand,
+  peopleExportCsvQuery,
+  peopleGetActivityQuery,
+  peopleGetDetailsQuery,
+  peopleGetHistoryQuery,
+  peopleListViewsQuery,
+  peopleRestoreCommand,
+  peopleSaveViewCommand,
+  peopleSearchQuery,
+  peopleUpdateCommand,
+  previewPeopleImportQuery,
+  sendInvitationCommand,
+} from "@gemeinde/contracts/people";
+import type { Provider } from "@nestjs/common";
+import { Access } from "../access";
+import { ACCOUNT_READS } from "../account-reads";
+import { AGENDA_PERSON_REASSIGNMENT } from "../agenda-command";
+import { AUDIT_READS } from "../audit-reads";
+import { Auth } from "../auth";
+import { operation } from "../command-registry";
+import { Database } from "../database";
+import { GROUP_MEMBERSHIP_TRANSFERS } from "../groups-use-cases";
+import {
+  createPeopleCommands,
+  type PeopleCommands,
+} from "../infrastructure/people/commands";
+import {
+  createPeopleQueries,
+  type PeopleQueries,
+} from "../infrastructure/people/queries";
+import { PERSON_ASSIGNMENT_CHANGES } from "../service-planning-command";
+import { recordProvider } from "./record-provider";
+import { PEOPLE_QUERIES } from "./tokens";
+
+const PEOPLE_COMMANDS = Symbol("people commands");
+export const PEOPLE_OPERATIONS = Symbol("people operations");
+
+function peopleOperations({
+  commands,
+  queries,
+}: {
+  commands: PeopleCommands;
+  queries: PeopleQueries;
+}) {
+  return {
+    commands: [
+      operation(peopleCreateCommand, commands.changePerson),
+      operation(peopleUpdateCommand, commands.changePerson),
+      operation(peopleArchiveCommand, commands.changePerson),
+      operation(peopleRestoreCommand, commands.changePerson),
+      operation(peopleAddRelationshipCommand, commands.changeRelationship),
+      operation(peopleArchiveRelationshipCommand, commands.changeRelationship),
+      operation(peopleSaveViewCommand, commands.changeView),
+      operation(peopleArchiveViewCommand, commands.changeView),
+      operation(sendInvitationCommand, commands.sendInvitation),
+      operation(importPeopleCommand, commands.importCsv),
+      operation(mergePeopleCommand, commands.merge),
+    ],
+    queries: [
+      operation(peopleSearchQuery, queries.list),
+      operation(peopleGetDetailsQuery, queries.detail),
+      operation(peopleGetActivityQuery, queries.activity),
+      operation(peopleGetHistoryQuery, queries.history),
+      operation(peopleExportCsvQuery, queries.exportCsv),
+      operation(peopleListViewsQuery, commands.listViews),
+      operation(getInvitationQuery, commands.getInvitation),
+      operation(previewPeopleImportQuery, commands.previewImport),
+    ],
+  };
+}
+export type PeopleOperations = ReturnType<typeof peopleOperations>;
+
+export const peopleProviders: Provider[] = [
+  {
+    provide: PEOPLE_QUERIES,
+    inject: [Database, AUDIT_READS],
+    useFactory: createPeopleQueries,
+  },
+  {
+    provide: PEOPLE_COMMANDS,
+    inject: [
+      Database,
+      Auth,
+      Access,
+      AGENDA_PERSON_REASSIGNMENT,
+      GROUP_MEMBERSHIP_TRANSFERS,
+      PERSON_ASSIGNMENT_CHANGES,
+      ACCOUNT_READS,
+    ],
+    useFactory: createPeopleCommands,
+  },
+  recordProvider(
+    PEOPLE_OPERATIONS,
+    { commands: PEOPLE_COMMANDS, queries: PEOPLE_QUERIES },
+    peopleOperations,
+  ),
+];

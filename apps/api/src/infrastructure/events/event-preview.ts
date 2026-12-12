@@ -7,17 +7,19 @@ import {
   updateSeries,
   type SeriesStore,
 } from "@gemeinde/backend/events";
-import type { EventChangePreview } from "@gemeinde/contracts/events";
+import type {
+  EventChangePreview,
+  PreviewEventChangeQuery,
+} from "@gemeinde/contracts/events";
 import { requireFound } from "@gemeinde/foundation";
 import type { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { principal, type Actor } from "../../access";
 import type { DatabaseReadClient } from "../../database";
-import type { EventCommands } from "../../event-command";
 import { activeEvents, eventInclude, eventTarget } from "../../event-view";
 import { seriesStoreFor, type EventDeps } from "./event-deps";
 
-type Query = Parameters<EventCommands["preview"]>[1];
+type Query = PreviewEventChangeQuery;
 type Schedule = Query["schedule"];
 type StoredSchedule = {
   title: string;

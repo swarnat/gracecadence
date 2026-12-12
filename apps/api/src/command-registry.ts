@@ -1,65 +1,66 @@
 import { parseInput, UseCaseError } from "@gemeinde/foundation";
-import type { Permission } from "@gemeinde/shared";
 import type { z } from "zod";
 
-type CommandSchema = z.ZodObject<{ name: z.ZodLiteral<string> }>;
+type OperationSchema = z.ZodObject<{ name: z.ZodLiteral<string> }>;
 
-export function registerOperation<S extends CommandSchema, Context, Result>(
+/**
+ * One registered command or query: the contract schema and the use case that
+ * runs it. The handler receives the parsed command unchanged; the use case
+ * checks writability and permissions itself.
+ */
+export function operation<S extends OperationSchema, Context, Result>(
   schema: S,
-  permissions: readonly Permission[],
   handler: (context: Context, command: z.output<S>) => Result | Promise<Result>,
 ) {
   return {
     name: schema.shape.name.value as z.output<S>["name"],
     schema,
-    permissions,
     async run(context: Context, input: unknown): Promise<Result> {
-      const command = parseInput(schema, input);
-      // The use case resolves the target and checks its permissions in its transaction.
-      return handler(context, command);
+      return handler(context, parseInput(schema, input));
     },
   };
 }
 
-type Entry<Context> = {
+type Operation = {
   name: string;
-  schema: CommandSchema;
-  permissions: readonly Permission[];
-  run(context: Context, input: unknown): Promise<unknown>;
+  schema: OperationSchema;
+  run(context: never, input: unknown): Promise<unknown>;
 };
 
-export function createOperationRegistry<
-  Context,
-  const Entries extends Record<string, Entry<Context>>,
->(
-  entries: Entries & { [Name in keyof Entries]: { name: Name } },
-  authorize?: (context: Context) => void,
-  unknownMessage = "Unbekannter Command.",
+type RegistryOptions<Context> = {
+  /** Runs before every operation, e.g. to reject writes of a simulation. */
+  authorize?: (context: Context) => void;
+  unknownMessage: string;
+};
+
+/** Looks up an operation by its versioned name and runs it. */
+export function createRegistry<const Operations extends readonly Operation[]>(
+  operations: Operations,
+  options: RegistryOptions<Parameters<Operations[number]["run"]>[0]>,
 ) {
-  type Command = z.input<Entries[keyof Entries]["schema"]>;
-  type Result<C extends Command> = ReturnType<Entries[C["name"]]["run"]>;
+  type Entry = Operations[number];
+  type Context = Parameters<Entry["run"]>[0];
+  type Command = z.input<Entry["schema"]>;
+  type Result<C extends Command> = ReturnType<
+    Extract<Entry, { name: C["name"] }>["run"]
+  >;
+
+  const byName = new Map<string, Entry>();
+  for (const entry of operations) {
+    if (byName.has(entry.name))
+      throw new Error(`${entry.name} ist mehrfach registriert.`);
+    byName.set(entry.name, entry);
+  }
 
   return {
-    describe() {
-      return Object.values(entries).map(({ name, permissions }) => ({
-        name,
-        permissions: [...permissions],
-      }));
-    },
+    /** The registered operation names, e.g. for consistency tests. */
+    names: () => [...byName.keys()],
     execute<C extends Command>(context: Context, command: C): Result<C> {
       const name = (command as Command | null | undefined)?.name;
-      const entry =
-        typeof name === "string" && Object.hasOwn(entries, name)
-          ? entries[name]
-          : undefined;
-      if (!entry) throw new UseCaseError("invalid", unknownMessage);
-      authorize?.(context);
+      const entry = typeof name === "string" ? byName.get(name) : undefined;
+      if (!entry) throw UseCaseError.invalid(options.unknownMessage);
+      options.authorize?.(context);
       return entry.run(context, command) as Result<C>;
     },
   };
 }
-
-export {
-  createOperationRegistry as createCommandRegistry,
-  registerOperation as registerCommand,
-};

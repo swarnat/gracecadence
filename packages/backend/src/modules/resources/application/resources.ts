@@ -7,7 +7,6 @@ import type {
   ResourceInput,
   ResourceView,
   ResourcesFilter,
-  ResourceOptions,
 } from "@gemeinde/contracts/resources";
 import {
   assertWritable,
@@ -275,29 +274,4 @@ export async function decideBooking(
   const updated = await store.recordDecision(id, decision, actor.personId);
   await store.notify(updated, booking.resource);
   return bookingView(updated, false);
-}
-
-export interface ResourceUseCases {
-  options(actor: AccountActor): Promise<ResourceOptions>;
-  save(
-    actor: AccountActor,
-    input: ResourceInput,
-    id?: string,
-  ): Promise<ResourceView>;
-  archive(actor: AccountActor, id: string): Promise<ResourceView>;
-  list(actor: AccountActor, filter: ResourcesFilter): Promise<ResourceView[]>;
-  bookings(
-    actor: AccountActor,
-    filter: BookingListFilter,
-  ): Promise<BookingView[]>;
-  check(
-    actor: AccountActor,
-    input: BookingInput,
-  ): ReturnType<typeof checkAvailability>;
-  book(actor: AccountActor, input: BookingInput): Promise<BookingView>;
-  decide(
-    actor: AccountActor,
-    id: string,
-    decision: BookingDecision,
-  ): Promise<BookingView>;
 }

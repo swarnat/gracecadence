@@ -14,7 +14,6 @@ export {
 export type {
   DataRepository,
   DataTransaction,
-  Entry,
   EntryTransaction,
   TypeTransaction,
 } from "./application/ports.js";

@@ -7,13 +7,13 @@ import type { Prisma } from "@prisma/client";
 import { groupWhere, principal, type Actor } from "../../access";
 import type { Database, DatabaseReadClient } from "../../database";
 import { activeEvents } from "../../event-view";
-import type { ServicePlanningQueries } from "../../service-planning-query";
 import { serviceForCampus } from "../../service-planning-store";
 import {
   listPersonalServices,
   previewPersonalService,
 } from "./assignment-workflow";
 import { assignmentCandidates } from "./candidates";
+import type { UseCaseInput } from "../use-case-input";
 
 type Read = DatabaseReadClient;
 
@@ -25,9 +25,13 @@ function services(read: Read, where: Prisma.ServiceWhereInput) {
   });
 }
 
-function listCategories(read: Read, actor: Actor) {
+function listCategories(
+  read: Read,
+  actor: Actor,
+  query: UseCaseInput<typeof listServiceCategories>,
+) {
   return listServiceCategories(
-    { name: "service-categories.list.v1" },
+    query,
     serviceCapabilities(principal(actor)).canManage(),
     () => read.serviceCategory.findMany({ orderBy: { name: "asc" } }),
   );
@@ -49,32 +53,45 @@ async function loadEvent(read: Read, actor: Actor, id: string) {
   };
 }
 
-function listServices(read: Read, actor: Actor, eventId?: string) {
-  return listSelectableServices(
-    { name: "services.list-selectable.v1", eventId },
-    {
-      loadEvent: (id) => loadEvent(read, actor, id),
-      listForCampus: (campusId) => services(read, serviceForCampus(campusId)),
-      listManageable: () =>
-        services(read, {
-          archivedAt: null,
-          category: { archivedAt: null },
-          team: groupWhere(actor, "service.manage"),
-        }),
-    },
-  );
+function listServices(
+  read: Read,
+  actor: Actor,
+  query: UseCaseInput<typeof listSelectableServices>,
+) {
+  return listSelectableServices(query, {
+    loadEvent: (id) => loadEvent(read, actor, id),
+    listForCampus: (campusId) => services(read, serviceForCampus(campusId)),
+    listManageable: () =>
+      services(read, {
+        archivedAt: null,
+        category: { archivedAt: null },
+        team: groupWhere(actor, "service.manage"),
+      }),
+  });
 }
 
-export function createServicePlanningQueries(
-  db: Database,
-): ServicePlanningQueries {
+export function createServicePlanningQueries(db: Database) {
   const read = db.readClient("service-planning");
   return {
-    listCategories: (actor) => listCategories(read, actor),
-    listServices: (actor, eventId) => listServices(read, actor, eventId),
-    candidates: (actor, positionId) =>
-      assignmentCandidates(read, actor, positionId),
-    mine: (actor) => listPersonalServices(db, actor),
-    previewLink: (token) => previewPersonalService(db, token),
+    listCategories: (
+      actor: Actor,
+      query: UseCaseInput<typeof listServiceCategories>,
+    ) => listCategories(read, actor, query),
+    listServices: (
+      actor: Actor,
+      query: UseCaseInput<typeof listSelectableServices>,
+    ) => listServices(read, actor, query),
+    candidates: (
+      actor: Actor,
+      query: Parameters<typeof assignmentCandidates>[2],
+    ) => assignmentCandidates(read, actor, query),
+    mine: (actor: Actor, query: Parameters<typeof listPersonalServices>[2]) =>
+      listPersonalServices(db, actor, query),
+    /** The service behind a mailed link; the caller limits the attempts. */
+    previewLink: (query: Parameters<typeof previewPersonalService>[1]) =>
+      previewPersonalService(db, query),
   };
 }
+export type ServicePlanningQueries = ReturnType<
+  typeof createServicePlanningQueries
+>;

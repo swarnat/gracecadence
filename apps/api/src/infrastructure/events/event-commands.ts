@@ -9,11 +9,19 @@ import type { EventTemplateEffects } from "@gemeinde/contracts/events";
 import type { AgendaChangeTasks } from "@gemeinde/contracts/agenda";
 import type { EventResourceBookings } from "@gemeinde/contracts/resources";
 import type { AssignmentChangePreview } from "@gemeinde/contracts/service-planning";
+import type {
+  ArchiveEventCommand,
+  CreateEventCommand,
+  CreateSeriesCommand,
+  PreviewEventChangeQuery,
+  RescheduleEventCommand,
+  UpdateEventScheduleCommand,
+  UpdateSeriesCommand,
+} from "@gemeinde/contracts/events";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { AppConfig } from "../../config";
 import type { Database } from "../../database";
-import type { EventCommands } from "../../event-command";
 import { serializeEvent, type EventRow } from "../../event-view";
 import type { Mail } from "../../mail";
 import type { PersonalServiceUpdates } from "../../personal-service-updates";
@@ -28,7 +36,6 @@ import { scheduleNotices } from "./schedule-notice";
 import { createEventSeries, updateEventSeries } from "./series-commands";
 import { eventsWrite } from "./write";
 
-type Command<K extends keyof EventCommands> = Parameters<EventCommands[K]>[1];
 /** The providers app.ts injects, in this order. */
 type EventCommandInjections = [
   db: Database,
@@ -59,7 +66,7 @@ const editor = (actor: Actor) => eventEditor(principal(actor));
 async function updateSchedule(
   deps: EventDeps,
   actor: Actor,
-  command: Command<"updateSchedule">,
+  command: UpdateEventScheduleCommand,
 ) {
   const { event, changedPeople } = await updateEventSchedule(
     command,
@@ -73,7 +80,7 @@ async function updateSchedule(
 function reschedule(
   deps: EventDeps,
   actor: Actor,
-  { eventId, schedule, expectedRevision, reconfirm }: Command<"reschedule">,
+  { eventId, schedule, expectedRevision, reconfirm }: RescheduleEventCommand,
 ) {
   return updateSchedule(deps, actor, {
     name: "events.update-schedule.v1",
@@ -87,7 +94,7 @@ function reschedule(
 async function create(
   deps: EventDeps,
   actor: Actor,
-  command: Command<"create">,
+  command: CreateEventCommand,
 ) {
   const event = await createEvent(command, editor(actor), port(deps, actor));
   return serializeEvent(actor, event);
@@ -96,16 +103,14 @@ async function create(
 async function archive(
   deps: EventDeps,
   actor: Actor,
-  command: Command<"archive">,
+  command: ArchiveEventCommand,
 ) {
   const people = await archiveEvent(command, editor(actor), port(deps, actor));
   publishAfterCommit(deps, people);
   return { ok: true as const };
 }
 
-export function createEventCommands(
-  ...injected: EventCommandInjections
-): EventCommands {
+export function createEventCommands(...injected: EventCommandInjections) {
   const [db, auth, access, mail, config, updates, ...collaborators] = injected;
   const [reconcileAssignments, bookings, templates, tasks, assignmentPreview] =
     collaborators;
@@ -122,12 +127,20 @@ export function createEventCommands(
     queueScheduleNotice: scheduleNotices(mail, config),
   };
   return {
-    preview: (actor, query) => previewChange(deps, actor, query),
-    reschedule: (actor, command) => reschedule(deps, actor, command),
-    createSeries: (actor, command) => createEventSeries(deps, actor, command),
-    updateSeries: (actor, command) => updateEventSeries(deps, actor, command),
-    create: (actor, command) => create(deps, actor, command),
-    updateSchedule: (actor, command) => updateSchedule(deps, actor, command),
-    archive: (actor, command) => archive(deps, actor, command),
+    preview: (actor: Actor, query: PreviewEventChangeQuery) =>
+      previewChange(deps, actor, query),
+    reschedule: (actor: Actor, command: RescheduleEventCommand) =>
+      reschedule(deps, actor, command),
+    createSeries: (actor: Actor, command: CreateSeriesCommand) =>
+      createEventSeries(deps, actor, command),
+    updateSeries: (actor: Actor, command: UpdateSeriesCommand) =>
+      updateEventSeries(deps, actor, command),
+    create: (actor: Actor, command: CreateEventCommand) =>
+      create(deps, actor, command),
+    updateSchedule: (actor: Actor, command: UpdateEventScheduleCommand) =>
+      updateSchedule(deps, actor, command),
+    archive: (actor: Actor, command: ArchiveEventCommand) =>
+      archive(deps, actor, command),
   };
 }
+export type EventCommands = ReturnType<typeof createEventCommands>;

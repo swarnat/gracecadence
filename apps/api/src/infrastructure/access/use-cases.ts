@@ -11,10 +11,10 @@ import {
 import { permissionEntry } from "@gemeinde/contracts/access";
 import type { Bundle, Grant, Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
-import type { AccessUseCases } from "../../access-use-cases";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { activeMemberships } from "../../primitives";
+import type { UseCaseInput } from "../use-case-input";
 import { accessWrite } from "./write";
 
 function bundles(tx: Prisma.TransactionClient): BundleTransaction<Bundle> {
@@ -106,11 +106,7 @@ function grants(tx: Prisma.TransactionClient): GrantTransaction<Grant> {
   };
 }
 
-export function createAccessUseCases(
-  db: Database,
-  auth: Auth,
-  access: Access,
-): AccessUseCases {
+export function createAccessUseCases(db: Database, auth: Auth, access: Access) {
   const port = <Tx>(
     actor: Actor,
     transaction: (tx: Prisma.TransactionClient) => Tx,
@@ -122,35 +118,35 @@ export function createAccessUseCases(
       ),
   });
   return {
-    changeBundle: (actor, request) =>
+    changeBundle: (
+      actor: Actor,
+      request: UseCaseInput<typeof changeRoleBundle>,
+    ) =>
       changeRoleBundle<Bundle>(
         request,
         accessActor(principal(actor)),
         port(actor, bundles),
       ),
-    changeGrant: (actor, request) =>
+    changeGrant: (
+      actor: Actor,
+      request: UseCaseInput<typeof changeAccessGrant>,
+    ) =>
       changeAccessGrant<Grant>(
         request,
         accessActor(principal(actor)),
         port(actor, grants),
       ),
-    listBundles: (actor) =>
-      listRoleBundles(
-        { name: "role-bundles.list.v1" },
-        accessActor(principal(actor)),
-        () =>
-          db.readClient("access").bundle.findMany({ orderBy: { name: "asc" } }),
+    listBundles: (actor: Actor, query: UseCaseInput<typeof listRoleBundles>) =>
+      listRoleBundles(query, accessActor(principal(actor)), () =>
+        db.readClient("access").bundle.findMany({ orderBy: { name: "asc" } }),
       ),
-    listGrants: (actor) =>
-      listAccessGrants(
-        { name: "access-grants.list.v1" },
-        accessActor(principal(actor)),
-        () =>
-          db
-            .readClient("access")
-            .grant.findMany({ orderBy: { createdAt: "desc" } }),
+    listGrants: (actor: Actor, query: UseCaseInput<typeof listAccessGrants>) =>
+      listAccessGrants(query, accessActor(principal(actor)), () =>
+        db
+          .readClient("access")
+          .grant.findMany({ orderBy: { createdAt: "desc" } }),
       ),
-    explain: (actor, request) =>
+    explain: (actor: Actor, request: UseCaseInput<typeof explainAccess>) =>
       explainAccess(request, accessActor(principal(actor)), {
         async target(id, at) {
           const subject = await db.readClient("access").person.findUnique({
@@ -174,3 +170,4 @@ export function createAccessUseCases(
       }),
   };
 }
+export type AccessUseCases = ReturnType<typeof createAccessUseCases>;

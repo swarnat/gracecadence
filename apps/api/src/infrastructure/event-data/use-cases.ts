@@ -32,8 +32,8 @@ import {
 } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
-import type { EventDataUseCases } from "../../event-data-use-cases";
 import { activeEvents, eventPeriod } from "../../event-view";
+import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { eventDataWrite } from "./write";
 
@@ -286,55 +286,49 @@ export function createEventDataUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-): EventDataUseCases {
+) {
   const deps: WriteDeps = { db, auth, access };
   return {
-    changeType: (actor, command) =>
+    changeType: (actor: Actor, command: UseCaseInput<typeof changeEventType>) =>
       changeEventType(command, capabilities(actor), port(deps, actor, types)),
-    changeData: (actor, command) =>
+    changeData: (actor: Actor, command: UseCaseInput<typeof changeEventData>) =>
       changeEventData(
         command,
         actor,
         port(deps, actor, (tx) => dataTransaction(tx, actor)),
       ),
-    changeEntry: (actor, command) =>
+    changeEntry: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeEventEntry>,
+    ) =>
       changeEventEntry(
         command,
         actor,
         port(deps, actor, (tx) => entries(tx, actor)),
       ),
-    listAgendaTeams: (actor, query) =>
+    listAgendaTeams: (
+      actor: Actor,
+      query: UseCaseInput<typeof listEventTypeAgendaTeams>,
+    ) =>
       listEventTypeAgendaTeams(query, capabilities(actor).canManage, () =>
         listAgendaTeams(db),
       ),
-    listTypes: (actor) =>
-      listEventTypes(
-        { name: "event-types.list.v1" },
-        capabilities(actor).canManage,
-        () => listTypes(db),
-      ),
-    listOverview: (actor, filter) =>
-      listEventOverview(
-        { name: "event-data.list-overview.v1", filter },
-        (selection) => overview(db, actor, selection),
-      ),
-    getData: (actor, eventId) =>
-      getEventData(
-        { name: "event-data.get.v1", eventId },
-        dataRepository(reads(db), actor),
-      ),
-    listEntries: (actor, eventId, filter) =>
-      listEventEntries(
-        { name: "event-entries.list.v1", eventId, filter },
-        {
-          loadContext: (id) => dataRepository(reads(db), actor).loadContext(id),
-          listEntries: (dataId, page) => entryPage(db, dataId, page),
-        },
-      ),
-    getEntry: (actor, eventId, entryId) =>
-      getEventEntry(
-        { name: "event-entries.get.v1", eventId, entryId },
-        entryLookup(reads(db), actor),
-      ),
+    listTypes: (actor: Actor, query: UseCaseInput<typeof listEventTypes>) =>
+      listEventTypes(query, capabilities(actor).canManage, () => listTypes(db)),
+    listOverview: (
+      actor: Actor,
+      query: UseCaseInput<typeof listEventOverview>,
+    ) =>
+      listEventOverview(query, (selection) => overview(db, actor, selection)),
+    getData: (actor: Actor, query: UseCaseInput<typeof getEventData>) =>
+      getEventData(query, dataRepository(reads(db), actor)),
+    listEntries: (actor: Actor, query: UseCaseInput<typeof listEventEntries>) =>
+      listEventEntries(query, {
+        loadContext: (id) => dataRepository(reads(db), actor).loadContext(id),
+        listEntries: (dataId, page) => entryPage(db, dataId, page),
+      }),
+    getEntry: (actor: Actor, query: UseCaseInput<typeof getEventEntry>) =>
+      getEventEntry(query, entryLookup(reads(db), actor)),
   };
 }
+export type EventDataUseCases = ReturnType<typeof createEventDataUseCases>;

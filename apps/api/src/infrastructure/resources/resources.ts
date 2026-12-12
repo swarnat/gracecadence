@@ -11,8 +11,12 @@ import {
   saveResource,
   type ResourceActor,
   type ResourceStore,
-  type ResourceUseCases,
 } from "@gemeinde/backend/resources";
+import type {
+  resourceCommands,
+  resourceQueries,
+} from "@gemeinde/contracts/resources";
+import type { z } from "zod";
 import { store, type Ports, type Tx } from "./store";
 
 export { createEventResourceBookings } from "./event-bookings";
@@ -28,7 +32,12 @@ type Database = {
 };
 type Deps = { db: Database; ports: Ports };
 type Work<T> = (repo: ResourceStore, who: ResourceActor) => Promise<T>;
-type DecisionInput = Parameters<ResourceUseCases["decide"]>[2];
+type Command<Kind extends keyof typeof resourceCommands> = z.output<
+  (typeof resourceCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof resourceQueries> = z.output<
+  (typeof resourceQueries)[Kind]
+>;
 
 function translateBookingConflict(error: unknown): never {
   if (
@@ -107,8 +116,7 @@ async function options({ ports }: Deps, tx: Tx, actor: AccountActor) {
 async function decide(
   deps: Deps,
   actor: AccountActor,
-  id: string,
-  input: DecisionInput,
+  { bookingId: id, input }: Command<"decide">,
 ) {
   const writeDecision = () =>
     write(deps, actor, (repo, who) => decideBooking(repo, who, id, input));
@@ -122,27 +130,33 @@ async function decide(
   }
 }
 
-export function createResources(db: Database, ports: Ports): ResourceUseCases {
+export function createResources(db: Database, ports: Ports) {
   const deps: Deps = { db, ports };
   return {
-    options: (actor) =>
+    options: (actor: AccountActor) =>
       db.readOwned("resources", (tx) => options(deps, tx, actor)),
-    save: (actor, input, id) =>
+    create: (actor: AccountActor, { input }: Command<"create">) =>
       write(deps, actor, (repo, who) =>
-        saveResource(repo, who, input, { id, now: new Date() }),
+        saveResource(repo, who, input, { now: new Date() }),
       ),
-    archive: (actor, id) =>
+    update: (actor: AccountActor, { resourceId, input }: Command<"update">) =>
       write(deps, actor, (repo, who) =>
-        archiveResource(repo, who, id, new Date()),
+        saveResource(repo, who, input, { id: resourceId, now: new Date() }),
       ),
-    list: (actor, filter) =>
+    archive: (actor: AccountActor, { resourceId }: Command<"archive">) =>
+      write(deps, actor, (repo, who) =>
+        archiveResource(repo, who, resourceId, new Date()),
+      ),
+    list: (actor: AccountActor, { filter }: Query<"list">) =>
       read(deps, actor, (repo, who) => listResources(repo, who, filter)),
-    bookings: (actor, filter) =>
+    bookings: (actor: AccountActor, { filter }: Query<"bookings">) =>
       read(deps, actor, (repo, who) => listResourceBookings(repo, who, filter)),
-    check: (actor, input) =>
+    check: (actor: AccountActor, { input }: Query<"check">) =>
       read(deps, actor, (repo, who) => checkAvailability(repo, who, input)),
-    book: (actor, input) =>
+    book: (actor: AccountActor, { input }: Command<"book">) =>
       write(deps, actor, (repo, who) => bookResource(repo, who, input)),
-    decide: (actor, id, input) => decide(deps, actor, id, input),
+    decide: (actor: AccountActor, command: Command<"decide">) =>
+      decide(deps, actor, command),
   };
 }
+export type ResourceUseCases = ReturnType<typeof createResources>;

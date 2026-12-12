@@ -51,6 +51,7 @@ export function serializeEventGroup(
 
 export function serializeEvent(actor: Actor, event: EventRow) {
   const target = eventTarget(event);
+  const canAssign = allows(actor.rights, "service.assign", target);
   const capabilities = eventCapabilities(principal(actor), target);
   const canOpen = eventVisibility.some((rule) =>
     allows(actor.rights, rule, target),
@@ -66,15 +67,13 @@ export function serializeEvent(actor: Actor, event: EventRow) {
     eventGroup: serializeEventGroup(actor, event.eventGroup),
     canEdit: capabilities.canEdit,
     canSeriesEdit: capabilities.canCalendarEdit,
-    canAssign: allows(actor.rights, "service.assign", target),
+    canAssign,
     canOpen,
     canReadData:
       canOpen &&
       (allows(actor.rights, "settings.manage") ||
         eventDataVisibility.some((rule) => allows(actor.rights, rule, target))),
-    canReadServices:
-      allows(actor.rights, "service.read", target) ||
-      allows(actor.rights, "service.assign", target),
+    canReadServices: allows(actor.rights, "service.read", target) || canAssign,
   };
 }
 

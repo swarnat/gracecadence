@@ -37,8 +37,8 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
     [module + "public.ts", 'export * from "./application/handler";'],
     [adapter, "export const query = {};"],
     [
-      "apps/api/src/app.ts",
-      `import "${link("apps/api/src/app.ts", adapter)}";`,
+      "apps/api/src/composition/agenda.ts",
+      `import "${link("apps/api/src/composition/agenda.ts", adapter)}";`,
     ],
     [
       "apps/api/src/direct-agenda-access.ts",
@@ -112,7 +112,7 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
         module + "public.ts",
         "apps/api/src/controller.ts",
         "apps/api/src/registered.controller.ts",
-        "apps/api/src/app.ts",
+        "apps/api/src/composition/agenda.ts",
       ].includes(from),
     ),
   );

@@ -88,7 +88,6 @@ export const getPasswordPolicyQuery = z.object({
 });
 export type GetPasswordPolicyQuery = z.infer<typeof getPasswordPolicyQuery>;
 export type GetInvitationStatusQuery = {
-  name: "accounts.get-invitation-status.v1";
   personId: string;
 };
 
@@ -97,30 +96,34 @@ export type AccountActor = z.infer<typeof actor> & {
   sessionId: string;
 };
 
+export const accountsRevokeInvitationsCommand = z.object({
+  name: z.literal("accounts.revoke-invitations.v1"),
+  personId: id,
+  delegatedOnly: z.boolean().optional(),
+});
+export const accountsRevokePersonAccessCommand = z.object({
+  name: z.literal("accounts.revoke-person-access.v1"),
+  personId: id,
+  revokedAt: z.date(),
+});
+export const accountsRevokeAccountLinksCommand = z.object({
+  name: z.literal("accounts.revoke-account-links.v1"),
+  personId: id,
+  revokedAt: z.date(),
+});
+export const accountsTransferPersonAccountCommand = z.object({
+  name: z.literal("accounts.transfer-person-account.v1"),
+  accountId: id,
+  fromPersonId: id,
+  toPersonId: id,
+  revokedAt: z.date(),
+  requiresVerification: z.boolean(),
+});
 export const accountIdentityChange = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("accounts.revoke-invitations.v1"),
-    personId: id,
-    delegatedOnly: z.boolean().optional(),
-  }),
-  z.object({
-    name: z.literal("accounts.revoke-person-access.v1"),
-    personId: id,
-    revokedAt: z.date(),
-  }),
-  z.object({
-    name: z.literal("accounts.revoke-account-links.v1"),
-    personId: id,
-    revokedAt: z.date(),
-  }),
-  z.object({
-    name: z.literal("accounts.transfer-person-account.v1"),
-    accountId: id,
-    fromPersonId: id,
-    toPersonId: id,
-    revokedAt: z.date(),
-    requiresVerification: z.boolean(),
-  }),
+  accountsRevokeInvitationsCommand,
+  accountsRevokePersonAccessCommand,
+  accountsRevokeAccountLinksCommand,
+  accountsTransferPersonAccountCommand,
 ]);
 export type AccountIdentityChange = z.infer<typeof accountIdentityChange>;
 

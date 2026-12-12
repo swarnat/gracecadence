@@ -18,7 +18,11 @@ import type { Mail } from "../../mail";
 import { swapOfferMail } from "../../mail-kinds";
 import type { PersonalServiceUpdates } from "../../personal-service-updates";
 import { personLabel } from "../../primitives";
-import type { SwapUseCases } from "../../service-planning-command";
+import type {
+  swapCommands,
+  swapQueries,
+} from "@gemeinde/contracts/service-planning";
+import type { z } from "zod";
 import type { WriteDeps } from "../write-transaction";
 import { reader } from "./swap-reader";
 import { swapActor, view, type Candidate, type Swap } from "./swap-state";
@@ -26,6 +30,12 @@ import { swapTransaction, type SwapDeps } from "./swap-transaction";
 import { servicePlanningWrite } from "./write";
 
 type Deps = SwapDeps & WriteDeps;
+type Command<Kind extends keyof typeof swapCommands> = z.output<
+  (typeof swapCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof swapQueries> = z.output<
+  (typeof swapQueries)[Kind]
+>;
 
 const now = () => new Date();
 
@@ -88,15 +98,21 @@ type SwapInjections = [
 
 export function createSwapUseCases(
   ...[db, auth, access, config, mail, updates]: SwapInjections
-): SwapUseCases {
+) {
   const deps: Deps = { db, auth, access, config, mail, updates };
   return {
-    candidates: (actor, id) => candidates(deps, actor, id),
-    propose: async (actor, id, personId) =>
+    candidates: (actor: Actor, { positionId }: Query<"candidates">) =>
+      candidates(deps, actor, positionId),
+    propose: async (actor: Actor, { positionId, input }: Command<"propose">) =>
       view(
-        await proposeSwap(swapActor(actor), id, personId, port(deps, actor)),
+        await proposeSwap(
+          swapActor(actor),
+          positionId,
+          input.personId,
+          port(deps, actor),
+        ),
       ),
-    respond: async (actor, swapId, answer) =>
+    respond: async (actor: Actor, { swapId, answer }: Command<"respond">) =>
       view(
         await respondToSwap(
           { swapId, actor: swapActor(actor) },
@@ -104,18 +120,22 @@ export function createSwapUseCases(
           port(deps, actor),
         ),
       ),
-    respondLink: async (token, answer) =>
+    /** Answers through the mailed link; the caller limits the attempts. */
+    respondLink: async ({ token, answer }: Command<"respondLink">) =>
       view(await respondToSwap({ token }, answer, port(deps, null))),
-    previewLink: (token) => previewLink(deps, token),
-    approve: async (actor, swapId, approve) =>
+    /** Shows the swap behind a mailed link; the caller limits the attempts. */
+    previewLink: ({ token }: Query<"preview">) => previewLink(deps, token),
+    approve: async (actor: Actor, { swapId, approve }: Command<"approve">) =>
       view(
         await approveSwap(swapActor(actor), swapId, approve, port(deps, actor)),
       ),
-    mine: (actor) => mine(deps, actor),
-    pending: (actor, id) => pending(deps, actor, id),
-    expire: (id) => expireSwap(id, port(deps, null)),
+    mine: (actor: Actor) => mine(deps, actor),
+    pending: (actor: Actor, { eventId }: Query<"pending">) =>
+      pending(deps, actor, eventId),
+    expire: (id: string) => expireSwap(id, port(deps, null)),
   };
 }
+export type SwapUseCases = ReturnType<typeof createSwapUseCases>;
 
 /** A swap offer is mailed while it is unanswered and the swap still open. */
 export function registerSwapMailCheck(db: Database, mail: Mail) {
