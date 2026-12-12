@@ -4,13 +4,15 @@ import type {
 } from "@gemeinde/contracts/events";
 import {
   assertWritable,
+  days,
+  minutes,
+  parishDay,
   requireAllowed,
   requireFound,
   UseCaseError,
 } from "@gemeinde/foundation";
 import {
   Recurrence,
-  berlinDate,
   berlinWallTime,
   type RecurrenceFields,
 } from "../domain/recurrence.js";
@@ -68,12 +70,14 @@ export interface SeriesStore {
   ): Promise<void>;
 }
 
-const dayLength = 86400000;
 const dayMillis = (date: string) => Date.parse(date + "T00:00:00Z");
-const shift = (date: string, days: number) =>
-  new Date(dayMillis(date) + days * dayLength).toISOString().slice(0, 10);
+const shift = (date: string, count: number) =>
+  new Date(dayMillis(date) + days(count)).toISOString().slice(0, 10);
+/** Whole calendar days from one `YYYY-MM-DD` date to another. */
+const dayDifference = (from: string, to: string) =>
+  Math.round((dayMillis(to) - dayMillis(from)) / days(1));
 function horizon(now: Date) {
-  const day = berlinDate(now);
+  const day = parishDay(now);
   const next = new Date(dayMillis(day));
   next.setUTCFullYear(next.getUTCFullYear() + 1);
   return next.toISOString().slice(0, 10);
@@ -125,7 +129,7 @@ export async function refreshSeries(
   const created: string[] = [];
   for (const occurrence of materialization(
     series,
-    initial ? series.rule.startDate : berlinDate(now),
+    initial ? series.rule.startDate : parishDay(now),
     now,
   )) {
     if (!used.has(occurrence.date))
@@ -153,7 +157,7 @@ export async function createSeries(
     throw UseCaseError.invalid(
       "Im Planungshorizont muss mindestens ein Serientermin liegen.",
     );
-  if (rule.fields.startDate < shift(berlinDate(now), -366))
+  if (rule.fields.startDate < shift(parishDay(now), -366))
     throw UseCaseError.invalid(
       "Der Serienbeginn darf höchstens ein Jahr zurückliegen.",
     );
@@ -169,11 +173,11 @@ function changedRule(
   explicit?: RecurrenceFields,
 ) {
   if (explicit) return new Recurrence(explicit).fields;
-  const newDay = berlinDate(next.startsAt);
-  const days = Math.round((dayMillis(newDay) - dayMillis(date)) / dayLength);
-  const durationMinutes = (+next.endsAt - +next.startsAt) / 60000;
+  const newDay = parishDay(next.startsAt);
+  const moved = dayDifference(date, newDay);
+  const durationMinutes = (+next.endsAt - +next.startsAt) / minutes(1);
   const weekdays = old.weekdays.map(
-    (day) => ((((day - 1 + days) % 7) + 7) % 7) + 1,
+    (day) => ((((day - 1 + moved) % 7) + 7) % 7) + 1,
   );
   const ordinal = (day: string) => Math.ceil(Number(day.slice(8, 10)) / 7);
   const isLast = (day: string) => day.slice(0, 7) !== shift(day, 7).slice(0, 7);
@@ -181,7 +185,7 @@ function changedRule(
     ...new Set(
       old.ordinals.map((value) => {
         if (
-          !days ||
+          !moved ||
           (value !== ordinal(date) && !(value === -1 && isLast(date)))
         )
           return value;
@@ -189,7 +193,8 @@ function changedRule(
       }),
     ),
   ];
-  const startDate = scope === "following" ? newDay : shift(old.startDate, days);
+  const startDate =
+    scope === "following" ? newDay : shift(old.startDate, moved);
   const elapsed =
     scope === "following" && old.count !== undefined
       ? new Recurrence(old).expand(old.startDate, shift(date, -1)).length
@@ -201,7 +206,7 @@ function changedRule(
     ordinals,
     localTime: berlinWallTime(next.startsAt),
     durationMinutes,
-    until: old.until && shift(old.until, days),
+    until: old.until && shift(old.until, moved),
     count: old.count === undefined ? undefined : old.count - elapsed,
   }).fields;
 }
@@ -298,11 +303,7 @@ export async function updateSeries(
   // An implicit date move shifts the split cutoff and the logical exception slots.
   const movedDays = input.rule
     ? 0
-    : Math.round(
-        (dayMillis(berlinDate(schedule.startsAt)) -
-          dayMillis(occurrence.date)) /
-          dayLength,
-      );
+    : dayDifference(occurrence.date, parishDay(schedule.startsAt));
   const split = input.scope === "following";
   const rows = await store.occurrences(previous.id);
   const skips = await store.skipped(previous.id);

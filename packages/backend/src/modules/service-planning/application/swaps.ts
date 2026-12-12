@@ -1,5 +1,6 @@
 import {
   assertWritable,
+  days,
   requireAllowed,
   UseCaseError,
 } from "@gemeinde/foundation";
@@ -122,7 +123,7 @@ export type SwapPort<Swap extends SwapState> = SwapReadPort<Swap> & {
   inTransaction<T>(work: (tx: SwapTransaction<Swap>) => Promise<T>): Promise<T>;
 };
 
-const swapWindow = 7 * 86_400_000;
+const swapWindow = days(7);
 const swapMissing = "Der Diensttausch wurde nicht gefunden.";
 const swapForbidden = "Für diesen Diensttausch fehlt die Berechtigung.";
 const gone = () =>

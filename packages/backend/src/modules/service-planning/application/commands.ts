@@ -11,6 +11,7 @@ import {
 } from "@gemeinde/contracts/service-planning";
 import {
   assertWritable,
+  hours,
   parseInput,
   requireAllowed,
   requireFound,
@@ -173,9 +174,7 @@ export async function requestServiceAssignment<
         "Die Position ist nicht mehr zur Anfrage offen.",
       );
     const email = requireFound(await tx.findCandidateEmail(position, personId));
-    const reminderAt = new Date(
-      +requestedAt + (await tx.reminderHours()) * 3_600_000,
-    );
+    const reminderAt = new Date(+requestedAt + hours(await tx.reminderHours()));
     const expiresAt = requestDeadline(position.startsAt, requestedAt);
     const id = await tx.createRequest({
       positionId,

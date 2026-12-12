@@ -1,4 +1,10 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  days,
+  hours,
+  minutes,
+  parishTimeZone,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 export type RecurrenceFields = {
   frequency: "weekly" | "monthly";
@@ -14,17 +20,14 @@ export type RecurrenceFields = {
 
 type Exception = "skipped" | "detached";
 type Occurrence = { date: string; startsAt: Date; endsAt: Date };
-const berlin = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Europe/Berlin",
-  dateStyle: "short",
-});
 const timeInBerlin = new Intl.DateTimeFormat("de-DE", {
-  timeZone: "Europe/Berlin",
+  timeZone: parishTimeZone,
   hour: "2-digit",
   minute: "2-digit",
   hourCycle: "h23",
 });
-const dayLength = 86400000;
+/** An occurrence lasts at most one week. */
+const maxDurationMinutes = days(7) / minutes(1);
 const isoDate = (date: Date) => date.toISOString().slice(0, 10);
 const midnight = (date: string) => new Date(date + "T00:00:00Z");
 const validDay = (day: string) => {
@@ -44,15 +47,14 @@ const monthNumber = (date: Date) =>
   date.getUTCFullYear() * 12 + date.getUTCMonth();
 const dayInMonth = (date: Date) => Math.ceil(date.getUTCDate() / 7);
 const lastWeek = (date: Date) =>
-  new Date(+date + 7 * dayLength).getUTCMonth() !== date.getUTCMonth();
+  new Date(+date + days(7)).getUTCMonth() !== date.getUTCMonth();
 
-export const berlinDate = (date: Date) => berlin.format(date);
 export const berlinWallTime = (date: Date) => timeInBerlin.format(date);
 
 function berlinInstant(day: string, time: string) {
   const wall = Date.parse(day + "T" + time + ":00Z");
-  const winter = new Date(wall - 3600000);
-  const summer = new Date(wall - 7200000);
+  const winter = new Date(wall - hours(1));
+  const summer = new Date(wall - hours(2));
   // In the autumn fold prefer the later instant, like the calendar editor.
   // In the spring gap the winter offset advances the time by the skipped hour.
   if (berlinWallTime(winter) === time) return winter;
@@ -77,7 +79,7 @@ export class Recurrence {
     if (
       !validDay(startDate) ||
       !/^([01]\d|2[0-3]):[0-5]\d$/.test(localTime) ||
-      !integerIn(durationMinutes, 1, 10080) ||
+      !integerIn(durationMinutes, 1, maxDurationMinutes) ||
       !integerIn(interval, 1, 52) ||
       !weekdays.length ||
       !distinct(weekdays) ||
@@ -103,7 +105,7 @@ export class Recurrence {
     const { frequency, interval, weekdays, ordinals } = this.fields;
     if (!weekdays.includes(weekday(date))) return false;
     if (frequency === "weekly")
-      return Math.floor((+date - monday) / (7 * dayLength)) % interval === 0;
+      return Math.floor((+date - monday) / days(7)) % interval === 0;
     return (
       (monthNumber(date) - monthNumber(origin)) % interval === 0 &&
       (ordinals?.includes(dayInMonth(date)) ||
@@ -120,7 +122,7 @@ export class Recurrence {
     if (!validDay(from) || !validDay(through))
       throw UseCaseError.invalid("Der Zeitraum der Wiederholung ist ungültig.");
     const origin = midnight(startDate);
-    const monday = +origin - (weekday(origin) - 1) * dayLength;
+    const monday = +origin - days(weekday(origin) - 1);
     const first = count !== undefined || from < startDate ? startDate : from;
     const end = until && until < through ? until : through;
     const results: Occurrence[] = [];
@@ -128,7 +130,7 @@ export class Recurrence {
     for (
       let ts = +midnight(first), last = +midnight(end);
       ts <= last;
-      ts += dayLength
+      ts += days(1)
     ) {
       const date = new Date(ts);
       if (!this.matches(date, origin, monday)) continue;
@@ -139,7 +141,7 @@ export class Recurrence {
       results.push({
         date: day,
         startsAt,
-        endsAt: new Date(+startsAt + durationMinutes * 60000),
+        endsAt: new Date(+startsAt + minutes(durationMinutes)),
       });
     }
     return results;

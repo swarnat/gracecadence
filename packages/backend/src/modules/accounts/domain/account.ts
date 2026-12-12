@@ -1,11 +1,10 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { days, hours, minutes, UseCaseError } from "@gemeinde/foundation";
 
-const hour = 3_600_000;
-export const sessionAge = 14 * 24 * hour;
-export const resetLinkAge = hour;
-export const invitationAge = 7 * 24 * hour;
-export const enrollmentAge = 10 * 60_000;
-export const attemptWindow = 15 * 60_000;
+export const sessionAge = days(14);
+export const resetLinkAge = hours(1);
+export const invitationAge = days(7);
+export const enrollmentAge = minutes(10);
+export const attemptWindow = minutes(15);
 
 export type SessionIdentity = {
   personId: string;

@@ -1,4 +1,4 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { days, UseCaseError } from "@gemeinde/foundation";
 
 export type AssignmentState = {
   id: string;
@@ -64,5 +64,5 @@ export function doubleAssigned(
 }
 
 export function requestDeadline(startsAt: Date, requestedAt: Date) {
-  return new Date(Math.min(+startsAt, +requestedAt + 90 * 24 * 3_600_000));
+  return new Date(Math.min(+startsAt, +requestedAt + days(90)));
 }

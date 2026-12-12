@@ -8,6 +8,7 @@ import {
 } from "@gemeinde/contracts/messaging";
 import {
   assertWritable,
+  days,
   parseInput,
   requireAllowed,
   UseCaseError,
@@ -127,7 +128,7 @@ export async function getMailDeliveryStatus(
 ) {
   requireAllowed(canManage);
   return {
-    failedLast24Hours: await countFailures(new Date(+now - 86_400_000)),
+    failedLast24Hours: await countFailures(new Date(+now - days(1))),
   };
 }
 
