@@ -1,16 +1,19 @@
 <script setup lang="ts">
+import { keysOf } from "@gemeinde/foundation";
 import { computed, ref } from "vue";
 import { dto, personFields, type PersonField } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useTask } from "../task";
+import { chosenFiles } from "../dom";
 import Feedback from "./Feedback.vue";
+import FormActions from "./FormActions.vue";
+import type { ImportPreview } from "../types";
 
 const emit = defineEmits<{ saved: []; cancel: [] }>();
-const fields = Object.keys(personFields) as PersonField[];
+const fields = keysOf(personFields);
 const csv = ref("");
 const mapping = ref<Partial<Record<PersonField, string>>>({});
-const preview = ref<z.infer<typeof dto.importPreview>>();
+const preview = ref<ImportPreview>();
 const applied = ref("");
 const selected = ref<number[]>([]);
 const { run, error, busy } = useTask();
@@ -18,7 +21,7 @@ const snapshot = computed(() => JSON.stringify([csv.value, mapping.value]));
 const ready = computed(() => applied.value === snapshot.value);
 
 function pick(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0];
+  const [file] = chosenFiles(event);
   if (file)
     void run(async () => {
       csv.value = await file.text();
@@ -142,20 +145,14 @@ function save() {
         </tbody>
       </table>
     </div>
-    <div class="actions">
-      <q-btn
-        color="primary"
-        no-caps
-        :disable="busy || !ready || !selected.length"
-        :label="$t('person.import')"
-        @click="save"
-      />
-      <q-btn
-        flat
-        no-caps
-        :label="$t('common.cancel')"
-        @click="emit('cancel')"
-      />
-    </div>
+    <FormActions
+      :label="$t('person.import')"
+      :busy="busy"
+      :disabled="!ready || !selected.length"
+      cancelable
+      submit-type="button"
+      @cancel="emit('cancel')"
+      @submit="save"
+    />
   </q-card>
 </template>

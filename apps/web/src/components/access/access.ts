@@ -1,0 +1,71 @@
+import { keysOf } from "@gemeinde/foundation";
+import {
+  fieldLevels,
+  permissions,
+  scopes,
+  type Permission,
+  type ScopeKind,
+  type Target,
+} from "@gemeinde/shared";
+import type { Bundle, EventGroup, GrantInput } from "../../types";
+
+/** Permission keys in alphabetical order for selection lists. */
+export const permissionKeys = keysOf(permissions).sort();
+
+/** Security levels 1 … n with their labels. */
+export const levelOptions = fieldLevels.map((label, index) => ({
+  value: index + 1,
+  label,
+}));
+
+export type ScopeTarget = { id: string; name: string };
+export type TargetsOf = (scope: ScopeKind) => ScopeTarget[];
+
+/** Target of an access explanation for the chosen scope and record. */
+export function explainTarget(
+  scope: ScopeKind,
+  id: string,
+  eventGroups: EventGroup[],
+): Target {
+  if (!id) return {};
+  switch (scope) {
+    case "GROUP":
+      return { groupIds: [id] };
+    case "EVENT_GROUP":
+      return {
+        eventGroupId: id,
+        campusId: eventGroups.find((item) => item.id === id)?.campusId,
+      };
+    case "CAMPUS":
+      return { campusId: id };
+    default:
+      return {};
+  }
+}
+
+/** Scopes every permission of the single right or chosen bundle allows. */
+export function grantScopes(
+  grant: GrantInput,
+  single: boolean,
+  bundles: Bundle[],
+): ScopeKind[] {
+  let entries: Permission[] = [];
+  if (single) entries = grant.permission ? [grant.permission] : [];
+  else
+    entries =
+      bundles
+        .find((item) => item.id === grant.bundleId)
+        ?.entries.map((entry) => entry.permission) ?? [];
+  return scopes.filter((scope) =>
+    entries.every((permission) =>
+      permissions[permission].scopes.includes(scope),
+    ),
+  );
+}
+
+/** First page that a simulated person can open. */
+export function simulationStart(has: (permission: Permission) => boolean) {
+  if (has("person.read")) return "/personen";
+  if (has("event.read") || has("calendar.read")) return "/kalender";
+  return "/meine-dienste";
+}

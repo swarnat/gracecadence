@@ -52,7 +52,7 @@ test("Prettier owns formatting for TypeScript and Vue", async () => {
     ],
     [
       "apps/web/src/components/Feedback.vue",
-      "<template><div><span>Test</span></div></template>",
+      "<template><div><span>{{ $t('app') }}</span></div></template>",
     ],
   ]) {
     assert.equal(await prettier.check(code, { filepath }), false);

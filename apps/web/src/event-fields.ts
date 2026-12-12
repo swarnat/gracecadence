@@ -1,39 +1,27 @@
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
-import { noon } from "./date";
+import { keysOf } from "@gemeinde/foundation";
+import { formatDay, formatNumber } from "./date";
+import { i18n } from "./i18n";
+import { events } from "./messages/events";
+import type { EventField, FieldValue, FieldValues } from "./types";
 
-export type EventField = z.infer<typeof dto.eventField>;
-export type FieldValue = z.infer<typeof dto.customValue>;
-export type FieldValues = z.infer<typeof dto.customValues>;
 export type FieldDraft = Omit<EventField, "options"> & { optionText: string };
 export type DisplayField = Pick<EventField, "id" | "label" | "kind"> & {
   value: FieldValue;
   archived?: boolean;
 };
 
-export const fieldKinds = {
-  TEXT: "Kurzer Text",
-  NOTE: "Langer Text",
-  NUMBER: "Zahl",
-  DATE: "Datum",
-  YES_NO: "Ja / Nein",
-  CHOICE: "Auswahlliste",
-} satisfies Record<EventField["kind"], string>;
-
-const date = new Intl.DateTimeFormat("de-DE", {
-  dateStyle: "medium",
-  timeZone: "Europe/Berlin",
-});
-const number = new Intl.NumberFormat("de-DE", { maximumSignificantDigits: 16 });
+/** Field kinds in the order of the type editor; labels live in messages/events.ts. */
+export const fieldKinds = keysOf(events.kinds);
 
 export function displayValue(
   kind: EventField["kind"],
   value: FieldValue | undefined,
 ) {
   if (value === undefined) return "–";
-  if (typeof value === "boolean") return value ? "Ja" : "Nein";
-  if (typeof value === "number") return number.format(value);
-  return kind === "DATE" ? date.format(noon(value)) : value;
+  if (typeof value === "boolean")
+    return i18n.global.t(value ? "common.yes" : "common.no");
+  if (typeof value === "number") return formatNumber(value);
+  return kind === "DATE" ? formatDay(value) : value;
 }
 
 export function displayFields(

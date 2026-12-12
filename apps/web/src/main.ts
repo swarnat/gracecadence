@@ -18,6 +18,7 @@ import { createRouter, createWebHistory } from "vue-router";
 import App from "./App.vue";
 import { api } from "./api";
 import { i18n } from "./i18n";
+import { adminAreaKeys } from "./pages/admin/keys";
 import { useSession } from "./session";
 import "../../../docs/design-system/tokens.css";
 import "../../../docs/design-system/components/bundle.css";
@@ -74,7 +75,10 @@ const router = createRouter({
       component: () => import("./pages/PersonPage.vue"),
     },
     { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
-    { path: "/verwaltung", component: () => import("./pages/AdminPage.vue") },
+    {
+      path: "/verwaltung/:area(" + adminAreaKeys.join("|") + ")?",
+      component: () => import("./pages/AdminPage.vue"),
+    },
     {
       path: "/verwaltung/veranstaltungstypen",
       component: () => import("./pages/EventTypesPage.vue"),

@@ -1,0 +1,30 @@
+export const auth = {
+  login: "Anmelden",
+  logout: "Abmelden",
+  email: "E-Mail-Adresse",
+  password: "Passwort",
+  newPassword: "Neues Passwort",
+  code: "2FA- oder Wiederherstellungscode",
+  loginInfo: "Melde dich mit deinem Gemeindekonto an.",
+  forgot: "Passwort vergessen?",
+  reset: "Passwort zurücksetzen",
+  sendReset: "Link anfordern",
+  resetSent:
+    "Falls ein Konto zu dieser Adresse besteht, erhältst du einen Link per E-Mail.",
+  invite: "Einladung annehmen",
+  inviteInfo: "Lege dein Passwort fest, um dein Gemeindekonto zu aktivieren.",
+  passwordRule: "Mindestens {count} Zeichen",
+  redeemed: "Dein Passwort wurde gespeichert. Du kannst dich jetzt anmelden.",
+  totp: "Zwei-Faktor-Anmeldung",
+  setup: "Zweiten Faktor einrichten",
+  totpIntro:
+    "Füge diesen Schlüssel in deiner Authenticator-App hinzu und bestätige den aktuellen sechsstelligen Code.",
+  secret: "Einrichtungsschlüssel",
+  openAuthenticator: "In Authenticator öffnen",
+  confirm: "Aktivieren",
+  disable: "Deaktivieren",
+  recover:
+    "Bewahre diese Wiederherstellungscodes an einem sicheren Ort auf. Jeder Code ist einmal verwendbar.",
+  active: "Aktiv",
+  inactive: "Inaktiv",
+};

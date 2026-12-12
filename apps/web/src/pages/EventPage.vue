@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { agendaPermissions, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import { useI18n } from "vue-i18n";
+import { agendaPermissions } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { berlinDay, berlinTime, dateTime } from "../date";
 import Feedback from "../components/Feedback.vue";
@@ -12,26 +12,37 @@ import PositionCard from "../components/PositionCard.vue";
 import RequestDialog from "../components/RequestDialog.vue";
 import ScheduleForm from "../components/ScheduleForm.vue";
 import EventChangePreview from "../components/EventChangePreview.vue";
+import ServiceDemandForm from "../components/ServiceDemandForm.vue";
+import { useConfirm } from "../confirm";
+import { useWithdrawPosition } from "../position-actions";
 import { useSession } from "../session";
 import { useTask } from "../task";
+import type {
+  BookingView,
+  EventDetail,
+  Position,
+  RecurrenceInput,
+  ScheduleInput,
+  SeriesScope,
+  Service,
+  SwapView,
+} from "../types";
 
 const id = String(useRoute().params.id);
 const router = useRouter();
 const session = useSession();
 const params = { path: { id } };
-const event = ref<z.infer<typeof dto.eventDetail>>();
-const catalog = ref<z.infer<typeof dto.service>[]>([]);
-const serviceId = ref("");
-const count = ref(1);
+const event = ref<EventDetail>();
+const catalog = ref<Service[]>([]);
 const editing = ref(false);
 const change = ref<{
-  schedule: z.infer<typeof dto.scheduleInput>;
-  scope?: z.infer<typeof dto.seriesScope>;
-  rule?: z.infer<typeof dto.recurrenceInput>;
+  schedule: ScheduleInput;
+  scope?: SeriesScope;
+  rule?: RecurrenceInput;
 }>();
-const bookings = ref<z.infer<typeof dto.bookingView>[]>([]);
-const swaps = ref<z.infer<typeof dto.swapView>[]>([]);
-const ask = ref<z.infer<typeof dto.position>>();
+const bookings = ref<BookingView[]>([]);
+const swaps = ref<SwapView[]>([]);
+const ask = ref<Position>();
 const asking = computed({
   get: () => !!ask.value,
   set: (open: boolean) => {
@@ -39,7 +50,11 @@ const asking = computed({
   },
 });
 const { run, error, busy, notice } = useTask();
-const writable = computed(() => !session.actor?.simulation);
+const savedNotice = "common.saved";
+const { t } = useI18n();
+const confirm = useConfirm();
+const { confirmWithdraw, withdrawPosition } = useWithdrawPosition();
+const writable = computed(() => !session.readOnly);
 const canReadCalendar = computed(
   () =>
     event.value &&
@@ -53,16 +68,13 @@ const canOpenAgenda = computed(() => {
   return (
     group &&
     (session.can("settings.manage") ||
-      agendaPermissions.some((right) =>
-        session.can(right, {
-          eventGroupId: group.id,
-          campusId: group.campusId,
-        }),
-      ))
+      session.canAny(agendaPermissions, {
+        eventGroupId: group.id,
+        campusId: group.campusId,
+      }))
   );
 });
 const groups = computed(() => {
-  type Position = z.infer<typeof dto.position>;
   const result = new Map<
     string,
     { service: Position["service"]; positions: Position[] }
@@ -106,29 +118,23 @@ async function load() {
 }
 void run(load);
 
-function changeService() {
-  count.value =
-    event.value?.positions.filter(
-      (position) => position.service.id === serviceId.value,
-    ).length || 1;
-}
-function demand() {
+function demand(serviceId: string, count: number) {
   return run(async () => {
     await result(
       api.PATCH("/api/events/{id}/demand", {
         params,
-        body: { serviceId: serviceId.value, count: count.value },
+        body: { serviceId, count },
       }),
     );
     await load();
-  }, "common.saved");
+  }, savedNotice);
 }
 function save(
-  schedule: z.infer<typeof dto.scheduleInput>,
+  schedule: ScheduleInput,
   _groupId?: string,
   options?: {
-    scope?: z.infer<typeof dto.seriesScope>;
-    rule?: z.infer<typeof dto.recurrenceInput>;
+    scope?: SeriesScope;
+    rule?: RecurrenceInput;
   },
 ) {
   const current = event.value?.appointment;
@@ -179,7 +185,7 @@ function confirmChange(reconfirm: boolean) {
       if (current.seriesId) await router.push("/kalender");
       else throw error;
     }
-  }, "common.saved");
+  }, savedNotice);
 }
 function approveSwap(id: string, approve: boolean) {
   return run(async () => {
@@ -190,15 +196,16 @@ function approveSwap(id: string, approve: boolean) {
       }),
     );
     await load();
-  }, "common.saved");
+  }, savedNotice);
 }
-function archive() {
-  if (
-    !window.confirm(
-      "Dieses Event archivieren und aktive Einteilungen aufheben?",
-    )
-  )
-    return;
+async function archive() {
+  const confirmed = await confirm({
+    title: t("events.archiveTitle"),
+    message: t("events.archiveMessage"),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(api.PATCH("/api/events/{id}/archive", { params }));
     await router.push("/kalender");
@@ -208,16 +215,12 @@ function requested() {
   ask.value = undefined;
   return run(load, "service.requestSent");
 }
-function withdraw(positionId: string) {
-  if (busy.value || !window.confirm("Diese Einteilung zurückziehen?")) return;
+async function withdraw(positionId: string) {
+  if (busy.value || !(await confirmWithdraw())) return;
   return run(async () => {
-    await result(
-      api.POST("/api/positions/{id}/withdraw", {
-        params: { path: { id: positionId } },
-      }),
-    );
+    await withdrawPosition(positionId);
     await load();
-  }, "common.saved");
+  }, savedNotice);
 }
 </script>
 
@@ -235,10 +238,10 @@ function withdraw(positionId: string) {
       outline
       color="primary"
       no-caps
-      label="Ablaufplan öffnen"
+      :label="$t('events.openAgenda')"
     />
     <a
-      v-if="canReadCalendar && !session.actor?.simulation"
+      v-if="canReadCalendar && !session.readOnly"
       :href="'/api/events/' + id + '/calendar.ics'"
       class="gp-btn gp-btn--outline"
       >{{ $t("feeds.download") }}</a
@@ -312,47 +315,13 @@ function withdraw(positionId: string) {
         </div>
       </section>
       <EventDataPanel v-if="event.canReadData" :event-id="id" />
-      <section
+      <ServiceDemandForm
         v-if="writable && event.canAssign && catalog.length"
-        class="panel stack"
-      >
-        <h2>{{ $t("service.demand") }}</h2>
-        <form class="stack" @submit.prevent="demand">
-          <div class="fields">
-            <label class="field"
-              >{{ $t("service.service") }}
-              <select v-model="serviceId" required @change="changeService">
-                <option value="">{{ $t("common.choose") }}</option>
-                <option
-                  v-for="service in catalog"
-                  :key="service.id"
-                  :value="service.id"
-                >
-                  {{ service.name }}
-                </option>
-              </select>
-            </label>
-            <label class="field"
-              >{{ $t("service.count") }}
-              <input
-                v-model.number="count"
-                type="number"
-                min="0"
-                max="50"
-                required
-            /></label>
-          </div>
-          <div>
-            <q-btn
-              type="submit"
-              color="primary"
-              no-caps
-              :label="$t('common.save')"
-              :disable="busy"
-            />
-          </div>
-        </form>
-      </section>
+        :catalog="catalog"
+        :positions="event.positions"
+        :busy="busy"
+        @save="demand"
+      />
       <section v-if="event.canReadServices" class="panel stack">
         <div class="toolbar">
           <h2>{{ $t("service.title") }}</h2>

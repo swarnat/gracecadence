@@ -1,25 +1,32 @@
 <script setup lang="ts">
+import { keysOf } from "@gemeinde/foundation";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { dto, personFields, type PersonField } from "@gemeinde/shared";
-import type { z } from "zod";
-import { api, result } from "../api";
+import { api, result, saveDownload } from "../api";
+import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import Feedback from "../components/Feedback.vue";
+import FormActions from "../components/FormActions.vue";
 import ImportDialog from "../components/ImportDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
-
-type Row = z.infer<typeof dto.person>;
+import type {
+  Directory,
+  Group,
+  PeopleQuery,
+  Person,
+  SavedView,
+} from "../types";
 const session = useSession();
 const router = useRouter();
 const { error, busy, notice, run } = useTask();
-const directory = ref<z.infer<typeof dto.directory>>();
-const groups = ref<z.infer<typeof dto.group>[]>([]);
-const people = ref<Row[]>([]);
-const views = ref<z.infer<typeof dto.savedView>[]>([]);
-const filters = ref<z.infer<typeof dto.peopleQuery>>({});
+const directory = ref<Directory>();
+const groups = ref<Group[]>([]);
+const people = ref<Person[]>([]);
+const views = ref<SavedView[]>([]);
+const filters = ref<PeopleQuery>({});
 const selectedView = ref("");
 const columns = ref<PersonField[]>([
   "firstName",
@@ -33,8 +40,8 @@ const savedName = ref("");
 const create = ref(false);
 const importing = ref(false);
 const form = ref<Partial<Record<PersonField, string | null>>>({});
-const write = computed(() => !session.actor?.simulation);
-const fields = Object.keys(personFields) as PersonField[];
+const write = computed(() => !session.readOnly);
+const fields = keysOf(personFields);
 const allowedColumns = computed(() =>
   fields.filter((field) => session.has("person.read", personFields[field])),
 );
@@ -50,18 +57,19 @@ const showName = computed(
     !chosenColumns.value.includes("lastName"),
 );
 
-let queryId = 0;
+const peopleQuery = useLatest((signal) =>
+  result(api.GET("/api/people", { params: { query: filters.value }, signal })),
+);
 async function load() {
-  const version = ++queryId;
-  const query = filters.value;
-  const rows = await result(api.GET("/api/people", { params: { query } }));
-  if (version === queryId) people.value = rows;
+  const rows = await peopleQuery.run();
+  if (rows) people.value = rows;
 }
+const loadViews = () => result(api.GET("/api/people/views"));
 void run(async () => {
   const [info, visibleGroups, saved] = await Promise.all([
     result(api.GET("/api/directory")),
     result(api.GET("/api/groups")),
-    result(api.GET("/api/people/views")),
+    loadViews(),
   ]);
   directory.value = info;
   groups.value = visibleGroups;
@@ -76,7 +84,7 @@ watch(
   { deep: true },
 );
 
-function display(row: Row, field: PersonField) {
+function display(row: Person, field: PersonField) {
   if (field === "campusId")
     return directory.value?.campuses.find((item) => item.id === row.campusId)
       ?.name;
@@ -104,7 +112,7 @@ function saveView() {
         },
       }),
     );
-    views.value = await result(api.GET("/api/people/views"));
+    views.value = await loadViews();
     selectedView.value = view.id;
   }, "common.saved");
 }
@@ -117,7 +125,7 @@ function archiveView() {
     );
     selectedView.value = "";
     savedName.value = "";
-    views.value = await result(api.GET("/api/people/views"));
+    views.value = await loadViews();
   }, "common.saved");
 }
 function save() {
@@ -143,14 +151,10 @@ function download() {
         parseAs: "text",
       }),
     );
-    const url = URL.createObjectURL(
+    saveDownload(
       new Blob([text], { type: "text/csv;charset=utf-8" }),
+      "personen.csv",
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "personen.csv";
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
 }
 </script>
@@ -249,7 +253,7 @@ function download() {
       </form>
       <details>
         <summary>{{ $t("person.fields") }} · {{ $t("person.view") }}</summary>
-        <div class="stack" style="margin-top: 12px">
+        <div class="stack column-settings">
           <div class="actions">
             <label v-for="field in allowedColumns" :key="field" class="check"
               ><input v-model="columns" type="checkbox" :value="field" />
@@ -333,20 +337,12 @@ function download() {
           :campuses="directory?.campuses ?? []"
           :statuses="directory?.statuses ?? []"
         />
-        <div class="actions">
-          <q-btn
-            type="submit"
-            no-caps
-            color="primary"
-            :label="$t('common.save')"
-            :disable="busy"
-          /><q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            @click="create = false"
-          />
-        </div>
+        <FormActions
+          :label="$t('common.save')"
+          :busy="busy"
+          cancelable
+          @cancel="create = false"
+        />
       </form>
     </q-card>
   </q-dialog>
@@ -359,3 +355,9 @@ function download() {
       "
   /></q-dialog>
 </template>
+
+<style scoped>
+.column-settings {
+  margin-top: var(--space-3);
+}
+</style>

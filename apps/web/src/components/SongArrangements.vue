@@ -1,24 +1,25 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from "vue";
 import { arrangementSongBeamerFileName, dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result, saveDownload } from "../api";
+import { chosenFiles } from "../dom";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import FormActions from "./FormActions.vue";
 import SongOrderEditor from "./SongOrderEditor.vue";
-type SongDetail = z.infer<typeof dto.songDetail>;
+import type { ArrangementInput, ArrangementView, SongDetail } from "../types";
 const props = defineProps<{
   song: SongDetail;
   writable: boolean;
   simulated: boolean;
 }>();
-type Arrangement = z.infer<typeof dto.arrangementView>;
-const rows = ref<Arrangement[]>([]);
-const edit = ref<z.infer<typeof dto.arrangementInput> & { id?: string }>();
+const rows = ref<ArrangementView[]>([]);
+const edit = ref<ArrangementInput & { id?: string }>();
 const variant = ref("");
 const nameField = useTemplateRef<HTMLInputElement>("nameField");
 const files = ref<Record<string, File | undefined>>({});
 const { run, busy, error, notice } = useTask();
+const saved = "common.saved";
 const keys = dto.arrangementInput.shape.defaultKey.options;
 const params = (arrangementId: string) => ({
   path: { id: props.song.id, arrangementId },
@@ -31,7 +32,7 @@ async function load() {
   );
 }
 void run(load);
-function open(row?: Arrangement) {
+function open(row?: ArrangementView) {
   if (row) {
     const { id, name, defaultKey, songBeamerVariant, verseOrder } = row;
     edit.value = {
@@ -79,7 +80,7 @@ function save() {
       );
     edit.value = undefined;
     await load();
-  }, "common.saved");
+  }, saved);
 }
 function download(id: string) {
   return run(async () => {
@@ -101,7 +102,7 @@ function archive(id: string) {
       }),
     );
     await load();
-  }, "common.saved");
+  }, saved);
 }
 function upload(id: string) {
   return run(async () => {
@@ -118,12 +119,15 @@ function upload(id: string) {
     );
     files.value[id] = undefined;
     await load();
-  }, "common.saved");
+  }, saved);
 }
 </script>
 
 <template>
-  <section class="stack song-arrangements" aria-label="Arrangements">
+  <section
+    class="stack song-arrangements"
+    :aria-label="$t('arrangements.title')"
+  >
     <div class="toolbar">
       <h3>{{ $t("arrangements.title") }}</h3>
       <q-btn
@@ -136,11 +140,11 @@ function upload(id: string) {
       />
     </div>
     <div v-if="song.originalVerseOrder.length" class="original-verse-order">
-      <h4>Originalreihenfolge</h4>
+      <h4>{{ $t("arrangements.original") }}</h4>
       <p>
         {{
           song.originalVerseOrder
-            .map(({ label }) => label || "Leerer Eintrag")
+            .map(({ label }) => label || $t("songs.order.emptyEntry"))
             .join(" → ")
         }}
       </p>
@@ -148,11 +152,11 @@ function upload(id: string) {
         v-if="song.originalVerseOrder.some(({ position }) => position === null)"
         class="small original-order-warning"
       >
-        Nicht zugeordnet:
+        {{ $t("arrangements.unassigned") }}
         {{
           song.originalVerseOrder
             .filter(({ position }) => position === null)
-            .map(({ label }) => label || "Leerer Eintrag")
+            .map(({ label }) => label || $t("songs.order.emptyEntry"))
             .join(", ")
         }}
       </p>
@@ -174,23 +178,15 @@ function upload(id: string) {
         }}<input v-model="variant" maxlength="180"
       /></label>
       <SongOrderEditor v-model="edit.verseOrder" :song="song" />
-      <div class="actions">
-        <q-btn
-          type="submit"
-          color="primary"
-          no-caps
-          :label="$t('common.save')"
-          :disable="busy"
-        /><q-btn
-          flat
-          no-caps
-          :label="$t('common.cancel')"
-          @click="edit = undefined"
-        />
-      </div>
+      <FormActions
+        :label="$t('common.save')"
+        :busy="busy"
+        cancelable
+        @cancel="edit = undefined"
+      />
     </form>
     <p v-if="!busy && !rows.length && !edit" class="muted">
-      Keine Arrangements vorhanden.
+      {{ $t("arrangements.none") }}
     </p>
     <article
       v-for="row in rows"
@@ -206,7 +202,7 @@ function upload(id: string) {
           ><br v-if="row.songBeamerVariant" />{{ row.songBeamerVariant }}
         </p>
         <p v-if="row.verseOrder?.length">{{ row.verseOrder.join(" → ") }}</p>
-        <p v-else class="small muted">Keine Versfolge festgelegt.</p>
+        <p v-else class="small muted">{{ $t("songs.order.none") }}</p>
       </header>
       <div class="actions">
         <q-btn
@@ -246,9 +242,7 @@ function upload(id: string) {
           }}<input
             type="file"
             accept="application/pdf,.pdf"
-            @change="
-              files[row.id] = ($event.target as HTMLInputElement).files?.[0]
-            " /></label
+            @change="files[row.id] = chosenFiles($event)[0]" /></label
         ><q-btn
           type="submit"
           outline

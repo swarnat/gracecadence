@@ -1,36 +1,32 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
-import {
-  activeValues,
-  displayFields,
-  displayValue,
-  type FieldValues,
-} from "../event-fields";
+import { activeValues, displayFields } from "../event-fields";
 import { useSession } from "../session";
 import { useTask } from "../task";
+import ArchivedValueChecks from "./ArchivedValueChecks.vue";
+import EventEntriesTable from "./EventEntriesTable.vue";
 import EventFieldInputs from "./EventFieldInputs.vue";
+import FormActions from "./FormActions.vue";
 import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
-
-type EventData = z.infer<typeof dto.eventData>;
-type Entry = z.infer<typeof dto.eventEntry>;
+import type { EventData, EventEntry, FieldValues } from "../types";
 const props = defineProps<{ eventId: string }>();
 const session = useSession();
 const params = { path: { id: props.eventId } };
 const { run, busy, error, notice } = useTask();
+const savedNotice = "common.saved";
+const customData = "/api/events/{id}/custom-data";
 const data = ref<EventData>();
 const selection = ref("");
-const entries = ref<Entry[]>([]);
+const entries = ref<EventEntry[]>([]);
 const page = ref(1);
 const hasMore = ref(false);
 const archived = ref(false);
 const title = ref("");
 const values = ref<FieldValues>({});
 const clearHidden = ref<string[]>([]);
-const focused = ref<Entry>();
+const focused = ref<EventEntry>();
 const mode = ref<"event" | "entry" | "detail">();
 const open = computed({
   get: () => !!mode.value,
@@ -39,9 +35,7 @@ const open = computed({
   },
 });
 const type = computed(() => data.value?.type);
-const editable = computed(
-  () => !!data.value?.canEdit && !session.actor?.simulation,
-);
+const editable = computed(() => !!data.value?.canEdit && !session.readOnly);
 const eventFields = computed(() => type.value?.eventFields ?? []);
 const visibleEventValues = computed(() =>
   displayFields(eventFields.value, data.value?.values ?? {}),
@@ -54,9 +48,7 @@ const columns = computed(
 );
 
 async function loadData() {
-  data.value = await result(
-    api.GET("/api/events/{id}/custom-data", { params }),
-  );
+  data.value = await result(api.GET(customData, { params }));
   selection.value = data.value.type?.id ?? "";
 }
 
@@ -103,7 +95,7 @@ function assignType() {
     );
     page.value = 1;
     await loadEntries();
-  }, "common.saved");
+  }, savedNotice);
 }
 
 function editEventValues() {
@@ -119,7 +111,7 @@ function saveEventValues() {
   if (!current || !structure) return;
   return run(async () => {
     data.value = await result(
-      api.PATCH("/api/events/{id}/custom-data", {
+      api.PATCH(customData, {
         params,
         body: {
           typeId: structure.id,
@@ -134,7 +126,7 @@ function saveEventValues() {
       }),
     );
     mode.value = undefined;
-  }, "common.saved");
+  }, savedNotice);
 }
 
 function entryParams(entryId: string) {
@@ -144,7 +136,7 @@ function entryParams(entryId: string) {
 function openEntry(entryId: string) {
   return run(async () => {
     const [current, entry] = await Promise.all([
-      result(api.GET("/api/events/{id}/custom-data", { params })),
+      result(api.GET(customData, { params })),
       result(
         api.GET("/api/events/{id}/entries/{entryId}", {
           params: entryParams(entryId),
@@ -157,7 +149,7 @@ function openEntry(entryId: string) {
   });
 }
 
-function editEntry(entry?: Entry) {
+function editEntry(entry?: EventEntry) {
   error.value = "";
   focused.value = entry;
   title.value = entry?.title ?? "";
@@ -196,7 +188,7 @@ function saveEntry() {
     }
     await loadData();
     await loadEntries();
-  }, "common.saved");
+  }, savedNotice);
 }
 
 function changeArchive() {
@@ -212,7 +204,7 @@ function changeArchive() {
     mode.value = undefined;
     page.value = 1;
     await loadEntries();
-  }, "common.saved");
+  }, savedNotice);
 }
 
 function changePage(next: number) {
@@ -224,17 +216,23 @@ function changePage(next: number) {
 <template>
   <Feedback v-if="!mode" :error="error" :busy="busy" :notice="notice" />
   <div v-if="error && !mode" class="actions">
-    <q-btn flat no-caps label="Aktualisieren" :disable="busy" @click="reload" />
+    <q-btn
+      flat
+      no-caps
+      :label="$t('common.refresh')"
+      :disable="busy"
+      @click="reload"
+    />
   </div>
   <section v-if="data" class="panel stack" aria-labelledby="event-custom-data">
     <div class="toolbar">
-      <h2 id="event-custom-data">Zusatzinfos</h2>
+      <h2 id="event-custom-data">{{ $t("events.data.title") }}</h2>
       <q-btn
         v-if="editable && eventFields.some((field) => !field.archived)"
         flat
         no-caps
         color="primary"
-        label="Zusatzinfos bearbeiten"
+        :label="$t('events.data.edit')"
         :disable="busy"
         @click="editEventValues"
       />
@@ -245,9 +243,9 @@ function changePage(next: number) {
       @submit.prevent="assignType"
     >
       <label class="field"
-        >Veranstaltungstyp
+        >{{ $t("events.data.type") }}
         <select v-model="selection" :disabled="busy">
-          <option value="">Ohne Veranstaltungstyp</option>
+          <option value="">{{ $t("events.data.noType") }}</option>
           <option v-for="item in data.types" :key="item.id" :value="item.id">
             {{ item.name }}
           </option>
@@ -258,17 +256,19 @@ function changePage(next: number) {
         no-caps
         color="primary"
         type="submit"
-        label="Typ übernehmen"
+        :label="$t('events.data.applyType')"
         :disable="busy || selection === (type?.id ?? '')"
       />
     </form>
-    <p v-else-if="type" class="muted">Veranstaltungstyp · {{ type.name }}</p>
+    <p v-else-if="type" class="muted">
+      {{ $t("events.data.typeName", { name: type.name }) }}
+    </p>
     <div v-else class="stack">
-      <p class="muted">Dieser Veranstaltung ist noch kein Typ zugeordnet.</p>
+      <p class="muted">{{ $t("events.data.untyped") }}</p>
       <RouterLink
         v-if="editable && session.can('settings.manage')"
         to="/verwaltung/veranstaltungstypen"
-        >Veranstaltungstyp anlegen</RouterLink
+        >{{ $t("events.data.createType") }}</RouterLink
       >
     </div>
     <EventFieldValues :fields="visibleEventValues" />
@@ -280,90 +280,23 @@ function changePage(next: number) {
       "
       class="muted"
     >
-      Noch keine Zusatzinfos erfasst.
+      {{ $t("events.data.empty") }}
     </p>
   </section>
-  <section
+  <EventEntriesTable
     v-if="type?.entriesEnabled"
-    class="panel stack"
-    aria-labelledby="event-data-entries"
-  >
-    <div class="toolbar">
-      <h2 id="event-data-entries">{{ type.entryLabel }}</h2>
-      <div v-if="editable" class="actions">
-        <label class="check">
-          <input
-            v-model="archived"
-            type="checkbox"
-            :disabled="busy"
-            @change="changePage(1)"
-          />
-          Archiv anzeigen
-        </label>
-        <q-btn
-          unelevated
-          no-caps
-          color="primary"
-          label="Eintrag hinzufügen"
-          :disable="busy"
-          @click="editEntry()"
-        />
-      </div>
-    </div>
-    <div v-if="entries.length" class="table-scroll">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">Name / Titel</th>
-            <th v-for="column in columns" :key="column.id" scope="col">
-              {{ column.label }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="entry in entries" :key="entry.id">
-            <th scope="row">
-              <button
-                type="button"
-                class="entry-link"
-                :disabled="busy"
-                @click="openEntry(entry.id)"
-              >
-                {{ entry.title }}
-              </button>
-            </th>
-            <td v-for="column in columns" :key="column.id">
-              {{ displayValue(column.kind, entry.values[column.id]) }}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <p v-else-if="!busy" class="muted">
-      {{
-        archived
-          ? "Keine archivierten Einträge."
-          : "Noch keine Einträge erfasst."
-      }}
-    </p>
-    <div v-if="page > 1 || hasMore" class="actions">
-      <q-btn
-        flat
-        no-caps
-        label="Vorherige Seite"
-        :disable="busy || page === 1"
-        @click="changePage(page - 1)"
-      />
-      <span class="small" aria-live="polite">Seite {{ page }}</span>
-      <q-btn
-        flat
-        no-caps
-        label="Nächste Seite"
-        :disable="busy || !hasMore"
-        @click="changePage(page + 1)"
-      />
-    </div>
-  </section>
+    v-model:archived="archived"
+    :label="type.entryLabel"
+    :entries="entries"
+    :columns="columns"
+    :page="page"
+    :has-more="hasMore"
+    :editable="editable"
+    :busy="busy"
+    @open="openEntry"
+    @add="editEntry()"
+    @page="changePage"
+  />
 
   <q-dialog v-model="open" :persistent="busy">
     <q-card v-if="type" class="dialog-panel stack">
@@ -373,73 +306,44 @@ function changePage(next: number) {
         class="stack"
         @submit.prevent="saveEventValues"
       >
-        <h2>Zusatzinfos bearbeiten</h2>
+        <h2>{{ $t("events.data.edit") }}</h2>
         <EventFieldInputs v-model="values" :fields="type.eventFields" />
-        <label
-          v-for="field in type.eventFields.filter(
-            (item) => item.archived && Object.hasOwn(values, item.id),
-          )"
-          :key="field.id"
-          class="check"
-        >
-          <input v-model="clearHidden" type="checkbox" :value="field.id" />
-          Gespeicherten Wert für „{{ field.label }}“ löschen
-        </label>
-        <div class="actions">
-          <q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            :disable="busy"
-            @click="open = false"
-          />
-          <q-btn
-            unelevated
-            no-caps
-            color="primary"
-            type="submit"
-            :label="$t('common.save')"
-            :disable="busy"
-          />
-        </div>
+        <ArchivedValueChecks
+          v-model="clearHidden"
+          :fields="type.eventFields"
+          :values="values"
+        />
+        <FormActions
+          :label="$t('common.save')"
+          :busy="busy"
+          cancelable
+          @cancel="open = false"
+        />
       </form>
       <form
         v-else-if="mode === 'entry'"
         class="stack"
         @submit.prevent="saveEntry"
       >
-        <h2>{{ focused ? "Eintrag bearbeiten" : "Eintrag hinzufügen" }}</h2>
+        <h2>
+          {{ $t(focused ? "events.data.editEntry" : "events.data.addEntry") }}
+        </h2>
         <label class="field"
-          >Name / Titel <input v-model="title" required maxlength="150"
+          >{{ $t("events.data.entryTitle") }}
+          <input v-model="title" required maxlength="150"
         /></label>
         <EventFieldInputs v-model="values" :fields="type.entryFields" />
-        <label
-          v-for="field in type.entryFields.filter(
-            (item) => item.archived && Object.hasOwn(values, item.id),
-          )"
-          :key="field.id"
-          class="check"
-        >
-          <input v-model="clearHidden" type="checkbox" :value="field.id" />
-          Gespeicherten Wert für „{{ field.label }}“ löschen
-        </label>
-        <div class="actions">
-          <q-btn
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            :disable="busy"
-            @click="mode = focused ? 'detail' : undefined"
-          />
-          <q-btn
-            unelevated
-            no-caps
-            color="primary"
-            type="submit"
-            :label="$t('common.save')"
-            :disable="busy"
-          />
-        </div>
+        <ArchivedValueChecks
+          v-model="clearHidden"
+          :fields="type.entryFields"
+          :values="values"
+        />
+        <FormActions
+          :label="$t('common.save')"
+          :busy="busy"
+          cancelable
+          @cancel="mode = focused ? 'detail' : undefined"
+        />
       </form>
       <template v-else-if="mode === 'detail' && focused">
         <h2>{{ focused.title }}</h2>
@@ -462,7 +366,7 @@ function changePage(next: number) {
             outline
             no-caps
             color="primary"
-            label="Eintrag bearbeiten"
+            :label="$t('events.data.editEntry')"
             :disable="busy"
             @click="editEntry(focused)"
           />
@@ -488,20 +392,5 @@ function changePage(next: number) {
 }
 .type-form label {
   width: min(100%, 23rem);
-}
-.entry-link {
-  background: none;
-  border: 0;
-  padding: 0;
-  color: var(--primary);
-  text-decoration: underline;
-  cursor: pointer;
-  text-align: left;
-}
-td {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  min-width: 8rem;
-  max-width: 22rem;
 }
 </style>

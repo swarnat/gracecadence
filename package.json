@@ -25,7 +25,7 @@
     "api:generate": "pnpm core:build && pnpm --filter @gemeinde/api openapi && openapi-typescript apps/api/openapi.json -o apps/web/src/api.generated.ts && prettier --write apps/api/openapi.json apps/web/src/api.generated.ts",
     "postinstall": "pnpm db:generate && simple-git-hooks",
     "arch:verify": "depcruise --config scripts/architecture/dependency-cruiser.mjs apps/api/src apps/web/src packages/foundation/src packages/contracts/src packages/backend/src packages/shared/src && node --test scripts/architecture/rules.test.mjs",
-    "lint:verify": "eslint . --max-warnings 0 && prettier --check .",
+    "lint:verify": "eslint . --max-warnings 0 && pnpm style:verify && prettier --check .",
     "types:verify": "pnpm -r typecheck && tsc --noEmit -p tests/e2e && tsc --noEmit -p tsconfig.json",
     "test:coverage": "pnpm core:build && pnpm coverage:verify",
     "coverage:verify": "vitest run --config vitest.unit.config.mjs --coverage && node scripts/quality/coverage-summary.mjs",

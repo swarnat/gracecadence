@@ -46,7 +46,7 @@ Pro Konto können je Stunde bis zu 1.000 Empfänger von Rundmails ausgewählt we
 
 ## Gemeindeeinstellungen und Stammdaten
 
-**Verwaltung** ist in Bereiche gegliedert. Links wählst du **Allgemein**, **Standorte**, **Orte und Räume**, **Eventgruppen**, **Dienstkategorien**, **Dienste**, **Gruppentypen und Rollen**, **Personenstatus**, **Audit-Log** oder **Veranstaltungstypen**; auf dem Handy stehen die Bereiche als Reihe über dem Inhalt. Du siehst nur die Bereiche, für die du ein Recht hast. Neben einem Bereich steht die Zahl seiner aktiven Einträge.
+**Verwaltung** ist in Bereiche gegliedert. Links wählst du **Allgemein**, **Standorte**, **Orte und Räume**, **Eventgruppen**, **Dienstkategorien**, **Dienste**, **Gruppentypen und Rollen**, **Personenstatus**, **Audit-Log** oder **Veranstaltungstypen**; auf dem Handy stehen die Bereiche als Reihe über dem Inhalt. Du siehst nur die Bereiche, für die du ein Recht hast. Neben einem Bereich steht die Zahl seiner aktiven Einträge. Jeder Bereich hat eine eigene Adresse, zum Beispiel `/verwaltung/orte`. Du kannst sie als Lesezeichen speichern oder weitergeben.
 
 Ein Warnsymbol (Dreieck mit Ausrufezeichen) neben einem Bereich zeigt, dass dort etwas fehlt oder geprüft werden sollte. Öffnest du den Bereich, erklärt ein Hinweis oben, was fehlt, und verlinkt bei Bedarf den Bereich, in dem du es nachholst. Ein Hinweis erscheint zum Beispiel, wenn
 

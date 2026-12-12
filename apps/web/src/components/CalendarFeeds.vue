@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { selectAll } from "../dom";
 import { ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { dateTime } from "../date";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import type { CalendarFeedIssued, CalendarFeedView } from "../types";
 const props = defineProps<{ groupId?: string }>();
-const entries = ref<z.infer<typeof dto.calendarFeedView>[]>([]);
-const issued = ref<z.infer<typeof dto.calendarFeedIssued>>();
+const entries = ref<CalendarFeedView[]>([]);
+const issued = ref<CalendarFeedIssued>();
 const { run, busy, error, notice } = useTask();
 async function load() {
   entries.value = (await result(api.GET("/api/calendar/feeds"))).filter(
@@ -63,11 +63,7 @@ function copy() {
       <p>{{ $t("feeds.linkHelp") }}</p>
       <label class="field"
         >{{ $t("feeds.link")
-        }}<input
-          :value="issued.url"
-          type="url"
-          readonly
-          @focus="($event.target as HTMLInputElement).select()"
+        }}<input :value="issued.url" type="url" readonly @focus="selectAll"
       /></label>
       <div>
         <q-btn

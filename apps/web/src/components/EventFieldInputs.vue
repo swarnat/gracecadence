@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { EventField, FieldValue, FieldValues } from "../event-fields";
+import type { EventField, FieldValue, FieldValues } from "../types";
 
 const props = defineProps<{ fields: EventField[] }>();
 const values = defineModel<FieldValues>({ required: true });
@@ -9,6 +9,10 @@ const oldOption = (field: EventField, value: FieldValue | undefined) =>
   typeof value === "string" && value && !field.options.includes(value)
     ? value
     : undefined;
+function setText(id: string, event: Event) {
+  if (event.target instanceof HTMLTextAreaElement)
+    values.value[id] = event.target.value;
+}
 </script>
 
 <template>
@@ -23,7 +27,7 @@ const oldOption = (field: EventField, value: FieldValue | undefined) =>
       rows="4"
       maxlength="5000"
       :required="field.required"
-      @input="values[field.id] = ($event.target as HTMLTextAreaElement).value"
+      @input="setText(field.id, $event)"
     ></textarea>
     <select
       v-else-if="field.kind === 'CHOICE'"
@@ -35,7 +39,7 @@ const oldOption = (field: EventField, value: FieldValue | undefined) =>
         v-if="oldOption(field, values[field.id])"
         :value="values[field.id]"
       >
-        {{ values[field.id] }} (bisheriger Wert)
+        {{ $t("events.fields.previousValue", { value: values[field.id] }) }}
       </option>
       <option v-for="option in field.options" :key="option" :value="option">
         {{ option }}

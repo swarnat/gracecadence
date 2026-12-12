@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 
 const props = defineProps<{ base: string; cover: boolean; share?: boolean }>();
 defineEmits<{ copy: [path: string] }>();
+const { t } = useI18n();
 
 const files = computed(() => [
   {
-    label: "PDF",
-    action: "PDF herunterladen",
+    label: t("documents.links.pdf"),
+    action: t("documents.links.downloadPdf"),
     path: props.base + "/ausgabe.pdf",
     target: undefined,
   },
   ...(props.cover
     ? [
         {
-          label: "Titelbild",
-          action: "Titelbild öffnen",
+          label: t("documents.links.cover"),
+          action: t("documents.links.openCover"),
           path: props.base + "/titelbild",
           target: "_blank",
         },
@@ -36,8 +38,8 @@ const files = computed(() => [
         dense
         no-caps
         color="primary"
-        label="Link kopieren"
-        :aria-label="file.label + '-Link kopieren'"
+        :label="$t('documents.links.copy')"
+        :aria-label="$t('documents.links.copyLabel', { label: file.label })"
         @click="$emit('copy', file.path)"
       />
     </span>
@@ -48,7 +50,7 @@ const files = computed(() => [
 .document-links > span {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 </style>

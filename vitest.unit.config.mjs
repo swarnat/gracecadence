@@ -9,6 +9,15 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: [
+      // plugin-vue dedupes "vue" to the repository root, which has no copy.
+      { find: /^vue$/, replacement: source("./apps/web/node_modules/vue") },
+      // Component tests render in happy-dom, not in an SSR context.
+      {
+        find: /^quasar$/,
+        replacement: source(
+          "./apps/web/node_modules/quasar/dist/quasar.client.js",
+        ),
+      },
       {
         find: "@gemeinde/foundation",
         replacement: source("./packages/foundation/src/index.ts"),
@@ -50,10 +59,10 @@ export default defineConfig({
         functions: 6,
         lines: 11,
         "apps/web/src/**": {
-          statements: 1,
-          branches: 0,
-          functions: 1,
-          lines: 1,
+          statements: 8,
+          branches: 6,
+          functions: 7,
+          lines: 8,
         },
         "packages/backend/src/**": {
           statements: 25,

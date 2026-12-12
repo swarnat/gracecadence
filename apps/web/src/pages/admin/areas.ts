@@ -1,0 +1,179 @@
+import { computed, defineAsyncComponent, type Component } from "vue";
+import { useI18n } from "vue-i18n";
+import { useSession } from "../../session";
+import type { AdminAreaKey } from "./keys";
+import { active, manage, useAdminStore, type AdminResource } from "./store";
+
+export type AdminArea = {
+  key: AdminAreaKey;
+  label: string;
+  show: boolean;
+  count?: number;
+  /** What needs checking; shown as icon in the menu and as hint in the area. */
+  warning?: string;
+};
+
+const named = () => import("./AdminNamed.vue");
+/** Lazy component per area with its props; each loads only its own data. */
+export const adminAreaViews: Record<
+  AdminAreaKey,
+  { component: Component; props?: Record<string, string> }
+> = {
+  allgemein: {
+    component: defineAsyncComponent(() => import("./AdminGeneral.vue")),
+  },
+  standorte: {
+    component: defineAsyncComponent(named),
+    props: { resource: "campuses" },
+  },
+  orte: { component: defineAsyncComponent(() => import("./AdminVenues.vue")) },
+  eventgruppen: {
+    component: defineAsyncComponent(() => import("./AdminEventGroups.vue")),
+  },
+  dienstkategorien: {
+    component: defineAsyncComponent(named),
+    props: { resource: "service-categories" },
+  },
+  dienste: {
+    component: defineAsyncComponent(() => import("./AdminServices.vue")),
+  },
+  gruppentypen: {
+    component: defineAsyncComponent(() => import("./AdminGroupTypes.vue")),
+  },
+  personenstatus: {
+    component: defineAsyncComponent(named),
+    props: { resource: "person-statuses" },
+  },
+  audit: { component: defineAsyncComponent(() => import("./AdminAudit.vue")) },
+};
+
+/** Resources the area menu needs for its counts and warnings. */
+export const menuResources: AdminResource[] = [
+  "directory",
+  "mailFailures",
+  "groupTypes",
+  "venues",
+  "eventGroups",
+  "services",
+  "groups",
+  "campuses",
+  "person-statuses",
+  "service-categories",
+];
+
+function useWarnings() {
+  const { t } = useI18n();
+  const session = useSession();
+  const store = useAdminStore();
+  function eventGroups() {
+    if (!store.eventCampuses.length) return undefined;
+    if (!active(store.visibleEventGroups).length)
+      return t("admin.warn.eventGroup");
+    if (!store.campusesWithoutVenue.length) return undefined;
+    return t("admin.warn.eventGroupVenue", {
+      campuses: store.campusesWithoutVenue
+        .map((campus) => campus.name)
+        .join(", "),
+    });
+  }
+  function services() {
+    if (!session.can(manage.service)) return undefined;
+    if (!store.teams.length) return t("admin.warn.team");
+    if (!store.categories.length) return t("admin.warn.category");
+    return store.services.length ? undefined : t("admin.warn.service");
+  }
+  const when = (condition: unknown, key: string) =>
+    condition ? t(key) : undefined;
+  return {
+    mail: () =>
+      store.mailFailures
+        ? t("admin.warn.mail", { count: store.mailFailures })
+        : undefined,
+    campuses: () =>
+      when(!active(store.names.campuses).length, "admin.warn.campus"),
+    venues: () =>
+      when(
+        store.venueCampuses.length && !active(store.visibleVenues).length,
+        "admin.warn.venue",
+      ),
+    eventGroups,
+    categories: () => when(!store.categories.length, "admin.warn.category"),
+    services,
+    groupTypes: () =>
+      when(
+        !store.groupTypes.some((item) => item.purpose === "TEAM"),
+        "admin.warn.teamType",
+      ),
+  };
+}
+
+/** Areas of the administration with visibility, counts and warnings. */
+export function useAdminAreas() {
+  const { t } = useI18n();
+  const session = useSession();
+  const store = useAdminStore();
+  const warn = useWarnings();
+  const settings = computed(() => session.has(manage.settings));
+  const areas = computed<AdminArea[]>(() => [
+    {
+      key: "allgemein",
+      label: t("admin.general"),
+      show: settings.value,
+      warning: warn.mail(),
+    },
+    {
+      key: "standorte",
+      label: t("admin.campuses"),
+      show: settings.value,
+      count: active(store.names.campuses).length,
+      warning: warn.campuses(),
+    },
+    {
+      key: "orte",
+      label: t("admin.rooms"),
+      show: session.has(manage.venue),
+      count: active(store.visibleVenues).length,
+      warning: warn.venues(),
+    },
+    {
+      key: "eventgruppen",
+      label: t("admin.eventGroups"),
+      show: session.has(manage.eventGroup),
+      count: active(store.visibleEventGroups).length,
+      warning: warn.eventGroups(),
+    },
+    {
+      key: "dienstkategorien",
+      label: t("admin.categories"),
+      show: session.can(manage.service),
+      count: store.categories.length,
+      warning: warn.categories(),
+    },
+    {
+      key: "dienste",
+      label: t("admin.services"),
+      show: session.has(manage.service),
+      count: store.services.length,
+      warning: warn.services(),
+    },
+    {
+      key: "gruppentypen",
+      label: t("group.types"),
+      show: session.has("group.type.manage"),
+      count: store.groupTypes.length,
+      warning: warn.groupTypes(),
+    },
+    {
+      key: "personenstatus",
+      label: t("admin.statuses"),
+      show: settings.value,
+      count: active(store.names["person-statuses"]).length,
+    },
+    {
+      key: "audit",
+      label: t("admin.audit"),
+      show: session.has("audit.read") && session.can("person.read", {}, 5),
+    },
+  ]);
+  return computed(() => areas.value.filter((area) => area.show));
+}

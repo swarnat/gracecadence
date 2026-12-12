@@ -85,10 +85,10 @@ summary:focus-visible {
 .brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   text-decoration: none;
   color: var(--text);
-  padding: var(--space-1) 6px;
+  padding: var(--space-1) var(--space-2);
 }
 .brand:hover {
   color: var(--text);
@@ -105,7 +105,8 @@ summary:focus-visible {
 .brand small {
   display: block;
   color: var(--text-3);
-  font: 400 12px/16px var(--font-sans);
+  font: var(--type-caption);
+  font-weight: 400;
 }
 .sidebar nav {
   display: grid;
@@ -113,24 +114,25 @@ summary:focus-visible {
 }
 .nav-group {
   display: grid;
-  gap: 2px;
+  gap: var(--space-1);
 }
 .nav-group__title {
-  padding: 0 10px var(--space-1);
-  font: 600 12px/16px var(--font-sans);
+  padding: 0 var(--space-3) var(--space-1);
+  font: var(--type-table-head);
   color: var(--text-3);
 }
 .sidebar nav a {
   box-sizing: border-box;
   display: flex;
-  gap: 10px;
+  gap: var(--space-3);
   align-items: center;
   min-height: 36px;
-  padding: 0 10px;
+  padding: 0 var(--space-3);
   border-radius: var(--radius-md);
   color: var(--text);
   text-decoration: none;
-  font: 500 14px/20px var(--font-sans);
+  font: var(--type-body);
+  font-weight: 500;
 }
 .sidebar nav a:hover {
   background: var(--surface-2);
@@ -142,7 +144,7 @@ summary:focus-visible {
 }
 .nav-glyph {
   flex: 0 0 18px;
-  font-size: 15px;
+  font: var(--type-title-3);
   text-align: center;
   color: var(--text-2);
 }
@@ -152,7 +154,7 @@ summary:focus-visible {
 .sidebar-bottom {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-3) 6px 0;
+  padding: var(--space-3) var(--space-2) 0;
   margin-top: auto;
   border-top: 1px solid var(--line);
   text-align: left;
@@ -160,13 +162,15 @@ summary:focus-visible {
 .sidebar-bottom .person {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-3);
   min-height: 48px;
   padding: 0 var(--space-1);
   border-radius: var(--radius-lg);
   color: var(--text);
   text-decoration: none;
-  font: 500 14px/16px var(--font-sans);
+  font: var(--type-body);
+  font-weight: 500;
+  line-height: 16px;
 }
 .sidebar-bottom .person:hover {
   background: var(--surface-2);
@@ -177,7 +181,8 @@ summary:focus-visible {
 .sidebar-bottom .person small {
   display: block;
   color: var(--text-3);
-  font: 400 12px/16px var(--font-sans);
+  font: var(--type-caption);
+  font-weight: 400;
 }
 .avatar {
   flex: none;
@@ -189,7 +194,8 @@ summary:focus-visible {
   border-radius: var(--radius-full);
   background: var(--primary-soft);
   color: var(--primary-hover);
-  font: 700 12px/16px var(--font-sans);
+  font: var(--type-table-head);
+  font-weight: 700;
 }
 .sidebar-bottom .q-btn {
   justify-self: start;
@@ -276,10 +282,6 @@ label.check {
   gap: var(--space-2);
   font: var(--type-body);
 }
-input[type="checkbox"],
-input[type="radio"] {
-  accent-color: var(--primary);
-}
 input:not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
@@ -289,7 +291,7 @@ textarea {
   box-sizing: border-box;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
-  padding: 9px var(--space-3);
+  padding: var(--space-2) var(--space-3);
   color: var(--text);
   background: var(--surface);
   font: var(--type-body);
@@ -307,6 +309,7 @@ textarea:focus {
 }
 input[type="checkbox"],
 input[type="radio"] {
+  accent-color: var(--primary);
   width: 16px;
   height: 16px;
   margin: 0;
@@ -336,7 +339,7 @@ textarea {
 .q-btn--dense.q-btn--rectangle {
   padding: 0 var(--space-3);
   min-height: 32px;
-  font: 600 13px/18px var(--font-sans);
+  font: var(--type-label);
 }
 .q-btn--flat {
   padding-inline: var(--space-3);
@@ -344,11 +347,18 @@ textarea {
 .q-btn--standard::before {
   box-shadow: none;
 }
+
+/*
+ * Quasar colour utilities (.bg-primary, .text-primary) and .disabled use
+ * !important. They read --q-primary, so the overrides below change that
+ * variable on the element instead of competing with !important.
+ */
 .q-btn.bg-primary:hover {
-  background: var(--primary-hover) !important;
+  --q-primary: var(--primary-hover);
 }
 .q-btn--outline.text-primary {
-  color: var(--text) !important;
+  --q-primary: var(--text);
+
   background: var(--surface);
 }
 .q-btn--outline::before {
@@ -357,10 +367,15 @@ textarea {
 .q-btn--outline.text-negative::before {
   border-color: var(--danger);
 }
+
+/* Quasar keeps its own disabled opacity; colours follow the design system. */
 .q-btn.disabled {
-  opacity: 1 !important;
-  background: var(--surface-2) !important;
-  color: var(--text-3) !important;
+  --q-primary: var(--surface-2);
+
+  background: var(--surface-2);
+}
+.q-btn.disabled .q-btn__content {
+  color: var(--text-3);
 }
 .q-btn.disabled::before {
   border-color: transparent;
@@ -382,30 +397,34 @@ textarea {
 }
 .segmented-control {
   display: inline-flex;
-  padding: 3px;
+  padding: var(--space-1);
   gap: 0;
   background: var(--surface-2);
   border-radius: var(--radius-lg);
   box-shadow: none;
 }
-.segmented-control .q-btn {
+.segmented-control.q-btn-group > .q-btn-item.q-btn {
   min-height: 30px;
   padding: 0 var(--space-3);
-  border-radius: var(--radius-md) !important;
-  font: 600 13px/18px var(--font-sans);
-  background: transparent !important;
-  color: var(--text-2) !important;
+  border-radius: var(--radius-md);
+  font: var(--type-label);
+  background: transparent;
+  color: var(--text-2);
 }
 .segmented-control .q-btn.bg-primary {
-  background: var(--surface) !important;
-  color: var(--text) !important;
+  --q-primary: var(--surface);
+
   box-shadow: var(--shadow-segment);
+}
+.segmented-control .q-btn.bg-primary .q-btn__content {
+  color: var(--text);
 }
 .muted {
   color: var(--text-2);
 }
 .hint {
-  font: 400 12px/16px var(--font-sans);
+  font: var(--type-caption);
+  font-weight: 400;
   color: var(--text-3);
 }
 .small {
@@ -414,7 +433,7 @@ textarea {
 .error,
 .notice,
 .simulation-bar {
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-lg);
   color: var(--text);
 }
@@ -444,16 +463,16 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
-  font: 400 13px/18px var(--font-sans);
+  font: var(--type-small);
 }
 th,
 td {
-  padding: 13px var(--space-3);
+  padding: var(--space-3);
   border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 thead th {
-  padding-block: 10px;
+  padding-block: var(--space-3);
   background: var(--surface-2);
   color: var(--text-2);
   font: var(--type-table-head);
@@ -477,12 +496,12 @@ tr:last-child td {
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   border-radius: var(--radius-full);
   background: var(--success-soft);
   color: var(--success);
-  padding: 5px 10px;
-  font: 600 12px/16px var(--font-sans);
+  padding: var(--space-1) var(--space-3);
+  font: var(--type-table-head);
   white-space: nowrap;
 }
 .pill::before {
@@ -490,7 +509,7 @@ tr:last-child td {
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
-  background: currentColor;
+  background: currentcolor;
 }
 .pill.OPEN,
 .pill.REQUESTED,
@@ -611,8 +630,7 @@ pre {
 }
 @media (max-width: 820px) {
   .gp-pagehead__title {
-    font-size: 22px;
-    line-height: 30px;
+    font: var(--type-title-2);
   }
   .gp-dl,
   .gp-filter {
@@ -657,12 +675,9 @@ pre {
   }
 }
 @media print {
-  .sidebar,
-  .topbar,
-  .no-print,
-  .q-btn,
-  .simulation-bar {
-    display: none !important;
+  /* The #app prefix outranks component display rules without !important. */
+  #app :is(.sidebar, .topbar, .no-print, .q-btn, .simulation-bar) {
+    display: none;
   }
   .shell {
     display: block;

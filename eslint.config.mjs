@@ -107,6 +107,53 @@ const injectedTime = {
   selector: "NewExpression[callee.name='Date'][arguments.length=0]",
   message: "Lies die aktuelle Zeit über einen übergebenen Clock oder now().",
 };
+/**
+ * Web-only bans. `allowIn` names the one file that owns the construct; it
+ * gets a block of its own without that selector.
+ */
+const webRestrictions = [
+  {
+    selector: "MemberExpression[property.name='simulation']",
+    message: "Verwende session.readOnly statt actor.simulation.",
+    allowIn: "apps/web/src/session.ts",
+  },
+  {
+    selector: "NewExpression[callee.object.name='Intl']",
+    message: "Formatiere Datum und Zeit über apps/web/src/date.ts.",
+    allowIn: "apps/web/src/date.ts",
+  },
+  {
+    selector:
+      "TSTypeReference[typeName.left.name='z'][typeName.right.name='infer']",
+    message: "Importiere den benannten DTO-Typ aus apps/web/src/types.ts.",
+    allowIn: "apps/web/src/types.ts",
+  },
+  {
+    selector: "UpdateExpression[argument.name=/(Request|Version)$|^queryId$/]",
+    message: "Verwende useLatest() statt eines eigenen Anfragezählers.",
+  },
+];
+const webSource = "apps/web/src/**/*.{ts,vue}";
+const webRestrictionBlocks = [
+  undefined,
+  ...webRestrictions.map((restriction) => restriction.allowIn),
+]
+  .filter((file, index, files) => files.indexOf(file) === index)
+  .map((file) => ({
+    files: [file ?? webSource],
+    ignores: file
+      ? []
+      : webRestrictions.flatMap(({ allowIn }) => (allowIn ? [allowIn] : [])),
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...staticImports,
+        ...webRestrictions
+          .filter(({ allowIn }) => !file || allowIn !== file)
+          .map(({ selector, message }) => ({ selector, message })),
+      ],
+    },
+  }));
 
 export default [
   {
@@ -182,6 +229,38 @@ export default [
       "apps/web/src/**/*.{ts,vue}",
     ],
     rules: { "no-restricted-syntax": ["error", ...staticImports] },
+  },
+  ...webRestrictionBlocks,
+  {
+    files: ["apps/web/src/**/*.vue"],
+    rules: {
+      // UI texts live in apps/web/src/messages and are rendered with $t().
+      "vue/no-bare-strings-in-template": [
+        "error",
+        {
+          allowlist: [
+            ...["(", ")", ",", ".", "&", "+", "-", "=", "*", "/", "#", "%"],
+            ...["!", "?", ":", "[", "]", "{", "}", "<", ">", "|"],
+            ...["\u00b7", "\u2022", "\u2010", "\u2013", "\u2014"],
+            ...["\u2212", "\u2026", "\u2039", "\u203a", "\u00d7"],
+            ...["\u2190", "\u2192", "\u2191", "\u2193", "\u2713"],
+          ],
+          attributes: {
+            "/.+/": [
+              "title",
+              "aria-label",
+              "aria-placeholder",
+              "aria-roledescription",
+              "aria-valuetext",
+            ],
+            input: ["placeholder"],
+            textarea: ["placeholder"],
+            img: ["alt"],
+            "/^q-/": ["label", "hint", "placeholder", "title"],
+          },
+        },
+      ],
+    },
   },
   {
     files: ["packages/backend/src/**/*.ts"],
