@@ -5,6 +5,7 @@ import {
   type PersonInput,
 } from "@gemeinde/contracts/people";
 import {
+  keysOf,
   requireAllowed,
   requirePermission,
   UseCaseError,
@@ -21,7 +22,7 @@ type Query<Name extends PeopleQuery["name"]> = Extract<
   { name: Name }
 >;
 export type PeopleFilter = Query<"people.search.v1">["filter"];
-const fields = Object.keys(personFields) as PersonField[];
+const fields = keysOf(personFields);
 type PersonLabel = { id: string; firstName: string; lastName: string };
 type Relationship = {
   id: string;

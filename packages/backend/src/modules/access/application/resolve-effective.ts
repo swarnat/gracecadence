@@ -3,14 +3,14 @@ import {
   permissions,
   type AccessQuery,
   type EffectivePermission,
-  type Permission,
   type PermissionEntry,
   type ScopeKind,
 } from "@gemeinde/contracts/access";
+import { keysOf } from "@gemeinde/foundation";
 
-const administratorEntries: PermissionEntry[] = (
-  Object.keys(permissions) as Permission[]
-).map((permission) => ({ permission, level: 5 }));
+const administratorEntries: PermissionEntry[] = keysOf(permissions).map(
+  (permission) => ({ permission, level: 5 }),
+);
 
 type BundleRevision = { name: string; entries: unknown };
 type StoredGrant = {

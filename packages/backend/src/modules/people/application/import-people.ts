@@ -3,13 +3,13 @@ import {
   personFields,
   personInput,
   type ImportPeopleCommand,
-  type PersonField,
   type PersonImportPreview,
   type PersonInput,
   type PreviewPeopleImportQuery,
 } from "@gemeinde/contracts/people";
 import {
   assertWritable,
+  keysOf,
   parseInput,
   requirePermission,
   UseCaseError,
@@ -38,7 +38,7 @@ async function preview(
   } catch {
     throw UseCaseError.invalid("Die CSV-Datei hat ein ungültiges Format.");
   }
-  const fields = Object.keys(personFields) as PersonField[];
+  const fields = keysOf(personFields);
   const { mapping } = input;
   const [headers, ...lines] = grid;
   if (

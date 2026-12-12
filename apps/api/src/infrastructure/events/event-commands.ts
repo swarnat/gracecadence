@@ -365,12 +365,12 @@ export function createEventCommands(
           },
           new Date(),
         );
-        const result = {
+        const result: Awaited<ReturnType<typeof assess>> = {
           revision: event.appointment.revision,
           assignments: [],
           tasks: [],
           bookings: [],
-        } as Awaited<ReturnType<typeof assess>>;
+        };
         for (const plan of plans) {
           const impact = await assess(plan.id, plan.schedule);
           result.assignments.push(...impact.assignments);

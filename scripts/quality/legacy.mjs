@@ -6,10 +6,7 @@
  * entries: split or simplify the new code instead.
  */
 export const legacy = {
-  "@typescript-eslint/consistent-type-assertions": [
-    "apps/api/src/database.ts",
-    "apps/api/src/infrastructure/events/event-commands.ts",
-  ],
+  "@typescript-eslint/consistent-type-assertions": ["apps/api/src/database.ts"],
   "max-lines": [
     "apps/api/src/app.ts",
     "apps/api/src/commands.ts",
