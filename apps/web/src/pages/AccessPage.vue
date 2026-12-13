@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { permissions, type ScopeKind } from "@gemeinde/contracts/access";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { permissions, type ScopeKind } from "@gemeinde/shared";
 import { useRouter } from "vue-router";
 import { api, result } from "../api";
 import { useConfirm } from "../confirm";

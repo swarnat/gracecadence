@@ -1,6 +1,6 @@
+import { idParam } from "@gemeinde/contracts/scalars";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
 import {
   availability,
   bookingDecisionInput,
@@ -61,14 +61,14 @@ export class ResourcesController {
   }
   @Patch(":id")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: resourceInput,
     response: resourceView,
     summary: "Ressource bearbeiten",
   })
   update(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
     @Input("body") input: ResourceInput,
   ) {
     return this.commands.execute(actor, {
@@ -79,13 +79,13 @@ export class ResourcesController {
   }
   @Patch(":id/archive")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: resourceView,
     summary: "Ressource archivieren",
   })
   archive(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.commands.execute(actor, {
       name: "resources.archive.v1",
@@ -129,14 +129,14 @@ export class ResourcesController {
   }
   @Patch("bookings/:id")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: bookingDecisionInput,
     response: bookingView,
     summary: "Buchung bestätigen oder ablehnen",
   })
   decide(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
     @Input("body") input: BookingDecision,
   ) {
     return this.commands.execute(actor, {

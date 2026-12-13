@@ -1,3 +1,11 @@
+import {
+  effective,
+  matchesScope,
+  type Permission,
+  permissions,
+  type Scope,
+  type Target,
+} from "@gemeinde/contracts/access";
 import { requireAllowed, second, type Principal } from "@gemeinde/foundation";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import {
@@ -5,15 +13,6 @@ import {
   resolveEffectivePermissions,
 } from "@gemeinde/backend/access";
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  agendaPermissions,
-  dto,
-  matchesScope,
-  permissions,
-  type Permission,
-  type Scope,
-  type Target,
-} from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import { ACCOUNT_READS, type AccountReads } from "./account-reads";
@@ -26,7 +25,7 @@ import {
   dayOf,
 } from "./primitives";
 
-export type Effective = z.infer<typeof dto.effective>;
+export type Effective = z.infer<typeof effective>;
 export type Actor = AccountActor;
 
 /** The actor in the form the application layer checks permissions with. */
@@ -102,19 +101,6 @@ export function personWhere(
     }),
   });
 }
-
-export const eventDataVisibility = [
-  "event.data.read",
-  "event.data.edit",
-] as const;
-export const eventVisibility = [
-  ...agendaPermissions,
-  "event.read",
-  "event.edit",
-  "service.read",
-  "service.assign",
-  ...eventDataVisibility,
-] as const;
 
 export function eventWhere(actor: Actor, ...permissions: Permission[]) {
   const scopes = permissions.flatMap((permission) =>

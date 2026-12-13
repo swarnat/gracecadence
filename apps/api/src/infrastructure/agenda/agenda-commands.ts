@@ -1,9 +1,9 @@
+import { agendaItems } from "@gemeinde/contracts/agenda";
 import {
   reassignAgendaPerson,
   saveAgenda,
   type AgendaWriteTransaction,
 } from "@gemeinde/backend/agenda";
-import { dto } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import { personWhere, type Access, type Actor } from "../../access";
 import type { AgendaPersonReassignment } from "../../agenda-command";
@@ -91,7 +91,7 @@ export function createAgendaPersonReassignment(
             });
             return agendas.map(({ id, items }) => ({
               id,
-              items: dto.agendaItems.parse(items),
+              items: agendaItems.parse(items),
             }));
           },
           async updateAssignments(id, items) {

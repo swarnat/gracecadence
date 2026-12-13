@@ -1,3 +1,4 @@
+import { id } from "@gemeinde/contracts/scalars";
 import {
   CanActivate,
   CallHandler,
@@ -12,7 +13,6 @@ import {
   requireAllowed,
   UseCaseError,
 } from "@gemeinde/foundation";
-import { dto } from "@gemeinde/shared";
 import { Observable } from "rxjs";
 import { Access, allows, assert, type Actor, type Effective } from "./access";
 import { Auth } from "./auth";
@@ -73,7 +73,7 @@ export class Security implements CanActivate {
     requireAllowed(canSimulate);
     // A simulated session may only read.
     if (!isRead(req)) assertWritable({ simulation: true });
-    const input = dto.id.safeParse(simulation);
+    const input = id.safeParse(simulation);
     if (!input.success) throw UseCaseError.forbidden("Ungültige Simulation.");
     return this.auth.simulateAccount(actor, input.data, canSimulate);
   }

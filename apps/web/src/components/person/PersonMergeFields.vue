@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { type PersonField, personFields } from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { computed } from "vue";
-import { personFields, type PersonField } from "@gemeinde/shared";
 import { displayField } from "../../person-display";
 import type { Directory, Person, PersonDetail } from "../../types";
 

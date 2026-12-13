@@ -1,6 +1,9 @@
 <script setup lang="ts">
+import {
+  arrangementInput,
+  arrangementSongBeamerFileName,
+} from "@gemeinde/contracts/songs";
 import { nextTick, ref, useTemplateRef } from "vue";
-import { arrangementSongBeamerFileName, dto } from "@gemeinde/shared";
 import { api, result, saveDownload } from "../api";
 import { chosenFiles } from "../dom";
 import { useTask } from "../task";
@@ -20,7 +23,7 @@ const nameField = useTemplateRef<HTMLInputElement>("nameField");
 const files = ref<Record<string, File | undefined>>({});
 const { run, busy, error, notice } = useTask();
 const saved = "common.saved";
-const keys = dto.arrangementInput.shape.defaultKey.options;
+const keys = arrangementInput.shape.defaultKey.options;
 const params = (arrangementId: string) => ({
   path: { id: props.song.id, arrangementId },
 });

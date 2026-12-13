@@ -18,7 +18,7 @@ import {
 import { berlinDay, calendarRange, formatDayRange, formatMonth } from "../date";
 import { useLatest } from "../latest";
 import { useTask } from "../task";
-import { eventDataPermissions } from "../permissions";
+import { eventDataPermissions } from "@gemeinde/contracts/access";
 import { useSession } from "../session";
 import type {
   Appointment,

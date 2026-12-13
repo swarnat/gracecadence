@@ -1,20 +1,24 @@
+import { archived, id, idParam } from "@gemeinde/contracts/scalars";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
 import {
   eventTemplateInput,
   eventTemplateOptions,
   eventTemplateView,
   type EventTemplateInput,
+  eventGroup,
+  eventGroupInput,
+  venue,
+  venueInput,
 } from "@gemeinde/contracts/events";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Contract, Current, Input, ApiSession } from "./http";
 
-const venuesQuery = z.object({ eventGroupId: dto.id.optional() });
-const templateParams = dto.idParam.extend({ templateId: dto.id });
+const venuesQuery = z.object({ eventGroupId: id.optional() });
+const templateParams = idParam.extend({ templateId: id });
 
 /** Event groups, their templates and venues. */
 @ApiTags("Kalender und Dienste")
@@ -28,7 +32,7 @@ export class EventGroupsController {
 
   @Get("event-groups")
   @Contract({
-    response: dto.eventGroup.array(),
+    response: eventGroup.array(),
     summary: "Sichtbare Eventgruppen",
   })
   groups(@Current() actor: Actor) {
@@ -39,14 +43,14 @@ export class EventGroupsController {
 
   @Post("event-groups")
   @Contract({
-    body: dto.eventGroupInput,
-    response: dto.eventGroup,
+    body: eventGroupInput,
+    response: eventGroup,
     code: 201,
     summary: "Eventgruppe anlegen",
   })
   createGroup(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.eventGroupInput>,
+    @Input("body") data: z.infer<typeof eventGroupInput>,
   ) {
     return this.commands.execute(actor, {
       name: "event-groups.create.v1",
@@ -56,13 +60,13 @@ export class EventGroupsController {
 
   @Get("event-groups/:id/templates")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: eventTemplateView.array(),
     summary: "Eventvorlagen auflisten",
   })
   listTemplates(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "event-templates.list.v1",
@@ -72,13 +76,13 @@ export class EventGroupsController {
 
   @Get("event-groups/:id/templates/options")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: eventTemplateOptions,
     summary: "Auswahl für Eventvorlagen",
   })
   templateOptions(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "event-templates.options.v1",
@@ -88,7 +92,7 @@ export class EventGroupsController {
 
   @Post("event-groups/:id/templates")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: eventTemplateInput,
     response: eventTemplateView,
     code: 201,
@@ -96,7 +100,7 @@ export class EventGroupsController {
   })
   createTemplate(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
     @Input("body") input: EventTemplateInput,
   ) {
     return this.commands.execute(actor, {
@@ -145,15 +149,15 @@ export class EventGroupsController {
 
   @Patch("event-groups/:id")
   @Contract({
-    params: dto.idParam,
-    body: dto.eventGroupInput,
-    response: dto.eventGroup,
+    params: idParam,
+    body: eventGroupInput,
+    response: eventGroup,
     summary: "Eventgruppe bearbeiten",
   })
   editGroup(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.eventGroupInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof eventGroupInput>,
   ) {
     return this.commands.execute(actor, {
       name: "event-groups.update.v1",
@@ -164,15 +168,15 @@ export class EventGroupsController {
 
   @Patch("event-groups/:id/archive")
   @Contract({
-    params: dto.idParam,
-    body: dto.archived,
-    response: dto.eventGroup,
+    params: idParam,
+    body: archived,
+    response: eventGroup,
     summary: "Eventgruppe archivieren",
   })
   archiveGroup(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.archived>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof archived>,
   ) {
     return this.commands.execute(actor, {
       name: data.archived
@@ -185,7 +189,7 @@ export class EventGroupsController {
   @Get("venues")
   @Contract({
     query: venuesQuery,
-    response: dto.venue.array(),
+    response: venue.array(),
     summary: "Orte und Räume zur Auswahl",
   })
   venues(
@@ -200,14 +204,14 @@ export class EventGroupsController {
 
   @Post("venues")
   @Contract({
-    body: dto.venueInput,
-    response: dto.venue,
+    body: venueInput,
+    response: venue,
     code: 201,
     summary: "Ort oder Raum anlegen",
   })
   createVenue(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.venueInput>,
+    @Input("body") data: z.infer<typeof venueInput>,
   ) {
     return this.commands.execute(actor, {
       name: "venues.create.v1",
@@ -217,15 +221,15 @@ export class EventGroupsController {
 
   @Patch("venues/:id")
   @Contract({
-    params: dto.idParam,
-    body: dto.venueInput,
-    response: dto.venue,
+    params: idParam,
+    body: venueInput,
+    response: venue,
     summary: "Ort oder Raum bearbeiten",
   })
   editVenue(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.venueInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof venueInput>,
   ) {
     return this.commands.execute(actor, {
       name: "venues.update.v1",

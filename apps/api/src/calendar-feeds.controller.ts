@@ -1,3 +1,4 @@
+import { idParam, ok } from "@gemeinde/contracts/scalars";
 import {
   Controller,
   Delete,
@@ -14,7 +15,6 @@ import {
   calendarFeedView,
   calendarToken,
 } from "@gemeinde/contracts/accounts";
-import { dto } from "@gemeinde/shared";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -78,13 +78,13 @@ export class CalendarFeedsController {
   }
   @Delete("calendar/feeds/:id")
   @Contract({
-    params: dto.idParam,
-    response: dto.ok,
+    params: idParam,
+    response: ok,
     summary: "Kalenderabonnement widerrufen",
   })
   revoke(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
   ) {
     return this.commands.execute(actor, {
       name: "calendar.feeds.revoke.v1",
@@ -111,13 +111,13 @@ export class CalendarFeedsController {
   }
   @Get("events/:id/calendar.ics")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: "calendar-file",
     summary: "Einzelnes Event als Kalenderdatei herunterladen",
   })
   async event(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
   ) {
     return calendarFile(
       await this.queries.execute(actor, {

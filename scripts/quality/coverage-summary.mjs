@@ -11,7 +11,6 @@ const names = [
   "packages/backend",
   "packages/contracts",
   "packages/foundation",
-  "packages/shared",
 ];
 const raw = JSON.parse(
   await readFile(reports + "/coverage-summary.json", "utf8"),

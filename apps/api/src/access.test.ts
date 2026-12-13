@@ -1,5 +1,5 @@
+import type { Permission } from "@gemeinde/contracts/access";
 import { describe, expect, it, vi } from "vitest";
-import type { Permission } from "@gemeinde/shared";
 import { Access, allows } from "./access";
 import type { Database } from "./database";
 

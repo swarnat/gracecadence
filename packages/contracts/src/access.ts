@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { permissions, scopes } from "./permission-catalog.js";
 import { personField } from "./people.js";
-import { date, id, instant, name } from "./scalars.js";
+import { archiveDate, date, id, name } from "./scalars.js";
 
 export {
   matchesScope,
@@ -13,8 +13,7 @@ export {
   type ScopeKind,
   type Target,
 } from "./permission-catalog.js";
-
-const archiveDate = instant.nullable();
+export * from "./permission-groups.js";
 
 export const permission = z.enum(
   Object.keys(permissions) as [

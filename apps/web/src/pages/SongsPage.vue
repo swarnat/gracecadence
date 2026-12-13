@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import {
+  songReadPermissions,
+  songWritePermissions,
+} from "@gemeinde/contracts/songs";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { songReadPermissions, songWritePermissions } from "@gemeinde/shared";
 import { api, result, saveDownload } from "../api";
 import Feedback from "../components/Feedback.vue";
 import SongArrangements from "../components/SongArrangements.vue";

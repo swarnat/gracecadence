@@ -46,7 +46,7 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-11 | mittel  | API          | Controller-Parameter von Hand typisiert, nicht aus dem Vertrag abgeleitet                 | behoben: `Input<typeof schema>`; ESLint verbietet Typliterale an `@Input`-Parametern |
 | C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | behoben: jeder Handler hat die Form `(actor, command)`, Adapter exportieren Pfeil-Eigenschaften ohne `.bind()` |
 | C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | behoben: Provider pro Modul in `composition/`, Nebenwirkungen als Lifecycle-Hooks, `AssignmentStreamService` statt globaler Map |
-| C-14 | mittel  | Pakete       | `packages/shared` ist keine Kompatibilitätsfassade mehr, sondern ein Sammelbecken         | offen  |
+| C-14 | mittel  | Pakete       | `packages/shared` ist keine Kompatibilitätsfassade mehr, sondern ein Sammelbecken         | behoben: `packages/shared` aufgelöst; Schemas und Rechtegruppen in `@gemeinde/contracts`, Startbündel in `apps/api/src/default-bundles.ts`, Farben und Stufenbeschriftungen im Web; dependency-cruiser `no-shared-package` |
 | C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | Adapter-Teil behoben |
 | C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | offen  |
 | C-17 | mittel  | Backend      | God-Factories und 18 Funktionen mit fünf oder mehr Parametern                             | Adapter-Teil behoben; `commands.ts`, `queries.ts` offen |

@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { agendaItemLimit } from "@gemeinde/contracts/agenda";
 import { computed } from "vue";
-import { agendaItemLimit } from "@gemeinde/shared";
 import type { EventType } from "../types";
 import { moveRow } from "./agenda/agenda-plan";
 

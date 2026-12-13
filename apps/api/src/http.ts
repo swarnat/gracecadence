@@ -1,3 +1,4 @@
+import type { Permission } from "@gemeinde/contracts/access";
 import {
   applyDecorators,
   ArgumentsHost,
@@ -38,7 +39,6 @@ import { z } from "zod";
 import type { Actor } from "./access";
 import { COOKIE } from "./config";
 import { prismaErrorCode, prismaErrorCodes } from "./database-transaction";
-import type { Permission } from "@gemeinde/shared";
 
 type Contract = {
   body?: z.ZodType;

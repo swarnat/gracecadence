@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { eventGroupColors } from "@gemeinde/shared";
+import { eventGroupColors } from "../../event-group-colors";
 import { berlinDay } from "../../date";
 import type { EventGroup } from "../../types";
 import { shiftAnchor } from "./calendar-tiles";

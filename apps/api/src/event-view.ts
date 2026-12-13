@@ -1,14 +1,12 @@
+import {
+  eventDataPermissions,
+  eventOpenPermissions,
+} from "@gemeinde/contracts/access";
 import { recurrenceInput } from "@gemeinde/contracts/events";
 import type { DatabaseReadClient } from "./database";
 import { calendarPeriod, eventCapabilities } from "@gemeinde/backend/events";
 import type { Prisma } from "@prisma/client";
-import {
-  allows,
-  eventDataVisibility,
-  principal,
-  eventVisibility,
-  type Actor,
-} from "./access";
+import { allows, principal, type Actor } from "./access";
 import { personLabel } from "./primitives";
 
 export const eventScheduleInclude = {
@@ -53,7 +51,7 @@ export function serializeEvent(actor: Actor, event: EventRow) {
   const target = eventTarget(event);
   const canAssign = allows(actor.rights, "service.assign", target);
   const capabilities = eventCapabilities(principal(actor), target);
-  const canOpen = eventVisibility.some((rule) =>
+  const canOpen = eventOpenPermissions.some((rule) =>
     allows(actor.rights, rule, target),
   );
   return {
@@ -72,7 +70,9 @@ export function serializeEvent(actor: Actor, event: EventRow) {
     canReadData:
       canOpen &&
       (allows(actor.rights, "settings.manage") ||
-        eventDataVisibility.some((rule) => allows(actor.rights, rule, target))),
+        eventDataPermissions.some((rule) =>
+          allows(actor.rights, rule, target),
+        )),
     canReadServices: allows(actor.rights, "service.read", target) || canAssign,
   };
 }

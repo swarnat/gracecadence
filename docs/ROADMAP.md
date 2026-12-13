@@ -14,7 +14,7 @@ Grundlage: [PLAN/PLAN.md](PLAN/PLAN.md) (primär) und [PLAN/PLAN2.md](PLAN/PLAN2
 
 | Thema | Entscheidung |
 |---|---|
-| Repo | pnpm-Monorepo: `apps/api` (NestJS), `apps/web` (Quasar), `packages/shared` (Zod-Schemas, DTO-Typen, Rechte-Katalog) |
+| Repo | pnpm-Monorepo: `apps/api` (NestJS), `apps/web` (Quasar), `packages/contracts` (Zod-Schemas, DTO-Typen, Rechte-Katalog), `packages/foundation`, `packages/backend` |
 | Mandanten | Eine Instanz pro Gemeinde. Standort (Campus) ist trotzdem überall als Dimension vorgesehen. |
 | Datenbank | PostgreSQL 16, Zugriff über Prisma (Raw-SQL nur, wo Rechte-Queries es erfordern) |
 | Backend | NestJS mit fachlichem Modulschnitt, API-first, OpenAPI über `@nestjs/swagger` |

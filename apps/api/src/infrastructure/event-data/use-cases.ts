@@ -1,4 +1,8 @@
 import {
+  eventDataPermissions,
+  eventOpenPermissions,
+} from "@gemeinde/contracts/access";
+import {
   canEditEventData,
   changeEventData,
   changeEventEntry,
@@ -22,14 +26,7 @@ import {
   eventTypeDetails,
 } from "@gemeinde/contracts/event-data";
 import type { EventCustomEntry, Prisma } from "@prisma/client";
-import {
-  eventDataVisibility,
-  eventVisibility,
-  eventWhere,
-  principal,
-  type Access,
-  type Actor,
-} from "../../access";
+import { eventWhere, principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
 import { activeEvents, eventPeriod } from "../../event-view";
@@ -44,7 +41,9 @@ const byName = { name: "asc" } as const;
 function dataWhere(actor: Actor) {
   return eventWhere(
     actor,
-    ...(capabilities(actor).canManage ? eventVisibility : eventDataVisibility),
+    ...(capabilities(actor).canManage
+      ? eventOpenPermissions
+      : eventDataPermissions),
   );
 }
 function dataRepository(db: DatabaseReadClient, actor: Actor): DataRepository {

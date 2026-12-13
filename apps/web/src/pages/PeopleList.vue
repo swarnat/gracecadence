@@ -1,8 +1,12 @@
 <script setup lang="ts">
+import {
+  type PersonField,
+  personFields,
+  personInput,
+} from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { dto, personFields, type PersonField } from "@gemeinde/shared";
 import { api, result, saveDownload } from "../api";
 import { useLatest } from "../latest";
 import { useSession } from "../session";
@@ -130,7 +134,7 @@ function archiveView() {
 }
 function save() {
   return run(async () => {
-    const body = dto.personInput.parse(
+    const body = personInput.parse(
       Object.fromEntries(
         Object.entries(form.value).map(([field, value]) => [
           field,

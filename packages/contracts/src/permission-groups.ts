@@ -1,0 +1,62 @@
+import type { Permission } from "./permission-catalog.js";
+
+/**
+ * Named groups of permissions that web and server both check. Each group is
+ * defined once here; derive new groups from these instead of listing the
+ * permission keys again.
+ */
+const eventAccess = [
+  "event.read",
+  "event.edit",
+] as const satisfies readonly Permission[];
+const serviceAccess = [
+  "service.read",
+  "service.assign",
+] as const satisfies readonly Permission[];
+
+/** Rights that open an agenda or choose its songs. */
+export const agendaPermissions = [
+  "agenda.read",
+  "agenda.edit",
+  "agenda.assign",
+  "song.assign",
+] as const satisfies readonly Permission[];
+
+/** Rights that open the event data overview and its columns. */
+export const eventDataPermissions = [
+  "event.data.read",
+  "event.data.edit",
+] as const satisfies readonly Permission[];
+
+/** Rights that show events in the calendar. */
+export const calendarPermissions = [
+  "calendar.read",
+  ...eventAccess,
+  ...eventDataPermissions,
+] as const satisfies readonly Permission[];
+
+/** Rights that let a person open a single event. */
+export const eventOpenPermissions = [
+  ...agendaPermissions,
+  ...eventAccess,
+  ...serviceAccess,
+  ...eventDataPermissions,
+] as const satisfies readonly Permission[];
+
+/** Rights that make an event group visible. */
+export const eventGroupPermissions = [
+  ...agendaPermissions,
+  "eventGroup.read",
+  "eventGroup.manage",
+  "calendar.read",
+  "calendar.edit",
+  ...eventAccess,
+  ...eventDataPermissions,
+  ...serviceAccess,
+] as const satisfies readonly Permission[];
+
+/** Rights that open the document administration. */
+export const documentPermissions = [
+  "document.manage",
+  "settings.manage",
+] as const satisfies readonly Permission[];

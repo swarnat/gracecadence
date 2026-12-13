@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { songQuery } from "./songs.js";
-import { id, name, longText, revision } from "./scalars.js";
+import { personLabel } from "./people.js";
+import { arrangementView, songQuery, songSummary } from "./songs.js";
+import { id, instant, name, longText, revision } from "./scalars.js";
 
 const minuteMillis = 60_000;
 
@@ -133,4 +134,35 @@ export const agendaArrangementQueries = {
 export const exportSongBeamerQuery = z.object({
   name: z.literal("agenda.export-songbeamer.v1"),
   eventId: id,
+});
+
+/** Agenda of one event with everything the editor needs to choose from. */
+export const agendaResult = agendaInput.extend({
+  template: agendaTemplate,
+  blocks: agendaTemplate,
+  event: z.object({
+    title: name,
+    startsAt: instant,
+    endsAt: instant,
+    venue: z.string(),
+    group: name,
+  }),
+  canEdit: z.boolean(),
+  canAssign: z.boolean(),
+  canChooseSongs: z.boolean(),
+  people: personLabel.array(),
+  teams: z.object({ id, name, selectable: z.boolean() }).array(),
+  services: z.object({ id, name, teamId: id, selectable: z.boolean() }).array(),
+  songs: songSummary.pick({ id: true, title: true }).array(),
+  arrangements: arrangementView.array(),
+});
+
+export const personalAgendaTask = z.object({
+  eventId: id,
+  eventTitle: name,
+  point: name,
+  title: name,
+  startsAt: instant,
+  venue: z.string(),
+  canOpen: z.boolean(),
 });

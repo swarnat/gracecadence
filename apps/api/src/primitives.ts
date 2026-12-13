@@ -1,3 +1,4 @@
+import { personFields } from "@gemeinde/contracts/people";
 import {
   createCipheriv,
   createDecipheriv,
@@ -7,7 +8,6 @@ import {
 } from "node:crypto";
 import type { Person, Prisma } from "@prisma/client";
 import { hours, parishDay } from "@gemeinde/foundation";
-import { personFields } from "@gemeinde/shared";
 
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");

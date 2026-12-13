@@ -2,85 +2,191 @@
  * Named types for the HTTP DTOs the web app uses. Import these instead of
  * writing z.infer<typeof dto.…> in components (W-15).
  */
-import type { dto } from "@gemeinde/shared";
+import type {
+  bundle,
+  bundleInput,
+  explanation,
+  grant,
+  grantInput,
+} from "@gemeinde/contracts/access";
+import type {
+  actor,
+  calendarFeedIssued,
+  calendarFeedView,
+  credentials,
+} from "@gemeinde/contracts/accounts";
+import type {
+  audit,
+  directory,
+  named,
+  settings,
+} from "@gemeinde/contracts/administration";
+import type {
+  agendaItem,
+  agendaResult,
+  personalAgendaTask,
+} from "@gemeinde/contracts/agenda";
+import type {
+  documentItem,
+  documentSeries,
+} from "@gemeinde/contracts/documents";
+import type {
+  customValue,
+  customValues,
+  eventData,
+  eventDataOverview,
+  eventEntry,
+  eventField,
+  eventType,
+} from "@gemeinde/contracts/event-data";
+import type {
+  eventChangePreview,
+  eventGroup,
+  eventGroupInput,
+  eventItem,
+  eventTemplateInput,
+  eventTemplateOptions,
+  eventTemplateView,
+  recurrenceInput,
+  schedule,
+  scheduleInput,
+  seriesScope,
+  standalone,
+  venue,
+  venueInput,
+} from "@gemeinde/contracts/events";
+import type {
+  group,
+  groupInput,
+  groupType,
+  groupTypeInput,
+  member,
+  memberInput,
+} from "@gemeinde/contracts/groups";
+import type {
+  mailTemplate,
+  mailTemplateInput,
+  recipient,
+} from "@gemeinde/contracts/messaging";
+import type {
+  importPreview,
+  invitation,
+  peopleQuery,
+  person,
+  personDetail,
+  personLabel,
+  relationshipInput,
+  savedView,
+} from "@gemeinde/contracts/people";
+import type {
+  bookingView,
+  resourceInput,
+  resourceKind,
+  resourceOptions,
+  resourceView,
+} from "@gemeinde/contracts/resources";
+import type {
+  absenceInput,
+  absenceView,
+  preferenceView,
+  serviceInput,
+  swapView,
+} from "@gemeinde/contracts/service-planning";
+import type {
+  assignmentCandidate,
+  eventDetail,
+  personActivity,
+  personalService,
+  position,
+  service,
+} from "@gemeinde/contracts/service-planning-views";
+import type {
+  arrangementInput,
+  arrangementView,
+  songDetail,
+  songDetailsInput,
+  songListItem,
+  songSummary,
+  songTag,
+} from "@gemeinde/contracts/songs";
 import type { z } from "zod";
 
-export type AbsenceInput = z.infer<typeof dto.absenceInput>;
-export type AbsenceView = z.infer<typeof dto.absenceView>;
-export type AccessExplanation = z.infer<typeof dto.explanation>;
-export type Actor = z.infer<typeof dto.actor>;
-export type AgendaItem = z.infer<typeof dto.agendaItem>;
-export type AgendaResult = z.infer<typeof dto.agendaResult>;
-export type Appointment = z.infer<typeof dto.standalone>;
-export type ArrangementInput = z.infer<typeof dto.arrangementInput>;
-export type ArrangementView = z.infer<typeof dto.arrangementView>;
-export type AssignmentCandidate = z.infer<typeof dto.assignmentCandidate>;
-export type AuditEntry = z.infer<typeof dto.audit>;
-export type BookingView = z.infer<typeof dto.bookingView>;
-export type Bundle = z.infer<typeof dto.bundle>;
-export type BundleInput = z.infer<typeof dto.bundleInput>;
-export type CalendarFeedIssued = z.infer<typeof dto.calendarFeedIssued>;
-export type CalendarFeedView = z.infer<typeof dto.calendarFeedView>;
-export type Credentials = z.infer<typeof dto.credentials>;
-export type Directory = z.infer<typeof dto.directory>;
-export type DocumentItem = z.infer<typeof dto.documentItem>;
-export type DocumentSeries = z.infer<typeof dto.documentSeries>;
-export type EventChangePreview = z.infer<typeof dto.eventChangePreview>;
-export type EventData = z.infer<typeof dto.eventData>;
-export type EventDataOverview = z.infer<typeof dto.eventDataOverview>;
-export type EventDetail = z.infer<typeof dto.eventDetail>;
-export type EventEntry = z.infer<typeof dto.eventEntry>;
-export type EventField = z.infer<typeof dto.eventField>;
-export type EventGroup = z.infer<typeof dto.eventGroup>;
-export type EventGroupInput = z.infer<typeof dto.eventGroupInput>;
-export type EventItem = z.infer<typeof dto.eventItem>;
-export type EventTemplateInput = z.infer<typeof dto.eventTemplateInput>;
-export type EventTemplateOptions = z.infer<typeof dto.eventTemplateOptions>;
-export type EventTemplateView = z.infer<typeof dto.eventTemplateView>;
-export type EventType = z.infer<typeof dto.eventType>;
-export type FieldValue = z.infer<typeof dto.customValue>;
-export type FieldValues = z.infer<typeof dto.customValues>;
-export type Grant = z.infer<typeof dto.grant>;
-export type GrantInput = z.infer<typeof dto.grantInput>;
-export type Group = z.infer<typeof dto.group>;
-export type GroupInput = z.infer<typeof dto.groupInput>;
-export type GroupType = z.infer<typeof dto.groupType>;
-export type GroupTypeInput = z.infer<typeof dto.groupTypeInput>;
-export type ImportPreview = z.infer<typeof dto.importPreview>;
-export type Invitation = z.infer<typeof dto.invitation>;
-export type MailTemplate = z.infer<typeof dto.mailTemplate>;
-export type MailTemplateInput = z.infer<typeof dto.mailTemplateInput>;
-export type Member = z.infer<typeof dto.member>;
-export type MemberInput = z.infer<typeof dto.memberInput>;
-export type NamedRecord = z.infer<typeof dto.named>;
-export type PeopleQuery = z.infer<typeof dto.peopleQuery>;
-export type Person = z.infer<typeof dto.person>;
-export type PersonActivity = z.infer<typeof dto.personActivity>;
-export type PersonalAgendaTask = z.infer<typeof dto.personalAgendaTask>;
-export type PersonalService = z.infer<typeof dto.personalService>;
-export type PersonDetail = z.infer<typeof dto.personDetail>;
-export type PersonLabel = z.infer<typeof dto.personLabel>;
-export type Position = z.infer<typeof dto.position>;
-export type PreferenceView = z.infer<typeof dto.preferenceView>;
-export type Recipient = z.infer<typeof dto.recipient>;
-export type RecurrenceInput = z.infer<typeof dto.recurrenceInput>;
-export type RelationshipInput = z.infer<typeof dto.relationshipInput>;
-export type ResourceInput = z.infer<typeof dto.resourceInput>;
-export type ResourceKind = z.infer<typeof dto.resourceKind>;
-export type ResourceOptions = z.infer<typeof dto.resourceOptions>;
-export type ResourceView = z.infer<typeof dto.resourceView>;
-export type SavedView = z.infer<typeof dto.savedView>;
-export type Schedule = z.infer<typeof dto.schedule>;
-export type ScheduleInput = z.infer<typeof dto.scheduleInput>;
-export type SeriesScope = z.infer<typeof dto.seriesScope>;
-export type Service = z.infer<typeof dto.service>;
-export type ServiceInput = z.infer<typeof dto.serviceInput>;
-export type Settings = z.infer<typeof dto.settings>;
-export type SongDetail = z.infer<typeof dto.songDetail>;
-export type SongDetailsInput = z.infer<typeof dto.songDetailsInput>;
-export type SongListItem = z.infer<typeof dto.songListItem>;
-export type SongSummary = z.infer<typeof dto.songSummary>;
-export type SongTag = z.infer<typeof dto.songTag>;
-export type SwapView = z.infer<typeof dto.swapView>;
-export type Venue = z.infer<typeof dto.venue>;
-export type VenueInput = z.infer<typeof dto.venueInput>;
+export type AbsenceInput = z.infer<typeof absenceInput>;
+export type AbsenceView = z.infer<typeof absenceView>;
+export type AccessExplanation = z.infer<typeof explanation>;
+export type Actor = z.infer<typeof actor>;
+export type AgendaItem = z.infer<typeof agendaItem>;
+export type AgendaResult = z.infer<typeof agendaResult>;
+export type Appointment = z.infer<typeof standalone>;
+export type ArrangementInput = z.infer<typeof arrangementInput>;
+export type ArrangementView = z.infer<typeof arrangementView>;
+export type AssignmentCandidate = z.infer<typeof assignmentCandidate>;
+export type AuditEntry = z.infer<typeof audit>;
+export type BookingView = z.infer<typeof bookingView>;
+export type Bundle = z.infer<typeof bundle>;
+export type BundleInput = z.infer<typeof bundleInput>;
+export type CalendarFeedIssued = z.infer<typeof calendarFeedIssued>;
+export type CalendarFeedView = z.infer<typeof calendarFeedView>;
+export type Credentials = z.infer<typeof credentials>;
+export type Directory = z.infer<typeof directory>;
+export type DocumentItem = z.infer<typeof documentItem>;
+export type DocumentSeries = z.infer<typeof documentSeries>;
+export type EventChangePreview = z.infer<typeof eventChangePreview>;
+export type EventData = z.infer<typeof eventData>;
+export type EventDataOverview = z.infer<typeof eventDataOverview>;
+export type EventDetail = z.infer<typeof eventDetail>;
+export type EventEntry = z.infer<typeof eventEntry>;
+export type EventField = z.infer<typeof eventField>;
+export type EventGroup = z.infer<typeof eventGroup>;
+export type EventGroupInput = z.infer<typeof eventGroupInput>;
+export type EventItem = z.infer<typeof eventItem>;
+export type EventTemplateInput = z.infer<typeof eventTemplateInput>;
+export type EventTemplateOptions = z.infer<typeof eventTemplateOptions>;
+export type EventTemplateView = z.infer<typeof eventTemplateView>;
+export type EventType = z.infer<typeof eventType>;
+export type FieldValue = z.infer<typeof customValue>;
+export type FieldValues = z.infer<typeof customValues>;
+export type Grant = z.infer<typeof grant>;
+export type GrantInput = z.infer<typeof grantInput>;
+export type Group = z.infer<typeof group>;
+export type GroupInput = z.infer<typeof groupInput>;
+export type GroupType = z.infer<typeof groupType>;
+export type GroupTypeInput = z.infer<typeof groupTypeInput>;
+export type ImportPreview = z.infer<typeof importPreview>;
+export type Invitation = z.infer<typeof invitation>;
+export type MailTemplate = z.infer<typeof mailTemplate>;
+export type MailTemplateInput = z.infer<typeof mailTemplateInput>;
+export type Member = z.infer<typeof member>;
+export type MemberInput = z.infer<typeof memberInput>;
+export type NamedRecord = z.infer<typeof named>;
+export type PeopleQuery = z.infer<typeof peopleQuery>;
+export type Person = z.infer<typeof person>;
+export type PersonActivity = z.infer<typeof personActivity>;
+export type PersonalAgendaTask = z.infer<typeof personalAgendaTask>;
+export type PersonalService = z.infer<typeof personalService>;
+export type PersonDetail = z.infer<typeof personDetail>;
+export type PersonLabel = z.infer<typeof personLabel>;
+export type Position = z.infer<typeof position>;
+export type PreferenceView = z.infer<typeof preferenceView>;
+export type Recipient = z.infer<typeof recipient>;
+export type RecurrenceInput = z.infer<typeof recurrenceInput>;
+export type RelationshipInput = z.infer<typeof relationshipInput>;
+export type ResourceInput = z.infer<typeof resourceInput>;
+export type ResourceKind = z.infer<typeof resourceKind>;
+export type ResourceOptions = z.infer<typeof resourceOptions>;
+export type ResourceView = z.infer<typeof resourceView>;
+export type SavedView = z.infer<typeof savedView>;
+export type Schedule = z.infer<typeof schedule>;
+export type ScheduleInput = z.infer<typeof scheduleInput>;
+export type SeriesScope = z.infer<typeof seriesScope>;
+export type Service = z.infer<typeof service>;
+export type ServiceInput = z.infer<typeof serviceInput>;
+export type Settings = z.infer<typeof settings>;
+export type SongDetail = z.infer<typeof songDetail>;
+export type SongDetailsInput = z.infer<typeof songDetailsInput>;
+export type SongListItem = z.infer<typeof songListItem>;
+export type SongSummary = z.infer<typeof songSummary>;
+export type SongTag = z.infer<typeof songTag>;
+export type SwapView = z.infer<typeof swapView>;
+export type Venue = z.infer<typeof venue>;
+export type VenueInput = z.infer<typeof venueInput>;

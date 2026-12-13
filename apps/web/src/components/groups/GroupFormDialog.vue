@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { groupState } from "@gemeinde/contracts/groups";
 import { computed, ref } from "vue";
-import { dto } from "@gemeinde/shared";
 import { api, result } from "../../api";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
@@ -93,7 +93,7 @@ defineExpose({ edit });
             >{{ $t("group.state") }}
             <select v-model="form.state">
               <option
-                v-for="state in dto.groupState.options"
+                v-for="state in groupState.options"
                 :key="state"
                 :value="state"
               >

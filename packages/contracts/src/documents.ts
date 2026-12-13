@@ -1,7 +1,5 @@
 import { z } from "zod";
-import { date, id, instant, name } from "./scalars.js";
-
-const archiveDate = instant.nullable();
+import { archiveDate, date, id, name } from "./scalars.js";
 const idParam = z.object({ id });
 
 export const documentSlug = z

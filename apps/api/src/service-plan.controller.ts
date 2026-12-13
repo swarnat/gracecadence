@@ -1,3 +1,20 @@
+import { named, namedInput } from "@gemeinde/contracts/administration";
+import { eventQuery } from "@gemeinde/contracts/events";
+import { archived, id, idParam, ok } from "@gemeinde/contracts/scalars";
+import {
+  answer,
+  demandInput,
+  linkAnswer,
+  linkInput,
+  requestInput,
+  serviceInput,
+} from "@gemeinde/contracts/service-planning";
+import {
+  assignmentCandidate,
+  eventDetail,
+  personalService,
+  service,
+} from "@gemeinde/contracts/service-planning-views";
 import {
   QUERY_REGISTRY,
   type QueryRegistry,
@@ -6,7 +23,6 @@ import {
 } from "./queries";
 import { Controller, Get, Inject, Patch, Post, Req, Sse } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -25,7 +41,7 @@ import {
   type CredentialCommands,
 } from "./credential-commands";
 
-const catalogQuery = z.object({ eventId: dto.id.optional() });
+const catalogQuery = z.object({ eventId: id.optional() });
 
 const ManageServices = Require("service.manage");
 
@@ -45,13 +61,13 @@ export class ServicePlanController {
 
   @Get("service-plan")
   @Contract({
-    query: dto.eventQuery,
-    response: dto.eventDetail.array(),
+    query: eventQuery,
+    response: eventDetail.array(),
     summary: "Dienstplan-Matrix im Zeitraum",
   })
   matrix(
     @Current() actor: Actor,
-    @Input("query") query: z.infer<typeof dto.eventQuery>,
+    @Input("query") query: z.infer<typeof eventQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "service-plan.list.v1",
@@ -62,7 +78,7 @@ export class ServicePlanController {
   @Get("service-categories")
   @ManageServices
   @Contract({
-    response: dto.named.array(),
+    response: named.array(),
     summary: "Dienstkategorien auflisten",
   })
   categories(@Current() actor: Actor) {
@@ -72,14 +88,14 @@ export class ServicePlanController {
   @Post("service-categories")
   @ManageServices
   @Contract({
-    body: dto.namedInput,
-    response: dto.named,
+    body: namedInput,
+    response: named,
     code: 201,
     summary: "Dienstkategorie anlegen",
   })
   createCategory(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.namedInput>,
+    @Input("body") data: z.infer<typeof namedInput>,
   ) {
     return this.commands.execute(actor, {
       name: "service-categories.create.v1",
@@ -90,16 +106,16 @@ export class ServicePlanController {
   @Patch("service-categories/:id")
   @ManageServices
   @Contract({
-    params: dto.idParam,
-    body: z.union([dto.namedInput, dto.archived]),
-    response: dto.named,
+    params: idParam,
+    body: z.union([namedInput, archived]),
+    response: named,
     summary: "Dienstkategorie bearbeiten",
   })
   editCategory(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
     @Input("body")
-    data: z.infer<typeof dto.namedInput> | z.infer<typeof dto.archived>,
+    data: z.infer<typeof namedInput> | z.infer<typeof archived>,
   ) {
     return this.commands.execute(
       actor,
@@ -121,7 +137,7 @@ export class ServicePlanController {
   @Get("services")
   @Contract({
     query: catalogQuery,
-    response: dto.service.array(),
+    response: service.array(),
     summary: "Dienste zur Verwaltung oder Besetzung",
   })
   services(
@@ -136,14 +152,14 @@ export class ServicePlanController {
 
   @Post("services")
   @Contract({
-    body: dto.serviceInput,
-    response: dto.service,
+    body: serviceInput,
+    response: service,
     code: 201,
     summary: "Dienst mit Team verknüpfen",
   })
   createService(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.serviceInput>,
+    @Input("body") data: z.infer<typeof serviceInput>,
   ) {
     return this.commands.execute(actor, {
       name: "services.create.v1",
@@ -153,15 +169,15 @@ export class ServicePlanController {
 
   @Patch("services/:id")
   @Contract({
-    params: dto.idParam,
-    body: dto.serviceInput,
-    response: dto.service,
+    params: idParam,
+    body: serviceInput,
+    response: service,
     summary: "Dienst bearbeiten",
   })
   editService(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.serviceInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof serviceInput>,
   ) {
     return this.commands.execute(actor, {
       name: "services.update.v1",
@@ -172,15 +188,15 @@ export class ServicePlanController {
 
   @Patch("events/:id/demand")
   @Contract({
-    params: dto.idParam,
-    body: dto.demandInput,
-    response: dto.ok,
+    params: idParam,
+    body: demandInput,
+    response: ok,
     summary: "Dienstbedarf und offene Positionen festlegen",
   })
   demand(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.demandInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof demandInput>,
   ) {
     return this.commands.execute(actor, {
       name: "service-plan.set-demand.v1",
@@ -191,13 +207,13 @@ export class ServicePlanController {
 
   @Get("positions/:id/candidates")
   @Contract({
-    params: dto.idParam,
-    response: dto.assignmentCandidate.array(),
+    params: idParam,
+    response: assignmentCandidate.array(),
     summary: "Geeignete Mitglieder des verknüpften Teams",
   })
   candidates(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "service-assignments.list-candidates.v1",
@@ -207,14 +223,14 @@ export class ServicePlanController {
 
   @Post("positions/:id/withdraw")
   @Contract({
-    params: dto.idParam,
-    response: dto.ok,
+    params: idParam,
+    response: ok,
     code: 201,
     summary: "Einteilung zurückziehen und Position freigeben",
   })
   withdraw(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.commands.execute(actor, {
       name: "service-assignments.withdraw.v1",
@@ -224,16 +240,16 @@ export class ServicePlanController {
 
   @Post("positions/:id/request")
   @Contract({
-    params: dto.idParam,
-    body: dto.requestInput,
-    response: dto.ok,
+    params: idParam,
+    body: requestInput,
+    response: ok,
     code: 201,
     summary: "Person anfragen und Antwortlink senden",
   })
   request(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.requestInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof requestInput>,
   ) {
     return this.commands.execute(actor, {
       name: "service-assignments.request.v1",
@@ -255,7 +271,7 @@ export class ServicePlanController {
 
   @Get("my-services")
   @Contract({
-    response: dto.personalService.array(),
+    response: personalService.array(),
     summary: "Eigene Dienste mit aktueller Zeit und aktuellem Ort",
   })
   mine(@Current() actor: Actor) {
@@ -266,16 +282,16 @@ export class ServicePlanController {
 
   @Post("my-services/:id/answer")
   @Contract({
-    params: dto.idParam,
-    body: dto.answer,
-    response: dto.personalService,
+    params: idParam,
+    body: answer,
+    response: personalService,
     code: 201,
     summary: "Auf eigenen Dienst antworten",
   })
   answer(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.answer>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof answer>,
   ) {
     return this.commands.execute(actor, {
       name: "service-assignments.answer-mine.v1",
@@ -287,13 +303,13 @@ export class ServicePlanController {
   @Public()
   @Post("service-link/preview")
   @Contract({
-    body: dto.linkInput,
-    response: dto.personalService,
+    body: linkInput,
+    response: personalService,
     code: 201,
     summary: "Dienstanfrage zum Antwortlink anzeigen",
   })
   async preview(
-    @Input("body") data: z.infer<typeof dto.linkInput>,
+    @Input("body") data: z.infer<typeof linkInput>,
     @Req() req: AppRequest,
   ) {
     return this.publicQueries.execute(
@@ -305,13 +321,13 @@ export class ServicePlanController {
   @Public()
   @Post("service-link/answer")
   @Contract({
-    body: dto.linkAnswer,
-    response: dto.personalService,
+    body: linkAnswer,
+    response: personalService,
     code: 201,
     summary: "Einmalig per Antwortlink zu- oder absagen",
   })
   async answerLink(
-    @Input("body") data: z.infer<typeof dto.linkAnswer>,
+    @Input("body") data: z.infer<typeof linkAnswer>,
     @Req() req: AppRequest,
   ) {
     return this.credentials.execute(

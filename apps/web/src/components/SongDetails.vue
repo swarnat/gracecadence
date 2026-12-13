@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { songTagKey } from "@gemeinde/contracts/songs";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
-import { songTagKey } from "@gemeinde/shared";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";

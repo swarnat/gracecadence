@@ -1,3 +1,23 @@
+import { audit } from "@gemeinde/contracts/administration";
+import {
+  importCommit,
+  imported,
+  importInput,
+  importPreview,
+  invitation,
+  mergeInput,
+  peopleQuery,
+  person,
+  personDetail,
+  personInput,
+  personPatch,
+  relationship,
+  relationshipInput,
+  savedView,
+  viewInput,
+} from "@gemeinde/contracts/people";
+import { archived, id, idParam, ok } from "@gemeinde/contracts/scalars";
+import { personActivity } from "@gemeinde/contracts/service-planning-views";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import {
@@ -10,13 +30,12 @@ import {
   Res,
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
 import type { Response } from "express";
 import type { z } from "zod";
 import { type Actor } from "./access";
 import { Contract, Current, Input, Require, ApiSession } from "./http";
 
-const relationParams = dto.idParam.extend({ relationId: dto.id });
+const relationParams = idParam.extend({ relationId: id });
 
 @ApiTags("Personen")
 @ApiSession()
@@ -29,13 +48,13 @@ export class PeopleController {
 
   @Get()
   @Contract({
-    query: dto.peopleQuery,
-    response: dto.person.array(),
+    query: peopleQuery,
+    response: person.array(),
     summary: "Sichtbare Personen suchen",
   })
   list(
     @Current() actor: Actor,
-    @Input("query") query: z.infer<typeof dto.peopleQuery>,
+    @Input("query") query: z.infer<typeof peopleQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "people.search.v1",
@@ -45,14 +64,14 @@ export class PeopleController {
 
   @Post()
   @Contract({
-    body: dto.personInput,
-    response: dto.person.partial().required({ id: true }),
+    body: personInput,
+    response: person.partial().required({ id: true }),
     code: 201,
     summary: "Person anlegen",
   })
   create(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.personInput>,
+    @Input("body") data: z.infer<typeof personInput>,
   ) {
     return this.registry.execute(actor, {
       name: "people.create.v1",
@@ -64,13 +83,13 @@ export class PeopleController {
   @Header("Content-Type", "text/csv; charset=utf-8")
   @Header("Content-Disposition", 'attachment; filename="personen.csv"')
   @Contract({
-    query: dto.peopleQuery,
+    query: peopleQuery,
     response: "csv",
     summary: "Sichtbare Felder als CSV exportieren",
   })
   export(
     @Current() actor: Actor,
-    @Input("query") query: z.infer<typeof dto.peopleQuery>,
+    @Input("query") query: z.infer<typeof peopleQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "people.export-csv.v1",
@@ -80,7 +99,7 @@ export class PeopleController {
 
   @Get("views")
   @Contract({
-    response: dto.savedView.array(),
+    response: savedView.array(),
     summary: "Eigene gespeicherte Ansichten",
   })
   views(@Current() actor: Actor) {
@@ -89,14 +108,14 @@ export class PeopleController {
 
   @Post("views")
   @Contract({
-    body: dto.viewInput,
-    response: dto.savedView,
+    body: viewInput,
+    response: savedView,
     code: 201,
     summary: "Ansicht speichern",
   })
   saveView(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.viewInput>,
+    @Input("body") data: z.infer<typeof viewInput>,
   ) {
     return this.registry.execute(actor, {
       name: "people.save-view.v1",
@@ -106,13 +125,13 @@ export class PeopleController {
 
   @Patch("views/:id/archive")
   @Contract({
-    params: dto.idParam,
-    response: dto.ok,
+    params: idParam,
+    response: ok,
     summary: "Eigene gespeicherte Ansicht archivieren",
   })
   archiveView(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.registry.execute(actor, {
       name: "people.archive-view.v1",
@@ -123,14 +142,14 @@ export class PeopleController {
   @Post("import/preview")
   @Require("person.import")
   @Contract({
-    body: dto.importInput,
-    response: dto.importPreview,
+    body: importInput,
+    response: importPreview,
     code: 201,
     summary: "CSV-Zuordnung und Dubletten prüfen",
   })
   preview(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.importInput>,
+    @Input("body") data: z.infer<typeof importInput>,
   ) {
     return this.queries.execute(actor, {
       name: "people.preview-import.v1",
@@ -141,14 +160,14 @@ export class PeopleController {
   @Post("import")
   @Require("person.import")
   @Contract({
-    body: dto.importCommit,
-    response: dto.imported,
+    body: importCommit,
+    response: imported,
     code: 201,
     summary: "Ausgewählte Vorschauzeilen importieren",
   })
   import(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.importCommit>,
+    @Input("body") data: z.infer<typeof importCommit>,
   ) {
     return this.registry.execute(actor, {
       name: "people.import-csv.v1",
@@ -158,13 +177,13 @@ export class PeopleController {
 
   @Get(":id")
   @Contract({
-    params: dto.idParam,
-    response: dto.personDetail,
+    params: idParam,
+    response: personDetail,
     summary: "Personendetail mit Feldfreigaben",
   })
   detail(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "people.get-details.v1",
@@ -174,15 +193,15 @@ export class PeopleController {
 
   @Patch(":id")
   @Contract({
-    params: dto.idParam,
-    body: dto.personPatch,
-    response: dto.person.partial().required({ id: true }),
+    params: idParam,
+    body: personPatch,
+    response: person.partial().required({ id: true }),
     summary: "Sichtbare Personenfelder bearbeiten",
   })
   edit(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.personPatch>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof personPatch>,
   ) {
     return this.registry.execute(actor, {
       name: "people.update.v1",
@@ -194,15 +213,15 @@ export class PeopleController {
   @Patch(":id/archive")
   @Require("person.archive")
   @Contract({
-    params: dto.idParam,
-    body: dto.archived,
-    response: dto.archived,
+    params: idParam,
+    body: archived,
+    response: archived,
     summary: "Person archivieren oder reaktivieren",
   })
   archive(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.archived>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof archived>,
   ) {
     return this.registry.execute(actor, {
       name: data.archived ? "people.archive.v1" : "people.restore.v1",
@@ -212,13 +231,13 @@ export class PeopleController {
 
   @Get(":id/activity")
   @Contract({
-    params: dto.idParam,
-    response: dto.personActivity,
+    params: idParam,
+    response: personActivity,
     summary: "Sichtbare Mitgliedschaften und Dienste einer Person",
   })
   activity(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "people.get-activity.v1",
@@ -228,13 +247,13 @@ export class PeopleController {
 
   @Get(":id/history")
   @Contract({
-    params: dto.idParam,
-    response: dto.audit.array(),
+    params: idParam,
+    response: audit.array(),
     summary: "Änderungshistorie mit Feldfreigaben",
   })
   history(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "people.get-history.v1",
@@ -244,16 +263,16 @@ export class PeopleController {
 
   @Post(":id/relationships")
   @Contract({
-    params: dto.idParam,
-    body: dto.relationshipInput,
-    response: dto.relationship,
+    params: idParam,
+    body: relationshipInput,
+    response: relationship,
     code: 201,
     summary: "Familienbeziehung eintragen",
   })
   relation(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.relationshipInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof relationshipInput>,
   ) {
     return this.registry.execute(actor, {
       name: "people.add-relationship.v1",
@@ -265,7 +284,7 @@ export class PeopleController {
   @Patch(":id/relationships/:relationId/archive")
   @Contract({
     params: relationParams,
-    response: dto.ok,
+    response: ok,
     summary: "Familienbeziehung archivieren",
   })
   archiveRelation(
@@ -281,13 +300,13 @@ export class PeopleController {
 
   @Get(":id/invitation")
   @Contract({
-    params: dto.idParam,
-    response: dto.invitation.nullable(),
+    params: idParam,
+    response: invitation.nullable(),
     summary: "Einladungsstatus",
   })
   async invitation(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
     @Res() response: Response,
   ) {
     const invitation = await this.queries.execute(actor, {
@@ -300,14 +319,14 @@ export class PeopleController {
 
   @Post(":id/invitation")
   @Contract({
-    params: dto.idParam,
-    response: dto.invitation,
+    params: idParam,
+    response: invitation,
     code: 201,
     summary: "Einladung versenden oder erneuern",
   })
   invite(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.registry.execute(actor, {
       name: "people.send-invitation.v1",
@@ -318,16 +337,16 @@ export class PeopleController {
   @Post(":id/merge")
   @Require("person.merge")
   @Contract({
-    params: dto.idParam,
-    body: dto.mergeInput,
-    response: dto.ok,
+    params: idParam,
+    body: mergeInput,
+    response: ok,
     code: 201,
     summary: "Dubletten zusammenführen",
   })
   merge(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.mergeInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof mergeInput>,
   ) {
     return this.registry.execute(actor, {
       name: "people.merge-duplicates.v1",

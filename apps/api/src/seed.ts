@@ -1,5 +1,6 @@
+import { defaultBundles } from "./default-bundles";
+import { password } from "@gemeinde/contracts/accounts";
 import { hash } from "argon2";
-import { defaultBundles, dto } from "@gemeinde/shared";
 import { readSeedEnvironment } from "./config";
 import { Database } from "./database";
 import { dateObject, dayOf } from "./primitives";
@@ -89,14 +90,18 @@ async function seedAdministrator(tx: Transaction, env: SeedEnvironment) {
   if (await tx.userAccount.findUnique({ where: { email } })) return;
   if (await tx.userAccount.count())
     throw new Error("Ein Administrationskonto wurde bereits eingerichtet.");
-  const password = dto.password
+  const adminPassword = password
     .min(env.PASSWORD_MIN_LENGTH)
     .parse(env.ADMIN_PASSWORD);
   const person = await tx.person.create({
     data: { firstName: "Gemeinde", lastName: "Büro", email },
   });
   await tx.userAccount.create({
-    data: { personId: person.id, email, passwordHash: await hash(password) },
+    data: {
+      personId: person.id,
+      email,
+      passwordHash: await hash(adminPassword),
+    },
   });
   await grantAdministration(tx, await administrationGroup(tx, person.id));
 }

@@ -1,22 +1,22 @@
-import { keysOf } from "@gemeinde/foundation";
 import {
-  fieldLevels,
-  permissions,
-  scopes,
+  level,
   type Permission,
+  permissions,
   type ScopeKind,
+  scopes,
   type Target,
-} from "@gemeinde/shared";
+} from "@gemeinde/contracts/access";
+import { keysOf } from "@gemeinde/foundation";
 import type { Bundle, EventGroup, GrantInput } from "../../types";
 
 /** Permission keys in alphabetical order for selection lists. */
 export const permissionKeys = keysOf(permissions).sort();
 
-/** Security levels 1 … n with their labels. */
-export const levelOptions = fieldLevels.map((label, index) => ({
-  value: index + 1,
-  label,
-}));
+/** Security levels 1 … n; their labels are access.levels.<n> in messages. */
+export const levelOptions = Array.from(
+  { length: level.maxValue ?? 0 },
+  (_, index) => index + 1,
+);
 
 export type ScopeTarget = { id: string; name: string };
 export type TargetsOf = (scope: ScopeKind) => ScopeTarget[];

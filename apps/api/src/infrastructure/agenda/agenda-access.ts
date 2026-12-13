@@ -1,5 +1,5 @@
+import { agendaItems } from "@gemeinde/contracts/agenda";
 import { agendaCapabilities } from "@gemeinde/backend/agenda";
-import { dto } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import { principal, type Actor } from "../../access";
 import { activeEvents } from "../../event-view";
@@ -30,7 +30,7 @@ export async function loadAgendaAccess(
     campusId,
     revision: event.agenda?.revision ?? 0,
     items: capabilities.canRead
-      ? dto.agendaItems.parse(event.agenda?.items ?? [])
+      ? agendaItems.parse(event.agenda?.items ?? [])
       : [],
     ...capabilities,
   };

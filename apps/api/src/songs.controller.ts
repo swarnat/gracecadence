@@ -1,3 +1,4 @@
+import { id, idParam } from "@gemeinde/contracts/scalars";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import {
@@ -18,13 +19,16 @@ import {
   songTag,
   type ArrangementInput,
   type SongDetailsInput,
+  songDetail,
+  songFileLimit,
+  songList,
+  songQuery,
+  songReadPermissions,
+  songSummary,
+  songUpload,
+  songWritePermissions,
 } from "@gemeinde/contracts/songs";
 import { ApiTags } from "@nestjs/swagger";
-import {
-  dto,
-  songReadPermissions,
-  songWritePermissions,
-} from "@gemeinde/shared";
 import type { z } from "zod";
 import type { Actor } from "./access";
 import { RequiredFile, singleFileUpload, type UploadedFile } from "./upload";
@@ -37,8 +41,8 @@ import {
   ApiSession,
 } from "./http";
 
-type IdParam = z.infer<typeof dto.idParam>;
-const arrangementParams = dto.idParam.extend({ arrangementId: dto.id });
+type IdParam = z.infer<typeof idParam>;
+const arrangementParams = idParam.extend({ arrangementId: id });
 type ArrangementParams = z.infer<typeof arrangementParams>;
 
 @ApiTags("Lieddatenbank")
@@ -64,9 +68,9 @@ export class SongsController {
   @Put(":id/details")
   @Require(songWritePermissions)
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: songDetailsInput,
-    response: dto.songDetail,
+    response: songDetail,
     summary: "Links und Schlagworte eines Lieds speichern",
   })
   updateDetails(
@@ -83,7 +87,7 @@ export class SongsController {
 
   @Get(":id/arrangements")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: arrangementView.array(),
     summary: "Arrangements eines Lieds auflisten",
   })
@@ -95,7 +99,7 @@ export class SongsController {
   }
   @Post(":id/arrangements")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: arrangementInput,
     response: arrangementView,
     code: 201,
@@ -215,13 +219,13 @@ export class SongsController {
   @Get()
   @Require(songReadPermissions)
   @Contract({
-    query: dto.songQuery,
-    response: dto.songList,
+    query: songQuery,
+    response: songList,
     summary: "Lieddatenbank durchsuchen",
   })
   list(
     @Current() actor: Actor,
-    @Input("query") filter: z.infer<typeof dto.songQuery>,
+    @Input("query") filter: z.infer<typeof songQuery>,
   ) {
     return this.queries.execute(actor, { name: "songs.search.v1", filter });
   }
@@ -229,8 +233,8 @@ export class SongsController {
   @Get(":id")
   @Require(songReadPermissions)
   @Contract({
-    params: dto.idParam,
-    response: dto.songDetail,
+    params: idParam,
+    response: songDetail,
     summary: "Liedtext ansehen",
   })
   detail(@Current() actor: Actor, @Input("params") { id }: IdParam) {
@@ -242,11 +246,11 @@ export class SongsController {
 
   @Post()
   @Require(songWritePermissions)
-  @singleFileUpload({ field: "file", limit: dto.songFileLimit })
+  @singleFileUpload({ field: "file", limit: songFileLimit })
   @Contract({
-    body: dto.songUpload,
+    body: songUpload,
     formFiles: { file: true },
-    response: dto.songSummary,
+    response: songSummary,
     code: 201,
     summary: "SongBeamer-Datei importieren",
   })
@@ -265,7 +269,7 @@ export class SongsController {
   @Get(":id/file")
   @Require(songReadPermissions)
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: "binary-file",
     summary: "SongBeamer-Datei herunterladen",
   })

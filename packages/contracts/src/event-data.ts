@@ -1,9 +1,7 @@
 import { z } from "zod";
 import { agendaTemplate } from "./agenda.js";
 import { eventQuery } from "./events.js";
-import { id, instant, name, revision } from "./scalars.js";
-
-const archiveDate = instant.nullable();
+import { archiveDate, id, instant, name, revision } from "./scalars.js";
 const archived = z.object({ archived: z.boolean() });
 const idParam = z.object({ id });
 const boolQuery = z.enum(["true", "false"]).optional();

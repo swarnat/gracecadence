@@ -102,6 +102,13 @@ function forbid(name, from, to) {
 export default {
   forbidden: [
     forbid("no-cycles", {}, { circular: true }),
+    // packages/shared was dissolved (C-14). Contracts, foundation, modules or
+    // the app that uses a value own it now; the package must not return.
+    forbid(
+      "no-shared-package",
+      {},
+      { path: "(^|/)(packages/shared/|@gemeinde/shared($|/))" },
+    ),
     forbid(
       "foundation-is-independent",
       { path: foundation },

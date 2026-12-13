@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { eventGroupColors } from "../event-group-colors";
 import { computed, ref } from "vue";
-import { eventGroupColors } from "@gemeinde/shared";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";

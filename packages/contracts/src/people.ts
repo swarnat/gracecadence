@@ -245,3 +245,15 @@ export const personLabel = person.pick({
   firstName: true,
   lastName: true,
 });
+
+export const relationship = z.object({
+  id,
+  person: personLabel,
+  kind: relationKind,
+});
+export const personDetail = person.extend({
+  relationships: z.array(relationship),
+  editableFields: z.array(personField),
+  canInvite: z.boolean(),
+  canArchive: z.boolean(),
+});

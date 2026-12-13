@@ -1,3 +1,4 @@
+import { id, idParam, ok } from "@gemeinde/contracts/scalars";
 import {
   Controller,
   Delete,
@@ -8,7 +9,6 @@ import {
   Put,
 } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
 import {
   absenceInput,
   absenceView,
@@ -22,7 +22,7 @@ import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Contract, Current, Input, ApiSession } from "./http";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 
-const absenceParams = dto.idParam.extend({ absenceId: dto.id });
+const absenceParams = idParam.extend({ absenceId: id });
 @ApiTags("Verfügbarkeit")
 @ApiSession()
 @Controller("api")
@@ -34,13 +34,13 @@ export class AvailabilityController {
 
   @Get("people/:id/absences")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: absenceView.array(),
     summary: "Abwesenheiten auflisten",
   })
   list(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "absences.list.v1",
@@ -49,7 +49,7 @@ export class AvailabilityController {
   }
   @Post("people/:id/absences")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: absenceInput,
     response: absenceView,
     code: 201,
@@ -57,7 +57,7 @@ export class AvailabilityController {
   })
   add(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
     @Input("body") input: AbsenceInput,
   ) {
     return this.commands.execute(actor, {
@@ -88,7 +88,7 @@ export class AvailabilityController {
   @Delete("people/:id/absences/:absenceId")
   @Contract({
     params: absenceParams,
-    response: dto.ok,
+    response: ok,
     summary: "Abwesenheit löschen",
   })
   remove(
@@ -113,14 +113,14 @@ export class AvailabilityController {
   }
   @Put("my-services/preferences/:id")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: preferenceInput,
     response: preferenceView,
     summary: "Eigene Dienstpräferenz speichern",
   })
   preference(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
     @Input("body") input: PreferenceInput,
   ) {
     return this.commands.execute(actor, {

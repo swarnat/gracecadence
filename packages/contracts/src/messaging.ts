@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { personLabel } from "./people.js";
-import { id, instant, longText, name } from "./scalars.js";
-
-const archiveDate = instant.nullable();
+import { archiveDate, id, longText, name } from "./scalars.js";
 
 export const mailTemplateInput = z.object({
   name,

@@ -1,3 +1,19 @@
+import { documentPermissions } from "@gemeinde/contracts/access";
+import { namedInput } from "@gemeinde/contracts/administration";
+import {
+  documentCoverLimit,
+  documentDetailsInput,
+  documentFileParam,
+  documentInput,
+  documentItem,
+  documentPdfLimit,
+  documentPublication,
+  documentQuery,
+  documentSeries,
+  documentSeriesInput,
+  latestDocumentFileParam,
+} from "@gemeinde/contracts/documents";
+import { idParam } from "@gemeinde/contracts/scalars";
 import {
   QUERY_REGISTRY,
   type QueryRegistry,
@@ -19,7 +35,6 @@ import {
 } from "@nestjs/common";
 import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import { ApiTags } from "@nestjs/swagger";
-import { documentPermissions, dto } from "@gemeinde/shared";
 import { Writable } from "node:stream";
 import { UseCaseError } from "@gemeinde/foundation";
 import { mebibytes, uploadedFile } from "./upload";
@@ -37,8 +52,8 @@ import {
   ApiSession,
 } from "./http";
 
-const coverTooLarge = `Das Titelbild darf höchstens ${mebibytes(dto.documentCoverLimit)} MiB groß sein.`;
-const pdfTooLarge = `Das PDF darf höchstens ${mebibytes(dto.documentPdfLimit)} MiB groß sein.`;
+const coverTooLarge = `Das Titelbild darf höchstens ${mebibytes(documentCoverLimit)} MiB groß sein.`;
+const pdfTooLarge = `Das PDF darf höchstens ${mebibytes(documentPdfLimit)} MiB groß sein.`;
 
 /** Both optional files; the use case decides whether a PDF is required. */
 function documentFiles(request: Request) {
@@ -66,7 +81,7 @@ const UploadDocument = UseInterceptors(
           ) => void,
         ) {
           const cover = file.fieldname === "cover";
-          const limit = cover ? dto.documentCoverLimit : dto.documentPdfLimit;
+          const limit = cover ? documentCoverLimit : documentPdfLimit;
           const chunks: Buffer[] = [];
           let size = 0;
           const sink = new Writable({
@@ -110,15 +125,15 @@ const UploadDocument = UseInterceptors(
         fields: 3,
         parts: 6,
         fieldSize: 1024,
-        fileSize: dto.documentPdfLimit + 1,
+        fileSize: documentPdfLimit + 1,
       },
     },
   ),
 );
 
-type IdParam = z.infer<typeof dto.idParam>;
-type FileParam = z.infer<typeof dto.documentFileParam>;
-type LatestFileParam = z.infer<typeof dto.latestDocumentFileParam>;
+type IdParam = z.infer<typeof idParam>;
+type FileParam = z.infer<typeof documentFileParam>;
+type LatestFileParam = z.infer<typeof latestDocumentFileParam>;
 
 const documentFile = "document-file";
 
@@ -136,7 +151,7 @@ export class DocumentsController {
   @Get("document-series")
   @ReadDocument
   @Contract({
-    response: dto.documentSeries.array(),
+    response: documentSeries.array(),
     summary: "Dokumentserien auflisten",
   })
   series(@Current() actor: Actor) {
@@ -146,14 +161,14 @@ export class DocumentsController {
   @Post("document-series")
   @ReadDocument
   @Contract({
-    body: dto.documentSeriesInput,
-    response: dto.documentSeries,
+    body: documentSeriesInput,
+    response: documentSeries,
     code: 201,
     summary: "Dokumentserie anlegen",
   })
   createSeries(
     @Current() actor: Actor,
-    @Input("body") input: z.infer<typeof dto.documentSeriesInput>,
+    @Input("body") input: z.infer<typeof documentSeriesInput>,
   ) {
     return this.registry.execute(actor, {
       name: "document-series.create.v1",
@@ -164,15 +179,15 @@ export class DocumentsController {
   @Patch("document-series/:id")
   @ReadDocument
   @Contract({
-    params: dto.idParam,
-    body: dto.namedInput,
-    response: dto.documentSeries,
+    params: idParam,
+    body: namedInput,
+    response: documentSeries,
     summary: "Dokumentserie umbenennen",
   })
   renameSeries(
     @Current() actor: Actor,
     @Input("params") { id }: IdParam,
-    @Input("body") { name }: z.infer<typeof dto.namedInput>,
+    @Input("body") { name }: z.infer<typeof namedInput>,
   ) {
     return this.registry.execute(actor, {
       name: "document-series.rename.v1",
@@ -184,13 +199,13 @@ export class DocumentsController {
   @Get("documents")
   @ReadDocument
   @Contract({
-    query: dto.documentQuery,
-    response: dto.documentItem.array(),
+    query: documentQuery,
+    response: documentItem.array(),
     summary: "Einzeldokumente oder Ausgaben einer Serie auflisten",
   })
   list(
     @Current() actor: Actor,
-    @Input("query") { seriesId }: z.infer<typeof dto.documentQuery>,
+    @Input("query") { seriesId }: z.infer<typeof documentQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "documents.list-editions.v1",
@@ -202,9 +217,9 @@ export class DocumentsController {
   @ReadDocument
   @UploadDocument
   @Contract({
-    body: dto.documentInput,
+    body: documentInput,
     formFiles: { pdf: true, cover: false },
-    response: dto.documentItem,
+    response: documentItem,
     code: 201,
     summary: "Dokument als Entwurf hochladen",
   })
@@ -215,7 +230,7 @@ export class DocumentsController {
   ) {
     return this.registry.execute(actor, {
       name: "documents.upload-draft.v1",
-      input: parseInput(dto.documentInput, body),
+      input: parseInput(documentInput, body),
       files: documentFiles(request),
     });
   }
@@ -224,10 +239,10 @@ export class DocumentsController {
   @ReadDocument
   @UploadDocument
   @Contract({
-    params: dto.idParam,
-    body: dto.documentDetailsInput,
+    params: idParam,
+    body: documentDetailsInput,
     formFiles: { pdf: false, cover: false },
-    response: dto.documentItem,
+    response: documentItem,
     summary: "Entwurf bearbeiten",
   })
   edit(
@@ -239,7 +254,7 @@ export class DocumentsController {
     return this.registry.execute(actor, {
       name: "documents.update-draft.v1",
       documentId: id,
-      input: parseInput(dto.documentDetailsInput, body),
+      input: parseInput(documentDetailsInput, body),
       files: documentFiles(request),
     });
   }
@@ -247,15 +262,15 @@ export class DocumentsController {
   @Patch("documents/:id/publication")
   @ReadDocument
   @Contract({
-    params: dto.idParam,
-    body: dto.documentPublication,
-    response: dto.documentItem,
+    params: idParam,
+    body: documentPublication,
+    response: documentItem,
     summary: "Dokument veröffentlichen oder zurückziehen",
   })
   publication(
     @Current() actor: Actor,
     @Input("params") { id }: IdParam,
-    @Input("body") { published }: z.infer<typeof dto.documentPublication>,
+    @Input("body") { published }: z.infer<typeof documentPublication>,
   ) {
     return this.registry.execute(actor, {
       name: published ? "documents.publish.v1" : "documents.withdraw.v1",
@@ -266,7 +281,7 @@ export class DocumentsController {
   @Get("documents/:id/files/:file")
   @ReadDocument
   @Contract({
-    params: dto.documentFileParam,
+    params: documentFileParam,
     response: documentFile,
     summary: "Datei eines Dokuments für die Redaktion öffnen",
   })
@@ -289,7 +304,7 @@ export class DocumentsController {
   @Public()
   @Get("public/documents/:id/:file")
   @Contract({
-    params: dto.documentFileParam,
+    params: documentFileParam,
     response: documentFile,
     summary: "Veröffentlichte Datei einer einzelnen Ausgabe",
   })
@@ -315,7 +330,7 @@ export class DocumentsController {
   @Public()
   @Get("public/document-series/:slug/latest/:file")
   @Contract({
-    params: dto.latestDocumentFileParam,
+    params: latestDocumentFileParam,
     response: documentFile,
     summary: "Datei der aktuellsten veröffentlichten Ausgabe einer Serie",
   })

@@ -1,7 +1,11 @@
 <script setup lang="ts">
+import {
+  importCommit,
+  type PersonField,
+  personFields,
+} from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { computed, ref } from "vue";
-import { dto, personFields, type PersonField } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { useTask } from "../task";
 import { chosenFiles } from "../dom";
@@ -61,7 +65,7 @@ function inspect() {
 }
 function save() {
   return run(async () => {
-    const body = dto.importCommit.parse({
+    const body = importCommit.parse({
       csv: csv.value,
       mapping: mapping.value,
       rows: selected.value,

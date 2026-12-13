@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { dto } from "@gemeinde/shared";
+import { groupPurpose } from "@gemeinde/contracts/groups";
 import { api, result } from "../../api";
 import { useEntityForm } from "../../entity-form";
 import Feedback from "../../components/Feedback.vue";
@@ -70,11 +70,7 @@ const draft = form.draft;
       <label class="field"
         >{{ $t("group.purpose") }}
         <select v-model="draft.purpose">
-          <option
-            v-for="key in dto.groupPurpose.options"
-            :key="key"
-            :value="key"
-          >
+          <option v-for="key in groupPurpose.options" :key="key" :value="key">
             {{ $t("group." + key) }}
           </option>
         </select></label

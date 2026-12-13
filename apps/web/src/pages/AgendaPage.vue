@@ -1,11 +1,8 @@
 <script setup lang="ts">
+import { agendaItemLimit, agendaTimeline } from "@gemeinde/contracts/agenda";
+import { arrangementSongBeamerFileName } from "@gemeinde/contracts/songs";
 import { computed, ref, shallowRef } from "vue";
 import { useRoute } from "vue-router";
-import {
-  agendaItemLimit,
-  agendaTimeline,
-  arrangementSongBeamerFileName,
-} from "@gemeinde/shared";
 import { api, result, saveDownload } from "../api";
 import { berlinTime, dateTime } from "../date";
 import PageHeading from "../components/PageHeading.vue";

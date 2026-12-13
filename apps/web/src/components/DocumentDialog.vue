@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import {
+  documentCoverLimit,
+  documentPdfLimit,
+} from "@gemeinde/contracts/documents";
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { dto } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { berlinDay } from "../date";
 import { chosenFiles } from "../dom";
@@ -36,9 +39,9 @@ watch(open, (visible) => {
 });
 
 function checkFiles() {
-  if (pdf.value && pdf.value.size > dto.documentPdfLimit)
+  if (pdf.value && pdf.value.size > documentPdfLimit)
     throw new Error(t("documents.pdfTooLarge"));
-  if (cover.value && cover.value.size > dto.documentCoverLimit)
+  if (cover.value && cover.value.size > documentCoverLimit)
     throw new Error(t("documents.coverTooLarge"));
 }
 

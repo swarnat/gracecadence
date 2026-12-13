@@ -24,6 +24,7 @@ Kanonische Bausteine:
 | Zeiträume, Dauer, Kalendertag der Gemeinde, Uhr | `assertPeriod`, `minutes/hours/days`, `parishDay`, `Clock` aus `@gemeinde/foundation` |
 | Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`                                  |
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                   |
+| Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`      |
 | Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                   |
 | Öffentliche Endpunkte begrenzen                 | `limited`, `rateLimits` aus `apps/api/src/rate-limits.ts`                             |
 | Datei-Upload im Controller                      | `singleFileUpload`, `@RequiredFile` aus `apps/api/src/upload.ts`                      |
@@ -42,7 +43,6 @@ Weitere Regeln:
 - Lege keine zweite Liste an, die von Hand mit einer anderen synchron bleiben muss. Leite sie ab, oder sichere die Gleichheit mit einem Test.
 - Reine Regeln ohne Port gehören nach `domain/` des Moduls. Eine Regel, die Web und Server brauchen, liegt einmal in `@gemeinde/contracts`.
 - `@gemeinde/foundation` enthält nur technische Grundbausteine ohne Fachbezug.
-- Neue Inhalte gehören nicht nach `packages/shared`.
 - Benenne Konstanten statt Zahlen und Zeichenketten zu wiederholen. Zeitspannen schreibst du mit `minutes()`, `hours()` oder `days()`.
 
 ### Grenzen für Größe und Komplexität

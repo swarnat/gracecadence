@@ -1,9 +1,6 @@
 import type { EventGroupColor } from "@gemeinde/contracts/events";
-export {
-  eventGroupColorOptions,
-  type EventGroupColor,
-} from "@gemeinde/contracts/events";
 
+/** Display colour of each event group colour option. */
 export const eventGroupColors = {
   GREEN: "#17663e",
   BLUE: "#2346c8",

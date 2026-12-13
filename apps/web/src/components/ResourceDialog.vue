@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { resourceInput, resourceKind } from "@gemeinde/contracts/resources";
 import { computed } from "vue";
-import { dto } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
@@ -32,7 +32,7 @@ function save() {
   return run(async () => {
     if (!editing.value) return;
     const { id, ...draft } = editing.value;
-    const body = dto.resourceInput.parse({
+    const body = resourceInput.parse({
       ...draft,
       approvalGroupId: draft.mode === "APPROVAL" ? draft.approvalGroupId : null,
       venueId: draft.kind === "ROOM" ? draft.venueId : null,
@@ -83,7 +83,7 @@ function archive(id: string) {
           >{{ $t("resources.kind")
           }}<select v-model="editing.kind">
             <option
-              v-for="entry in dto.resourceKind.options"
+              v-for="entry in resourceKind.options"
               :key="entry"
               :value="entry"
             >

@@ -1,6 +1,7 @@
+import { passwordMinimum } from "@gemeinde/contracts/accounts";
+import { email } from "@gemeinde/contracts/scalars";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { dto } from "@gemeinde/shared";
 import { isIP } from "node:net";
 import { z } from "zod";
 
@@ -22,7 +23,7 @@ function isProxyAddress(value: string) {
 
 export const passwordMinimumSetting = z.coerce
   .number()
-  .pipe(dto.passwordMinimum)
+  .pipe(passwordMinimum)
   .default(12);
 
 const environmentShape = {
@@ -116,7 +117,7 @@ export class AppConfig {
 /** Settings of the seed script: the first administrator account. */
 const seedEnvironment = z.object({
   PASSWORD_MIN_LENGTH: environmentShape.PASSWORD_MIN_LENGTH,
-  ADMIN_EMAIL: dto.email,
+  ADMIN_EMAIL: email,
   ADMIN_PASSWORD: z.string().optional(),
 });
 

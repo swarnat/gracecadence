@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { permissions } from "@gemeinde/contracts/access";
 import { computed, ref, watch } from "vue";
-import { permissions } from "@gemeinde/shared";
 import { api, result } from "../../api";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
@@ -156,12 +156,8 @@ defineExpose({ edit });
             >{{ $t("access.level") }}
             <select v-model="grant.level">
               <option :value="null">{{ $t("access.default") }}</option>
-              <option
-                v-for="level in levelOptions"
-                :key="level.value"
-                :value="level.value"
-              >
-                {{ level.label }}
+              <option v-for="level in levelOptions" :key="level" :value="level">
+                {{ $t(`access.levels.${level}`) }}
               </option>
             </select></label
           >

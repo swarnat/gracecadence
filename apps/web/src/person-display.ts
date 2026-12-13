@@ -1,4 +1,4 @@
-import type { PersonField } from "@gemeinde/shared";
+import type { PersonField } from "@gemeinde/contracts/people";
 import type { Directory, Person } from "./types";
 
 /** Display value of a person field; campus and status show their names. */

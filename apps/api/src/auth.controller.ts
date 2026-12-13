@@ -1,4 +1,17 @@
 import {
+  actor,
+  credentials,
+  passwordPolicy,
+  recoveryCodes,
+  resetRequest,
+  tokenPassword,
+  totpCode,
+  totpDisable,
+  totpSetup,
+  totpSetupInput,
+} from "@gemeinde/contracts/accounts";
+import { ok } from "@gemeinde/contracts/scalars";
+import {
   QUERY_REGISTRY,
   type QueryRegistry,
   PUBLIC_QUERY_REGISTRY,
@@ -11,7 +24,6 @@ import {
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Controller, Get, Inject, Post, Req, Res } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
 import type { Response } from "express";
 import type { z } from "zod";
 import { type Actor } from "./access";
@@ -41,13 +53,13 @@ export class AuthController {
   @Public()
   @Post("login")
   @Contract({
-    body: dto.credentials,
-    response: dto.ok,
+    body: credentials,
+    response: ok,
     code: 201,
     summary: "Anmelden",
   })
   async login(
-    @Input("body") data: z.infer<typeof dto.credentials>,
+    @Input("body") data: z.infer<typeof credentials>,
     @Req() req: AppRequest,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -67,7 +79,7 @@ export class AuthController {
 
   @Public()
   @Post("logout")
-  @Contract({ response: dto.ok, code: 201, summary: "Abmelden" })
+  @Contract({ response: ok, code: 201, summary: "Abmelden" })
   async logout(
     @Req() req: AppRequest,
     @Res({ passthrough: true }) res: Response,
@@ -86,13 +98,13 @@ export class AuthController {
   @Public()
   @Post("reset-request")
   @Contract({
-    body: dto.resetRequest,
-    response: dto.ok,
+    body: resetRequest,
+    response: ok,
     code: 201,
     summary: "Passwortlink anfordern",
   })
   async resetRequest(
-    @Input("body") body: z.infer<typeof dto.resetRequest>,
+    @Input("body") body: z.infer<typeof resetRequest>,
     @Req() req: AppRequest,
   ) {
     await this.credentials.execute(
@@ -105,13 +117,13 @@ export class AuthController {
   @Public()
   @Post("reset")
   @Contract({
-    body: dto.tokenPassword,
-    response: dto.ok,
+    body: tokenPassword,
+    response: ok,
     code: 201,
     summary: "Passwort zurücksetzen",
   })
   async reset(
-    @Input("body") body: z.infer<typeof dto.tokenPassword>,
+    @Input("body") body: z.infer<typeof tokenPassword>,
     @Req() req: AppRequest,
   ) {
     await this.credentials.execute(
@@ -124,13 +136,13 @@ export class AuthController {
   @Public()
   @Post("accept-invitation")
   @Contract({
-    body: dto.tokenPassword,
-    response: dto.ok,
+    body: tokenPassword,
+    response: ok,
     code: 201,
     summary: "Einladung annehmen",
   })
   async accept(
-    @Input("body") body: z.infer<typeof dto.tokenPassword>,
+    @Input("body") body: z.infer<typeof tokenPassword>,
     @Req() req: AppRequest,
   ) {
     await this.credentials.execute(
@@ -164,7 +176,7 @@ export class AccountController {
 
   @Get("me")
   @Contract({
-    response: dto.actor,
+    response: actor,
     summary: "Angemeldete Person und wirksame Rechte",
   })
   me(@Current() actor: Actor) {
@@ -176,7 +188,7 @@ export class AccountController {
   @Public()
   @Get("password-policy")
   @Contract({
-    response: dto.passwordPolicy,
+    response: passwordPolicy,
     summary: "Mindestlänge für neue Passwörter",
   })
   passwordPolicy() {
@@ -190,14 +202,14 @@ export class AccountController {
 
   @Post("totp/setup")
   @Contract({
-    body: dto.totpSetupInput,
-    response: dto.totpSetup,
+    body: totpSetupInput,
+    response: totpSetup,
     code: 201,
     summary: "Zwei-Faktor-Einrichtung starten",
   })
   setup(
     @Current() actor: Actor,
-    @Input("body") body: z.infer<typeof dto.totpSetupInput>,
+    @Input("body") body: z.infer<typeof totpSetupInput>,
   ) {
     return this.commands.execute(actor, {
       name: "accounts.start-totp-enrollment.v1",
@@ -207,14 +219,14 @@ export class AccountController {
 
   @Post("totp/confirm")
   @Contract({
-    body: dto.totpCode,
-    response: dto.recoveryCodes,
+    body: totpCode,
+    response: recoveryCodes,
     code: 201,
     summary: "Zweiten Faktor bestätigen",
   })
   confirm(
     @Current() actor: Actor,
-    @Input("body") body: z.infer<typeof dto.totpCode>,
+    @Input("body") body: z.infer<typeof totpCode>,
   ) {
     return this.commands.execute(actor, {
       name: "accounts.confirm-totp-enrollment.v1",
@@ -224,14 +236,14 @@ export class AccountController {
 
   @Post("totp/disable")
   @Contract({
-    body: dto.totpDisable,
-    response: dto.ok,
+    body: totpDisable,
+    response: ok,
     code: 201,
     summary: "Zweiten Faktor deaktivieren",
   })
   async disable(
     @Current() actor: Actor,
-    @Input("body") body: z.infer<typeof dto.totpDisable>,
+    @Input("body") body: z.infer<typeof totpDisable>,
   ) {
     await this.commands.execute(actor, {
       name: "accounts.disable-totp.v1",

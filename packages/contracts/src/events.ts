@@ -1,5 +1,13 @@
 import { z } from "zod";
-import { date, id, instant, name, revision, shortText } from "./scalars.js";
+import {
+  archiveDate,
+  date,
+  id,
+  instant,
+  name,
+  revision,
+  shortText,
+} from "./scalars.js";
 
 export const scheduleInput = z.object({
   title: name,
@@ -318,3 +326,43 @@ export type PreviewEventChangeQuery = z.infer<typeof previewEventChangeQuery>;
 export const outboxEvents = {
   appointmentRescheduled: "appointment.rescheduled.v1",
 } as const;
+
+/** Event group as the calendar and the administration show it. */
+export const eventGroup = eventGroupInput.extend({
+  color: eventGroupColor,
+  description: z.string(),
+  swapNeedsApproval: z.boolean(),
+  id,
+  archivedAt: archiveDate,
+  canEdit: z.boolean(),
+  canCalendarEdit: z.boolean(),
+  canAssign: z.boolean(),
+});
+export const venue = venueInput.extend({ id, archivedAt: archiveDate });
+export const schedule = scheduleInput.extend({
+  id,
+  venue,
+  scheduleVersion: z.number(),
+  revision: z.number(),
+  seriesId: id.nullable(),
+  recurrenceRule: recurrenceInput.optional(),
+  detached: z.boolean(),
+});
+export const eventItem = z.object({
+  id,
+  eventGroupId: id,
+  appointment: schedule,
+  eventGroup,
+  canEdit: z.boolean(),
+  canSeriesEdit: z.boolean(),
+  canAssign: z.boolean(),
+  canReadServices: z.boolean(),
+  canReadData: z.boolean(),
+  canOpen: z.boolean(),
+});
+export const eventSummary = z.object({
+  appointment: schedule,
+  eventGroup: eventGroup.pick({ id: true, name: true }),
+  title: z.string(),
+});
+export const standalone = schedule.extend({ canEdit: z.boolean() });

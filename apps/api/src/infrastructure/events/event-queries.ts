@@ -1,4 +1,8 @@
 import {
+  eventGroupPermissions,
+  eventOpenPermissions,
+} from "@gemeinde/contracts/access";
+import {
   calendarEditor,
   getEventDetails,
   listCalendarEvents,
@@ -8,10 +12,8 @@ import {
   listVisibleEventGroups,
   type CalendarSelection,
 } from "@gemeinde/backend/events";
-import { eventGroupPermissions } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import {
-  eventVisibility,
   eventWhere,
   principal,
   scoped,
@@ -60,7 +62,12 @@ async function calendar(
     const rows = await events(
       db.readClient("events"),
       selection,
-      eventWhere(actor, "calendar.read", "calendar.edit", ...eventVisibility),
+      eventWhere(
+        actor,
+        "calendar.read",
+        "calendar.edit",
+        ...eventOpenPermissions,
+      ),
     );
     return rows.map((event) => serializeEvent(actor, event));
   });

@@ -1,13 +1,13 @@
 <script setup lang="ts">
+import { arrangementInput } from "@gemeinde/contracts/songs";
 import { computed, ref } from "vue";
-import { dto } from "@gemeinde/shared";
 import type { SongDetail } from "../types";
 
 const props = defineProps<{ song: SongDetail }>();
 const order = defineModel<string[] | undefined>();
 const marker = ref("");
 const entries = computed(() => order.value ?? []);
-const orderLabel = dto.arrangementInput.shape.verseOrder.unwrap().element;
+const orderLabel = arrangementInput.shape.verseOrder.unwrap().element;
 const selectable = computed(() =>
   props.song.sections.flatMap((section) =>
     section.marker && section.marker.length <= 512 ? [section.marker] : [],

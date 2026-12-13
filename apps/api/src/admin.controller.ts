@@ -1,16 +1,40 @@
+import {
+  bundle,
+  bundleInput,
+  explanation,
+  explanationInput,
+  grant,
+  grantInput,
+} from "@gemeinde/contracts/access";
+import { imported } from "@gemeinde/contracts/people";
+import { archived, id, idParam } from "@gemeinde/contracts/scalars";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { directoryResource } from "@gemeinde/contracts/administration";
-import { deliveryStatus } from "@gemeinde/contracts/messaging";
-import { dto } from "@gemeinde/shared";
+import {
+  directoryResource,
+  audit,
+  directory,
+  named,
+  namedInput,
+  settings,
+  settingsResult,
+} from "@gemeinde/contracts/administration";
+import {
+  deliveryStatus,
+  mailTemplate,
+  mailTemplateInput,
+  messageInput,
+  recipient,
+  recipientsQuery,
+} from "@gemeinde/contracts/messaging";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { Contract, Current, Input, Require, ApiSession } from "./http";
 
 const resourceParam = z.object({ resource: directoryResource });
-const resourceId = resourceParam.extend({ id: dto.id });
+const resourceId = resourceParam.extend({ id: id });
 
 const ManageSettings = Require("settings.manage");
 
@@ -27,7 +51,7 @@ export class AdminController {
 
   @Get("directory")
   @Contract({
-    response: dto.directory,
+    response: directory,
     summary: "Gemeinde und sichtbare Stammdaten",
   })
   directory(@Current() actor: Actor) {
@@ -37,13 +61,13 @@ export class AdminController {
   @Patch("admin/settings")
   @ManageSettings
   @Contract({
-    body: dto.settings,
-    response: dto.settingsResult,
+    body: settings,
+    response: settingsResult,
     summary: "Gemeindeeinstellungen speichern",
   })
   settings(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.settings>,
+    @Input("body") data: z.infer<typeof settings>,
   ) {
     return this.registry.execute(actor, {
       name: "parish.update-settings.v1",
@@ -63,7 +87,7 @@ export class AdminController {
 
   @Get("admin/audit")
   @Require("audit.read")
-  @Contract({ response: dto.audit.array(), summary: "Neueste Audit-Einträge" })
+  @Contract({ response: audit.array(), summary: "Neueste Audit-Einträge" })
   audit(@Current() actor: Actor) {
     return this.queries.execute(actor, { name: "audit.list-recent.v1" });
   }
@@ -72,7 +96,7 @@ export class AdminController {
   @ManageSettings
   @Contract({
     params: resourceParam,
-    response: dto.named.array(),
+    response: named.array(),
     summary: "Stammdaten einschließlich Archiv",
   })
   names(
@@ -89,15 +113,15 @@ export class AdminController {
   @ManageSettings
   @Contract({
     params: resourceParam,
-    body: dto.namedInput,
-    response: dto.named,
+    body: namedInput,
+    response: named,
     code: 201,
     summary: "Standort oder Personenstatus anlegen",
   })
   createName(
     @Current() actor: Actor,
     @Input("params") params: z.infer<typeof resourceParam>,
-    @Input("body") data: z.infer<typeof dto.namedInput>,
+    @Input("body") data: z.infer<typeof namedInput>,
   ) {
     return this.registry.execute(actor, {
       name: `${params.resource}.create.v1`,
@@ -109,15 +133,15 @@ export class AdminController {
   @ManageSettings
   @Contract({
     params: resourceId,
-    body: z.union([dto.namedInput, dto.archived]),
-    response: dto.named,
+    body: z.union([namedInput, archived]),
+    response: named,
     summary: "Stammdaten bearbeiten oder archivieren",
   })
   editName(
     @Current() actor: Actor,
     @Input("params") params: z.infer<typeof resourceId>,
     @Input("body")
-    data: z.infer<typeof dto.namedInput> | z.infer<typeof dto.archived>,
+    data: z.infer<typeof namedInput> | z.infer<typeof archived>,
   ) {
     return this.registry.execute(
       actor,
@@ -138,7 +162,7 @@ export class AdminController {
 
   @Get("access/bundles")
   @ManageAccess
-  @Contract({ response: dto.bundle.array(), summary: "Rollenbündel auflisten" })
+  @Contract({ response: bundle.array(), summary: "Rollenbündel auflisten" })
   bundles(@Current() actor: Actor) {
     return this.queries.execute(actor, { name: "role-bundles.list.v1" });
   }
@@ -146,14 +170,14 @@ export class AdminController {
   @Post("access/bundles")
   @ManageAccess
   @Contract({
-    body: dto.bundleInput,
-    response: dto.bundle,
+    body: bundleInput,
+    response: bundle,
     code: 201,
     summary: "Rollenbündel anlegen",
   })
   createBundle(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.bundleInput>,
+    @Input("body") data: z.infer<typeof bundleInput>,
   ) {
     return this.registry.execute(actor, {
       name: "role-bundles.create.v1",
@@ -164,15 +188,15 @@ export class AdminController {
   @Patch("access/bundles/:id")
   @ManageAccess
   @Contract({
-    params: dto.idParam,
-    body: dto.bundleInput,
-    response: dto.bundle,
+    params: idParam,
+    body: bundleInput,
+    response: bundle,
     summary: "Rollenbündel bearbeiten",
   })
   editBundle(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.bundleInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof bundleInput>,
   ) {
     return this.registry.execute(actor, {
       name: "role-bundles.update.v1",
@@ -184,15 +208,15 @@ export class AdminController {
   @Patch("access/bundles/:id/archive")
   @ManageAccess
   @Contract({
-    params: dto.idParam,
-    body: dto.archived,
-    response: dto.bundle,
+    params: idParam,
+    body: archived,
+    response: bundle,
     summary: "Rollenbündel archivieren oder reaktivieren",
   })
   archiveBundle(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.archived>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof archived>,
   ) {
     return this.registry.execute(actor, {
       name: data.archived
@@ -205,7 +229,7 @@ export class AdminController {
   @Get("access/grants")
   @ManageAccess
   @Contract({
-    response: dto.grant.array(),
+    response: grant.array(),
     summary: "Rechtefreigaben auflisten",
   })
   grants(@Current() actor: Actor) {
@@ -215,14 +239,14 @@ export class AdminController {
   @Post("access/grants")
   @ManageAccess
   @Contract({
-    body: dto.grantInput,
-    response: dto.grant,
+    body: grantInput,
+    response: grant,
     code: 201,
     summary: "Recht an Benutzergruppe vergeben",
   })
   createGrant(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.grantInput>,
+    @Input("body") data: z.infer<typeof grantInput>,
   ) {
     return this.registry.execute(actor, {
       name: "access-grants.create.v1",
@@ -233,15 +257,15 @@ export class AdminController {
   @Patch("access/grants/:id")
   @ManageAccess
   @Contract({
-    params: dto.idParam,
-    body: dto.grantInput,
-    response: dto.grant,
+    params: idParam,
+    body: grantInput,
+    response: grant,
     summary: "Rechtefreigabe ändern",
   })
   editGrant(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.grantInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof grantInput>,
   ) {
     return this.registry.execute(actor, {
       name: "access-grants.replace.v1",
@@ -253,13 +277,13 @@ export class AdminController {
   @Patch("access/grants/:id/archive")
   @ManageAccess
   @Contract({
-    params: dto.idParam,
-    response: dto.grant,
+    params: idParam,
+    response: grant,
     summary: "Rechtefreigabe beenden",
   })
   archiveGrant(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.registry.execute(actor, {
       name: "access-grants.archive.v1",
@@ -270,14 +294,14 @@ export class AdminController {
   @Post("access/explain")
   @Require("access.simulate")
   @Contract({
-    body: dto.explanationInput,
-    response: dto.explanation,
+    body: explanationInput,
+    response: explanation,
     code: 201,
     summary: "Berechtigung, Feldstufe und Herkunft erklären",
   })
   explain(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.explanationInput>,
+    @Input("body") data: z.infer<typeof explanationInput>,
   ) {
     return this.queries.execute(actor, {
       name: "access.explain.v1",
@@ -287,13 +311,13 @@ export class AdminController {
 
   @Get("mail/recipients")
   @Contract({
-    query: dto.recipientsQuery,
-    response: dto.recipient.array(),
+    query: recipientsQuery,
+    response: recipient.array(),
     summary: "Zulässige Mail-Empfänger",
   })
   recipients(
     @Current() actor: Actor,
-    @Input("query") query: z.infer<typeof dto.recipientsQuery>,
+    @Input("query") query: z.infer<typeof recipientsQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "mail-recipients.list.v1",
@@ -303,7 +327,7 @@ export class AdminController {
 
   @Get("mail/templates")
   @Contract({
-    response: dto.mailTemplate.array(),
+    response: mailTemplate.array(),
     summary: "Verfügbare Mailvorlagen",
   })
   templates(@Current() actor: Actor) {
@@ -313,14 +337,14 @@ export class AdminController {
   @Post("mail/templates")
   @Require("mail.template.manage")
   @Contract({
-    body: dto.mailTemplateInput,
-    response: dto.mailTemplate,
+    body: mailTemplateInput,
+    response: mailTemplate,
     code: 201,
     summary: "Mailvorlage anlegen",
   })
   createTemplate(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.mailTemplateInput>,
+    @Input("body") data: z.infer<typeof mailTemplateInput>,
   ) {
     return this.registry.execute(actor, {
       name: "mail-templates.create.v1",
@@ -331,16 +355,16 @@ export class AdminController {
   @Patch("mail/templates/:id")
   @Require("mail.template.manage")
   @Contract({
-    params: dto.idParam,
-    body: z.union([dto.mailTemplateInput, dto.archived]),
-    response: dto.mailTemplate,
+    params: idParam,
+    body: z.union([mailTemplateInput, archived]),
+    response: mailTemplate,
     summary: "Mailvorlage bearbeiten oder archivieren",
   })
   editTemplate(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
     @Input("body")
-    data: z.infer<typeof dto.mailTemplateInput> | z.infer<typeof dto.archived>,
+    data: z.infer<typeof mailTemplateInput> | z.infer<typeof archived>,
   ) {
     return this.registry.execute(
       actor,
@@ -361,14 +385,14 @@ export class AdminController {
 
   @Post("mail/messages")
   @Contract({
-    body: dto.messageInput,
-    response: dto.imported,
+    body: messageInput,
+    response: imported,
     code: 201,
     summary: "E-Mail an zulässige Personen versenden",
   })
   message(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.messageInput>,
+    @Input("body") data: z.infer<typeof messageInput>,
   ) {
     return this.registry.execute(actor, {
       name: "mail-messages.queue.v1",

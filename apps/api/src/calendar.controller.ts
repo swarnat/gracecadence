@@ -1,7 +1,8 @@
+import { idParam, ok } from "@gemeinde/contracts/scalars";
+import { eventDetail } from "@gemeinde/contracts/service-planning-views";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
 import {
   seriesChangeInput,
   seriesInput,
@@ -9,6 +10,11 @@ import {
   eventChangePreview,
   previewEventChangeInput,
   rescheduleEventInput,
+  eventInput,
+  eventItem,
+  eventQuery,
+  scheduleInput,
+  standalone,
 } from "@gemeinde/contracts/events";
 import { z } from "zod";
 import type { Actor } from "./access";
@@ -27,13 +33,13 @@ export class CalendarController {
 
   @Get("appointments")
   @Contract({
-    query: dto.eventQuery,
-    response: dto.standalone.array(),
+    query: eventQuery,
+    response: standalone.array(),
     summary: "Sichtbare Einzeltermine im Zeitraum",
   })
   appointments(
     @Current() actor: Actor,
-    @Input("query") query: z.infer<typeof dto.eventQuery>,
+    @Input("query") query: z.infer<typeof eventQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "appointments.list-standalone.v1",
@@ -43,14 +49,14 @@ export class CalendarController {
 
   @Post("appointments")
   @Contract({
-    body: dto.scheduleInput,
-    response: dto.standalone,
+    body: scheduleInput,
+    response: standalone,
     code: 201,
     summary: "Einzeltermin anlegen",
   })
   createAppointment(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.scheduleInput>,
+    @Input("body") data: z.infer<typeof scheduleInput>,
   ) {
     return this.commands.execute(actor, {
       name: "appointments.create-standalone.v1",
@@ -60,15 +66,15 @@ export class CalendarController {
 
   @Patch("appointments/:id")
   @Contract({
-    params: dto.idParam,
-    body: dto.scheduleInput,
-    response: dto.standalone,
+    params: idParam,
+    body: scheduleInput,
+    response: standalone,
     summary: "Einzeltermin bearbeiten",
   })
   editAppointment(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.scheduleInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof scheduleInput>,
   ) {
     return this.commands.execute(actor, {
       name: "appointments.update-standalone.v1",
@@ -79,13 +85,13 @@ export class CalendarController {
 
   @Patch("appointments/:id/archive")
   @Contract({
-    params: dto.idParam,
-    response: dto.ok,
+    params: idParam,
+    response: ok,
     summary: "Einzeltermin archivieren",
   })
   archiveAppointment(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.commands.execute(actor, {
       name: "appointments.archive-standalone.v1",
@@ -95,13 +101,13 @@ export class CalendarController {
 
   @Get("events")
   @Contract({
-    query: dto.eventQuery,
-    response: dto.eventItem.array(),
+    query: eventQuery,
+    response: eventItem.array(),
     summary: "Sichtbare Events im Kalender",
   })
   list(
     @Current() actor: Actor,
-    @Input("query") query: z.infer<typeof dto.eventQuery>,
+    @Input("query") query: z.infer<typeof eventQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "events.list-calendar.v1",
@@ -128,14 +134,14 @@ export class CalendarController {
 
   @Patch("calendar/series/occurrences/:id")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: seriesChangeInput,
     response: seriesResult,
     summary: "Serientermine ändern",
   })
   updateSeries(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
     @Input("body") input: z.infer<typeof seriesChangeInput>,
   ) {
     return this.commands.execute(actor, {
@@ -147,14 +153,14 @@ export class CalendarController {
 
   @Post("events")
   @Contract({
-    body: dto.eventInput,
-    response: dto.eventItem,
+    body: eventInput,
+    response: eventItem,
     code: 201,
     summary: "Event und Termin gleichzeitig anlegen",
   })
   create(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.eventInput>,
+    @Input("body") data: z.infer<typeof eventInput>,
   ) {
     return this.commands.execute(actor, {
       name: "events.create.v1",
@@ -164,13 +170,13 @@ export class CalendarController {
 
   @Get("events/:id")
   @Contract({
-    params: dto.idParam,
-    response: dto.eventDetail,
+    params: idParam,
+    response: eventDetail,
     summary: "Event mit sichtbaren Dienstpositionen",
   })
   detail(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.queries.execute(actor, {
       name: "events.get-details.v1",
@@ -180,15 +186,15 @@ export class CalendarController {
 
   @Patch("events/:id")
   @Contract({
-    params: dto.idParam,
-    body: dto.scheduleInput,
-    response: dto.eventItem,
+    params: idParam,
+    body: scheduleInput,
+    response: eventItem,
     summary: "Event bearbeiten oder im Kalender verschieben",
   })
   edit(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
-    @Input("body") data: z.infer<typeof dto.scheduleInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof scheduleInput>,
   ) {
     return this.commands.execute(actor, {
       name: "events.update-schedule.v1",
@@ -199,13 +205,13 @@ export class CalendarController {
 
   @Patch("events/:id/archive")
   @Contract({
-    params: dto.idParam,
-    response: dto.ok,
+    params: idParam,
+    response: ok,
     summary: "Event und Termin archivieren",
   })
   archive(
     @Current() actor: Actor,
-    @Input("params") params: Input<typeof dto.idParam>,
+    @Input("params") params: Input<typeof idParam>,
   ) {
     return this.commands.execute(actor, {
       name: "events.archive.v1",
@@ -215,7 +221,7 @@ export class CalendarController {
 
   @Post("events/:id/preview-change")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: previewEventChangeInput,
     response: eventChangePreview,
     code: 200,
@@ -223,7 +229,7 @@ export class CalendarController {
   })
   previewChange(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
     @Input("body") input: z.infer<typeof previewEventChangeInput>,
   ) {
     return this.queries.execute(actor, {
@@ -235,14 +241,14 @@ export class CalendarController {
 
   @Patch("events/:id/change")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: rescheduleEventInput,
-    response: dto.eventItem,
+    response: eventItem,
     summary: "Terminänderung bestätigen und Betroffene informieren",
   })
   change(
     @Current() actor: Actor,
-    @Input("params") { id }: Input<typeof dto.idParam>,
+    @Input("params") { id }: Input<typeof idParam>,
     @Input("body") input: z.infer<typeof rescheduleEventInput>,
   ) {
     return this.commands.execute(actor, {

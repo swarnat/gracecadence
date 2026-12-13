@@ -1,10 +1,10 @@
 import {
+  calendarPermissions,
   documentPermissions,
   eventGroupPermissions,
-  songReadPermissions,
   type Permission,
-} from "@gemeinde/shared";
-import { calendarPermissions } from "./permissions";
+} from "@gemeinde/contracts/access";
+import { songReadPermissions } from "@gemeinde/contracts/songs";
 import type { useSession } from "./session";
 
 type Session = ReturnType<typeof useSession>;

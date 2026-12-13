@@ -1,6 +1,6 @@
+import type { Permission } from "@gemeinde/contracts/access";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createPinia, setActivePinia } from "pinia";
-import type { Permission } from "@gemeinde/shared";
 import { useSession } from "../../session";
 import { useAdminStore } from "./store";
 

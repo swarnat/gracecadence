@@ -1,7 +1,7 @@
 <script setup lang="ts">
+import { documentPermissions } from "@gemeinde/contracts/access";
 import { computed, nextTick, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { documentPermissions } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { useConfirm } from "../confirm";
 import { formatDay } from "../date";

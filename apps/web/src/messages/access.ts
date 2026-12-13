@@ -15,6 +15,13 @@ export const access = {
   target: "Ziel",
   level: "Sicherheitsstufe",
   default: "Standardstufe",
+  levels: {
+    1: "Namen",
+    2: "Allgemeine Info",
+    3: "Kontaktdetails",
+    4: "Leiterdetails",
+    5: "Administration",
+  },
   GLOBAL: "Global",
   GROUP: "Gruppe",
   EVENT_GROUP: "Eventgruppe",

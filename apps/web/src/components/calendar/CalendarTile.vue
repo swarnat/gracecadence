@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { eventGroupColors } from "@gemeinde/shared";
+import { eventGroupColors } from "../../event-group-colors";
 import { berlinTime, dateTime } from "../../date";
 import type { DisplayField } from "../../event-fields";
 import EventFieldValues from "../EventFieldValues.vue";

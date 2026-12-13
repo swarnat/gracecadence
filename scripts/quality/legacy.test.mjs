@@ -30,6 +30,7 @@ function overrideFor(key, files) {
 test("legacy exceptions only list existing files that still break their rule", async () => {
   const stale = [];
   for (const [key, files] of Object.entries(legacy)) {
+    assert.notEqual(files.length, 0, "Delete the empty key " + key);
     assert.equal(new Set(files).size, files.length, "Duplicate in " + key);
     for (const file of files)
       await access(file).catch(() => stale.push(key + ": " + file));

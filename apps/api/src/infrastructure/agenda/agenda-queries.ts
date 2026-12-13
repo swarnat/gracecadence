@@ -14,9 +14,9 @@ import {
   agendaTemplate,
   type agendaArrangementQueries,
   type exportSongBeamerQuery,
+  agendaItems,
 } from "@gemeinde/contracts/agenda";
 import type { z } from "zod";
-import { dto } from "@gemeinde/shared";
 import { principal, type Actor } from "../../access";
 import type { Database } from "../../database";
 import { agendaIdsForPerson } from "./agenda-person-index";
@@ -105,7 +105,7 @@ async function upcomingAssignments(
   });
   return records.map(({ event, items }) => ({
     event: eventSummary(event),
-    items: dto.agendaItems.parse(items),
+    items: agendaItems.parse(items),
     canRead: canReadAgenda(principal(actor), {
       campusId: event.eventGroup.campusId,
       eventGroupId: event.eventGroupId,

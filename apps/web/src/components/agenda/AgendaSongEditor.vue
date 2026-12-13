@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { dto } from "@gemeinde/shared";
+import { arrangementInput } from "@gemeinde/contracts/songs";
 import type { AgendaItem } from "../../types";
 import { selectArrangement, songArrangements, useAgenda } from "./agenda-plan";
 
@@ -7,8 +7,7 @@ defineProps<{ canChooseSongs: boolean }>();
 const item = defineModel<AgendaItem>({ required: true });
 const emit = defineEmits<{ choose: [] }>();
 const { arrangements, arrangementById, songTitles, songInfo } = useAgenda();
-const musicKeys: readonly string[] =
-  dto.arrangementInput.shape.defaultKey.options;
+const musicKeys: readonly string[] = arrangementInput.shape.defaultKey.options;
 
 function changeArrangement(event: Event) {
   const song = item.value.song;

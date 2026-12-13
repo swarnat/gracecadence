@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { eventGroupColorOptions, eventGroupColors } from "@gemeinde/shared";
+import { eventGroupColors } from "../../event-group-colors";
+import { eventGroupColorOptions } from "@gemeinde/contracts/events";
 import { api, result } from "../../api";
 import { useEntityForm } from "../../entity-form";
 import Feedback from "../../components/Feedback.vue";

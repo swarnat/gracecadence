@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { agendaPermissions } from "@gemeinde/contracts/access";
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { agendaPermissions } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { berlinDay, berlinTime, dateTime } from "../date";
 import Feedback from "../components/Feedback.vue";

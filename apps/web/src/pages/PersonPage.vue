@@ -1,9 +1,14 @@
 <script setup lang="ts">
+import {
+  type PersonField,
+  personFields,
+  personPatch,
+  relationKind,
+} from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { dto, personFields, type PersonField } from "@gemeinde/shared";
 import { api, result } from "../api";
 import { useConfirm } from "../confirm";
 import { displayField } from "../person-display";
@@ -100,7 +105,7 @@ function begin() {
 }
 const actions = {
   edit: async () => {
-    const body = dto.personPatch.parse(
+    const body = personPatch.parse(
       Object.fromEntries(
         Object.entries(form.value).map(([field, value]) => [
           field,
@@ -319,7 +324,7 @@ async function showHistory() {
             >{{ $t("person.relationKind") }}
             <select v-model="relation.kind">
               <option
-                v-for="kind in dto.relationKind.options"
+                v-for="kind in relationKind.options"
                 :key="kind"
                 :value="kind"
               >

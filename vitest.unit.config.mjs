@@ -23,10 +23,6 @@ export default defineConfig({
         replacement: source("./packages/foundation/src/index.ts"),
       },
       {
-        find: "@gemeinde/shared",
-        replacement: source("./packages/shared/src/index.ts"),
-      },
-      {
         find: /^@gemeinde\/contracts\/([^/]+)$/,
         replacement: source("./packages/contracts/src/$1.ts"),
       },

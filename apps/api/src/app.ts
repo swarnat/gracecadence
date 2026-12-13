@@ -1,8 +1,8 @@
+import { health } from "@gemeinde/contracts/scalars";
 import "reflect-metadata";
 import { Controller, Get, Module } from "@nestjs/common";
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
-import { dto } from "@gemeinde/shared";
 import { Access } from "./access";
 import { commandRegistryProvider } from "./commands";
 import { accessProviders } from "./composition/access";
@@ -31,7 +31,7 @@ import { apiControllers } from "./controllers";
 class HealthController {
   @Public()
   @Get("health")
-  @Contract({ response: dto.health, summary: "API-Status" })
+  @Contract({ response: health, summary: "API-Status" })
   health() {
     return { status: "ok" };
   }

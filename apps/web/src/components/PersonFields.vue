@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PersonField } from "@gemeinde/shared";
+import type { PersonField } from "@gemeinde/contracts/people";
 const form = defineModel<Partial<Record<PersonField, string | null>>>({
   required: true,
 });

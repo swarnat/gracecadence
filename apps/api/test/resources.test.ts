@@ -1,5 +1,5 @@
+import { defaultBundles } from "../src/default-bundles";
 import { requireFixture } from "../../../tests/fixture";
-import { defaultBundles } from "@gemeinde/shared";
 import { describe, expect, it } from "vitest";
 import { ADMIN } from "./environment";
 import { mailText } from "./mailbox";

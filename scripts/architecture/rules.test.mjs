@@ -62,6 +62,7 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
       `<script setup lang="ts">import type { Request } from "${link("apps/web/src/forbidden.vue", "apps/api/src/controller.ts")}"; const request: Request = {};</script>`,
     ],
     ["apps/api/src/one.ts", 'import "./two";'],
+    ["apps/api/src/old-shared.ts", 'import "@gemeinde/shared";'],
     ["apps/api/src/two.ts", 'import "./one";'],
   ]);
   for (const [name, contents] of files) {
@@ -96,6 +97,7 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
     ],
     ["rest-uses-operation-registries", "apps/api/src/legacy.controller.ts"],
     ["web-uses-public-http-contracts", "apps/web/src/forbidden.vue"],
+    ["no-shared-package", "apps/api/src/old-shared.ts"],
   ])
     assert(
       found.some(

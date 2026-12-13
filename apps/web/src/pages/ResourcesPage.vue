@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import { resourceKind } from "@gemeinde/contracts/resources";
 import { computed, ref, watch } from "vue";
-import { dto } from "@gemeinde/shared";
 import { api, result } from "../api";
 import BookingDialog from "../components/BookingDialog.vue";
 import Feedback from "../components/Feedback.vue";
@@ -184,7 +184,7 @@ function decide(booking: BookingView, status: "CONFIRMED" | "REJECTED") {
         }}<select v-model="kind">
           <option value="">{{ $t("resources.allKinds") }}</option>
           <option
-            v-for="entry in dto.resourceKind.options"
+            v-for="entry in resourceKind.options"
             :key="entry"
             :value="entry"
           >

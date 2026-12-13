@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import { eventGroupColors } from "../event-group-colors";
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { eventGroupColors } from "@gemeinde/shared";
 import { api, result } from "../api";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import CalendarFeeds from "../components/CalendarFeeds.vue";
 import EventTemplatePanel from "../components/EventTemplatePanel.vue";
 import { addDays, berlinDay, dateTime, berlinMidnight } from "../date";
-import { calendarPermissions } from "../permissions";
+import { calendarPermissions } from "@gemeinde/contracts/access";
 import { useSession } from "../session";
 import { useLatest } from "../latest";
 import { useTask } from "../task";

@@ -1,14 +1,13 @@
 <script setup lang="ts">
+import {
+  type Permission,
+  permissions,
+  type ScopeKind,
+  scopes,
+} from "@gemeinde/contracts/access";
+import { type PersonField, personFields } from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { ref } from "vue";
-import {
-  permissions,
-  personFields,
-  scopes,
-  type Permission,
-  type PersonField,
-  type ScopeKind,
-} from "@gemeinde/shared";
 import { api, result } from "../../api";
 import FormActions from "../FormActions.vue";
 import type { AccessExplanation, EventGroup, Person } from "../../types";

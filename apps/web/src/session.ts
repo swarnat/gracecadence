@@ -1,10 +1,10 @@
-import { defineStore } from "pinia";
 import {
   matchesScope,
-  permissions,
   type Permission,
+  permissions,
   type Target,
-} from "@gemeinde/shared";
+} from "@gemeinde/contracts/access";
+import { defineStore } from "pinia";
 import { ApiError, api, result, simulateAs } from "./api";
 import type { Actor, Credentials } from "./types";
 
