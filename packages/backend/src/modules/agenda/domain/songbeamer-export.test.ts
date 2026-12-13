@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { songBeamerSchedule } from "./songbeamer-export.js";
 
-describe("SongBeamer-Ablaufdatei", () => {
+describe("SongBeamer schedule file", () => {
   it.each([
     "../Lied.sng",
     "..\\Lied.sng",
     "C:Lied.sng",
     "C:\\Lied.sng",
     "Lied.sng\nFileName=x.sng",
-  ])("weist Dateiverweise außerhalb eines Dateinamens ab (%s)", (fileName) => {
+  ])("rejects file references beyond a plain file name (%s)", (fileName) => {
     expect(() => songBeamerSchedule([{ title: "Lied", fileName }])).toThrow(
       "SongBeamer-Dateiname",
     );
   });
 
-  it("erhält Reihenfolge, Dateien und Sonderzeichen der Lieder", () => {
+  it("keeps order, files and special characters of the songs", () => {
     const file = songBeamerSchedule([
       { title: "König's Lied", fileName: "Band.sng" },
       { title: "Lied zwei", fileName: "Zweites.sng" },

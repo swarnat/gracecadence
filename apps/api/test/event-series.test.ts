@@ -1,6 +1,8 @@
 import { requireFixture } from "../../../tests/fixture";
 import { describe, expect, it } from "vitest";
 import { apiTest } from "./support/api";
+import { dayAfter } from "./support/dates";
+import { dayIndex } from "../../web/src/date";
 
 const { env, office, login, person, group, member, grant, invite } = apiTest();
 
@@ -34,9 +36,7 @@ describe("Serientermine", () => {
     await member(scope.id, planner.id, requireFixture(scope.roles[0]).id);
     await invite(planner.id, "serienplanungstest@example.test");
     const browser = await login("serienplanungstest@example.test");
-    const startDate = new Date(Date.now() + 86400000 * 7)
-      .toISOString()
-      .slice(0, 10);
+    const startDate = dayAfter(7);
     const rule = {
       frequency: "weekly",
       interval: 1,
@@ -139,7 +139,7 @@ describe("Serientermine", () => {
       room: "Saal",
       campusId: foreign.id,
     });
-    const start = new Date(Date.now() + 3 * 86400000);
+    const startDate = dayAfter(3);
     const input = {
       title,
       eventGroupId: groupA.id,
@@ -147,8 +147,8 @@ describe("Serientermine", () => {
       rule: {
         frequency: "weekly",
         interval: 1,
-        weekdays: [start.getUTCDay() || 7],
-        startDate: start.toISOString().slice(0, 10),
+        weekdays: [dayIndex(startDate) + 1],
+        startDate,
         localTime: "10:00",
         durationMinutes: 60,
         count: 4,

@@ -1,6 +1,6 @@
 import { expect, test, url, signIn } from "./fixtures";
 import { post, get, fixtures, role, invite, type ID } from "./support/api";
-import { today } from "../../apps/api/test/support/dates";
+import { berlinAt, today } from "../../apps/api/test/support/dates";
 import { requireFixture } from "../fixture";
 
 /** A year that lies completely in the past, whatever today is. */
@@ -61,8 +61,8 @@ test("begrenzt eine Teamleitung auf Einzelrechte ihres Teams und wertet den hist
   });
   await grant(editorial.id, "event.read", "EVENT_GROUP", youth.id);
   await grant(editorial.id, "event.read", "EVENT_GROUP", sunday.id);
-  const begins = new Date(Date.now() + 86400000).toISOString();
-  const ends = new Date(+new Date(begins) + 3600000).toISOString();
+  const begins = berlinAt(1, "19:00").toISOString();
+  const ends = berlinAt(1, "20:00").toISOString();
   const appointment = {
     title: "Jugendabend M1",
     venueId: venue.id,

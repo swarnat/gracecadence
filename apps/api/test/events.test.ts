@@ -1,6 +1,6 @@
 import { requireFixture } from "../../../tests/fixture";
 import { describe, expect, it } from "vitest";
-import { futureStart, futureEnd } from "./support/dates";
+import { dayAfter, futureStart, futureEnd } from "./support/dates";
 import { apiTest } from "./support/api";
 
 const { env, office, client, login, person, group, member, grant, invite } =
@@ -326,9 +326,7 @@ describe("Veranstaltungen und Einzeltermine", () => {
       ).status,
     ).toBe(404);
     const template = await office.add(path, input);
-    const startDate = new Date(Date.now() + 86400000 * 7)
-      .toISOString()
-      .slice(0, 10);
+    const startDate = dayAfter(7);
     const body = {
       title: input.name,
       eventGroupId: eventGroup.id,

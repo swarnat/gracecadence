@@ -24,8 +24,8 @@ function setup() {
   return { registry, change };
 }
 
-describe("Command-Registrierung", () => {
-  it("übergibt dem Use Case den geparsten Command unverändert", async () => {
+describe("command registry", () => {
+  it("passes the parsed command to the use case unchanged", async () => {
     const { registry, change } = setup();
     const context = { simulation: false };
     const result = registry.execute(context, {
@@ -44,7 +44,7 @@ describe("Command-Registrierung", () => {
     ]);
   });
 
-  it("weist unbekannte Namen, ungültige Eingaben und simulierte Schreibzugriffe ab", async () => {
+  it("rejects unknown names, invalid input and writes from a simulation", async () => {
     const { registry, change } = setup();
     const context = { simulation: false };
     expect(() =>
@@ -62,7 +62,7 @@ describe("Command-Registrierung", () => {
     expect(change).not.toHaveBeenCalled();
   });
 
-  it("lehnt einen doppelt registrierten Namen beim Start ab", () => {
+  it("rejects a duplicate name at startup", () => {
     expect(() =>
       createRegistry(
         [operation(archive, () => 1), operation(archive, () => 2)],

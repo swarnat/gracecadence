@@ -13,12 +13,12 @@ import {
 const address = (ip: string | undefined) => clientAddress({ ip });
 
 describe("clientAddress", () => {
-  it("übernimmt IPv4 unverändert", () => {
+  it("keeps IPv4 addresses unchanged", () => {
     expect(address("203.0.113.7")).toBe("203.0.113.7");
     expect(address("::ffff:203.0.113.7")).toBe("203.0.113.7");
   });
 
-  it("fasst IPv6-Adressen eines /64-Netzes zusammen", () => {
+  it("groups IPv6 addresses of one /64 network", () => {
     expect(address("2001:db8:1:2:aaaa::1")).toBe("2001:db8:1:2::/64");
     expect(address("2001:0db8:0001:0002:ffff:1:2:3")).toBe("2001:db8:1:2::/64");
     expect(address("2001:db8::1")).toBe("2001:db8:0:0::/64");
@@ -26,7 +26,7 @@ describe("clientAddress", () => {
     expect(address("fe80::1%eth0")).toBe("fe80:0:0:0::/64");
   });
 
-  it("liefert ohne Adresse einen leeren Schlüssel", () => {
+  it("returns an empty key without an address", () => {
     expect(address(undefined)).toBe("");
   });
 });

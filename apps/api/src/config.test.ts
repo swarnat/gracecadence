@@ -22,14 +22,14 @@ function config(
   );
 }
 
-describe("Sichere Verbindungseinstellungen", () => {
-  it("verwendet unter HTTPS einen hostgebundenen Sitzungs-Cookie", () => {
+describe("secure connection settings", () => {
+  it("uses a host-bound session cookie under HTTPS", () => {
     const app = config("https://gemeinde.example.test");
     expect(app.secureCookies).toBe(true);
     expect(app.sessionCookie).toBe("__Host-gemeinde_session");
   });
 
-  it("erlaubt HTTP für lokale Browser und verlangt sonst HTTPS", () => {
+  it("allows HTTP for local browsers and requires HTTPS otherwise", () => {
     expect(config("http://localhost:5173").sessionCookie).toBe(
       "gemeinde_session",
     );
@@ -37,7 +37,7 @@ describe("Sichere Verbindungseinstellungen", () => {
     expect(() => config("https://gemeinde.example.test/ordner").env).toThrow();
   });
 
-  it("verlangt eine gültige Absenderadresse für HTTPS", () => {
+  it("requires a valid sender address for HTTPS", () => {
     expect(
       () =>
         config("https://gemeinde.example.test", "", "gemeinde@example.test")
@@ -48,7 +48,7 @@ describe("Sichere Verbindungseinstellungen", () => {
     ).toThrow(/MAIL_FROM/);
   });
 
-  it("akzeptiert nur ausdrücklich angegebene Proxy-Adressen und Netze", () => {
+  it("accepts only explicitly configured proxy addresses and networks", () => {
     expect(
       config("https://gemeinde.example.test", "127.0.0.1, 192.0.2.0/24").env
         .TRUST_PROXY,
@@ -60,21 +60,21 @@ describe("Sichere Verbindungseinstellungen", () => {
   });
 });
 
-describe("Passwort-Mindestlänge", () => {
-  it("verwendet standardmäßig zwölf Zeichen und liest einen anderen Wert aus der Umgebung", () => {
+describe("password minimum length", () => {
+  it("defaults to twelve characters and reads another value from the environment", () => {
     expect(passwordMinimumSetting.parse(undefined)).toBe(12);
     expect(passwordMinimumSetting.parse("10")).toBe(10);
   });
 
   it.each(["0", "7", "129", "12.5", "ungültig"])(
-    "weist die ungültige Einstellung %s ab",
+    "rejects the invalid setting %s",
     (value) => {
       expect(passwordMinimumSetting.safeParse(value).success).toBe(false);
     },
   );
 });
 
-describe("Weitere Einstellungen", () => {
+describe("other settings", () => {
   function withEnv(values: Record<string, string>) {
     return new AppConfig(
       new ConfigService({
@@ -86,7 +86,7 @@ describe("Weitere Einstellungen", () => {
     );
   }
 
-  it("zeigt die API-Dokumentation nur lokal oder auf Wunsch", () => {
+  it("exposes the API documentation only locally or when enabled", () => {
     expect(withEnv({}).apiDocsEnabled).toBe(true);
     expect(withEnv({ NODE_ENV: "production" }).apiDocsEnabled).toBe(false);
     expect(
@@ -96,7 +96,7 @@ describe("Weitere Einstellungen", () => {
     expect(withEnv({ ENABLE_API_DOCS: "false" }).apiDocsEnabled).toBe(false);
   });
 
-  it("prüft die Startdaten mit dem Schema der Umgebung", () => {
+  it("validates the seed data with the environment schema", () => {
     expect(
       readSeedEnvironment({
         ADMIN_EMAIL: "buero@example.org",

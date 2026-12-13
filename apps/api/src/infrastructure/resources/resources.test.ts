@@ -76,7 +76,7 @@ it.each<{ sqlstate: string; error: unknown }>([
   },
 );
 
-it("begrenzt die Wiederholung der Freigabe auf eine neue Transaktion", async () => {
+it("retries a deadlocked approval in only one new transaction", async () => {
   const { resources, writeOwned } = adapter();
   const error = postgresError("40P01", "deadlock detected");
   writeOwned.mockRejectedValue(error);
@@ -92,7 +92,7 @@ it.each([
   postgresError("XX000", "unrelated detail 40P01"),
   rawQueryError("23514", "violates check constraint"),
   new Error('PostgresError { code: "40P01", message: "deadlock detected" }'),
-])("reicht andere Fehler einer Freigabe unverändert weiter", async (error) => {
+])("rethrows other approval errors unchanged", async (error) => {
   const { resources, writeOwned } = adapter();
   writeOwned.mockRejectedValue(error);
 
@@ -102,7 +102,7 @@ it.each([
   expect(writeOwned).toHaveBeenCalledTimes(1);
 });
 
-it("wiederholt keine Ablehnung bei derselben Prisma-Fehlerform", async () => {
+it("does not retry a rejection with the same Prisma error shape", async () => {
   const { resources, writeOwned } = adapter();
   const error = postgresError("40P01", "deadlock detected");
   writeOwned.mockRejectedValue(error);

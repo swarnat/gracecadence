@@ -57,21 +57,21 @@ function writeAuthorization(
   return { result, mutate, access };
 }
 
-describe("Rechteprüfung im Schreibvorgang", () => {
-  it("weist eine inzwischen beendete Sitzung ab", async () => {
+describe("permission check during a write", () => {
+  it("rejects a session that has ended meanwhile", async () => {
     const { result, mutate } = writeAuthorization(false, [right]);
     await expect(result).rejects.toMatchObject({ code: "unauthorized" });
     expect(mutate).not.toHaveBeenCalled();
   });
 
-  it("liest Berechtigungen live und stoppt die Änderung nach einem Rechteentzug", async () => {
+  it("reads permissions live and stops the change after a revocation", async () => {
     const { result, mutate, access } = writeAuthorization(true, []);
     await expect(result).rejects.toMatchObject({ code: "forbidden" });
     expect(access.resolve).toHaveBeenCalledWith("person", undefined, true);
     expect(mutate).not.toHaveBeenCalled();
   });
 
-  it("führt die Änderung bei fortbestehenden Rechten aus", async () => {
+  it("performs the change while the rights remain", async () => {
     const { result, mutate } = writeAuthorization(true, [right]);
     await expect(result).resolves.toEqual({ ok: true });
     expect(mutate).toHaveBeenCalledOnce();

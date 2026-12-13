@@ -84,7 +84,7 @@ function memory() {
   return { store, series, occurrences, skipped };
 }
 
-describe("series date reconciliation regressions", () => {
+describe("series date reconciliation", () => {
   it.each(["following", "all"] as const)(
     "preserves the shifted inclusive end date for %s",
     async (scope) => {

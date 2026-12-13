@@ -6,8 +6,8 @@ import {
   unknownClient,
 } from "./rate-limits";
 
-describe("Zugriffslimits öffentlicher Abfragen", () => {
-  it("zählt jeden Aufruf im Bucket der Client-Adresse, bevor er ausgeführt wird", async () => {
+describe("rate limits of public queries", () => {
+  it("counts every call in the client address bucket before running it", async () => {
     const calls: string[] = [];
     const rateLimit = vi.fn((key: string) => {
       calls.push("limit " + key);
@@ -30,7 +30,7 @@ describe("Zugriffslimits öffentlicher Abfragen", () => {
     expect(calls).toEqual(["limit calendar-feed:192.0.2.1", "run abc"]);
   });
 
-  it("führt die Abfrage nach überschrittenem Limit nicht aus", async () => {
+  it("does not run the query once the limit is exceeded", async () => {
     const run = vi.fn();
     const handler = limited(
       () => Promise.reject(new Error("limit")),
@@ -41,7 +41,7 @@ describe("Zugriffslimits öffentlicher Abfragen", () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  it("legt Anfragen ohne Adresse in einen benannten gemeinsamen Bucket", () => {
+  it("puts requests without an address into a named shared bucket", () => {
     expect(rateLimitKey(rateLimits.publicFile, undefined)).toBe(
       "public-documents:" + unknownClient,
     );

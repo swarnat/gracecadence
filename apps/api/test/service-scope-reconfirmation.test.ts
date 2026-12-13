@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { expect, it, vi } from "vitest";
 import { mailText } from "./mailbox";
 import { apiTest } from "./support/api";
+import { berlinAt } from "./support/dates";
 import { tokenFrom } from "./support/http-client";
 import { Database } from "../src/database";
 import { digest } from "../src/primitives";
@@ -174,7 +175,7 @@ it.each(["OFFERED", "AWAITING_APPROVAL"] as const)(
     const f = await fixture();
     const [original, replacement, other] = f.people;
     assert(original && replacement && other);
-    const event = await f.event(f.a.id, new Date(Date.now() + 10 * 86400000));
+    const event = await f.event(f.a.id, berlinAt(10));
     await add(`/api/positions/${event.position.id}/request`, {
       personId: original.id,
     });
@@ -199,7 +200,7 @@ it.each(["OFFERED", "AWAITING_APPROVAL"] as const)(
     const source = await env.db.assignmentAttempt.findFirstOrThrow({
       where: { positionId: event.position.id, state: "ACCEPTED" },
     });
-    const expiresAt = new Date(Date.now() + 7 * 86400000);
+    const expiresAt = berlinAt(7);
     const swap = await env.db.swapRequest.create({
       data: {
         positionId: event.position.id,
@@ -231,8 +232,8 @@ it.each(["OFFERED", "AWAITING_APPROVAL"] as const)(
     });
     const schedule = {
       ...event.schedule,
-      startsAt: new Date(Date.now() + 11 * 86400000).toISOString(),
-      endsAt: new Date(Date.now() + 11 * 86400000 + 3600000).toISOString(),
+      startsAt: berlinAt(11, "10:00").toISOString(),
+      endsAt: berlinAt(11, "11:00").toISOString(),
     };
     const preview = await json<{
       revision: number;

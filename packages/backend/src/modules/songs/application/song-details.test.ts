@@ -22,8 +22,8 @@ const command = {
   input,
 };
 
-describe("Links und Schlagworte von Liedern", () => {
-  it("liest die CCLI-Liednummer aus dem SongBeamer-Kopf", () => {
+describe("song links and tags", () => {
+  it("reads the CCLI song number from the SongBeamer header", () => {
     const file = (header: string) =>
       readSongBeamer(
         "Lied.sng",
@@ -36,7 +36,7 @@ describe("Links und Schlagworte von Liedern", () => {
     expect(file("#Author=Ohne CCLI")).toBeNull();
   });
 
-  it("speichert bereinigte Angaben über den Port", async () => {
+  it("stores sanitized details through the port", async () => {
     const save = vi.fn().mockResolvedValue({ id: songId });
     await expect(updateSongDetails(command, actor, save)).resolves.toEqual({
       id: songId,
@@ -49,7 +49,7 @@ describe("Links und Schlagworte von Liedern", () => {
     });
   });
 
-  it("weist fremde Hosts, fehlende Rechte, Simulation und unbekannte Lieder ab", async () => {
+  it("rejects foreign hosts, missing rights, simulation and unknown songs", async () => {
     const save = vi.fn().mockResolvedValue(null);
     await expect(
       updateSongDetails(

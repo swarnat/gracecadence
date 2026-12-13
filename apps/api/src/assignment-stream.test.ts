@@ -33,15 +33,15 @@ function service(sessionActive: () => boolean = () => true) {
   };
 }
 
-describe("Live-Ansicht der eigenen Dienste", () => {
-  it("weist eine beendete Sitzung ab", async () => {
+describe("live view of own assignments", () => {
+  it("rejects an ended session", async () => {
     const { streams } = service(() => false);
     await expect(streams.watch(actor)).rejects.toMatchObject({
       code: "unauthorized",
     });
   });
 
-  it("begrenzt die offenen Ansichten je Konto und gibt sie beim Schließen frei", async () => {
+  it("limits open views per account and releases them on close", async () => {
     const { streams } = service();
     const open = await Promise.all(
       Array.from({ length: streamsPerAccount }, () => streams.watch(actor)),
@@ -56,7 +56,7 @@ describe("Live-Ansicht der eigenen Dienste", () => {
     await expect(streams.watch(actor)).resolves.toBeDefined();
   });
 
-  it("leitet Änderungen weiter und endet, sobald die Sitzung abläuft", async () => {
+  it("forwards changes and ends once the session expires", async () => {
     let active = true;
     const { streams, changes } = service(() => active);
     const stream = await streams.watch(actor);
@@ -69,7 +69,7 @@ describe("Live-Ansicht der eigenen Dienste", () => {
     expect(streams.openFor(actor.accountId)).toBe(0);
   });
 
-  it("liefert die erste Änderung", async () => {
+  it("delivers the first change", async () => {
     const { streams, changes } = service();
     const first = firstValueFrom((await streams.watch(actor)).pipe(take(1)));
     changes.next({ data: { changed: true } });

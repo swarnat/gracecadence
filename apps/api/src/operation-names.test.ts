@@ -61,8 +61,8 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-describe("Versionierte Namen", () => {
-  it("verwendet in apps/api/src nur Namen, die ein Vertragsschema kennt", () => {
+describe("versioned names", () => {
+  it("uses only names known to a contract schema in apps/api/src", () => {
     const known = new Set([
       ...contracts.flatMap((module) => schemaNames(module)),
       ...Object.values(events.outboxEvents),

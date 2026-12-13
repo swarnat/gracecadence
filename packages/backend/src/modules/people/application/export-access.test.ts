@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { mayExportPeople } from "./export-access.js";
 
-describe("Export der Personenliste", () => {
-  it("erlaubt den Export mit einem Exportrecht in beliebigem Bereich", () => {
+describe("people list export", () => {
+  it("allows the export with an export right in any scope", () => {
     expect(
       mayExportPeople([
         { permission: "person.read" },
@@ -11,7 +11,7 @@ describe("Export der Personenliste", () => {
     ).toBe(true);
   });
 
-  it("verweigert den Export ohne Exportrecht", () => {
+  it("denies the export without an export right", () => {
     expect(mayExportPeople([{ permission: "person.read" }])).toBe(false);
     expect(mayExportPeople([])).toBe(false);
   });
