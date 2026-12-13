@@ -56,6 +56,19 @@ describe("live view of own assignments", () => {
     await expect(streams.watch(actor)).resolves.toBeDefined();
   });
 
+  it("enforces the limit for streams requested at the same time", async () => {
+    const { streams } = service();
+    const requested = await Promise.all(
+      Array.from({ length: streamsPerAccount + 1 }, () => streams.watch(actor)),
+    );
+    const errors: unknown[] = [];
+    requested.forEach((stream) =>
+      stream.subscribe({ error: (error: unknown) => errors.push(error) }),
+    );
+    expect(streams.openFor(actor.accountId)).toBe(streamsPerAccount);
+    expect(errors).toEqual([expect.objectContaining({ code: "rate_limited" })]);
+  });
+
   it("forwards changes and ends once the session expires", async () => {
     let active = true;
     const { streams, changes } = service(() => active);

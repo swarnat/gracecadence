@@ -1,6 +1,14 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { minutes, UseCaseError } from "@gemeinde/foundation";
-import { concatMap, defer, finalize, takeUntil, takeWhile, timer } from "rxjs";
+import {
+  concatMap,
+  defer,
+  finalize,
+  takeUntil,
+  takeWhile,
+  throwError,
+  timer,
+} from "rxjs";
 import type { Actor } from "./access";
 import { Auth } from "./auth";
 import { PersonalServiceUpdates } from "./personal-service-updates";
@@ -34,12 +42,11 @@ export class AssignmentStreamService {
     const sessionIsCurrent = () => this.auth.isCurrentSession(actor);
     if (!(await sessionIsCurrent())) throw UseCaseError.unauthorized();
     const key = actor.accountId;
-    if (this.openFor(key) >= streamsPerAccount)
-      throw new UseCaseError(
-        "rate_limited",
-        "Zu viele geöffnete Ansichten. Schließe andere Fenster und lade neu.",
-      );
+    // Checked early for a clear error before the stream starts, and again when
+    // the slot is reserved, because concurrent requests pass the first check.
+    if (this.isFull(key)) throw tooManyStreams();
     return defer(() => {
+      if (this.isFull(key)) return throwError(tooManyStreams);
       this.openStreams.set(key, this.openFor(key) + 1);
       return this.updates.forPerson(actor.personId).pipe(
         concatMap(async (update) =>
@@ -52,9 +59,20 @@ export class AssignmentStreamService {
     });
   };
 
+  private isFull(key: string) {
+    return this.openFor(key) >= streamsPerAccount;
+  }
+
   private release(key: string) {
     const count = this.openFor(key) - 1;
     if (count > 0) this.openStreams.set(key, count);
     else this.openStreams.delete(key);
   }
+}
+
+function tooManyStreams() {
+  return new UseCaseError(
+    "rate_limited",
+    "Zu viele geöffnete Ansichten. Schließe andere Fenster und lade neu.",
+  );
 }
