@@ -47,13 +47,16 @@ packages/backend/src/modules/
   agenda/
     domain/
     application/
-    infrastructure/
     public.ts                           # Öffentliche Use Cases und Verträge
   events/
   ...
 apps/api/src/                           # REST-Adapter und Composition Root
+  infrastructure/<modul>/               # Prisma- und Mail-Adapter je Modul
+  composition/<modul>.ts                # Verdrahtung der Adapter je Modul
 apps/web/src/                           # Vue und generierter HTTP-Client
 ```
+
+Die Adapter eines Moduls liegen nicht unter `modules/<modul>/infrastructure/`, sondern unter `apps/api/src/infrastructure/<modul>/`. Sie brauchen Prisma und Nest, die das Backend-Paket nicht kennen soll. dependency-cruiser prüft, dass nur `apps/api/src/composition/` sie einbindet (W-06).
 
 Das frühere Sammelpaket `packages/shared` ist aufgelöst (C-14). Jeder Inhalt liegt bei seinem Eigentümer: Schemas, Antwortformen und Rechtegruppen, die Web und Server gemeinsam prüfen, in `@gemeinde/contracts` (Rechtegruppen in `permission-groups.ts`, Lesemodelle des Dienstplans in `service-planning-views.ts`), die Startbündel der Rechte im Seed von `apps/api` und reine Anzeigehilfen wie Eventgruppenfarben und Sicherheitsstufen-Beschriftungen im Web. Die dependency-cruiser-Regel `no-shared-package` verhindert, dass das Paket zurückkehrt. Domain und Application verwenden weder Prisma-Typen noch Nest-HTTP-Fehler. Der REST-Adapter bildet fachliche Fehler weiterhin auf die bestehenden HTTP-Statuscodes und Fehlerantworten ab.
 

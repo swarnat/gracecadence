@@ -33,13 +33,13 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 
 | ID   | Schwere | Bereich      | Kurzbeschreibung                                                                         | Status |
 | ---- | ------- | ------------ | ---------------------------------------------------------------------------------------- | ------ |
-| C-01 | hoch    | Backend      | Eingabeprüfung und Simulationssperre 44- bzw. 18-mal kopiert und doppelt ausgeführt       | offen  |
+| C-01 | hoch    | Backend      | Eingabeprüfung und Simulationssperre 44- bzw. 18-mal kopiert und doppelt ausgeführt       | behoben: `parseInput`, `assertWritable` und Standardfehler aus `foundation`; ESLint verbietet `.issues` in Use Cases. Bewusst so belassen: Registry und Use Case parsen beide, weil Worker und andere Module Use Cases ohne Registry aufrufen (AGENTS.md); `agenda.reassign-person` behält seine eigene Meldung für die interne Umbuchung |
 | C-02 | hoch    | Backend      | `Database` kennt Modulwissen; Audit-Regeln auf drei Mechanismen verteilt                  | behoben: Audit-Richtlinie pro Modell mit dmmf-Test, Roh-SQL in Lied- und Ablaufadapter, `retryableConflicts` |
 | C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | behoben: `JobQueue`, `MailTransport`, `MailOutbox`; Dienstplanungstexte im Dienstplanungsadapter; Stapel von 10 Mails mit Einzelabschluss |
 | C-04 | hoch    | API/Backend  | Durchreich-Kette: Command-Name steht 4- bis 5-mal pro Aktion im Code                      | behoben: `operation(schema, handler)` reicht den geparsten Command unverändert an den Use Case; keine Namens-Neubauten und Durchreich-Schnittstellen mehr |
 | C-05 | hoch    | Web          | `AdminPage.vue` (1.053 Zeilen) mit neun Bereichen und kopierter Anlege-/Speicherlogik    | behoben |
 | C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | behoben |
-| C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | Web-Teil behoben |
+| C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | behoben: Grenzen in ESLint, Altlastenliste leer, jscpd und Coverage-Schwellen. Bewusst nicht: `no-magic-numbers` (zu viele Fehlalarme bei Schemas und Tests; `no-duplicate-string` und die Zeitspannen-Regel decken den Kern ab) |
 | C-08 | mittel  | Backend      | Fehler nach dem Commit (`afterCommit`) brechen folgende Effekte ab                        | behoben: Effekte einzeln mit Protokoll, `transactionPolicy`, `prismaErrorCodes` |
 | C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | behoben: Controller und `security.ts` werfen `UseCaseError`; ESLint verbietet Nest-Exceptions in `apps/api/src` außer `http.ts` |
 | C-10 | mittel  | API          | Rate-Limits, Uploads und Session-Cookie mit Magic Values und Kopien                       | behoben: benannte Profile in `rate-limits.ts` mit `limited()`, `singleFileUpload`/`@RequiredFile` in `upload.ts`, `ApiSession()`; ESLint verbietet den Cookienamen außerhalb von `config.ts` |
@@ -47,31 +47,31 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | behoben: jeder Handler hat die Form `(actor, command)`, Adapter exportieren Pfeil-Eigenschaften ohne `.bind()` |
 | C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | behoben: Provider pro Modul in `composition/`, Nebenwirkungen als Lifecycle-Hooks, `AssignmentStreamService` statt globaler Map |
 | C-14 | mittel  | Pakete       | `packages/shared` ist keine Kompatibilitätsfassade mehr, sondern ein Sammelbecken         | behoben: `packages/shared` aufgelöst; Schemas und Rechtegruppen in `@gemeinde/contracts`, Startbündel in `apps/api/src/default-bundles.ts`, Farben und Stufenbeschriftungen im Web; dependency-cruiser `no-shared-package` |
-| C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | Adapter-Teil behoben |
-| C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | offen  |
-| C-17 | mittel  | Backend      | God-Factories und 18 Funktionen mit fünf oder mehr Parametern                             | Adapter-Teil behoben; `commands.ts`, `queries.ts` offen |
-| C-18 | mittel  | Lieder       | Liedfunktion (HEAD): Regeln in Application, Duplikate, Tags ohne Fremdschlüssel          | Web-Teil und Zuordnungstabelle behoben; Spalte `Song.tagIds` bleibt bis zum Umbau von `searchSongIndex` |
-| C-19 | mittel  | Web          | Simulations- und Rechteprüfungen im Web 36-mal bzw. dreifach von Hand                     | behoben (Web); Rechtegruppen noch in `apps/web/src/permissions.ts` |
+| C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | weitgehend behoben: Zeiträume, Dauer, Kalendertag und Paginierung aus `foundation`, kein `new Date()` in `packages/backend`. Offen mit Grund: `Clock` ist in den Adaptern von `apps/api` noch nicht verdrahtet (eigener Umbau mit pg-boss-Jobs) |
+| C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | behoben: Exporte entfernt; knip prüft `public.ts` mit `includeEntryExports` |
+| C-17 | mittel  | Backend      | God-Factories und 18 Funktionen mit fünf oder mehr Parametern                             | behoben: `createCommands`/`createQueries` nehmen ein Objekt, `max-params` 4 ohne Ausnahme. Bekannte Restschuld: fünf Adapter-Factories erhalten ihre Nest-Abhängigkeiten als Rest-Tupel (`useFactory`-Reihenfolge) |
+| C-18 | mittel  | Lieder       | Liedfunktion (HEAD): Regeln in Application, Duplikate, Tags ohne Fremdschlüssel          | behoben: Schlagworte in `SongTagAssignment`, Spalte `Song.tagIds` per Migration entfernt |
+| C-19 | mittel  | Web          | Simulations- und Rechteprüfungen im Web 36-mal bzw. dreifach von Hand                     | behoben: Rechtegruppen in `@gemeinde/contracts/access`, Navigation nutzt `session.hasAny` |
 | C-20 | mittel  | Web          | Schutz vor veralteten Antworten 9-mal in 4 Varianten                                      | behoben |
 | C-21 | mittel  | Web          | Abweichungen vom Designsystem: `!important`, Rohwerte, `window.confirm`, Knopfreihenfolge | behoben |
 | C-22 | mittel  | Web          | Datumsformatierung an `date.ts` vorbei                                                    | behoben |
-| C-23 | mittel  | Tests        | `api.test.ts`: 5.474 Zeilen, ein `describe`, Tests mit bis zu 596 Zeilen                  | teilweise |
-| C-24 | mittel  | Tests        | Feste Wartezeiten und Abhängigkeit vom echten Datum                                       | teilweise |
-| C-25 | mittel  | CI           | CI kopiert Skriptlogik und hängt von Nebenwirkungen früherer Schritte ab                  | offen  |
-| C-26 | niedrig | Backend      | Uneinheitliche Fehlermeldungen (`"Forbidden"` 13-mal, 71 Kopien „nicht gefunden“)       | Adapter-Teil behoben |
-| C-27 | niedrig | Backend      | Typ-Casts verdecken Fehler (`as Permission[]`, `Object.keys(...) as`)                     | Web-Teil behoben |
+| C-23 | mittel  | Tests        | `api.test.ts`: 5.474 Zeilen, ein `describe`, Tests mit bis zu 596 Zeilen                  | behoben: `api.test.ts` nach Fachbereichen geteilt, größte Testdatei 617 Zeilen, ESLint-Grenze 800 Zeilen |
+| C-24 | mittel  | Tests        | Feste Wartezeiten und Abhängigkeit vom echten Datum                                       | weitgehend behoben: keine festen Wartezeiten, Datumshelfer in `apps/api/test/support/dates.ts` statt Millisekunden-Rechnung, Kalender-E2E wartet auf das Ende des Ladens. Bewusst nicht: Testuhr per Umgebungsvariable (braucht die `Clock`-Verdrahtung aus C-15) |
+| C-25 | mittel  | CI           | CI kopiert Skriptlogik und hängt von Nebenwirkungen früherer Schritte ab                  | behoben: CI ruft nur Paketskripte auf; `config.test.mjs` prüft das |
+| C-26 | niedrig | Backend      | Uneinheitliche Fehlermeldungen (`"Forbidden"` 13-mal, 71 Kopien „nicht gefunden“)       | behoben: `UseCaseError.forbidden/notFound` mit Standardtexten; ESLint-Wächter für Backend und Adapter |
+| C-27 | niedrig | Backend      | Typ-Casts verdecken Fehler (`as Permission[]`, `Object.keys(...) as`)                     | behoben: `satisfies` und `keysOf`; Rest mit Grund: zwei `Object.keys(...) as [...]` für `z.enum` in `contracts` (zod verlangt ein Tupel) |
 | C-28 | niedrig | API          | Pseudo-Commands, tote Parameter und doppelte Funktionsnamen in der Registry               | behoben: Pseudo-Commands sind Methodenaufrufe, ein Name pro Funktion; ein Test prüft alle versionierten Namen in `apps/api/src` |
-| C-29 | niedrig | Pakete       | Fachregel `agendaTimeline` in `foundation`; Status-Enums ohne Abgleich                    | offen  |
-| C-30 | niedrig | Tests        | Tests nach Meilensteinen benannt, Aufrufzählungen statt Ergebnisse geprüft                | teilweise |
-| C-31 | niedrig | Tooling      | Mehrfache Builds, Versionsdrift, Playwright ohne CI-Schutz                                | offen  |
-| H-01 | hoch    | Harness      | `AGENTS.md` ist nicht formatiert; `lint:verify` auf `master` rot                          | offen  |
-| H-02 | hoch    | Harness      | Keine Definition of Done mit Prüfbefehlen                                                 | offen  |
-| H-03 | hoch    | Harness      | Keine Regeln für Wiederverwendung, Größe und Duplikate                                    | offen  |
-| H-04 | hoch    | Harness      | Regeln werden nicht maschinell durchgesetzt (keine Hooks)                                 | offen  |
-| H-05 | mittel  | Harness      | PR-Regel ohne Branch-Pflicht und ohne Abbruchgrenze; Feature direkt auf `master`          | offen  |
-| H-06 | mittel  | Harness      | Dokumentationspflicht zu breit und als wachsende Prosa angelegt                           | offen  |
-| H-07 | mittel  | Harness      | Fehlende Regeln zu i18n, generierten Dateien, Migrationen und Commit-Nachrichten          | offen  |
-| H-08 | niedrig | Harness      | Übergangskanten ohne Regel für neue Kanten; Befundpflege ungeregelt                       | offen  |
+| C-29 | niedrig | Pakete       | Fachregel `agendaTimeline` in `foundation`; Status-Enums ohne Abgleich                    | behoben: `agendaTimeline` in `contracts`, Status-Abgleich per `expectTypeOf` für Buchungen und Dienstpositionen |
+| C-30 | niedrig | Tests        | Tests nach Meilensteinen benannt, Aufrufzählungen statt Ergebnisse geprüft                | behoben: Dateien nach Fachbereich benannt (`series-date-reconciliation.test.ts`), Unit-Testnamen englisch, Absage- und Ablauf-Tests prüfen den Endzustand. Bewusst ohne Regel gegen `toHaveBeenCalledTimes`: Cache- und Wiederholungstests prüfen dort die Aufrufzahl als Verhalten |
+| C-31 | niedrig | Tooling      | Mehrfache Builds, Versionsdrift, Playwright ohne CI-Schutz                                | teilweise: Versionskatalog mit Drift-Test, `forbidOnly`/`allowOnly` in CI. Offen mit Grund: inkrementeller Build (`tsc -b`) und Entdoppelung der CI-Builds sind ein eigener Umbau |
+| H-01 | hoch    | Harness      | `AGENTS.md` ist nicht formatiert; `lint:verify` auf `master` rot                          | behoben |
+| H-02 | hoch    | Harness      | Keine Definition of Done mit Prüfbefehlen                                                 | behoben: Abschnitt „Abschluss einer Änderung“ |
+| H-03 | hoch    | Harness      | Keine Regeln für Wiederverwendung, Größe und Duplikate                                    | behoben: Bausteintabelle und Größengrenzen in AGENTS.md |
+| H-04 | hoch    | Harness      | Regeln werden nicht maschinell durchgesetzt (keine Hooks)                                 | behoben: Pre-Commit-Hook (lint-staged) und PostToolUse-Hook für Agenten. Ohne Prüfung bleiben Commit-Format, Branch-Pflicht und unveränderte Migrationen |
+| H-05 | mittel  | Harness      | PR-Regel ohne Branch-Pflicht und ohne Abbruchgrenze; Feature direkt auf `master`          | behoben |
+| H-06 | mittel  | Harness      | Dokumentationspflicht zu breit und als wachsende Prosa angelegt                           | behoben |
+| H-07 | mittel  | Harness      | Fehlende Regeln zu i18n, generierten Dateien, Migrationen und Commit-Nachrichten          | behoben |
+| H-08 | niedrig | Harness      | Übergangskanten ohne Regel für neue Kanten; Befundpflege ungeregelt                       | behoben als Regel; die Begründung der bestehenden Kanten steht unter W-05 aus |
 
 ## Querschnitt Backend
 
@@ -682,22 +682,22 @@ Ergänze bei jeder für Nutzer sichtbaren Änderung die passende Seite unter `pa
 
 ## Stand der bekannten Befunde (W-xx)
 
-| ID   | Stand am 12.12.2026                                                                                                                  |
+| ID   | Stand am 13.12.2026                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | W-01 | Behoben. Domainregeln wie zuvor; die Zeitangleichung fehlgeschlagener Anmeldungen liegt als `withUniformFailureTime` im Kontomodul (mit Unit-Test). |
-| W-02 | Weitgehend behoben. `mayExportPeople` liegt im Personenmodul (mit Unit-Test). Unverändert: `accounts/calendar-feeds.ts` prüft gegen die frisch geladenen Rechte des Feed-Inhabers. |
-| W-04 | Offen. Prisma-Typen in Ports, zum Beispiel `groups-use-cases.ts:13-18`. Sieben `*Row`-Bezüge in `packages/backend`.                    |
-| W-05 | Offen. Die Übergänge in `dependency-cruiser.mjs:4-40` haben weiterhin keine Begründung. Siehe H-08.                                   |
-| W-06 | Offen. Kein Modul hat `infrastructure/`. `administration` hat kein `domain/`.                                                         |
+| W-02 | Behoben. `mayExportPeople` liegt im Personenmodul (mit Unit-Test). Bewusst unverändert: `accounts/calendar-feeds.ts` prüft gegen die frisch geladenen Rechte des Feed-Inhabers, weil ein Kalender-Feed ohne Sitzung abgerufen wird und kein Actor existiert. |
+| W-04 | Teilweise. `packages/backend` hat keine Prisma-Typen mehr. Offen: Ports unter `apps/api/src` (`audit-reads.ts`, `people-store.ts`, `service-assignment-record.ts`) geben Prisma-Typen zurück; sie sind Adapter-intern und kein Use Case sieht sie. |
+| W-05 | Offen. Die Übergangskanten in `scripts/architecture/dependency-cruiser.mjs` haben noch keine Begründung pro Kante. Neue Kanten brauchen sie (AGENTS.md, H-08); die Nacharbeit der etwa 80 bestehenden Kanten ist ein eigener Schritt. |
+| W-06 | Behoben in der Beschreibung: Adapter liegen unter `apps/api/src/infrastructure/<modul>/`, `docs/ARCHITEKTUR-UMSTELLUNG.md` beschreibt das. `administration` hat bewusst kein `domain/`, weil es keine Fachregeln ohne Port besitzt. |
 | W-07 | Behoben. Die Registry kennt keine Rechte-Arrays und kein `describe()` mehr; die Use Cases deklarieren ihre Rechte. |
 | W-08 | Behoben. Jedes Modul liefert ein Operationsobjekt über `recordProvider`; `createCommands`/`createQueries` nehmen ein benanntes Objekt. |
 | W-09 | Behoben. Jedes Adaptermodul hat einen eigenen `write.ts` mit festem Owner; die Nachprüfung liefert `writeCheck` aus `infrastructure/write-transaction.ts`. Kein `verifyWriteActor` mehr in `apps/api/src/infrastructure`. |
 | W-10 | Behoben. Benannte Vertragsschemas statt `.options[n]`; ESLint verbietet den Indexzugriff. |
-| W-11 | Offen. Siehe C-23.                                                                                                                    |
-| W-12 | Offen und erweitert. Auch `administration`, `documents`, `event-data`, `groups` und `messaging` haben keine Unit-Tests.               |
+| W-11 | Behoben. Siehe C-23. |
+| W-12 | Teilweise. Jedes Modul hat Unit-Tests. Offen: Zusammenführung und Import von Personen sowie `account-links`, `sessions` und `totp` im Kontomodul sind nur über REST-Tests abgedeckt. |
 | W-14 | Behoben. Texte stehen in `apps/web/src/messages/`; ESLint `vue/no-bare-strings-in-template` prüft die Templates. |
 | W-15 | Behoben. Benannte DTO-Typen in `apps/web/src/types.ts`; `no-restricted-syntax` verbietet `z.infer` außerhalb. |
-| W-20 | Offen. Siehe C-31.                                                                                                                    |
+| W-20 | Behoben. Siehe C-31 (Versionskatalog mit Drift-Test). |
 
 ## Empfohlene Reihenfolge
 

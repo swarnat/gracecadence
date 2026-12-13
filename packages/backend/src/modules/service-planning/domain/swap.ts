@@ -33,11 +33,21 @@ export function swapApproval(
   return true;
 }
 
+/** State of a service position; swap.test.ts keeps it equal to the contract. */
+export type PositionState =
+  | "OPEN"
+  | "REQUESTED"
+  | "ACCEPTED"
+  | "DECLINED"
+  | "SWAP_PENDING"
+  | "RECONFIRM_PENDING"
+  | "CANCELED";
+
 /** The facts about an assignment that decide whether it can be swapped. */
 export type SwapTarget = {
   attemptState: string;
   superseded: boolean;
-  positionState: string;
+  positionState: PositionState;
   /** Position, event, event group or appointment is archived. */
   archived: boolean;
   startsAt: Date;

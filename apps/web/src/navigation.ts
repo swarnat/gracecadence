@@ -113,13 +113,7 @@ export const navLinks: readonly NavLink[] = [
     group: "admin",
     label: "nav.admin",
     glyph: "⚙",
-    show: (session) =>
-      adminPermissions.some(
-        (permission) =>
-          session.actor?.rights.some(
-            (right) => right.permission === permission,
-          ) ?? false,
-      ),
+    show: (session) => session.hasAny(adminPermissions),
   },
   {
     to: "/rechte",

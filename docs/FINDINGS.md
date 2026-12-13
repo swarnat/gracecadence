@@ -116,26 +116,26 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 
 | ID   | Schwere | Kurzbeschreibung                                                                      | Status |
 | ---- | ------- | ------------------------------------------------------------------------------------- | ------ |
-| W-01 | hoch    | Fachregeln und Rechteprüfungen liegen in Adaptern unter `apps/api/src/infrastructure` | teilweise |
-| W-02 | hoch    | Ableitung von Fähigkeiten aus Rechten ist über Adapter und `app.ts` kopiert           | teilweise |
+| W-01 | hoch    | Fachregeln und Rechteprüfungen liegen in Adaptern unter `apps/api/src/infrastructure` | behoben |
+| W-02 | hoch    | Ableitung von Fähigkeiten aus Rechten ist über Adapter und `app.ts` kopiert           | behoben (Kalender-Feed bewusst, siehe CODE-FINDINGS) |
 | W-03 | hoch    | `mail.ts` kennt über Schlüsselpräfixe die Regeln von vier Modulen                     | behoben |
-| W-04 | hoch    | Use-Case-Ports liefern Prisma-Zeilentypen als API-Antwort                             | offen  |
-| W-05 | mittel  | Übergangskanten der Architekturprüfung ohne Grund und Abbaukriterium                  | offen  |
-| W-06 | mittel  | Dokumentierte Ordnerstruktur weicht vom Code ab                                       | offen  |
-| W-07 | mittel  | Rechte an drei Stellen deklariert, Registry-Rechte nie erzwungen                      | offen  |
-| W-08 | mittel  | Registry-Fabriken mit 20+ positionellen Parametern                                    | offen  |
-| W-09 | mittel  | Schreibtransaktions-Boilerplate 26-mal wiederholt                                     | offen  |
-| W-10 | mittel  | Vertrags-Schemas werden bei der Registrierung per `options[n]` umgebaut               | offen  |
-| W-11 | mittel  | `apps/api/test/api.test.ts` mit über 5.000 Zeilen in einem `describe`                 | offen  |
-| W-12 | mittel  | Kritische Fachlogik ohne Unit-Tests (Personen, Dienstplanung, Konten)                 | offen  |
+| W-04 | hoch    | Use-Case-Ports liefern Prisma-Zeilentypen als API-Antwort                             | teilweise (siehe CODE-FINDINGS) |
+| W-05 | mittel  | Übergangskanten der Architekturprüfung ohne Grund und Abbaukriterium                  | offen (siehe CODE-FINDINGS) |
+| W-06 | mittel  | Dokumentierte Ordnerstruktur weicht vom Code ab                                       | behoben |
+| W-07 | mittel  | Rechte an drei Stellen deklariert, Registry-Rechte nie erzwungen                      | behoben |
+| W-08 | mittel  | Registry-Fabriken mit 20+ positionellen Parametern                                    | behoben |
+| W-09 | mittel  | Schreibtransaktions-Boilerplate 26-mal wiederholt                                     | behoben |
+| W-10 | mittel  | Vertrags-Schemas werden bei der Registrierung per `options[n]` umgebaut               | behoben |
+| W-11 | mittel  | `apps/api/test/api.test.ts` mit über 5.000 Zeilen in einem `describe`                 | behoben |
+| W-12 | mittel  | Kritische Fachlogik ohne Unit-Tests (Personen, Dienstplanung, Konten)                 | teilweise (siehe CODE-FINDINGS) |
 | W-13 | mittel  | SMTP-Fehlerursache wird verworfen                                                     | behoben |
-| W-14 | mittel  | Hart kodierte Oberflächentexte an `i18n.ts` vorbei                                    | offen  |
-| W-15 | niedrig | Zwei Typquellen im Web (`dto` aus `shared` und `api.generated.ts`)                    | offen  |
+| W-14 | mittel  | Hart kodierte Oberflächentexte an `i18n.ts` vorbei                                    | behoben |
+| W-15 | niedrig | Zwei Typquellen im Web (`dto` aus `shared` und `api.generated.ts`)                    | behoben |
 | W-16 | niedrig | Magische Zahlen (Agenda-Limit 100, Link-Rate-Limits)                                  | behoben |
 | W-17 | niedrig | Fehler beim Aktualisieren von „Meine Dienste“ werden verschluckt                      | behoben |
 | W-18 | niedrig | Uneinheitliche DI-Tokens (Fabrikfunktionen statt Symbole)                             | behoben |
 | W-19 | niedrig | ESLint-Verbot dynamischer Importe gilt nur für `infrastructure/agenda`                | behoben |
-| W-20 | niedrig | Uneinheitliche Versionsangaben von Abhängigkeiten                                     | offen  |
+| W-20 | niedrig | Uneinheitliche Versionsangaben von Abhängigkeiten                                     | behoben |
 
 ### W-01: Fachregeln in Adaptern
 
