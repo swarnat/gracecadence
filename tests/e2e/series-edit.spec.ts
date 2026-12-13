@@ -1,7 +1,7 @@
 import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import { expect, test, url } from "./fixtures";
 import { get, post } from "./support/api";
-import { showWeekOf } from "./support/calendar";
+import { dragTileToDay, showWeekOf } from "./support/calendar";
 import { dayAfter } from "../../apps/api/test/support/dates";
 import { addDays, dayIndex } from "../../apps/web/src/date";
 import { requireFixture } from "../fixture";
@@ -159,11 +159,14 @@ test("existing series rule editing: all applies a calendar drag as a rule-only e
     fixture.selectedDate,
     dayIndex(fixture.selectedDate) === 6 ? -1 : 1,
   );
-  await page
-    .locator(`[data-date="${fixture.selectedDate}"]`)
-    .locator(".calendar-event")
-    .filter({ hasText: "Edit series all" })
-    .dragTo(page.locator(`[data-date="${destinationDate}"]`));
+  await dragTileToDay(
+    page
+      .locator(`[data-date="${fixture.selectedDate}"]`)
+      .locator(".calendar-event")
+      .filter({ hasText: "Edit series all" }),
+    page,
+    destinationDate,
+  );
   const dialog = page.getByRole("dialog");
   // Restore the schedule so this is strictly a recurrence-only edit.
   await dialog

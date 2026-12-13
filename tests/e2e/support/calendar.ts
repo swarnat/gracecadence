@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { addDays, dayIndex } from "../../../apps/web/src/date";
 import { today } from "../../../apps/api/test/support/dates";
 
@@ -22,4 +22,19 @@ export async function showWeekOf(page: Page, day: string) {
     (7 * 86400000);
   for (let week = 0; week < weeks; week++)
     await page.getByRole("button", { name: "Nächster Zeitraum" }).click();
+}
+
+/**
+ * Drags a calendar tile onto the heading of another day.
+ *
+ * The loading bar above the grid disappears after the tiles render and shifts
+ * the grid upwards. Dragging before that grabs whatever sits at the old
+ * position, often another test's event on the same day. So the drag waits for
+ * the tile and for the end of loading. Tiles stack below the heading, so the
+ * drop never lands on another event either.
+ */
+export async function dragTileToDay(tile: Locator, page: Page, day: string) {
+  await expect(tile).toBeVisible();
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  await tile.dragTo(page.locator(`[data-date="${day}"] .day-heading`));
 }

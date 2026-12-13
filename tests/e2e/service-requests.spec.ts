@@ -11,7 +11,7 @@ import {
   type Position,
 } from "./support/api";
 import { today } from "../../apps/api/test/support/dates";
-import { showWeekOf } from "./support/calendar";
+import { dragTileToDay, showWeekOf } from "./support/calendar";
 import { addDays, dayIndex } from "../../apps/web/src/date";
 import { mailText, matchingMail } from "../../apps/api/test/mailbox";
 import { requireFixture } from "../fixture";
@@ -94,7 +94,7 @@ test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und
     .locator(".calendar-event")
     .filter({ hasText: "Sonntagsgottesdienst M2" });
   await expect(originalDay.locator(tile)).toHaveCSS("--event-color", "#17663e");
-  await originalDay.locator(tile).dragTo(destination);
+  await dragTileToDay(originalDay.locator(tile), page, destinationDay);
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Speichern", exact: true })
@@ -104,7 +104,7 @@ test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und
     .click();
   await expect(destination.locator(tile)).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await destination.locator(tile).dragTo(originalDay);
+  await dragTileToDay(destination.locator(tile), page, eventDay);
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Speichern", exact: true })

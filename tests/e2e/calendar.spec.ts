@@ -95,6 +95,6 @@ test("führt beim Anlegen eines Events ohne Ort zur Ortsverwaltung des Standorts
   await dialog
     .getByRole("link", { name: "Ort in der Verwaltung anlegen" })
     .click();
-  await expect(page).toHaveURL(/\/verwaltung\?bereich=orte&standort=/);
+  await expect(page).toHaveURL(/\/verwaltung\/orte\?standort=/);
   await expect(page.getByLabel("Standort")).toHaveValue(campus.id);
 });

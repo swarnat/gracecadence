@@ -8,10 +8,7 @@ defineProps<{ canAdd: boolean; campusId?: string }>();
     <RouterLink
       v-if="canAdd"
       class="go-to"
-      :to="{
-        path: '/verwaltung',
-        query: { bereich: 'orte', standort: campusId },
-      }"
+      :to="{ path: '/verwaltung/orte', query: { standort: campusId } }"
       :title="$t('calendar.addVenue')"
     >
       {{ $t("calendar.addVenue") }}
