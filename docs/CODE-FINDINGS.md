@@ -36,16 +36,16 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-01 | hoch    | Backend      | Eingabeprüfung und Simulationssperre 44- bzw. 18-mal kopiert und doppelt ausgeführt       | offen  |
 | C-02 | hoch    | Backend      | `Database` kennt Modulwissen; Audit-Regeln auf drei Mechanismen verteilt                  | behoben: Audit-Richtlinie pro Modell mit dmmf-Test, Roh-SQL in Lied- und Ablaufadapter, `retryableConflicts` |
 | C-03 | hoch    | API          | `Mail` ist eine God-Klasse für SMTP, Jobs und Dienstplanungslogik                         | behoben: `JobQueue`, `MailTransport`, `MailOutbox`; Dienstplanungstexte im Dienstplanungsadapter; Stapel von 10 Mails mit Einzelabschluss |
-| C-04 | hoch    | API/Backend  | Durchreich-Kette: Command-Name steht 4- bis 5-mal pro Aktion im Code                      | offen  |
+| C-04 | hoch    | API/Backend  | Durchreich-Kette: Command-Name steht 4- bis 5-mal pro Aktion im Code                      | behoben: `operation(schema, handler)` reicht den geparsten Command unverändert an den Use Case; keine Namens-Neubauten und Durchreich-Schnittstellen mehr |
 | C-05 | hoch    | Web          | `AdminPage.vue` (1.053 Zeilen) mit neun Bereichen und kopierter Anlege-/Speicherlogik    | behoben |
 | C-06 | hoch    | Tests        | Test-Hilfsfunktionen in API- und E2E-Tests kopiert statt geteilt                          | behoben |
 | C-07 | hoch    | Tooling      | Keine Grenzen für Größe, Parameter und Duplikate; keine Mindest-Coverage                  | Web-Teil behoben |
 | C-08 | mittel  | Backend      | Fehler nach dem Commit (`afterCommit`) brechen folgende Effekte ab                        | behoben: Effekte einzeln mit Protokoll, `transactionPolicy`, `prismaErrorCodes` |
-| C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | teilweise: eine Fehlertabelle, ein Fehlerformat mit `code` und `details`, `access.ts` wirft `UseCaseError`; Controller und `security.ts` nutzen noch Nest-Exceptions |
-| C-10 | mittel  | API          | Rate-Limits, Uploads und Session-Cookie mit Magic Values und Kopien                       | offen  |
-| C-11 | mittel  | API          | Controller-Parameter von Hand typisiert, nicht aus dem Vertrag abgeleitet                 | offen  |
-| C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | offen  |
-| C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | teilweise: HTTP-Start in `server.ts`, `http-hardening.ts`, `spa.ts`, Version aus `package.json`, `process.env` nur in `config.ts`; offen: `@Module` teilen, Nebenwirkungs-Provider, `queries.ts` |
+| C-09 | mittel  | API          | Uneinheitliche Fehlertypen und Fehlerformate                                              | behoben: Controller und `security.ts` werfen `UseCaseError`; ESLint verbietet Nest-Exceptions in `apps/api/src` außer `http.ts` |
+| C-10 | mittel  | API          | Rate-Limits, Uploads und Session-Cookie mit Magic Values und Kopien                       | behoben: benannte Profile in `rate-limits.ts` mit `limited()`, `singleFileUpload`/`@RequiredFile` in `upload.ts`, `ApiSession()`; ESLint verbietet den Cookienamen außerhalb von `config.ts` |
+| C-11 | mittel  | API          | Controller-Parameter von Hand typisiert, nicht aus dem Vertrag abgeleitet                 | behoben: `Input<typeof schema>`; ESLint verbietet Typliterale an `@Input`-Parametern |
+| C-12 | mittel  | API          | Uneinheitliche Handler- und Use-Case-Signaturen                                           | behoben: jeder Handler hat die Form `(actor, command)`, Adapter exportieren Pfeil-Eigenschaften ohne `.bind()` |
+| C-13 | mittel  | API          | `app.ts` mischt Composition Root und HTTP-Setup; globaler Zustand in `queries.ts`         | behoben: Provider pro Modul in `composition/`, Nebenwirkungen als Lifecycle-Hooks, `AssignmentStreamService` statt globaler Map |
 | C-14 | mittel  | Pakete       | `packages/shared` ist keine Kompatibilitätsfassade mehr, sondern ein Sammelbecken         | offen  |
 | C-15 | mittel  | Backend      | Zeit-, Zeitraum- und Paginierungslogik mehrfach neu gebaut                                | Adapter-Teil behoben |
 | C-16 | mittel  | Backend      | `public.ts` exportiert 20 ungenutzte Interna; knip erkennt das nicht                     | offen  |
@@ -60,7 +60,7 @@ Die Einzelbefunde haben wenige gemeinsame Ursachen. An ihnen setzen die Gegenma�
 | C-25 | mittel  | CI           | CI kopiert Skriptlogik und hängt von Nebenwirkungen früherer Schritte ab                  | offen  |
 | C-26 | niedrig | Backend      | Uneinheitliche Fehlermeldungen (`"Forbidden"` 13-mal, 71 Kopien „nicht gefunden“)       | Adapter-Teil behoben |
 | C-27 | niedrig | Backend      | Typ-Casts verdecken Fehler (`as Permission[]`, `Object.keys(...) as`)                     | Web-Teil behoben |
-| C-28 | niedrig | API          | Pseudo-Commands, tote Parameter und doppelte Funktionsnamen in der Registry               | offen  |
+| C-28 | niedrig | API          | Pseudo-Commands, tote Parameter und doppelte Funktionsnamen in der Registry               | behoben: Pseudo-Commands sind Methodenaufrufe, ein Name pro Funktion; ein Test prüft alle versionierten Namen in `apps/api/src` |
 | C-29 | niedrig | Pakete       | Fachregel `agendaTimeline` in `foundation`; Status-Enums ohne Abgleich                    | offen  |
 | C-30 | niedrig | Tests        | Tests nach Meilensteinen benannt, Aufrufzählungen statt Ergebnisse geprüft                | teilweise |
 | C-31 | niedrig | Tooling      | Mehrfache Builds, Versionsdrift, Playwright ohne CI-Schutz                                | offen  |
@@ -684,15 +684,15 @@ Ergänze bei jeder für Nutzer sichtbaren Änderung die passende Seite unter `pa
 
 | ID   | Stand am 12.12.2026                                                                                                                  |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| W-01 | Teilweise behoben. `preserveAccessManagers` liegt als Domainregel in `modules/access/domain/access-managers.ts`, Monatslimit und Acht-Wochen-Regel in `service-planning/domain/workload.ts`, jeweils mit Unit-Tests. Offen: Zeitangleichung im `auth.controller.ts`. |
-| W-02 | Weitgehend behoben. Die Adapter leiten Fähigkeiten über die `application`-Funktionen der Module ab (`songActor`, `serviceCapabilities`, `templateEditor`, `documentActor`, …). Rest: `accounts/calendar-feeds.ts` prüft gegen die frisch geladenen Rechte des Feed-Inhabers. |
+| W-01 | Behoben. Domainregeln wie zuvor; die Zeitangleichung fehlgeschlagener Anmeldungen liegt als `withUniformFailureTime` im Kontomodul (mit Unit-Test). |
+| W-02 | Weitgehend behoben. `mayExportPeople` liegt im Personenmodul (mit Unit-Test). Unverändert: `accounts/calendar-feeds.ts` prüft gegen die frisch geladenen Rechte des Feed-Inhabers. |
 | W-04 | Offen. Prisma-Typen in Ports, zum Beispiel `groups-use-cases.ts:13-18`. Sieben `*Row`-Bezüge in `packages/backend`.                    |
 | W-05 | Offen. Die Übergänge in `dependency-cruiser.mjs:4-40` haben weiterhin keine Begründung. Siehe H-08.                                   |
 | W-06 | Offen. Kein Modul hat `infrastructure/`. `administration` hat kein `domain/`.                                                         |
-| W-07 | Offen und gewachsen. 190 Rechte-Arrays in den Registrierungen, die nur `describe()` im Test liest. Lieder: 9 Kopien als Literal.       |
-| W-08 | Offen. `createCommands` 20 Parameter, `createQueries` 21, dazu parallele `inject`-Listen in `app.ts:441-488`.                         |
+| W-07 | Behoben. Die Registry kennt keine Rechte-Arrays und kein `describe()` mehr; die Use Cases deklarieren ihre Rechte. |
+| W-08 | Behoben. Jedes Modul liefert ein Operationsobjekt über `recordProvider`; `createCommands`/`createQueries` nehmen ein benanntes Objekt. |
 | W-09 | Behoben. Jedes Adaptermodul hat einen eigenen `write.ts` mit festem Owner; die Nachprüfung liefert `writeCheck` aus `infrastructure/write-transaction.ts`. Kein `verifyWriteActor` mehr in `apps/api/src/infrastructure`. |
-| W-10 | Offen und gewachsen. 102-mal `.options[n]`, neu `songQueries.options[3]`. Teils sprunghafte Reihenfolge (`queries.ts:342`, `:420`).   |
+| W-10 | Behoben. Benannte Vertragsschemas statt `.options[n]`; ESLint verbietet den Indexzugriff. |
 | W-11 | Offen. Siehe C-23.                                                                                                                    |
 | W-12 | Offen und erweitert. Auch `administration`, `documents`, `event-data`, `groups` und `messaging` haben keine Unit-Tests.               |
 | W-14 | Behoben. Texte stehen in `apps/web/src/messages/`; ESLint `vue/no-bare-strings-in-template` prüft die Templates. |

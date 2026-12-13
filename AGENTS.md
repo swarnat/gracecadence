@@ -24,6 +24,9 @@ Kanonische Bausteine:
 | Zeiträume, Dauer, Kalendertag der Gemeinde, Uhr | `assertPeriod`, `minutes/hours/days`, `parishDay`, `Clock` aus `@gemeinde/foundation` |
 | Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`                                  |
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                   |
+| Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                   |
+| Öffentliche Endpunkte begrenzen                 | `limited`, `rateLimits` aus `apps/api/src/rate-limits.ts`                             |
+| Datei-Upload im Controller                      | `singleFileUpload`, `@RequiredFile` aus `apps/api/src/upload.ts`                      |
 | Datum und Zeit im Web anzeigen                  | `apps/web/src/date.ts`                                                                |
 | Lade- und Fehlerzustand im Web                  | `useTask()`                                                                           |
 | Nur die neueste Antwort übernehmen              | `useLatest()`                                                                         |
@@ -58,7 +61,7 @@ Neue Commands folgen dieser Form:
 
 1. Vertragsschema mit Dokumentation (Eingabe, Rechte, Fehlercodes, Transaktionsgrenze) in `packages/contracts/src/<modul>.ts`.
 2. Use Case mit der Signatur `(actor, command, port)` in `packages/backend/src/modules/<modul>/application/`. Er prüft Eingabe, Schreibschutz und Rechte selbst und deklariert die Rechte genau einmal.
-3. Registrierung in `apps/api/src/commands.ts` oder `queries.ts`. Der Handler reicht den geparsten Command unverändert weiter und baut ihn nicht neu zusammen.
+3. Registrierung mit `operation(schema, handler)` im Operationsprovider des Moduls in `apps/api/src/composition/<modul>.ts`. Der Handler hat die Form `(actor, command)`, reicht den geparsten Command unverändert weiter und baut ihn nicht neu zusammen.
 4. Unit-Test des Use Case mit In-Memory-Port und ein REST-Test für den Ablauf.
 
 Prisma-Abfragen laufen im Datenbankkontext des zuständigen Moduls. Verwende für modulübergreifende Lesezugriffe einen vorhandenen Modulvertrag oder trage das Modell im Modellverzeichnis `apps/api/src/database-model-owners.ts` als Lesefreigabe ein. Die fachliche Rechteprüfung und Feldfilterung bleiben im Use Case.
