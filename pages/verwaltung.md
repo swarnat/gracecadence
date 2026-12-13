@@ -10,7 +10,7 @@ Unter **Personen** suchst du nach Namen oder freigegebenen Kontaktdaten. Passe d
 
 Über **Bearbeiten** änderst du die Felder, für die du Schreibrechte hast. Bei einem Standortwechsel brauchst du die Berechtigung am bisherigen und am neuen Standort. Nach einer Änderung der E-Mail-Adresse kannst du unter **Kontoeinladung** eine neue Einladung versenden, solange noch kein Konto besteht.
 
-Wenn du eine Person archivierst, werden ihre laufenden Anmeldungen beendet und künftige Dienstpositionen wieder freigegeben. Nach dem Reaktivieren kann sich die Person erneut anmelden.
+Wenn du eine Person archivierst und die Rückfrage mit **Archivieren** bestätigst, werden ihre laufenden Anmeldungen beendet und künftige Dienstpositionen wieder freigegeben. Nach dem Reaktivieren kann sich die Person erneut anmelden.
 
 Unter **Familie und Beziehungen** kannst du über **Beziehung hinzufügen** eine Beziehung eintragen. Du brauchst Bearbeitungsrechte für beide Personen.
 
@@ -22,7 +22,7 @@ Lege unter **Gruppen** ein **Team**, eine **Benutzergruppe** oder eine **Sonstig
 
 Öffne die Gruppe und wähle **Mitglied hinzufügen**. Wähle die Person, die Rolle und den Beginn der Mitgliedschaft. Mit **Stichtag** prüfst du, wer an einem bestimmten Tag zur Gruppe gehört. Über **Austritt erfassen** beendest du eine Mitgliedschaft ab dem angegebenen Datum. Wenn du einen früheren Zeitraum ergänzt, reicht er höchstens bis zum Beginn einer bereits erfassten späteren Änderung. Das Enddatum muss nach dem Beginn liegen. Nach einem befristeten Abschnitt gilt eine zuvor länger laufende Rolle und Mitgliedschaft weiter. Beim Hinzufügen müssen dir die Person und die über diese Gruppe zugänglichen Personendaten bereits freigegeben sein. Die Mitgliedschaftshistorie zeigt archivierte Personen nur mit dem Recht zum Archivieren von Personen.
 
-Die Mitglieder einer **Benutzergruppe** können die Rechte dieser Gruppe erhalten. Zum Ändern ihrer Mitgliedschaften brauchst du zusätzlich **Rechteverwaltung**. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
+Die Mitglieder einer **Benutzergruppe** können die Rechte dieser Gruppe erhalten. Zum Ändern ihrer Mitgliedschaften brauchst du zusätzlich **Rechteverwaltung**. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Vor dem Versand fragt die Anwendung im Dialog **E-Mail-Adresse prüfen** nach; du bestätigst mit **Erneut senden**. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
 
 ## Rechte vergeben und prüfen
 
@@ -30,7 +30,7 @@ Unter **Rollen und Rechte → Rechtefreigaben** wählst du **Recht vergeben**. G
 
 Mit dem globalen Recht **Rollen und Rechte verwalten** auf Stufe 5 bist du Administrator. Damit erhältst du automatisch alle Anwendungsrechte global auf Stufe 5, einschließlich der Rechte für neue Funktionen. Das gilt auch für bestehende Administratorkonten. Über **Zugriff erklären** kannst du prüfen, aus welcher Benutzergruppe die Freigabe stammt.
 
-Beim Bearbeiten einer Rechtefreigabe wird die bisherige Freigabe beendet und eine neue angelegt. Archivierst du ein Rollenbündel, werden die zugehörigen Freigaben beendet. Wenn du das Bündel später reaktivierst, kannst du es erneut vergeben.
+Beim Bearbeiten einer Rechtefreigabe wird die bisherige Freigabe beendet und eine neue angelegt. Archivierst du ein Rollenbündel und bestätigst die Rückfrage mit **Archivieren**, werden die zugehörigen Freigaben beendet. Wenn du das Bündel später reaktivierst, kannst du es erneut vergeben.
 
 Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Berechtigung hat. Mit **Person simulieren** kannst du die Oberfläche mit den Rechten dieser Person schreibgeschützt ansehen. Simulieren kannst du nur Personen, deren Rechte du selbst mindestens in derselben Stufe und für denselben oder einen globalen Geltungsbereich hast. Hat die Person weitergehende Rechte, lehnt die Anwendung die Simulation ab.
 

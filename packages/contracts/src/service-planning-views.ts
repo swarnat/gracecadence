@@ -24,6 +24,7 @@ export const positionState = z.enum([
   "RECONFIRM_PENDING",
   "CANCELED",
 ]);
+export type PositionState = z.infer<typeof positionState>;
 
 export const assignmentCandidate = personLabel.extend({
   hasOverlap: z.boolean(),

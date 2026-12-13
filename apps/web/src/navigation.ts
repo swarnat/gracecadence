@@ -18,7 +18,7 @@ type NavLink = {
   show: (session: Session) => boolean;
 };
 
-/** Any administration area; checks the right at any level like the API. */
+/** Any administration area; session.hasAny checks the default level of each right. */
 const adminPermissions: readonly Permission[] = [
   "settings.manage",
   "group.type.manage",

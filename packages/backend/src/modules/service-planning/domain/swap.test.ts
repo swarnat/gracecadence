@@ -1,6 +1,5 @@
-import type { positionState } from "@gemeinde/contracts/service-planning-views";
+import type { PositionState as ContractPositionState } from "@gemeinde/contracts/service-planning-views";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type { z } from "zod";
 import {
   swapApproval,
   swapPossible,
@@ -44,9 +43,12 @@ describe("swapPossible", () => {
     ["archiviert", { archived: true }],
     ["begonnen", { startsAt: now }],
     ["offene Position", { positionState: "OPEN" }],
-  ])("rejects when the assignment is %s", (_, change) => {
-    expect(swapPossible({ ...target, ...change }, now)).toBe(false);
-  });
+  ] satisfies [string, Partial<SwapTarget>][])(
+    "rejects when the assignment is %s",
+    (_, change) => {
+      expect(swapPossible({ ...target, ...change }, now)).toBe(false);
+    },
+  );
 });
 
 describe("swapResponse", () => {
@@ -88,8 +90,6 @@ describe("swapApproval", () => {
 
 describe("PositionState", () => {
   it("matches the position states of the contract", () => {
-    expectTypeOf<PositionState>().toEqualTypeOf<
-      z.infer<typeof positionState>
-    >();
+    expectTypeOf<PositionState>().toEqualTypeOf<ContractPositionState>();
   });
 });
