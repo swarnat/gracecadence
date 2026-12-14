@@ -9,7 +9,7 @@ function song(text: string, header = "") {
   );
 }
 
-describe("SongBeamer-Versmarker", () => {
+describe("SongBeamer verse markers", () => {
   it.each([
     "Intro",
     "Vers",
@@ -53,21 +53,21 @@ describe("SongBeamer-Versmarker", () => {
     "Unbekannt",
     "Unbenannt",
     "Unknown",
-  ])("erkennt %s als eigenen Marker", (marker) => {
+  ])("recognizes %s as a marker of its own", (marker) => {
     expect(song(marker + "\r\nText").sections).toEqual([
       { position: 1, kind: "marker", label: marker, marker, text: "Text" },
     ]);
   });
 
   it.each(["vErS 1", "Verse 2", "Vers 1a", "Chorus 2B", "Part A", "Teil Z"])(
-    "erhält Schreibweise und Suffix von %s",
+    "keeps spelling and suffix of %s",
     (label) => {
       expect(song(label + "\r\nText").sections[0]?.label).toBe(label);
     },
   );
 
   it.each(["Vers1b", "Vers1", "Vers1a", "Verse2", "pRe-ChOrUs20B"])(
-    "erkennt %s ohne Leerzeichen und erhält die Schreibweise",
+    "recognizes %s without a space and keeps the spelling",
     (label) => {
       const { sections, originalVerseOrder } = song(
         label + "\nText",
@@ -80,7 +80,7 @@ describe("SongBeamer-Versmarker", () => {
     },
   );
 
-  it("erhält führenden Text, Leerzeilen, leere Folien und Text am Dateiende", () => {
+  it("keeps leading text, blank lines, empty slides and text at the end of the file", () => {
     expect(
       song(
         "  Unversehrt\r\n\r\nPre-Chorus\r\nA\r\nChorus\r\n\r\n---\r\n---\r\nVersehens im Text\r\n--\r\n---\r\nOutro",
@@ -118,7 +118,7 @@ describe("SongBeamer-Versmarker", () => {
     ]);
   });
 
-  it("erhält benannte, leere und freie benutzerdefinierte Marker als Text", () => {
+  it("keeps named, empty and free-form custom markers as text", () => {
     const sections = song(
       "$$M=[Ä 🎵, <b>แสง</b>!]\r\nText\r\n---\r\n$$M=\r\nText",
     ).sections;
@@ -134,7 +134,7 @@ describe("SongBeamer-Versmarker", () => {
     ]);
   });
 
-  it("behandelt Steuerzeichen und eingebettete Marker als Liedtext", () => {
+  it("treats control characters and embedded markers as lyrics", () => {
     const text =
       "Versuch\nChoruswhatever\nIntrovertiert\nVers1bitte\nHier ist Chorus\nVerse\u0001\n $$M=Text\n--- nicht allein";
     expect(song(text).sections).toEqual([
@@ -142,7 +142,7 @@ describe("SongBeamer-Versmarker", () => {
     ]);
   });
 
-  it("erhält die Reihenfolge und Wiederholungen und kennzeichnet offene Einträge", () => {
+  it("keeps order and repeats and flags unresolved entries", () => {
     expect(
       song(
         "Vers 1\r\nA\r\n---\r\nVers 2\r\nB\r\n---\r\n$$M=[Ä!]\r\nC",
@@ -160,7 +160,7 @@ describe("SongBeamer-Versmarker", () => {
     ]);
   });
 
-  it("kennzeichnet mehrdeutige Marker und Kommas und ignoriert VerseOrder im Liedtext", () => {
+  it("flags ambiguous markers and commas and ignores VerseOrder in lyrics", () => {
     expect(
       song(
         "Unknown 1\nA\n---\nUnbekannt 2\nB\n---\nChorus\nC\n---\nchorus\nD\n---\n$$M=[A,B]\n#VerseOrder=Unknown 2",
@@ -179,7 +179,7 @@ describe("SongBeamer-Versmarker", () => {
     ["X", "$$M=X"],
     [" x ", " $$m=x "],
   ])(
-    "erkennt die Kollision zwischen Alias und Literal %s / %s",
+    "detects the collision between alias and literal %s / %s",
     (first, second) => {
       const { sections, originalVerseOrder } = song(
         "$$M=" + first + "\nfirst\n---\n$$M=" + second + "\nsecond",

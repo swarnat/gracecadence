@@ -1,6 +1,6 @@
+import { idParam } from "@gemeinde/contracts/scalars";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
+import { ApiTags } from "@nestjs/swagger";
 import {
   availability,
   bookingDecisionInput,
@@ -19,11 +19,11 @@ import {
 } from "@gemeinde/contracts/resources";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
-import { Contract, Current, Input } from "./http";
+import { Contract, Current, Input, ApiSession } from "./http";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 
 @ApiTags("Ressourcen")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api/resources")
 export class ResourcesController {
   constructor(
@@ -61,14 +61,14 @@ export class ResourcesController {
   }
   @Patch(":id")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: resourceInput,
     response: resourceView,
     summary: "Ressource bearbeiten",
   })
   update(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof idParam>,
     @Input("body") input: ResourceInput,
   ) {
     return this.commands.execute(actor, {
@@ -79,11 +79,14 @@ export class ResourcesController {
   }
   @Patch(":id/archive")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: resourceView,
     summary: "Ressource archivieren",
   })
-  archive(@Current() actor: Actor, @Input("params") params: { id: string }) {
+  archive(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof idParam>,
+  ) {
     return this.commands.execute(actor, {
       name: "resources.archive.v1",
       resourceId: params.id,
@@ -126,14 +129,14 @@ export class ResourcesController {
   }
   @Patch("bookings/:id")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: bookingDecisionInput,
     response: bookingView,
     summary: "Buchung bestätigen oder ablehnen",
   })
   decide(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
+    @Input("params") params: Input<typeof idParam>,
     @Input("body") input: BookingDecision,
   ) {
     return this.commands.execute(actor, {

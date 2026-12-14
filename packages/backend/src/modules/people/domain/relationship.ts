@@ -9,7 +9,7 @@ export function relationshipKey(
   requested: Kind,
 ) {
   if (source.archivedAt || related.archivedAt || source.id === related.id)
-    throw new UseCaseError("invalid", "Diese Beziehung ist ungültig.");
+    throw UseCaseError.invalid("Diese Beziehung ist ungültig.");
   const kind = requested === "CHILD" ? "PARENT" : requested;
   const reverse =
     requested === "CHILD" || (kind === "SPOUSE" && source.id > related.id);

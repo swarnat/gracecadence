@@ -1,16 +1,18 @@
 import {
+  catalogManager,
   changeEventGroup,
   changeVenue,
   type EventGroupTransaction,
   type VenueTransaction,
 } from "@gemeinde/backend/events";
 import type { EventGroup, Prisma, Venue } from "@prisma/client";
-import { allows, type Access } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { serializeEventGroup } from "../../event-view";
-import type { PlanningCatalogCommands } from "../../planning-catalog-command";
-import { verifyWriteActor } from "../../security";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { eventsWrite } from "./write";
 
 async function campusExists(tx: Prisma.TransactionClient, id: string) {
   return !!(await tx.campus.findFirst({
@@ -60,50 +62,45 @@ function venues(tx: Prisma.TransactionClient): VenueTransaction<Venue> {
   };
 }
 
+async function changeGroup(
+  deps: WriteDeps,
+  actor: Actor,
+  command: UseCaseInput<typeof changeEventGroup>,
+) {
+  const group = await changeEventGroup<EventGroup>(
+    command,
+    catalogManager(principal(actor), "eventGroup.manage"),
+    {
+      inTransaction: (work) =>
+        eventsWrite(deps, actor, (tx) => work(eventGroups(tx))),
+      now: () => new Date(),
+    },
+  );
+  return serializeEventGroup(actor, group);
+}
+
 export function createPlanningCatalogCommands(
   db: Database,
   auth: Auth,
   access: Access,
-): PlanningCatalogCommands {
+) {
+  const deps: WriteDeps = { db, auth, access };
   return {
-    async changeEventGroup(actor, command) {
-      const group = await changeEventGroup<EventGroup>(
+    changeEventGroup: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeEventGroup>,
+    ) => changeGroup(deps, actor, command),
+    changeVenue: (actor: Actor, command: UseCaseInput<typeof changeVenue>) =>
+      changeVenue<Venue>(
         command,
-        {
-          simulation: actor.simulation,
-          canManage: (campus) =>
-            allows(actor.rights, "eventGroup.manage", campus),
-        },
+        catalogManager(principal(actor), "venue.manage"),
         {
           inTransaction: (work) =>
-            db.writeOwned(
-              "events",
-              actor.personId,
-              (tx) => work(eventGroups(tx)),
-              verifyWriteActor(auth, access, actor),
-            ),
-          now: () => new Date(),
+            eventsWrite(deps, actor, (tx) => work(venues(tx))),
         },
-      );
-      return serializeEventGroup(actor, group);
-    },
-    changeVenue(actor, command) {
-      return changeVenue<Venue>(
-        command,
-        {
-          simulation: actor.simulation,
-          canManage: (campus) => allows(actor.rights, "venue.manage", campus),
-        },
-        {
-          inTransaction: (work) =>
-            db.writeOwned(
-              "events",
-              actor.personId,
-              (tx) => work(venues(tx)),
-              verifyWriteActor(auth, access, actor),
-            ),
-        },
-      );
-    },
+      ),
   };
 }
+export type PlanningCatalogCommands = ReturnType<
+  typeof createPlanningCatalogCommands
+>;

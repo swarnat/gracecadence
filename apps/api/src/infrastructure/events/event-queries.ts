@@ -1,4 +1,9 @@
 import {
+  eventGroupPermissions,
+  eventOpenPermissions,
+} from "@gemeinde/contracts/access";
+import {
+  calendarEditor,
   getEventDetails,
   listCalendarEvents,
   listSelectableVenues,
@@ -7,16 +12,14 @@ import {
   listVisibleEventGroups,
   type CalendarSelection,
 } from "@gemeinde/backend/events";
-import { eventGroupPermissions } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import {
-  allows,
-  eventVisibility,
   eventWhere,
+  principal,
   scoped,
   scopesFor,
+  type Actor,
 } from "../../access";
-import type { EventQueries } from "../../event-query";
 import type { Database, DatabaseReadClient } from "../../database";
 import {
   activeEvents,
@@ -26,7 +29,9 @@ import {
   serializeEventGroup,
   withPositions,
 } from "../../event-view";
+import type { UseCaseInput } from "../use-case-input";
 
+const byName = { name: "asc" } as const;
 const order = [
   { appointment: { startsAt: "asc" } },
   { id: "asc" },
@@ -48,139 +53,170 @@ function events(
   });
 }
 
-export function createEventQueries(database: Database): EventQueries {
+async function calendar(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listCalendarEvents>,
+) {
+  return listCalendarEvents(query, async (selection) => {
+    const rows = await events(
+      db.readClient("events"),
+      selection,
+      eventWhere(
+        actor,
+        "calendar.read",
+        "calendar.edit",
+        ...eventOpenPermissions,
+      ),
+    );
+    return rows.map((event) => serializeEvent(actor, event));
+  });
+}
+
+function details(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof getEventDetails>,
+) {
+  const read = db.readClient("events");
+  return getEventDetails(query, {
+    async load(id) {
+      const event = await read.event.findFirst({
+        where: { id, ...activeEvents },
+        include: eventInclude,
+      });
+      return event && serializeEvent(actor, event);
+    },
+    loadPositions: (event) => withPositions(read, event),
+  });
+}
+
+function standalone(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listStandaloneAppointments>,
+) {
+  const editor = calendarEditor(principal(actor));
+  return listStandaloneAppointments(query, async (period) => {
+    const appointments = await db.readClient("events").appointment.findMany({
+      where: {
+        event: null,
+        ...appointmentOverlap(period),
+        ...scoped<Prisma.AppointmentWhereInput>(
+          scopesFor(actor, "calendar.read"),
+          { CAMPUS: (ids) => ({ venue: { campusId: { in: ids } } }) },
+        ),
+      },
+      include: { venue: true },
+      orderBy: { startsAt: "asc" },
+    });
+    return appointments.map((appointment) => ({
+      ...appointment,
+      canEdit: editor.canEdit({ campusId: appointment.venue.campusId }),
+    }));
+  });
+}
+
+function servicePlan(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listServicePlan>,
+) {
+  return listServicePlan(query, async (selection) => {
+    const read = db.readClient("events");
+    const rows = await events(
+      read,
+      selection,
+      eventWhere(actor, "service.read", "service.assign"),
+    );
+    return Promise.all(
+      rows.map((event) => withPositions(read, serializeEvent(actor, event))),
+    );
+  });
+}
+
+function eventGroups(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listVisibleEventGroups>,
+) {
+  return listVisibleEventGroups(query, async () => {
+    const grants = eventGroupPermissions.flatMap((rule) =>
+      scopesFor(actor, rule),
+    );
+    const groups = await db.readClient("events").eventGroup.findMany({
+      where: {
+        archivedAt: null,
+        ...scoped<Prisma.EventGroupWhereInput>(grants, {
+          CAMPUS: (ids) => ({ campusId: { in: ids } }),
+          EVENT_GROUP: (ids) => ({ id: { in: ids } }),
+        }),
+      },
+      orderBy: byName,
+    });
+    return groups.map((group) => serializeEventGroup(actor, group));
+  });
+}
+
+function venues(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listSelectableVenues>,
+) {
+  const read = db.readClient("events");
+  return listSelectableVenues(query, {
+    async loadEventGroup(id) {
+      const group = await read.eventGroup.findFirst({
+        where: { id, archivedAt: null },
+      });
+      return group && serializeEventGroup(actor, group);
+    },
+    listForCampus: (campusId) =>
+      read.venue.findMany({
+        where: { archivedAt: null, campusId },
+        orderBy: byName,
+      }),
+    listVisible: () =>
+      read.venue.findMany({
+        where: {
+          archivedAt: null,
+          ...scoped<Prisma.VenueWhereInput>(
+            [
+              ...scopesFor(actor, "venue.manage"),
+              ...scopesFor(actor, "calendar.edit"),
+            ],
+            { CAMPUS: (ids) => ({ campusId: { in: ids } }) },
+          ),
+        },
+        orderBy: byName,
+      }),
+  });
+}
+
+export function createEventQueries(database: Database) {
   return {
-    listCalendar: (actor, filter) =>
-      listCalendarEvents(
-        { name: "events.list-calendar.v1", filter },
-        async (selection) => {
-          const rows = await events(
-            database.readClient("events"),
-            selection,
-            eventWhere(
-              actor,
-              "calendar.read",
-              "calendar.edit",
-              ...eventVisibility,
-            ),
-          );
-          return rows.map((event) => serializeEvent(actor, event));
-        },
-      ),
-    getDetails: (actor, eventId) =>
-      getEventDetails(
-        { name: "events.get-details.v1", eventId },
-        {
-          async load(id) {
-            const event = await database.readClient("events").event.findFirst({
-              where: { id, ...activeEvents },
-              include: eventInclude,
-            });
-            return event && serializeEvent(actor, event);
-          },
-          loadPositions: (event) =>
-            withPositions(database.readClient("events"), event),
-        },
-      ),
-    listStandalone: (actor, filter) =>
-      listStandaloneAppointments(
-        { name: "appointments.list-standalone.v1", filter },
-        async (period) => {
-          const appointments = await database
-            .readClient("events")
-            .appointment.findMany({
-              where: {
-                event: null,
-                ...appointmentOverlap(period),
-                ...scoped<Prisma.AppointmentWhereInput>(
-                  scopesFor(actor, "calendar.read"),
-                  {
-                    CAMPUS: (ids) => ({ venue: { campusId: { in: ids } } }),
-                  },
-                ),
-              },
-              include: { venue: true },
-              orderBy: { startsAt: "asc" },
-            });
-          return appointments.map((appointment) => ({
-            ...appointment,
-            canEdit: allows(actor.rights, "calendar.edit", {
-              campusId: appointment.venue.campusId,
-            }),
-          }));
-        },
-      ),
-    listServicePlan: (actor, filter) =>
-      listServicePlan(
-        { name: "service-plan.list.v1", filter },
-        async (selection) => {
-          const db = database.readClient("events");
-          const rows = await events(
-            db,
-            selection,
-            eventWhere(actor, "service.read", "service.assign"),
-          );
-          return Promise.all(
-            rows.map((event) =>
-              withPositions(db, serializeEvent(actor, event)),
-            ),
-          );
-        },
-      ),
-    listEventGroups: (actor) =>
-      listVisibleEventGroups(
-        { name: "event-groups.list-visible.v1" },
-        async () => {
-          const grants = eventGroupPermissions.flatMap((rule) =>
-            scopesFor(actor, rule),
-          );
-          const groups = await database
-            .readClient("events")
-            .eventGroup.findMany({
-              where: {
-                archivedAt: null,
-                ...scoped<Prisma.EventGroupWhereInput>(grants, {
-                  CAMPUS: (ids) => ({ campusId: { in: ids } }),
-                  EVENT_GROUP: (ids) => ({ id: { in: ids } }),
-                }),
-              },
-              orderBy: { name: "asc" },
-            });
-          return groups.map((group) => serializeEventGroup(actor, group));
-        },
-      ),
-    listVenues: (actor, eventGroupId) =>
-      listSelectableVenues(
-        { name: "venues.list-selectable.v1", eventGroupId },
-        {
-          async loadEventGroup(id) {
-            const group = await database
-              .readClient("events")
-              .eventGroup.findFirst({
-                where: { id, archivedAt: null },
-              });
-            return group && serializeEventGroup(actor, group);
-          },
-          listForCampus: (campusId) =>
-            database.readClient("events").venue.findMany({
-              where: { archivedAt: null, campusId },
-              orderBy: { name: "asc" },
-            }),
-          listVisible: () =>
-            database.readClient("events").venue.findMany({
-              where: {
-                archivedAt: null,
-                ...scoped<Prisma.VenueWhereInput>(
-                  [
-                    ...scopesFor(actor, "venue.manage"),
-                    ...scopesFor(actor, "calendar.edit"),
-                  ],
-                  { CAMPUS: (ids) => ({ campusId: { in: ids } }) },
-                ),
-              },
-              orderBy: { name: "asc" },
-            }),
-        },
-      ),
+    listCalendar: (
+      actor: Actor,
+      query: UseCaseInput<typeof listCalendarEvents>,
+    ) => calendar(database, actor, query),
+    getDetails: (actor: Actor, query: UseCaseInput<typeof getEventDetails>) =>
+      details(database, actor, query),
+    listStandalone: (
+      actor: Actor,
+      query: UseCaseInput<typeof listStandaloneAppointments>,
+    ) => standalone(database, actor, query),
+    listServicePlan: (
+      actor: Actor,
+      query: UseCaseInput<typeof listServicePlan>,
+    ) => servicePlan(database, actor, query),
+    listEventGroups: (
+      actor: Actor,
+      query: UseCaseInput<typeof listVisibleEventGroups>,
+    ) => eventGroups(database, actor, query),
+    listVenues: (
+      actor: Actor,
+      query: UseCaseInput<typeof listSelectableVenues>,
+    ) => venues(database, actor, query),
   };
 }
+export type EventQueries = ReturnType<typeof createEventQueries>;

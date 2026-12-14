@@ -1,15 +1,13 @@
 <script setup lang="ts">
+import { arrangementInput } from "@gemeinde/contracts/songs";
 import { computed, ref } from "vue";
-import { dto } from "@gemeinde/shared";
-import type { z } from "zod";
-
-type SongDetail = z.infer<typeof dto.songDetail>;
+import type { SongDetail } from "../types";
 
 const props = defineProps<{ song: SongDetail }>();
 const order = defineModel<string[] | undefined>();
 const marker = ref("");
 const entries = computed(() => order.value ?? []);
-const orderLabel = dto.arrangementInput.shape.verseOrder.unwrap().element;
+const orderLabel = arrangementInput.shape.verseOrder.unwrap().element;
 const selectable = computed(() =>
   props.song.sections.flatMap((section) =>
     section.marker && section.marker.length <= 512 ? [section.marker] : [],
@@ -61,10 +59,10 @@ function restore() {
 
 <template>
   <fieldset class="song-order-editor">
-    <legend>Versfolge</legend>
+    <legend>{{ $t("songs.order.title") }}</legend>
     <div v-if="selectable.length" class="song-order-add">
-      <select v-model="marker" aria-label="Abschnitt auswählen">
-        <option value="">Abschnitt wählen …</option>
+      <select v-model="marker" :aria-label="$t('songs.order.choose')">
+        <option value="">{{ $t("songs.order.placeholder") }}</option>
         <option v-for="option in selectable" :key="option" :value="option">
           {{ option }}
         </option>
@@ -74,29 +72,29 @@ function restore() {
         dense
         no-caps
         color="primary"
-        label="+ Hinzufügen"
-        aria-label="Abschnitt hinzufügen"
+        :label="$t('songs.order.add')"
+        :aria-label="$t('songs.order.addSection')"
         :disable="!marker || entries.length >= 500"
         @click="add"
       />
     </div>
     <p v-else class="small muted">
-      Dieses Lied hat keine auswählbaren Versmarker.
+      {{ $t("songs.order.noMarkers") }}
     </p>
     <ol
       v-if="entries.length"
       class="song-order-entries"
-      aria-label="Versfolge bearbeiten"
+      :aria-label="$t('songs.order.edit')"
     >
       <li v-for="(label, index) in entries" :key="index">
         <span class="song-order-number">{{ index + 1 }}.</span>
         <span class="song-order-label">
-          <span>{{ label || "Leerer Eintrag" }}</span>
+          <span>{{ label || $t("songs.order.emptyEntry") }}</span>
           <span
             v-if="!isKnown(label)"
             class="song-order-warning"
-            title="Nicht eindeutig zugeordnet"
-            >⚠ Nicht eindeutig zugeordnet</span
+            :title="$t('songs.order.ambiguous')"
+            >{{ $t("songs.order.ambiguousWarning") }}</span
           >
         </span>
         <span class="song-order-buttons">
@@ -106,7 +104,7 @@ function restore() {
             round
             size="sm"
             label="↑"
-            :aria-label="`Eintrag ${index + 1} nach oben`"
+            :aria-label="$t('songs.order.up', { number: index + 1 })"
             :disable="index === 0"
             @click="move(index, -1)"
           />
@@ -116,7 +114,7 @@ function restore() {
             round
             size="sm"
             label="↓"
-            :aria-label="`Eintrag ${index + 1} nach unten`"
+            :aria-label="$t('songs.order.down', { number: index + 1 })"
             :disable="index === entries.length - 1"
             @click="move(index, 1)"
           />
@@ -126,15 +124,15 @@ function restore() {
             round
             size="sm"
             label="×"
-            :aria-label="`Eintrag ${index + 1} entfernen`"
+            :aria-label="$t('songs.order.remove', { number: index + 1 })"
             @click="remove(index)"
           />
         </span>
       </li>
     </ol>
-    <p v-else class="small muted">Keine Versfolge festgelegt.</p>
+    <p v-else class="small muted">{{ $t("songs.order.none") }}</p>
     <p v-if="entries.length >= 500" class="small song-order-warning">
-      Die Versfolge darf höchstens 500 Einträge enthalten.
+      {{ $t("songs.order.limit") }}
     </p>
     <div class="song-order-footer">
       <q-btn
@@ -142,7 +140,7 @@ function restore() {
         dense
         no-caps
         size="sm"
-        label="Versfolge leeren"
+        :label="$t('songs.order.clear')"
         :disable="!entries.length"
         @click="order = []"
       />
@@ -152,7 +150,7 @@ function restore() {
         dense
         no-caps
         size="sm"
-        label="Originalreihenfolge übernehmen"
+        :label="$t('songs.order.restore')"
         @click="restore"
       />
     </div>
@@ -184,7 +182,7 @@ legend {
 .song-order-add select {
   flex: 1 1 auto;
   min-height: 32px;
-  padding-block: 2px;
+  padding-block: var(--space-1);
 }
 .song-order-add .q-btn {
   flex: none;

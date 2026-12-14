@@ -1,13 +1,13 @@
 import { randomBytes } from "node:crypto";
 import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
+import { createServer as createHttpServer } from "node:http";
 import { createConnection, createServer, type Socket } from "node:net";
 import { resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
-import { PrismaClient } from "@prisma/client";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { GenericContainer, Wait } from "testcontainers";
+import { waitFor } from "./support/wait";
 
 const root = resolve(__dirname, "../../..");
 const exec = promisify(execFile);
@@ -15,22 +15,73 @@ export const ADMIN = "buero@example.test";
 export const PASSWORD = "Testpasswort-27!";
 export const PASSWORD_MIN_LENGTH = 10;
 
-async function freePort(): Promise<number> {
-  const server = createServer();
+/**
+ * Addresses of a running test environment. The values are serialisable, so a
+ * Vitest global setup can hand them to every test file (see support/).
+ */
+export interface EnvironmentInfo {
+  url: string;
+  mailUrl: string;
+  databaseUrl: string;
+  /** Serves GET /logs and GET/PUT /smtp for the SMTP relay of the app. */
+  controlUrl: string;
+}
+
+async function listen(server: ReturnType<typeof createServer>) {
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const address = server.address();
   if (!address || typeof address === "string")
     throw new Error("Kein lokaler Testport.");
+  return address.port;
+}
+
+async function close(server: ReturnType<typeof createServer>) {
   await new Promise<void>((resolve, reject) =>
     server.close((error) => (error ? reject(error) : resolve())),
   );
-  return address.port;
+}
+
+async function freePort(): Promise<number> {
+  const server = createServer();
+  const port = await listen(server);
+  await close(server);
+  return port;
+}
+
+/** Lets test workers read the app log and block the SMTP relay. */
+async function controlServer(
+  smtp: { blocked: boolean; refused: number },
+  logs: () => string,
+) {
+  const server = createHttpServer((request, response) => {
+    const path = new URL(request.url ?? "/", "http://control").pathname;
+    if (path === "/logs") {
+      response.end(logs());
+      return;
+    }
+    if (path !== "/smtp") {
+      response.writeHead(404).end();
+      return;
+    }
+    if (request.method === "PUT") {
+      let body = "";
+      request.on("data", (chunk) => (body += String(chunk)));
+      request.on("end", () => {
+        smtp.blocked = (JSON.parse(body) as { blocked: boolean }).blocked;
+        response.end(JSON.stringify(smtp));
+      });
+      return;
+    }
+    response.setHeader("content-type", "application/json");
+    response.end(JSON.stringify(smtp));
+  });
+  return { server, port: await listen(server) };
 }
 
 export async function startEnvironment(
   prepareDatabase?: (url: string) => Promise<void>,
-) {
+): Promise<EnvironmentInfo & { stop: () => Promise<void> }> {
   const cleanups: (() => Promise<unknown>)[] = [];
   async function stop() {
     for (const cleanup of cleanups.reverse())
@@ -92,15 +143,14 @@ export async function startEnvironment(
       }
       socket.pipe(upstream).pipe(socket);
     });
-    smtpRelay.listen(0, "127.0.0.1");
-    await once(smtpRelay, "listening");
+    const relayPort = await listen(smtpRelay);
     cleanups.push(async () => {
       for (const socket of sockets) socket.destroy();
       await new Promise<void>((resolve) => smtpRelay.close(() => resolve()));
     });
-    const relayAddress = smtpRelay.address();
-    if (!relayAddress || typeof relayAddress === "string")
-      throw new Error("Kein lokaler SMTP-Testport.");
+    let output = "";
+    const control = await controlServer(smtp, () => output);
+    cleanups.push(() => close(control.server));
     const port = await freePort();
     const url = "http://127.0.0.1:" + port;
     const env = {
@@ -112,7 +162,7 @@ export async function startEnvironment(
       API_HOST: "127.0.0.1",
       TRUST_PROXY: "",
       SMTP_HOST: "127.0.0.1",
-      SMTP_PORT: String(relayAddress.port),
+      SMTP_PORT: String(relayPort),
       ADMIN_EMAIL: ADMIN,
       ADMIN_PASSWORD: PASSWORD,
       PASSWORD_MIN_LENGTH: String(PASSWORD_MIN_LENGTH),
@@ -135,50 +185,46 @@ export async function startEnvironment(
       env,
       stdio: ["ignore", "pipe", "pipe"],
     });
+    const exited = () => app.exitCode !== null || app.signalCode !== null;
     cleanups.push(async () => {
-      if (app.exitCode !== null || app.signalCode !== null) return;
-      const exit = once(app, "exit");
+      if (exited()) return;
       app.kill("SIGTERM");
-      const timedOut = await Promise.race([
-        exit.then(() => false),
-        delay(12000, true, { ref: false }),
-      ]);
-      if (timedOut) {
+      try {
+        await waitFor(exited, "Testanwendung beendet sich nicht", {
+          timeout: 12000,
+        });
+      } catch {
+        const exit = once(app, "exit");
         app.kill("SIGKILL");
         await exit;
       }
     });
-    let output = "";
     app.stdout.on("data", (data) => {
       output = (output + String(data)).slice(-16000);
     });
     app.stderr.on("data", (data) => {
       output = (output + String(data)).slice(-16000);
     });
-    for (let attempt = 0; attempt < 150; attempt++) {
-      if (app.exitCode !== null) break;
-      if (
-        await fetch(url + "/health")
-          .then((response) => response.ok)
-          .catch(() => false)
-      ) {
-        const db = new PrismaClient({
-          datasources: { db: { url: databaseUrl } },
-        });
-        cleanups.push(() => db.$disconnect());
-        return {
-          url,
-          mailUrl,
-          db,
-          databaseUrl,
-          stop,
-          smtp,
-          logs: () => output,
-        };
-      }
-      await delay(200);
-    }
-    throw new Error("Testanwendung konnte nicht gestartet werden.\n" + output);
+    const healthy = () =>
+      fetch(url + "/health")
+        .then((response) => response.ok)
+        .catch(() => false);
+    const state = await waitFor(
+      async () => (exited() ? "exited" : (await healthy()) && "ready"),
+      "Testanwendung antwortet nicht",
+      { timeout: 30000, interval: 200 },
+    ).catch(() => "timeout");
+    if (state !== "ready")
+      throw new Error(
+        "Testanwendung konnte nicht gestartet werden.\n" + output,
+      );
+    return {
+      url,
+      mailUrl,
+      databaseUrl,
+      controlUrl: "http://127.0.0.1:" + control.port,
+      stop,
+    };
   } catch (error) {
     await stop();
     throw error;

@@ -18,8 +18,8 @@ const source = [
 
 test("typed lint catches unsafe access and floating promises in TS, Vue and API tests", async () => {
   for (const [filePath, code] of [
-    ["packages/foundation/src/agenda-timeline.ts", source],
-    ["apps/api/test/api.test.ts", source],
+    ["packages/foundation/src/time.ts", source],
+    ["apps/api/test/access.test.ts", source],
     [
       "apps/web/src/components/Feedback.vue",
       '<script setup lang="ts">\n' +
@@ -47,12 +47,12 @@ test("typed lint catches unsafe access and floating promises in TS, Vue and API 
 test("Prettier owns formatting for TypeScript and Vue", async () => {
   for (const [filepath, code] of [
     [
-      "packages/foundation/src/agenda-timeline.ts",
+      "packages/foundation/src/time.ts",
       'export const profile={title:"test",enabled:true}',
     ],
     [
       "apps/web/src/components/Feedback.vue",
-      "<template><div><span>Test</span></div></template>",
+      "<template><div><span>{{ $t('app') }}</span></div></template>",
     ],
   ]) {
     assert.equal(await prettier.check(code, { filepath }), false);
@@ -122,12 +122,19 @@ test("Knip reports dead files, exports and dependencies in an app workspace", as
 test("Vitest discovers database files in the API workspace and only unit files at the root", async () => {
   const { stdout } = await promisify(execFile)(
     process.execPath,
-    [resolve("node_modules/vitest/vitest.mjs"), "list", "--filesOnly", "test/"],
+    [
+      resolve("node_modules/vitest/vitest.mjs"),
+      "list",
+      "--filesOnly",
+      "--config",
+      "test/vitest.config.ts",
+    ],
     { cwd: resolve("apps/api") },
   );
   for (const file of [
-    "api.test.ts",
-    "series-review-regression.test.ts",
+    "accounts-auth.test.ts",
+    "people-privacy.test.ts",
+    "series-occurrence-notices.test.ts",
     "service-scope-reconfirmation.test.ts",
   ])
     assert(
@@ -151,4 +158,47 @@ test("Vitest discovers database files in the API workspace and only unit files a
     unitFiles.every((file) => file.includes("/src/")),
     units,
   );
+});
+
+test("CI only runs package scripts, so local and CI checks stay identical", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const workflow = await readFile(".github/workflows/ci.yml", "utf8");
+  const { scripts } = JSON.parse(await readFile("package.json", "utf8"));
+  const tools = new Set([
+    "pnpm install --frozen-lockfile",
+    "pnpm exec playwright install --with-deps chromium",
+  ]);
+  const steps = [...workflow.matchAll(/^\s*- run: (.+)$/gm)].map(
+    ([, command]) => command.trim(),
+  );
+  assert(steps.length > 0);
+  for (const command of steps) {
+    if (tools.has(command)) continue;
+    const match = /^pnpm ([\w:-]+)$/.exec(command);
+    assert(match, "Call a package script instead: " + command);
+    assert(match[1] in scripts, "Unknown package script: " + command);
+  }
+});
+
+test("workspaces take shared tool and library versions from the pnpm catalog", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const workspace = await readFile("pnpm-workspace.yaml", "utf8");
+  const catalog = [
+    ...workspace
+      .slice(workspace.indexOf("catalog:"))
+      .matchAll(/^ {2}"?([@\w/.-]+)"?:/gm),
+  ].map(([, name]) => name);
+  const manifests = ["package.json"];
+  for (const dir of ["apps", "packages"])
+    for (const name of await readdir(dir))
+      manifests.push(`${dir}/${name}/package.json`);
+  const drift = [];
+  for (const manifest of manifests) {
+    const pkg = JSON.parse(await readFile(manifest, "utf8"));
+    for (const section of ["dependencies", "devDependencies"])
+      for (const [name, version] of Object.entries(pkg[section] ?? {}))
+        if (catalog.includes(name) && version !== "catalog:")
+          drift.push(`${manifest}: ${name}@${version}`);
+  }
+  assert.deepEqual(drift, [], "Use catalog: for these dependencies");
 });

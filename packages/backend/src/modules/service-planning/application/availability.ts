@@ -4,7 +4,11 @@ import type {
   PreferenceInput,
   PreferenceView,
 } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 type Target = { campusId: string | null; groupIds: string[] };
 type Actor = {
@@ -30,8 +34,6 @@ export interface AvailabilityStore {
     input: PreferenceInput,
   ): Promise<PreferenceView | null>;
 }
-const forbidden = () =>
-  new UseCaseError("forbidden", "Für diese Aktion fehlt die Berechtigung.");
 async function permitted(
   store: AvailabilityStore,
   actor: Actor,
@@ -39,11 +41,10 @@ async function permitted(
   write = false,
 ) {
   const target = await store.person(personId);
-  if (!target)
-    throw new UseCaseError("not_found", "Die Person wurde nicht gefunden.");
+  if (!target) throw UseCaseError.notFound("Die Person wurde nicht gefunden.");
   const own = actor.personId === personId;
-  if ((!own && !actor.edit(target)) || (write && actor.simulation))
-    throw forbidden();
+  requireAllowed(own || actor.edit(target));
+  if (write) assertWritable(actor);
   return own || actor.reason(target);
 }
 export async function listAbsences(
@@ -60,22 +61,15 @@ export async function listAbsences(
 export async function saveAbsence(
   store: AvailabilityStore,
   actor: Actor,
-  personId: string,
   input: AbsenceInput,
-  id?: string,
+  { personId, id }: { personId: string; id?: string },
 ) {
   const reveal = await permitted(store, actor, personId, true);
   if (input.through < input.from)
-    throw new UseCaseError(
-      "invalid",
-      "Das Ende darf nicht vor dem Beginn liegen.",
-    );
-  if (input.reason != null && !reveal) throw forbidden();
+    throw UseCaseError.invalid("Das Ende darf nicht vor dem Beginn liegen.");
+  requireAllowed(input.reason == null || reveal);
   if (id && !(await store.load(personId, id)))
-    throw new UseCaseError(
-      "not_found",
-      "Die Abwesenheit wurde nicht gefunden.",
-    );
+    throw UseCaseError.notFound("Die Abwesenheit wurde nicht gefunden.");
   const row = await store.save(
     personId,
     { ...input, reason: reveal ? input.reason : undefined },
@@ -91,10 +85,7 @@ export async function deleteAbsence(
 ) {
   await permitted(store, actor, personId, true);
   if (!(await store.load(personId, id)))
-    throw new UseCaseError(
-      "not_found",
-      "Die Abwesenheit wurde nicht gefunden.",
-    );
+    throw UseCaseError.notFound("Die Abwesenheit wurde nicht gefunden.");
   await store.remove(id);
   return { ok: true } as const;
 }
@@ -104,9 +95,9 @@ export async function savePreference(
   serviceId: string,
   input: PreferenceInput,
 ) {
-  if (actor.simulation) throw forbidden();
+  assertWritable(actor);
   const preference = await store.preference(actor.personId, serviceId, input);
-  if (!preference) throw forbidden();
+  if (!preference) throw UseCaseError.forbidden();
   return preference;
 }
 

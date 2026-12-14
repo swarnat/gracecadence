@@ -8,13 +8,18 @@ export const demandInput = z.object({
 });
 export const requestInput = z.object({ personId: id });
 
+export const servicesCreateCommand = z.object({
+  name: z.literal("services.create.v1"),
+  input: serviceInput,
+});
+export const servicesUpdateCommand = z.object({
+  name: z.literal("services.update.v1"),
+  serviceId: id,
+  input: serviceInput,
+});
 export const serviceCatalogCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("services.create.v1"), input: serviceInput }),
-  z.object({
-    name: z.literal("services.update.v1"),
-    serviceId: id,
-    input: serviceInput,
-  }),
+  servicesCreateCommand,
+  servicesUpdateCommand,
 ]);
 
 export const setServiceDemandCommand = z.object({
@@ -57,44 +62,57 @@ export const answer = z.object({ answer: z.enum(["ACCEPTED", "DECLINED"]) });
 export const linkInput = z.object({ token });
 export const linkAnswer = linkInput.extend(answer.shape);
 
+export const serviceAssignmentsAnswerMineCommand = z.object({
+  name: z.literal("service-assignments.answer-mine.v1"),
+  assignmentId: id,
+  ...answer.shape,
+});
+export const serviceAssignmentsAnswerLinkCommand = z.object({
+  name: z.literal("service-assignments.answer-link.v1"),
+  ...linkAnswer.shape,
+});
 export const answerAssignmentCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("service-assignments.answer-mine.v1"),
-    assignmentId: id,
-    ...answer.shape,
-  }),
-  z.object({
-    name: z.literal("service-assignments.answer-link.v1"),
-    ...linkAnswer.shape,
-  }),
+  serviceAssignmentsAnswerMineCommand,
+  serviceAssignmentsAnswerLinkCommand,
 ]);
 
+export const serviceAssignmentsSendReminderCommand = z.object({
+  name: z.literal("service-assignments.send-reminder.v1"),
+  assignmentId: id,
+});
+export const serviceAssignmentsExpireCommand = z.object({
+  name: z.literal("service-assignments.expire.v1"),
+  assignmentId: id,
+});
 export const assignmentJobCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("service-assignments.send-reminder.v1"),
-    assignmentId: id,
-  }),
-  z.object({
-    name: z.literal("service-assignments.expire.v1"),
-    assignmentId: id,
-  }),
+  serviceAssignmentsSendReminderCommand,
+  serviceAssignmentsExpireCommand,
 ]);
 
+export const serviceCategoriesListQuery = z.object({
+  name: z.literal("service-categories.list.v1"),
+});
+export const servicesListSelectableQuery = z.object({
+  name: z.literal("services.list-selectable.v1"),
+  eventId: id.optional(),
+});
+export const serviceAssignmentsListCandidatesQuery = z.object({
+  name: z.literal("service-assignments.list-candidates.v1"),
+  positionId: id,
+});
+export const serviceAssignmentsListMineQuery = z.object({
+  name: z.literal("service-assignments.list-mine.v1"),
+});
+export const serviceAssignmentsPreviewLinkQuery = z.object({
+  name: z.literal("service-assignments.preview-link.v1"),
+  ...linkInput.shape,
+});
 export const servicePlanningQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("service-categories.list.v1") }),
-  z.object({
-    name: z.literal("services.list-selectable.v1"),
-    eventId: id.optional(),
-  }),
-  z.object({
-    name: z.literal("service-assignments.list-candidates.v1"),
-    positionId: id,
-  }),
-  z.object({ name: z.literal("service-assignments.list-mine.v1") }),
-  z.object({
-    name: z.literal("service-assignments.preview-link.v1"),
-    ...linkInput.shape,
-  }),
+  serviceCategoriesListQuery,
+  servicesListSelectableQuery,
+  serviceAssignmentsListCandidatesQuery,
+  serviceAssignmentsListMineQuery,
+  serviceAssignmentsPreviewLinkQuery,
 ]);
 
 export const watchMyServiceAssignmentsQuery = z.object({
@@ -105,40 +123,48 @@ export type AnswerAssignmentCommand = z.infer<typeof answerAssignmentCommand>;
 export type AssignmentJobCommand = z.infer<typeof assignmentJobCommand>;
 export type ServicePlanningQuery = z.infer<typeof servicePlanningQueries>;
 
+export const serviceCategoriesCreateCommand = z.object({
+  name: z.literal("service-categories.create.v1"),
+  title: name,
+});
+export const serviceCategoriesRenameCommand = z.object({
+  name: z.literal("service-categories.rename.v1"),
+  categoryId: id,
+  title: name,
+});
+export const serviceCategoriesArchiveCommand = z.object({
+  name: z.literal("service-categories.archive.v1"),
+  categoryId: id,
+});
+export const serviceCategoriesRestoreCommand = z.object({
+  name: z.literal("service-categories.restore.v1"),
+  categoryId: id,
+});
 export const serviceCategoryCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("service-categories.create.v1"), title: name }),
-  z.object({
-    name: z.literal("service-categories.rename.v1"),
-    categoryId: id,
-    title: name,
-  }),
-  z.object({
-    name: z.literal("service-categories.archive.v1"),
-    categoryId: id,
-  }),
-  z.object({
-    name: z.literal("service-categories.restore.v1"),
-    categoryId: id,
-  }),
+  serviceCategoriesCreateCommand,
+  serviceCategoriesRenameCommand,
+  serviceCategoriesArchiveCommand,
+  serviceCategoriesRestoreCommand,
 ]);
 
 export type ServiceCategoryCommand = z.infer<typeof serviceCategoryCommand>;
 
+export const serviceAssignmentsReleaseForPersonCommand = z.object({
+  name: z.literal("service-assignments.release-for-person.v1"),
+  personId: id,
+  positions: z.enum(["requested", "active"]),
+});
+export const serviceAssignmentsTransferPersonCommand = z.object({
+  name: z.literal("service-assignments.transfer-person.v1"),
+  fromPersonId: id,
+  toPersonId: id,
+});
 export const personAssignmentCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("service-assignments.release-for-person.v1"),
-    personId: id,
-    positions: z.enum(["requested", "active"]),
-  }),
-  z.object({
-    name: z.literal("service-assignments.transfer-person.v1"),
-    fromPersonId: id,
-    toPersonId: id,
-  }),
+  serviceAssignmentsReleaseForPersonCommand,
+  serviceAssignmentsTransferPersonCommand,
 ]);
 export type PersonAssignmentCommand = z.infer<typeof personAssignmentCommand>;
 export type CheckPersonAssignmentConflicts = {
-  name: "service-assignments.check-person-merge.v1";
   fromPersonId: string;
   toPersonId: string;
   now: Date;

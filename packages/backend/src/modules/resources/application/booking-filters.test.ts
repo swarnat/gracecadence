@@ -7,8 +7,8 @@ import {
   type ResourceStore,
 } from "./resources.js";
 
-describe("Buchungsfilter", () => {
-  it("begrenzt auch die Freigabeansicht nach Standort und Art ohne resource.read", async () => {
+describe("booking filters", () => {
+  it("limits the approval view by campus and kind too without resource.read", async () => {
     const base = {
       name: "Raum",
       mode: "APPROVAL" as const,

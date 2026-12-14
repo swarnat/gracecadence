@@ -1,3 +1,4 @@
+import { setTimeout as sleep } from "node:timers/promises";
 import {
   Logger,
   type OnModuleDestroy,
@@ -7,7 +8,7 @@ import {
   applyAccountIdentityChange,
   createAccountUseCases,
 } from "@gemeinde/backend/accounts";
-import { UseCaseError } from "@gemeinde/foundation";
+import { second, UseCaseError } from "@gemeinde/foundation";
 import { hash, verify } from "argon2";
 import { randomBytes } from "node:crypto";
 import { Secret, TOTP } from "otpauth";
@@ -25,38 +26,57 @@ import {
 } from "./store";
 import { accountLinkMail } from "../../mail-kinds";
 
+type AccountPorts = Parameters<typeof createAccountUseCases>[0];
+interface AuthDeps {
+  readonly db: Database;
+  readonly access: Access;
+  readonly config: AppConfig;
+  readonly mail: Mail;
+}
+
 const enrollment = z.object({
   secret: z.string(),
   sessionId: z.string(),
   expiresAt: z.number(),
 });
 
+/** Seconds per TOTP code. */
+const totpPeriod = 30;
+
 function generator(email: string, secret: string) {
   return new TOTP({
     issuer: "Gemeindeplanung",
     label: email,
     secret: Secret.fromBase32(secret),
-    period: 30,
+    period: totpPeriod,
   });
 }
 
-export function createAuth(
-  db: Database,
-  access: Access,
-  config: AppConfig,
-  mail: Mail,
-): Auth & OnModuleInit & OnModuleDestroy {
-  const logger = new Logger("Auth");
-  const dummyHash = hash(newToken());
-  const appSecret = () => config.env.APP_SECRET;
-  let rateCleanup: ReturnType<typeof setInterval> | undefined;
+/** The TOTP time step a code belongs to, or null when it does not match. */
+function totpStep(email: string, secret: string, code: string, now: Date) {
+  const delta = generator(email, secret).validate({
+    token: code,
+    timestamp: +now,
+    window: 1,
+  });
+  return delta === null
+    ? null
+    : BigInt(Math.floor(+now / (totpPeriod * second)) + delta);
+}
 
-  async function rateLimit(
-    key: string,
-    limit: number,
-    windowMs: number,
-    count = 1,
-  ) {
+function readEnrollment(appSecret: string, value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const pending = enrollment.safeParse(JSON.parse(unseal(appSecret, value)));
+    return pending.success ? pending.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Counts attempts per key and time window; raises `rate_limited` above the limit. */
+function rateLimiter(db: Database) {
+  return async (key: string, limit: number, windowMs: number, count = 1) => {
     const window = Math.floor(Date.now() / windowMs);
     const id = digest(key + ":" + window);
     const bucket = await db.writeOwned("accounts", null, (tx) =>
@@ -71,52 +91,105 @@ export function createAuth(
         "rate_limited",
         "Zu viele Versuche. Bitte warte einen Moment.",
       );
-  }
+  };
+}
 
-  const { issueInvitation, ...accounts } = createAccountUseCases({
+/** Password hashing with a dummy hash, so unknown accounts take as long. */
+function passwords() {
+  const dummyHash = hash(newToken());
+  return {
+    hashPassword: (password: string) => hash(password),
+    verifyPassword: async (encoded: string | undefined, password: string) =>
+      verify(encoded ?? (await dummyHash), password),
+  };
+}
+
+function secrets(config: AppConfig) {
+  const appSecret = () => config.env.APP_SECRET;
+  return {
+    createTotpSecret: () => new Secret({ size: 20 }).base32,
+    createRecoveryCode: () => randomBytes(10).toString("hex"),
+    totpUri: (email: string, secret: string) =>
+      generator(email, secret).toString(),
+    totpStep,
+    readEnrollment: (value: string | null | undefined) =>
+      readEnrollment(appSecret(), value),
+    sealEnrollment: (pending: z.infer<typeof enrollment>) =>
+      seal(appSecret(), JSON.stringify(pending)),
+    sealSecret: (secret: string) => seal(appSecret(), secret),
+    openSecret: (value: string) => unseal(appSecret(), value),
+  };
+}
+
+function accountPorts(
+  { db, access, config, mail }: AuthDeps,
+  rateLimit: AccountPorts["rateLimit"],
+): AccountPorts {
+  return {
     read: accountReader((query) => db.readOwned("accounts", query)),
     write: (actorId, execute) =>
       db.writeOwned("accounts", actorId, (tx) =>
         execute(accountTransaction(db, tx, mail)),
       ),
     now: () => new Date(),
+    pause: (ms) => sleep(ms),
     invitationDeliveryFailed: (id) =>
       mail.failed(accountLinkMail.key({ tokenId: id })),
     rateLimit,
     passwordMinimum: () => config.env.PASSWORD_MIN_LENGTH,
-    hashPassword: (password) => hash(password),
-    verifyPassword: async (encoded, password) =>
-      verify(encoded ?? (await dummyHash), password),
+    ...passwords(),
     token: newToken,
     digest,
-    createTotpSecret: () => new Secret({ size: 20 }).base32,
-    createRecoveryCode: () => randomBytes(10).toString("hex"),
-    totpUri: (email, secret) => generator(email, secret).toString(),
-    totpStep(email, secret, code, now) {
-      const delta = generator(email, secret).validate({
-        token: code,
-        timestamp: +now,
-        window: 1,
-      });
-      return delta === null ? null : BigInt(Math.floor(+now / 30000) + delta);
-    },
-    readEnrollment(value) {
-      if (!value) return null;
-      try {
-        const pending = enrollment.safeParse(
-          JSON.parse(unseal(appSecret(), value)),
-        );
-        return pending.success ? pending.data : null;
-      } catch {
-        return null;
-      }
-    },
-    sealEnrollment: (pending) => seal(appSecret(), JSON.stringify(pending)),
-    sealSecret: (secret) => seal(appSecret(), secret),
-    openSecret: (value) => unseal(appSecret(), value),
+    ...secrets(config),
     resolveRights: (personId) => access.resolve(personId),
-  });
+  };
+}
 
+/** Removes expired rate buckets now and every hour until the module stops. */
+function rateBucketCleanup(db: Database) {
+  const logger = new Logger("Auth");
+  let timer: ReturnType<typeof setInterval> | undefined;
+  const clean = () => {
+    void db
+      .pruneRateBuckets(new Date())
+      .catch(() =>
+        logger.warn(
+          "Abgelaufene Zugriffslimits konnten nicht bereinigt werden.",
+        ),
+      );
+  };
+  return {
+    onModuleInit() {
+      clean();
+      timer = setInterval(clean, hours(1)).unref();
+    },
+    onModuleDestroy() {
+      clearInterval(timer);
+    },
+  };
+}
+
+function requiresAccessVerification(db: Database, personId: string) {
+  return db.readOwned(
+    "accounts",
+    async ({ userAccount }) =>
+      !!(await userAccount.findFirst({
+        where: { personId, verifiedForAccess: false },
+        select: { id: true },
+      })),
+  );
+}
+
+export function createAuth(
+  db: Database,
+  access: Access,
+  config: AppConfig,
+  mail: Mail,
+): Auth & OnModuleInit & OnModuleDestroy {
+  const rateLimit = rateLimiter(db);
+  const { issueInvitation, ...accounts } = createAccountUseCases(
+    accountPorts({ db, access, config, mail }, rateLimit),
+  );
   return {
     ...accounts,
     issueInvitationInTransaction: (command, canManageAccess) =>
@@ -128,14 +201,7 @@ export function createAuth(
         ),
       ),
     requiresAccessVerification: (personId) =>
-      db.readOwned(
-        "accounts",
-        async ({ userAccount }) =>
-          !!(await userAccount.findFirst({
-            where: { personId, verifiedForAccess: false },
-            select: { id: true },
-          })),
-      ),
+      requiresAccessVerification(db, personId),
     changeIdentityInTransaction: (command) =>
       db.joinOwnedWrite("accounts", (tx) =>
         applyAccountIdentityChange(
@@ -145,21 +211,6 @@ export function createAuth(
         ),
       ),
     rateLimit,
-    onModuleInit() {
-      const clean = () => {
-        void db
-          .pruneRateBuckets(new Date())
-          .catch(() =>
-            logger.warn(
-              "Abgelaufene Zugriffslimits konnten nicht bereinigt werden.",
-            ),
-          );
-      };
-      clean();
-      rateCleanup = setInterval(clean, hours(1)).unref();
-    },
-    onModuleDestroy() {
-      clearInterval(rateCleanup);
-    },
+    ...rateBucketCleanup(db),
   };
 }

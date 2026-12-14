@@ -9,7 +9,7 @@ const right = (
 ) => ({ permission, level, scope: { kind, id } }) as never;
 
 describe("Simulation", () => {
-  it("erlaubt Personen mit gleichen oder geringeren Rechten", () => {
+  it("allows people with equal or lower rights", () => {
     expect(
       maySimulate(
         [right("person.read", 5), right("group.read", 1, "GROUP", "a")],
@@ -19,7 +19,7 @@ describe("Simulation", () => {
     expect(maySimulate([right("person.read", 5)], [])).toBe(true);
   });
 
-  it("lehnt höhere Stufen, fremde Rechte und breitere Geltung ab", () => {
+  it("rejects higher levels, foreign rights and broader scopes", () => {
     expect(
       maySimulate([right("person.read", 3)], [right("person.read", 5)]),
     ).toBe(false);

@@ -1,0 +1,125 @@
+import {
+  calendarPermissions,
+  documentPermissions,
+  eventGroupPermissions,
+  type Permission,
+} from "@gemeinde/contracts/access";
+import { songReadPermissions } from "@gemeinde/contracts/songs";
+import type { useSession } from "./session";
+
+type Session = ReturnType<typeof useSession>;
+type NavGroup = "plan" | "parish" | "admin";
+type NavLink = {
+  to: string;
+  group: NavGroup;
+  /** Message key of the menu entry. */
+  label: string;
+  glyph: string;
+  show: (session: Session) => boolean;
+};
+
+/** Any administration area; session.hasAny checks the default level of each right. */
+const adminPermissions: readonly Permission[] = [
+  "settings.manage",
+  "group.type.manage",
+  "eventGroup.manage",
+  "venue.manage",
+  "service.manage",
+  "audit.read",
+];
+
+export const navGroups: readonly NavGroup[] = ["plan", "parish", "admin"];
+
+/** Main menu in display order; each entry shows only with its rights. */
+export const navLinks: readonly NavLink[] = [
+  {
+    to: "/kalender",
+    group: "plan",
+    label: "nav.calendar",
+    glyph: "▦",
+    show: (session) => session.hasAny(calendarPermissions),
+  },
+  {
+    to: "/eventgruppen",
+    group: "plan",
+    label: "nav.eventGroups",
+    glyph: "▧",
+    show: (session) => session.hasAny(eventGroupPermissions),
+  },
+  {
+    to: "/dienstplan",
+    group: "plan",
+    label: "nav.plan",
+    glyph: "▤",
+    show: (session) => session.hasAny(["service.read", "service.assign"]),
+  },
+  {
+    to: "/meine-dienste",
+    group: "plan",
+    label: "nav.mine",
+    glyph: "✓",
+    show: () => true,
+  },
+  {
+    to: "/ressourcen",
+    group: "plan",
+    label: "nav.resources",
+    glyph: "□",
+    show: (session) =>
+      session.hasAny([
+        "resource.read",
+        "resource.manage",
+        "resource.book",
+        "resource.approve",
+      ]),
+  },
+  {
+    to: "/personen",
+    group: "parish",
+    label: "nav.people",
+    glyph: "○",
+    show: (session) => session.has("person.read"),
+  },
+  {
+    to: "/gruppen",
+    group: "parish",
+    label: "nav.groups",
+    glyph: "◎",
+    show: (session) => session.has("group.read"),
+  },
+  {
+    to: "/nachrichten",
+    group: "parish",
+    label: "nav.mail",
+    glyph: "✉",
+    show: (session) => session.hasAny(["mail.send", "mail.template.manage"]),
+  },
+  {
+    to: "/dokumente",
+    group: "parish",
+    label: "nav.documents",
+    glyph: "▧",
+    show: (session) => session.canAny(documentPermissions),
+  },
+  {
+    to: "/lieder",
+    group: "parish",
+    label: "nav.songs",
+    glyph: "♫",
+    show: (session) => session.canAny(songReadPermissions),
+  },
+  {
+    to: "/verwaltung",
+    group: "admin",
+    label: "nav.admin",
+    glyph: "⚙",
+    show: (session) => session.hasAny(adminPermissions),
+  },
+  {
+    to: "/rechte",
+    group: "admin",
+    label: "nav.access",
+    glyph: "◇",
+    show: (session) => session.hasAny(["access.manage", "access.simulate"]),
+  },
+];

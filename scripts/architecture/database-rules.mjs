@@ -14,6 +14,7 @@ const databaseScopes = new Set([
   "joinOwnedWrite",
   "readOwned",
   "readClient",
+  "rawRead",
 ]);
 
 function propertyName(node) {
@@ -38,17 +39,18 @@ const databaseOwnershipRule = {
     );
     const owner =
       /^infrastructure\/([^/]+)\//.exec(file)?.[1] ??
-      { "mail.ts": "mail", "seed.ts": "seed", "access.ts": "access" }[file];
+      {
+        "mail-outbox.ts": "mail",
+        "job-queue.ts": "mail",
+        "seed.ts": "seed",
+        "access.ts": "access",
+      }[file];
 
     function checkAccess(node, name) {
       if (rawOperations.has(name)) {
         context.report({ node, messageId: "raw" });
       }
       if (name === "client") context.report({ node, messageId: "client" });
-      if (name === "agendaIdsForPerson" && owner !== "agenda")
-        context.report({ node, messageId: "raw" });
-      if (name === "searchSongIndex" && owner !== "songs")
-        context.report({ node, messageId: "raw" });
       if (!databaseScopes.has(name)) return;
       const call = node.parent;
       if (
@@ -105,7 +107,7 @@ const databaseOwnershipRule = {
 
 export const databaseOwnershipConfig = {
   files: ["apps/api/src/**/*.ts"],
-  ignores: ["apps/api/src/database.ts", "apps/api/src/**/*.test.ts"],
+  ignores: ["apps/api/src/database*.ts", "apps/api/src/**/*.test.ts"],
   plugins: {
     architecture: { rules: { "database-ownership": databaseOwnershipRule } },
   },

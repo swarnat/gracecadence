@@ -1,7 +1,7 @@
+import type { Permission } from "@gemeinde/contracts/access";
 import type { DatabaseReadClient } from "./database";
 import type { PeopleActor } from "@gemeinde/backend/people";
 import type { PersonInput } from "@gemeinde/contracts/people";
-import type { Permission } from "@gemeinde/shared";
 import type { Person } from "@prisma/client";
 import { allows, principal, type Actor } from "./access";
 import { activeMemberships, dateObject } from "./primitives";

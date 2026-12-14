@@ -1,71 +1,69 @@
 <script setup lang="ts">
+import { eventGroupColors } from "../event-group-colors";
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { eventGroupColors, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import CalendarFeeds from "../components/CalendarFeeds.vue";
 import EventTemplatePanel from "../components/EventTemplatePanel.vue";
 import { addDays, berlinDay, dateTime, berlinMidnight } from "../date";
+import { calendarPermissions } from "@gemeinde/contracts/access";
 import { useSession } from "../session";
+import { useLatest } from "../latest";
 import { useTask } from "../task";
+import type { EventGroup, EventItem } from "../types";
 
 const route = useRoute();
+const { t } = useI18n();
 const session = useSession();
 const id = computed(() => String(route.params.id));
-const group = ref<z.infer<typeof dto.eventGroup>>();
-const events = ref<z.infer<typeof dto.eventItem>[]>([]);
+const group = ref<EventGroup>();
+const events = ref<EventItem[]>([]);
 const campus = ref("");
 const { run, error, busy } = useTask();
 const planningTarget = computed(() => ({
   eventGroupId: group.value?.id,
   campusId: group.value?.campusId,
 }));
-const canSeePlan = computed(
-  () =>
-    session.can("service.read", planningTarget.value) ||
-    session.can("service.assign", planningTarget.value),
+const canSeePlan = computed(() =>
+  session.canAny(["service.read", "service.assign"], planningTarget.value),
 );
 const canSeeCalendar = computed(() =>
-  (
-    [
-      "calendar.read",
-      "event.read",
-      "event.edit",
-      "event.data.read",
-      "event.data.edit",
-    ] as const
-  ).some((permission) => session.can(permission, planningTarget.value)),
+  session.canAny(calendarPermissions, planningTarget.value),
 );
+
+const upcomingDays = 28;
+const latest = useLatest(async (signal, groupId: string) => {
+  const groups = await result(api.GET("/api/event-groups", { signal }));
+  const selected = groups.find((item) => item.id === groupId);
+  if (!selected) throw new Error(t("admin.eventGroupPage.unavailable"));
+  const today = berlinDay();
+  const from = berlinMidnight(today);
+  const to = berlinMidnight(addDays(today, upcomingDays));
+  const [directory, upcoming] = await Promise.all([
+    result(api.GET("/api/directory", { signal })),
+    result(
+      api.GET("/api/events", {
+        params: { query: { from, to, eventGroupId: groupId } },
+        signal,
+      }),
+    ),
+  ]);
+  return { selected, directory, upcoming };
+});
 
 watch(
   id,
-  (groupId, _previous, onCleanup) => {
-    let active = true;
-    onCleanup(() => {
-      active = false;
-    });
+  (groupId) => {
     group.value = undefined;
     events.value = [];
     campus.value = "";
     void run(async () => {
-      const groups = await result(api.GET("/api/event-groups"));
-      const selected = groups.find((item) => item.id === groupId);
-      if (!selected) throw new Error("Diese Eventgruppe ist nicht verfügbar.");
-      const today = berlinDay();
-      const from = berlinMidnight(today);
-      const to = berlinMidnight(addDays(today, 28));
-      const [directory, upcoming] = await Promise.all([
-        result(api.GET("/api/directory")),
-        result(
-          api.GET("/api/events", {
-            params: { query: { from, to, eventGroupId: groupId } },
-          }),
-        ),
-      ]);
-      if (!active) return;
+      const loaded = await latest.run(groupId);
+      if (!loaded) return;
+      const { selected, directory, upcoming } = loaded;
       group.value = selected;
       campus.value =
         directory.campuses.find((item) => item.id === selected.campusId)
@@ -88,25 +86,27 @@ watch(
         v-if="canSeeCalendar"
         :to="{ path: '/kalender', query: { eventGroupId: group.id } }"
       >
-        Im Kalender ansehen
+        {{ $t("admin.eventGroupPage.calendar") }}
       </RouterLink>
       <RouterLink
         v-if="canSeePlan"
         :to="{ path: '/dienstplan', query: { eventGroupId: group.id } }"
       >
-        Dienstplan ansehen
+        {{ $t("admin.eventGroupPage.plan") }}
       </RouterLink>
-      <span :style="{ color: eventGroupColors[group.color] }" aria-hidden="true"
-        >●</span
-      >
+      <span
+        class="group-dot"
+        :style="{ color: eventGroupColors[group.color] }"
+        aria-hidden="true"
+      ></span>
     </PageHeading>
     <p v-if="group.description" class="panel description">
       {{ group.description }}
     </p>
     <section class="panel stack">
-      <h2>Termine der nächsten vier Wochen</h2>
+      <h2>{{ $t("admin.eventGroupPage.upcoming") }}</h2>
       <p v-if="!events.length" class="muted">
-        Für dich sind in diesem Zeitraum keine Termine sichtbar.
+        {{ $t("admin.eventGroupPage.noEvents") }}
       </p>
       <ul v-else>
         <li v-for="event in events" :key="event.id">
@@ -125,13 +125,10 @@ watch(
       v-if="session.can('eventGroup.manage', planningTarget)"
       :key="group.id"
       :group-id="group.id"
-      :writable="!session.actor?.simulation"
+      :writable="!session.readOnly"
     />
     <CalendarFeeds
-      v-if="
-        !session.actor?.simulation &&
-        session.can('calendar.read', planningTarget)
-      "
+      v-if="!session.readOnly && session.can('calendar.read', planningTarget)"
       :key="group.id"
       :group-id="group.id"
     />
@@ -139,6 +136,9 @@ watch(
 </template>
 
 <style scoped>
+.group-dot::before {
+  content: "●";
+}
 .description {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

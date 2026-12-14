@@ -5,7 +5,7 @@ import {
   type AssignmentJobCommand,
   type ServicePlanningQuery,
 } from "@gemeinde/contracts/service-planning";
-import { UseCaseError } from "@gemeinde/foundation";
+import { assertWritable, parseInput, UseCaseError } from "@gemeinde/foundation";
 import {
   availableAssignment,
   canRespond,
@@ -15,9 +15,7 @@ import {
 type Answer = AnswerAssignmentCommand["answer"];
 export type AssignmentKey = { id: string } | { token: string };
 
-export interface AnswerAssignmentTransaction<
-  Assignment extends AssignmentState,
-> {
+interface AnswerAssignmentTransaction<Assignment extends AssignmentState> {
   load(key: AssignmentKey): Promise<Assignment | null>;
   record(assignment: Assignment, answer: Answer, at: Date): Promise<void>;
 }
@@ -58,30 +56,19 @@ export async function answerAssignment<Assignment extends AssignmentState>(
   actor: { personId: string; simulation: boolean } | undefined,
   port: Port<AnswerAssignmentTransaction<Assignment>>,
 ) {
-  if (actor?.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-  const parsed = answerAssignmentCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const input = parsed.data;
+  if (actor) assertWritable(actor);
+  const input = parseInput(answerAssignmentCommand, command);
   return port.inTransaction(async (tx) => {
     const now = port.now();
     const viaLink = input.name === "service-assignments.answer-link.v1";
     const key = viaLink ? { token: input.token } : { id: input.assignmentId };
     const assignment = availableAssignment(await tx.load(key), now, viaLink);
     if (!viaLink && actor?.personId !== assignment.personId)
-      throw new UseCaseError("forbidden", "Forbidden");
+      throw UseCaseError.forbidden();
     const same = !viaLink && assignment.state === input.answer;
     if (!same) {
       if (!canRespond(assignment, now, viaLink))
-        throw new UseCaseError(
-          "conflict",
+        throw UseCaseError.conflict(
           "Für diese Position ist keine Rückmeldung mehr möglich.",
         );
       await tx.record(assignment, input.answer, now);
@@ -99,13 +86,7 @@ export async function runAssignmentJob<ReminderState extends Reminder>(
   command: AssignmentJobCommand,
   port: Port<AssignmentJobTransaction<ReminderState>>,
 ) {
-  const parsed = assignmentJobCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { name, assignmentId } = parsed.data;
+  const { name, assignmentId } = parseInput(assignmentJobCommand, command);
   await port.inTransaction(async (tx) => {
     const now = port.now();
     if (name === "service-assignments.expire.v1") {

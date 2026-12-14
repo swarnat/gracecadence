@@ -1,11 +1,6 @@
 import type { GroupQuery, GroupTypeInput } from "@gemeinde/contracts/groups";
-import {
-  assertPermission,
-  groupTarget,
-  requireRecord,
-  type GroupsActor,
-  type GroupState,
-} from "./commands.js";
+import { requireFound, requirePermission } from "@gemeinde/foundation";
+import { groupTarget, type GroupsActor, type GroupState } from "./commands.js";
 
 type Query<Name extends GroupQuery["name"]> = Extract<
   GroupQuery,
@@ -17,7 +12,7 @@ export function listGroupTypes<Type>(
   actor: GroupsActor,
   list: () => Promise<Type[]>,
 ) {
-  assertPermission(actor, "group.type.manage");
+  requirePermission(actor, "group.type.manage");
   return list();
 }
 
@@ -59,9 +54,9 @@ export async function listMemberships<Member>(
     ): Promise<Member[]>;
   },
 ) {
-  const group = requireRecord(await port.load(query.groupId));
-  assertPermission(actor, "group.read", groupTarget(group));
-  if (group.type.purpose === "USER") assertPermission(actor, "access.manage");
+  const group = requireFound(await port.load(query.groupId));
+  requirePermission(actor, "group.read", groupTarget(group));
+  if (group.type.purpose === "USER") requirePermission(actor, "access.manage");
   return query.name === "memberships.list-history.v1"
     ? port.list(group.id, { history: true })
     : port.list(group.id, { at: query.at, history: false });

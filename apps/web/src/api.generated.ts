@@ -55,40 +55,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/auth/me": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Angemeldete Person und wirksame Rechte */
-    get: operations["AuthController_me"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/auth/password-policy": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Mindestlänge für neue Passwörter */
-    get: operations["AuthController_passwordPolicy"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/auth/reset-request": {
     parameters: {
       query?: never;
@@ -140,6 +106,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/auth/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Angemeldete Person und wirksame Rechte */
+    get: operations["AccountController_me"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/auth/password-policy": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Mindestlänge für neue Passwörter */
+    get: operations["AccountController_passwordPolicy"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/auth/totp/setup": {
     parameters: {
       query?: never;
@@ -150,7 +150,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Zwei-Faktor-Einrichtung starten */
-    post: operations["AuthController_setup"];
+    post: operations["AccountController_setup"];
     delete?: never;
     options?: never;
     head?: never;
@@ -167,7 +167,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Zweiten Faktor bestätigen */
-    post: operations["AuthController_confirm"];
+    post: operations["AccountController_confirm"];
     delete?: never;
     options?: never;
     head?: never;
@@ -184,7 +184,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Zweiten Faktor deaktivieren */
-    post: operations["AuthController_disable"];
+    post: operations["AccountController_disable"];
     delete?: never;
     options?: never;
     head?: never;
@@ -839,10 +839,10 @@ export interface paths {
       cookie?: never;
     };
     /** Sichtbare Eventgruppen */
-    get: operations["PlanningController_groups"];
+    get: operations["EventGroupsController_groups"];
     put?: never;
     /** Eventgruppe anlegen */
-    post: operations["PlanningController_createGroup"];
+    post: operations["EventGroupsController_createGroup"];
     delete?: never;
     options?: never;
     head?: never;
@@ -857,10 +857,10 @@ export interface paths {
       cookie?: never;
     };
     /** Eventvorlagen auflisten */
-    get: operations["PlanningController_listTemplates"];
+    get: operations["EventGroupsController_listTemplates"];
     put?: never;
     /** Eventvorlage anlegen */
-    post: operations["PlanningController_createTemplate"];
+    post: operations["EventGroupsController_createTemplate"];
     delete?: never;
     options?: never;
     head?: never;
@@ -875,7 +875,7 @@ export interface paths {
       cookie?: never;
     };
     /** Auswahl für Eventvorlagen */
-    get: operations["PlanningController_templateOptions"];
+    get: operations["EventGroupsController_templateOptions"];
     put?: never;
     post?: never;
     delete?: never;
@@ -898,7 +898,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Eventvorlage bearbeiten */
-    patch: operations["PlanningController_updateTemplate"];
+    patch: operations["EventGroupsController_updateTemplate"];
     trace?: never;
   };
   "/api/event-groups/{id}/templates/{templateId}/archive": {
@@ -915,7 +915,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Eventvorlage archivieren */
-    patch: operations["PlanningController_archiveTemplate"];
+    patch: operations["EventGroupsController_archiveTemplate"];
     trace?: never;
   };
   "/api/event-groups/{id}": {
@@ -932,7 +932,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Eventgruppe bearbeiten */
-    patch: operations["PlanningController_editGroup"];
+    patch: operations["EventGroupsController_editGroup"];
     trace?: never;
   };
   "/api/event-groups/{id}/archive": {
@@ -949,7 +949,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Eventgruppe archivieren */
-    patch: operations["PlanningController_archiveGroup"];
+    patch: operations["EventGroupsController_archiveGroup"];
     trace?: never;
   };
   "/api/venues": {
@@ -960,10 +960,10 @@ export interface paths {
       cookie?: never;
     };
     /** Orte und Räume zur Auswahl */
-    get: operations["PlanningController_venues"];
+    get: operations["EventGroupsController_venues"];
     put?: never;
     /** Ort oder Raum anlegen */
-    post: operations["PlanningController_createVenue"];
+    post: operations["EventGroupsController_createVenue"];
     delete?: never;
     options?: never;
     head?: never;
@@ -984,7 +984,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Ort oder Raum bearbeiten */
-    patch: operations["PlanningController_editVenue"];
+    patch: operations["EventGroupsController_editVenue"];
     trace?: never;
   };
   "/api/appointments": {
@@ -995,10 +995,10 @@ export interface paths {
       cookie?: never;
     };
     /** Sichtbare Einzeltermine im Zeitraum */
-    get: operations["PlanningController_appointments"];
+    get: operations["CalendarController_appointments"];
     put?: never;
     /** Einzeltermin anlegen */
-    post: operations["PlanningController_createAppointment"];
+    post: operations["CalendarController_createAppointment"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1019,7 +1019,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Einzeltermin bearbeiten */
-    patch: operations["PlanningController_editAppointment"];
+    patch: operations["CalendarController_editAppointment"];
     trace?: never;
   };
   "/api/appointments/{id}/archive": {
@@ -1036,7 +1036,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Einzeltermin archivieren */
-    patch: operations["PlanningController_archiveAppointment"];
+    patch: operations["CalendarController_archiveAppointment"];
     trace?: never;
   };
   "/api/events": {
@@ -1047,10 +1047,10 @@ export interface paths {
       cookie?: never;
     };
     /** Sichtbare Events im Kalender */
-    get: operations["PlanningController_list"];
+    get: operations["CalendarController_list"];
     put?: never;
     /** Event und Termin gleichzeitig anlegen */
-    post: operations["PlanningController_create"];
+    post: operations["CalendarController_create"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1067,7 +1067,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Terminserie anlegen */
-    post: operations["PlanningController_createSeries"];
+    post: operations["CalendarController_createSeries"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1088,7 +1088,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Serientermine ändern */
-    patch: operations["PlanningController_updateSeries"];
+    patch: operations["CalendarController_updateSeries"];
     trace?: never;
   };
   "/api/events/{id}": {
@@ -1099,14 +1099,14 @@ export interface paths {
       cookie?: never;
     };
     /** Event mit sichtbaren Dienstpositionen */
-    get: operations["PlanningController_detail"];
+    get: operations["CalendarController_detail"];
     put?: never;
     post?: never;
     delete?: never;
     options?: never;
     head?: never;
     /** Event bearbeiten oder im Kalender verschieben */
-    patch: operations["PlanningController_edit"];
+    patch: operations["CalendarController_edit"];
     trace?: never;
   };
   "/api/events/{id}/archive": {
@@ -1123,7 +1123,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Event und Termin archivieren */
-    patch: operations["PlanningController_archive"];
+    patch: operations["CalendarController_archive"];
     trace?: never;
   };
   "/api/events/{id}/preview-change": {
@@ -1136,7 +1136,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Folgen einer Terminänderung prüfen */
-    post: operations["PlanningController_previewChange"];
+    post: operations["CalendarController_previewChange"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1157,7 +1157,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Terminänderung bestätigen und Betroffene informieren */
-    patch: operations["PlanningController_change"];
+    patch: operations["CalendarController_change"];
     trace?: never;
   };
   "/api/service-plan": {
@@ -1168,7 +1168,7 @@ export interface paths {
       cookie?: never;
     };
     /** Dienstplan-Matrix im Zeitraum */
-    get: operations["PlanningController_matrix"];
+    get: operations["ServicePlanController_matrix"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1185,10 +1185,10 @@ export interface paths {
       cookie?: never;
     };
     /** Dienstkategorien auflisten */
-    get: operations["PlanningController_categories"];
+    get: operations["ServicePlanController_categories"];
     put?: never;
     /** Dienstkategorie anlegen */
-    post: operations["PlanningController_createCategory"];
+    post: operations["ServicePlanController_createCategory"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1209,7 +1209,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Dienstkategorie bearbeiten */
-    patch: operations["PlanningController_editCategory"];
+    patch: operations["ServicePlanController_editCategory"];
     trace?: never;
   };
   "/api/services": {
@@ -1220,10 +1220,10 @@ export interface paths {
       cookie?: never;
     };
     /** Dienste zur Verwaltung oder Besetzung */
-    get: operations["PlanningController_services"];
+    get: operations["ServicePlanController_services"];
     put?: never;
     /** Dienst mit Team verknüpfen */
-    post: operations["PlanningController_createService"];
+    post: operations["ServicePlanController_createService"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1244,7 +1244,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Dienst bearbeiten */
-    patch: operations["PlanningController_editService"];
+    patch: operations["ServicePlanController_editService"];
     trace?: never;
   };
   "/api/events/{id}/demand": {
@@ -1261,7 +1261,7 @@ export interface paths {
     options?: never;
     head?: never;
     /** Dienstbedarf und offene Positionen festlegen */
-    patch: operations["PlanningController_demand"];
+    patch: operations["ServicePlanController_demand"];
     trace?: never;
   };
   "/api/positions/{id}/candidates": {
@@ -1272,7 +1272,7 @@ export interface paths {
       cookie?: never;
     };
     /** Geeignete Mitglieder des verknüpften Teams */
-    get: operations["PlanningController_candidates"];
+    get: operations["ServicePlanController_candidates"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1291,7 +1291,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Einteilung zurückziehen und Position freigeben */
-    post: operations["PlanningController_withdraw"];
+    post: operations["ServicePlanController_withdraw"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1308,7 +1308,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Person anfragen und Antwortlink senden */
-    post: operations["PlanningController_request"];
+    post: operations["ServicePlanController_request"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1323,7 +1323,7 @@ export interface paths {
       cookie?: never;
     };
     /** Änderungen am persönlichen Dienstplan melden */
-    get: operations["PlanningController_updates"];
+    get: operations["ServicePlanController_updates"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1340,7 +1340,7 @@ export interface paths {
       cookie?: never;
     };
     /** Eigene Dienste mit aktueller Zeit und aktuellem Ort */
-    get: operations["PlanningController_mine"];
+    get: operations["ServicePlanController_mine"];
     put?: never;
     post?: never;
     delete?: never;
@@ -1359,7 +1359,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Auf eigenen Dienst antworten */
-    post: operations["PlanningController_answer"];
+    post: operations["ServicePlanController_answer"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1376,7 +1376,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Dienstanfrage zum Antwortlink anzeigen */
-    post: operations["PlanningController_preview"];
+    post: operations["ServicePlanController_preview"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1393,7 +1393,7 @@ export interface paths {
     get?: never;
     put?: never;
     /** Einmalig per Antwortlink zu- oder absagen */
-    post: operations["PlanningController_answerLink"];
+    post: operations["ServicePlanController_answerLink"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1693,6 +1693,40 @@ export interface paths {
     head?: never;
     /** Eintrag archivieren oder reaktivieren */
     patch: operations["EventDataController_archiveEntry"];
+    trace?: never;
+  };
+  "/api/songs/tags": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Verwendete Schlagworte der Lieddatenbank auflisten */
+    get: operations["SongsController_tags"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/songs/{id}/details": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Links und Schlagworte eines Lieds speichern */
+    put: operations["SongsController_updateDetails"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/songs/{id}/arrangements": {
@@ -2454,7 +2488,94 @@ export interface operations {
       };
     };
   };
-  AuthController_me: {
+  AuthController_resetRequest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: email */
+          email: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  AuthController_reset: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          token: string;
+          password: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  AuthController_accept: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          token: string;
+          password: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  AccountController_me: {
     parameters: {
       query?: never;
       header?: never;
@@ -2565,7 +2686,7 @@ export interface operations {
       };
     };
   };
-  AuthController_passwordPolicy: {
+  AccountController_passwordPolicy: {
     parameters: {
       query?: never;
       header?: never;
@@ -2586,94 +2707,7 @@ export interface operations {
       };
     };
   };
-  AuthController_resetRequest: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          /** Format: email */
-          email: string;
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @constant */
-            ok: true;
-          };
-        };
-      };
-    };
-  };
-  AuthController_reset: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          token: string;
-          password: string;
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @constant */
-            ok: true;
-          };
-        };
-      };
-    };
-  };
-  AuthController_accept: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody: {
-      content: {
-        "application/json": {
-          token: string;
-          password: string;
-        };
-      };
-    };
-    responses: {
-      201: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": {
-            /** @constant */
-            ok: true;
-          };
-        };
-      };
-    };
-  };
-  AuthController_setup: {
+  AccountController_setup: {
     parameters: {
       query?: never;
       header?: never;
@@ -2701,7 +2735,7 @@ export interface operations {
       };
     };
   };
-  AuthController_confirm: {
+  AccountController_confirm: {
     parameters: {
       query?: never;
       header?: never;
@@ -2728,7 +2762,7 @@ export interface operations {
       };
     };
   };
-  AuthController_disable: {
+  AccountController_disable: {
     parameters: {
       query?: never;
       header?: never;
@@ -5615,7 +5649,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_groups: {
+  EventGroupsController_groups: {
     parameters: {
       query?: never;
       header?: never;
@@ -5657,7 +5691,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_createGroup: {
+  EventGroupsController_createGroup: {
     parameters: {
       query?: never;
       header?: never;
@@ -5720,7 +5754,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_listTemplates: {
+  EventGroupsController_listTemplates: {
     parameters: {
       query?: never;
       header?: never;
@@ -5759,7 +5793,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_createTemplate: {
+  EventGroupsController_createTemplate: {
     parameters: {
       query?: never;
       header?: never;
@@ -5815,7 +5849,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_templateOptions: {
+  EventGroupsController_templateOptions: {
     parameters: {
       query?: never;
       header?: never;
@@ -5857,7 +5891,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_updateTemplate: {
+  EventGroupsController_updateTemplate: {
     parameters: {
       query?: never;
       header?: never;
@@ -5914,7 +5948,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_archiveTemplate: {
+  EventGroupsController_archiveTemplate: {
     parameters: {
       query?: never;
       header?: never;
@@ -5954,7 +5988,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_editGroup: {
+  EventGroupsController_editGroup: {
     parameters: {
       query?: never;
       header?: never;
@@ -6019,7 +6053,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_archiveGroup: {
+  EventGroupsController_archiveGroup: {
     parameters: {
       query?: never;
       header?: never;
@@ -6069,7 +6103,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_venues: {
+  EventGroupsController_venues: {
     parameters: {
       query?: {
         eventGroupId?: string;
@@ -6099,7 +6133,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_createVenue: {
+  EventGroupsController_createVenue: {
     parameters: {
       query?: never;
       header?: never;
@@ -6137,7 +6171,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_editVenue: {
+  EventGroupsController_editVenue: {
     parameters: {
       query?: never;
       header?: never;
@@ -6177,7 +6211,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_appointments: {
+  CalendarController_appointments: {
     parameters: {
       query: {
         from: string;
@@ -6239,7 +6273,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_createAppointment: {
+  CalendarController_createAppointment: {
     parameters: {
       query?: never;
       header?: never;
@@ -6309,7 +6343,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_editAppointment: {
+  CalendarController_editAppointment: {
     parameters: {
       query?: never;
       header?: never;
@@ -6381,7 +6415,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_archiveAppointment: {
+  CalendarController_archiveAppointment: {
     parameters: {
       query?: never;
       header?: never;
@@ -6405,7 +6439,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_list: {
+  CalendarController_list: {
     parameters: {
       query: {
         from: string;
@@ -6502,7 +6536,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_create: {
+  CalendarController_create: {
     parameters: {
       query?: never;
       header?: never;
@@ -6609,7 +6643,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_createSeries: {
+  CalendarController_createSeries: {
     parameters: {
       query?: never;
       header?: never;
@@ -6658,7 +6692,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_updateSeries: {
+  CalendarController_updateSeries: {
     parameters: {
       query?: never;
       header?: never;
@@ -6715,7 +6749,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_detail: {
+  CalendarController_detail: {
     parameters: {
       query?: never;
       header?: never;
@@ -6878,7 +6912,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_edit: {
+  CalendarController_edit: {
     parameters: {
       query?: never;
       header?: never;
@@ -6985,7 +7019,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_archive: {
+  CalendarController_archive: {
     parameters: {
       query?: never;
       header?: never;
@@ -7009,7 +7043,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_previewChange: {
+  CalendarController_previewChange: {
     parameters: {
       query?: never;
       header?: never;
@@ -7092,7 +7126,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_change: {
+  CalendarController_change: {
     parameters: {
       query?: never;
       header?: never;
@@ -7204,7 +7238,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_matrix: {
+  ServicePlanController_matrix: {
     parameters: {
       query: {
         from: string;
@@ -7369,7 +7403,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_categories: {
+  ServicePlanController_categories: {
     parameters: {
       query?: never;
       header?: never;
@@ -7393,7 +7427,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_createCategory: {
+  ServicePlanController_createCategory: {
     parameters: {
       query?: never;
       header?: never;
@@ -7423,7 +7457,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_editCategory: {
+  ServicePlanController_editCategory: {
     parameters: {
       query?: never;
       header?: never;
@@ -7459,7 +7493,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_services: {
+  ServicePlanController_services: {
     parameters: {
       query?: {
         eventId?: string;
@@ -7495,7 +7529,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_createService: {
+  ServicePlanController_createService: {
     parameters: {
       query?: never;
       header?: never;
@@ -7539,7 +7573,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_editService: {
+  ServicePlanController_editService: {
     parameters: {
       query?: never;
       header?: never;
@@ -7585,7 +7619,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_demand: {
+  ServicePlanController_demand: {
     parameters: {
       query?: never;
       header?: never;
@@ -7617,7 +7651,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_candidates: {
+  ServicePlanController_candidates: {
     parameters: {
       query?: never;
       header?: never;
@@ -7649,7 +7683,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_withdraw: {
+  ServicePlanController_withdraw: {
     parameters: {
       query?: never;
       header?: never;
@@ -7673,7 +7707,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_request: {
+  ServicePlanController_request: {
     parameters: {
       query?: never;
       header?: never;
@@ -7704,7 +7738,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_updates: {
+  ServicePlanController_updates: {
     parameters: {
       query?: never;
       header?: never;
@@ -7723,7 +7757,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_mine: {
+  ServicePlanController_mine: {
     parameters: {
       query?: never;
       header?: never;
@@ -7807,7 +7841,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_answer: {
+  ServicePlanController_answer: {
     parameters: {
       query?: never;
       header?: never;
@@ -7900,7 +7934,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_preview: {
+  ServicePlanController_preview: {
     parameters: {
       query?: never;
       header?: never;
@@ -7990,7 +8024,7 @@ export interface operations {
       };
     };
   };
-  PlanningController_answerLink: {
+  ServicePlanController_answerLink: {
     parameters: {
       query?: never;
       header?: never;
@@ -9127,6 +9161,89 @@ export interface operations {
       };
     };
   };
+  SongsController_tags: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+          }[];
+        };
+      };
+    };
+  };
+  SongsController_updateDetails: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          youtubeUrl: string | null;
+          spotifyUrl: string | null;
+          songSelectUrl: string | null;
+          tags: string[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            fileName: string;
+            title: string;
+            author: string;
+            melody: string;
+            ccli: string | null;
+            youtubeUrl: string | null;
+            spotifyUrl: string | null;
+            songSelectUrl: string | null;
+            songSelectLink: string | null;
+            tags: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            lyrics: string;
+            sections: {
+              position: number;
+              /** @enum {string} */
+              kind: "marker" | "custom" | "unmarked";
+              label: string | null;
+              marker: string | null;
+              text: string;
+            }[];
+            originalVerseOrder: {
+              label: string;
+              position: number | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
   SongsController_arrangements: {
     parameters: {
       query?: never;
@@ -9566,6 +9683,7 @@ export interface operations {
     parameters: {
       query?: {
         q?: string;
+        tag?: string;
         page?: number;
       };
       header?: never;
@@ -9587,6 +9705,11 @@ export interface operations {
               title: string;
               author: string;
               melody: string;
+              tags: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              }[];
             }[];
             hasMore: boolean;
           };
@@ -9650,6 +9773,16 @@ export interface operations {
             title: string;
             author: string;
             melody: string;
+            ccli: string | null;
+            youtubeUrl: string | null;
+            spotifyUrl: string | null;
+            songSelectUrl: string | null;
+            songSelectLink: string | null;
+            tags: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
             lyrics: string;
             sections: {
               position: number;
@@ -10141,6 +10274,7 @@ export interface operations {
     parameters: {
       query?: {
         q?: string;
+        tag?: string;
         page?: number;
       };
       header?: never;
@@ -10164,6 +10298,11 @@ export interface operations {
               title: string;
               author: string;
               melody: string;
+              tags: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              }[];
             }[];
             hasMore: boolean;
           };
@@ -10195,6 +10334,16 @@ export interface operations {
             title: string;
             author: string;
             melody: string;
+            ccli: string | null;
+            youtubeUrl: string | null;
+            spotifyUrl: string | null;
+            songSelectUrl: string | null;
+            songSelectLink: string | null;
+            tags: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
             lyrics: string;
             sections: {
               position: number;

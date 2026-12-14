@@ -18,41 +18,71 @@
     "typecheck": "pnpm core:build && pnpm types:verify",
     "test": "pnpm core:build && vitest run --config vitest.unit.config.mjs",
     "test:integration": "pnpm core:build && pnpm --filter @gemeinde/api test:integration",
-    "test:e2e": "pnpm build && playwright test",
+    "test:e2e": "pnpm build && pnpm test:e2e:verify",
     "db:generate": "pnpm --filter @gemeinde/api db:generate",
     "db:migrate": "pnpm --filter @gemeinde/api db:migrate",
     "db:seed": "pnpm --filter @gemeinde/api db:seed",
     "api:generate": "pnpm core:build && pnpm --filter @gemeinde/api openapi && openapi-typescript apps/api/openapi.json -o apps/web/src/api.generated.ts && prettier --write apps/api/openapi.json apps/web/src/api.generated.ts",
-    "postinstall": "pnpm db:generate",
-    "arch:verify": "depcruise --config scripts/architecture/dependency-cruiser.mjs apps/api/src apps/web/src packages/foundation/src packages/contracts/src packages/backend/src packages/shared/src && node --test scripts/architecture/rules.test.mjs",
-    "lint:verify": "eslint . --max-warnings 0 && prettier --check .",
+    "postinstall": "pnpm db:generate && simple-git-hooks",
+    "arch:verify": "depcruise --config scripts/architecture/dependency-cruiser.mjs apps/api/src apps/web/src packages/foundation/src packages/contracts/src packages/backend/src && node --test scripts/architecture/rules.test.mjs",
+    "lint:verify": "eslint . --max-warnings 0 && pnpm style:verify && prettier --check .",
     "types:verify": "pnpm -r typecheck && tsc --noEmit -p tests/e2e && tsc --noEmit -p tsconfig.json",
     "test:coverage": "pnpm core:build && pnpm coverage:verify",
     "coverage:verify": "vitest run --config vitest.unit.config.mjs --coverage && node scripts/quality/coverage-summary.mjs",
     "knip": "knip --no-progress --treat-config-hints-as-errors",
-    "quality:config": "node --test scripts/quality/config.test.mjs",
-    "quality": "pnpm core:build && pnpm lint:verify && pnpm types:verify && pnpm arch:verify && pnpm knip && pnpm quality:config",
-    "check": "pnpm quality && pnpm coverage:verify"
+    "dup:verify": "jscpd --threshold 1.5 apps/api/src apps/api/test apps/web/src packages tests",
+    "quality:config": "node --test scripts/quality/*.test.mjs",
+    "quality": "pnpm core:build && pnpm lint:verify && pnpm types:verify && pnpm arch:verify && pnpm knip && pnpm dup:verify && pnpm quality:config",
+    "check": "pnpm quality && pnpm coverage:verify",
+    "test:integration:verify": "pnpm --filter @gemeinde/api test:integration:verify",
+    "test:e2e:verify": "playwright test",
+    "style:verify": "stylelint \"apps/web/src/**/*.{css,vue}\"",
+    "api:verify": "pnpm api:generate && git diff --exit-code -- apps/api/openapi.json apps/web/src/api.generated.ts"
   },
   "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^9.39.0",
     "@playwright/test": "1.55.1",
     "@types/node": "^22.0.0",
-    "@vitejs/plugin-vue": "5.2.4",
+    "@vitejs/plugin-vue": "catalog:",
     "@vitest/coverage-v8": "4.1.12",
     "@vue/compiler-sfc": "3.5.46",
     "dependency-cruiser": "18.9.0",
     "eslint": "^9.39.0",
     "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-playwright": "^2.12.2",
     "eslint-plugin-sonarjs": "3.0.5",
     "eslint-plugin-vue": "^10.0.0",
+    "jscpd": "^4.3.0",
     "knip": "5.88.1",
+    "lint-staged": "^17.7.0",
     "openapi-typescript": "^7.10.0",
+    "postcss-html": "^2.0.1",
     "prettier": "^3.6.0",
-    "typescript": "~5.9.3",
+    "simple-git-hooks": "^2.14.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-recommended-vue": "^2.0.0",
+    "stylelint-config-standard": "^41.1.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "typescript": "catalog:",
     "typescript-eslint": "^8.46.0",
-    "vite": "6.4.6",
+    "vite": "catalog:",
     "vitepress": "1.6.4",
-    "vitest": "4.1.12"
+    "vitest": "catalog:"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm exec lint-staged"
+  },
+  "lint-staged": {
+    "*.{ts,mts,cts,mjs,vue}": [
+      "eslint --max-warnings 0 --no-warn-ignored --fix",
+      "prettier --write"
+    ],
+    "apps/web/src/**/*.{css,vue}": [
+      "stylelint --fix"
+    ],
+    "*.{md,json,yml,yaml,css}": [
+      "prettier --write"
+    ]
   }
 }

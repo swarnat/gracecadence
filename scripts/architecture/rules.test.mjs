@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, mkdir, readdir, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import process from "node:process";
@@ -37,8 +37,8 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
     [module + "public.ts", 'export * from "./application/handler";'],
     [adapter, "export const query = {};"],
     [
-      "apps/api/src/app.ts",
-      `import "${link("apps/api/src/app.ts", adapter)}";`,
+      "apps/api/src/composition/agenda.ts",
+      `import "${link("apps/api/src/composition/agenda.ts", adapter)}";`,
     ],
     [
       "apps/api/src/direct-agenda-access.ts",
@@ -62,6 +62,7 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
       `<script setup lang="ts">import type { Request } from "${link("apps/web/src/forbidden.vue", "apps/api/src/controller.ts")}"; const request: Request = {};</script>`,
     ],
     ["apps/api/src/one.ts", 'import "./two";'],
+    ["apps/api/src/old-shared.ts", 'import "@gemeinde/shared";'],
     ["apps/api/src/two.ts", 'import "./one";'],
   ]);
   for (const [name, contents] of files) {
@@ -96,6 +97,7 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
     ],
     ["rest-uses-operation-registries", "apps/api/src/legacy.controller.ts"],
     ["web-uses-public-http-contracts", "apps/web/src/forbidden.vue"],
+    ["no-shared-package", "apps/api/src/old-shared.ts"],
   ])
     assert(
       found.some(
@@ -112,7 +114,7 @@ test("checks layer boundaries, module APIs, cycles and Vue imports", async (cont
         module + "public.ts",
         "apps/api/src/controller.ts",
         "apps/api/src/registered.controller.ts",
-        "apps/api/src/app.ts",
+        "apps/api/src/composition/agenda.ts",
       ].includes(from),
     ),
   );
@@ -159,7 +161,7 @@ test("binds database write scopes to their adapters and restricts raw SQL and Pr
       'void db.readClient("events");',
       'void db.readClient("people");',
       "void db.client;",
-      "void db.agendaIdsForPerson(personId);",
+      'void db.rawRead("agenda", sql);',
     ].join("\n"),
     { filePath: "apps/api/src/infrastructure/people/merge.ts" },
   );
@@ -174,10 +176,88 @@ test("binds database write scopes to their adapters and restricts raw SQL and Pr
     [
       'import type { Database } from "../../database";',
       "declare const db: Database;",
-      "declare const personId: string;",
-      "void db.agendaIdsForPerson(personId);",
+      "declare const sql: Parameters<Database['rawRead']>[1];",
+      'void db.rawRead("agenda", sql);',
     ].join("\n"),
     { filePath: "apps/api/src/infrastructure/agenda/agenda-queries.ts" },
   );
   assert.equal(readModel.errorCount, 0);
+});
+
+// Foundation holds technical building blocks only. A new file here needs a
+// review that it carries no domain concept; domain rules belong to a module
+// or, when web and server share them, to @gemeinde/contracts.
+test("keeps packages/foundation free of domain concepts", async () => {
+  const directory = "packages/foundation/src";
+  const files = (await readdir(directory))
+    .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
+    .sort();
+  assert.deepEqual(files, [
+    "errors.ts",
+    "index.ts",
+    "input.ts",
+    "objects.ts",
+    "pagination.ts",
+    "principal.ts",
+    "time.ts",
+  ]);
+});
+
+test("keeps Nest exceptions and process.env out of the API core", async () => {
+  const linter = new ESLint();
+  const source = [
+    'import { ForbiddenException } from "@nestjs/common";',
+    "export const failure = ForbiddenException;",
+    "export const port = process.env.API_PORT;",
+  ].join("\n");
+  const rulesAt = async (filePath) =>
+    (await linter.lintText(source, { filePath }))[0].messages.map(
+      ({ ruleId }) => ruleId,
+    );
+  for (const file of [
+    "apps/api/src/access.ts",
+    "apps/api/src/database.ts",
+    "apps/api/src/mail-outbox.ts",
+    "apps/api/src/security.ts",
+    "apps/api/src/songs.controller.ts",
+  ])
+    assert.deepEqual(
+      (await rulesAt(file)).filter((rule) => rule?.startsWith("no-restricted")),
+      ["no-restricted-imports", "no-restricted-properties"],
+      file,
+    );
+  // config.ts reads the environment; http.ts maps errors to HTTP.
+  assert.deepEqual(
+    (await rulesAt("apps/api/src/config.ts")).filter((rule) =>
+      rule?.startsWith("no-restricted"),
+    ),
+    ["no-restricted-imports"],
+  );
+  assert.deepEqual(
+    (await rulesAt("apps/api/src/http.ts")).filter((rule) =>
+      rule?.startsWith("no-restricted"),
+    ),
+    ["no-restricted-properties"],
+  );
+});
+
+test("derives controller input types from contracts and names the session cookie once", async () => {
+  const linter = new ESLint();
+  const source = [
+    'import { Input } from "./http";',
+    "export class Example {",
+    '  one(@Input("params") { id }: { id: string }) { return id; }',
+    '  two(@Input("body") body: { name: string }) { return body; }',
+    "}",
+    'export const cookie = "gemeinde_session";',
+  ].join("\n");
+  const messages = (
+    await linter.lintText(source, {
+      filePath: "apps/api/src/groups.controller.ts",
+    })
+  )[0].messages.filter(({ ruleId }) => ruleId === "no-restricted-syntax");
+  assert.deepEqual(
+    messages.map(({ line }) => line),
+    [3, 4, 6],
+  );
 });

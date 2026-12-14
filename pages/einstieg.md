@@ -1,5 +1,9 @@
 # Konto und eigene Dienste
 
+## Lokale Testumgebung öffnen
+
+Wenn du die Gemeindeplanung lokal ausprobieren möchtest, richte zuerst die `.env`-Datei nach der Anleitung in `README.md` ein. Du brauchst Make, Node.js ab 22.12, pnpm 10 und Docker mit Docker Compose. Starte im Projektordner `make start`. Öffne anschließend `http://localhost:5173` im Browser und melde dich mit der E-Mail-Adresse und dem Passwort des eingerichteten Bürokontos an. E-Mails aus der Testumgebung findest du in Mailpit unter `http://localhost:18025`.
+
 ## Konto aktivieren und anmelden
 
 1. Öffne den Einladungslink aus der E-Mail deiner Gemeinde. Er ist sieben Tage lang gültig.
@@ -25,7 +29,7 @@ Nach zwölf Anmeldeversuchen mit richtigem Passwort innerhalb von 15 Minuten spe
 
 Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und einen Authenticator- oder Wiederherstellungscode ein und wählst **Deaktivieren**. Dadurch enden deine anderen Anmeldesitzungen und die übrigen Wiederherstellungscodes verfallen.
 
-Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder übertrage den Einrichtungsschlüssel. Beim Bestätigen akzeptiert der Bestätigungscode auch eine Schreibweise mit Leerzeichen. Mit **Abbrechen** schließt du die Einrichtung. Nach dem Aktivieren kannst du die einmalig angezeigten Wiederherstellungscodes über **Codes herunterladen** sichern.
+Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder übertrage den Einrichtungsschlüssel. Beim Bestätigen akzeptiert der Bestätigungscode auch eine Schreibweise mit Leerzeichen. Mit **Abbrechen** schließt du die Einrichtung. Nach dem Aktivieren kannst du die einmalig angezeigten Wiederherstellungscodes über **Codes herunterladen** sichern. Verlässt du **Mein Konto**, solange die Codes angezeigt werden, fragt die Anwendung nach: Mit **Abbrechen** bleibst du auf der Seite, mit **Seite verlassen** gehst du weiter. Die Codes lassen sich danach nicht erneut anzeigen.
 
 ## Auf Dienstanfragen antworten
 

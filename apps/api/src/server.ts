@@ -1,0 +1,90 @@
+import "reflect-metadata";
+import { Logger } from "@nestjs/common";
+import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
+import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import cookieParser from "cookie-parser";
+import express from "express";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { z } from "zod";
+import { AppModule } from "./app";
+import { AppConfig, COOKIE } from "./config";
+import { securityHeaders, strictTransportSecurity } from "./http-hardening";
+import { serveSpa } from "./spa";
+
+const bodyLimit = "1mb";
+const loopbackHosts = ["127.0.0.1", "::1"];
+
+/** The API version, read from apps/api/package.json (src and dist alike). */
+const apiVersion = z
+  .object({ version: z.string() })
+  .parse(
+    JSON.parse(readFileSync(resolve(__dirname, "../package.json"), "utf8")),
+  ).version;
+
+export async function createApp(logger = true) {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-class-instance-assignment -- Nest's documented factory accepts a plain options object.
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    logger: logger ? ["log", "warn", "error"] : false,
+    bodyParser: false,
+  });
+  app.getHttpAdapter().getInstance().disable("x-powered-by");
+  app.use(securityHeaders);
+  app.use(express.json({ limit: bodyLimit }));
+  app.use(cookieParser());
+  return app;
+}
+
+export function describeApi(
+  app: Awaited<ReturnType<typeof createApp>>,
+  cookieName = COOKIE,
+) {
+  const options = new DocumentBuilder()
+    .setTitle("Gemeindeplanung")
+    .setDescription(
+      "Personen, Gruppen, Kalender, Dienste, Lieder und Dokumente",
+    )
+    .setVersion(apiVersion)
+    .addCookieAuth(cookieName, { type: "apiKey" }, COOKIE)
+    .build();
+  const document = SwaggerModule.createDocument(app, options);
+  document.openapi = "3.1.0";
+  return document;
+}
+
+function configureProxy(app: NestExpressApplication, config: AppConfig) {
+  const { TRUST_PROXY, API_HOST } = config.env;
+  if (TRUST_PROXY.length)
+    app.getHttpAdapter().getInstance().set("trust proxy", TRUST_PROXY);
+  if (
+    config.secureCookies &&
+    !TRUST_PROXY.length &&
+    !loopbackHosts.includes(API_HOST)
+  )
+    new Logger("Bootstrap").warn(
+      "Bei einem Reverse-Proxy muss TRUST_PROXY dessen IP-Adressen oder Netze enthalten.",
+    );
+}
+
+export async function start() {
+  const app = await createApp();
+  const config = app.get(AppConfig);
+  configureProxy(app, config);
+  if (config.secureCookies) app.use(strictTransportSecurity);
+  if (config.apiDocsEnabled)
+    SwaggerModule.setup(
+      "api/docs",
+      app,
+      describeApi(app, config.sessionCookie),
+    );
+  serveSpa(
+    app.getHttpAdapter().getInstance(),
+    resolve(__dirname, "../../web/dist"),
+  );
+  // Keep /health and /api on the same origin for cookie authentication.
+  app.enableShutdownHooks();
+  const { API_PORT, API_HOST } = config.env;
+  await app.listen(API_PORT, API_HOST);
+  return app;
+}

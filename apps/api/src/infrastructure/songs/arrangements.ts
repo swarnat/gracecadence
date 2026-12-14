@@ -1,23 +1,35 @@
 import { createHash } from "node:crypto";
 import {
   arrangementSongBeamerFile,
+  authorizeArrangementRead,
   authorizeArrangementWrite,
+  songActor,
   validateArrangementVerseOrder,
 } from "@gemeinde/backend/songs";
 import {
   arrangementFileLimit,
   arrangementView,
+  type arrangementCommands,
+  type arrangementQueries,
+  type ArrangementInput,
   type ArrangementView,
 } from "@gemeinde/contracts/songs";
 import { UseCaseError } from "@gemeinde/foundation";
-import { songReadPermissions } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
-import type { Database } from "../../database";
+import type { Database, DatabaseReadClient } from "../../database";
 import { inspectPdf } from "../../pdf-inspection";
-import { verifyWriteActor } from "../../security";
-import type { ArrangementUseCases } from "../../song-use-cases";
+import type { WriteDeps } from "../write-transaction";
+import type { z } from "zod";
+import { songsWrite } from "./write";
+
+type Command<Kind extends keyof typeof arrangementCommands> = z.output<
+  (typeof arrangementCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof arrangementQueries> = z.output<
+  (typeof arrangementQueries)[Kind]
+>;
 
 export const arrangementFields = {
   id: true,
@@ -41,20 +53,11 @@ export const arrangementMetadata = ({
     hasScore: scoreSize !== null,
     archivedAt: archivedAt?.toISOString() ?? null,
   });
-const missing = () =>
-  new UseCaseError(
-    "not_found",
-    "Das Lied, das Arrangement oder die Noten wurden nicht gefunden.",
-  );
-function read(actor: Actor) {
-  if (
-    !songReadPermissions.some((permission) => allows(actor.rights, permission))
-  )
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
+const arrangementMissing =
+  "Das Lied, das Arrangement oder die Noten wurden nicht gefunden.";
+const read = (actor: Actor) => {
+  authorizeArrangementRead(songActor(principal(actor)));
+};
 async function scoreData(content: Uint8Array) {
   if (content.byteLength > arrangementFileLimit)
     throw new UseCaseError(
@@ -84,120 +87,175 @@ export async function loadArrangementSongBeamer(
   return arrangementSongBeamerFile(id, row.song.content, verseOrder);
 }
 
+function write<T>(
+  deps: WriteDeps,
+  actor: Actor,
+  work: (tx: Prisma.TransactionClient) => Promise<T>,
+) {
+  authorizeArrangementWrite(songActor(principal(actor)));
+  return songsWrite(deps, actor, work);
+}
+
+async function requireSong(
+  tx: Pick<DatabaseReadClient, "song">,
+  songId: string,
+) {
+  const song = await tx.song.findUnique({
+    where: { id: songId },
+    select: { id: true },
+  });
+  if (!song) throw UseCaseError.notFound(arrangementMissing);
+}
+
+async function target(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+) {
+  const row = await tx.songArrangement.findFirst({
+    where: { songId, id },
+    select: arrangementFields,
+  });
+  if (!row) throw UseCaseError.notFound(arrangementMissing);
+  return row;
+}
+
+/** The arrangement unless it is archived. */
+async function activeTarget(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+) {
+  const row = await target(tx, songId, id);
+  if (row.archivedAt) throw UseCaseError.notFound(arrangementMissing);
+  return row;
+}
+
+async function list(db: Database, actor: Actor, songId: string) {
+  read(actor);
+  await requireSong(db.readClient("songs"), songId);
+  const rows = await db.readClient("songs").songArrangement.findMany({
+    where: { songId },
+    select: arrangementFields,
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+  return rows.map(arrangementMetadata);
+}
+
+/** A verse order must name sections of the song; otherwise the song must exist. */
+async function checkSong(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  input: ArrangementInput,
+) {
+  if (!input.verseOrder?.length) return requireSong(tx, songId);
+  const song = await tx.song.findUnique({
+    where: { id: songId },
+    select: { fileName: true, content: true, lyrics: true },
+  });
+  if (!song) throw UseCaseError.notFound(arrangementMissing);
+  validateArrangementVerseOrder(input.verseOrder, song);
+}
+
+async function save(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  input: ArrangementInput,
+  id?: string,
+) {
+  if (id) await activeTarget(tx, songId, id);
+  await checkSong(tx, songId, input);
+  return arrangementMetadata(
+    id
+      ? await tx.songArrangement.update({
+          where: { id },
+          data: input,
+          select: arrangementFields,
+        })
+      : await tx.songArrangement.create({
+          data: { ...input, songId },
+          select: arrangementFields,
+        }),
+  );
+}
+
+async function archive(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+) {
+  const row = await target(tx, songId, id);
+  if (row.archivedAt) return arrangementMetadata(row);
+  return arrangementMetadata(
+    await tx.songArrangement.update({
+      where: { id },
+      data: { archivedAt: new Date() },
+      select: arrangementFields,
+    }),
+  );
+}
+
+async function updateScore(
+  tx: Prisma.TransactionClient,
+  songId: string,
+  id: string,
+  content: Uint8Array,
+) {
+  await activeTarget(tx, songId, id);
+  return arrangementMetadata(
+    await tx.songArrangement.update({
+      where: { id },
+      data: await scoreData(content),
+      select: arrangementFields,
+    }),
+  );
+}
+
+async function score(db: Database, songId: string, id: string) {
+  const file = await db.readClient("songs").songArrangement.findFirst({
+    where: { songId, id },
+    select: { score: true },
+  });
+  if (!file?.score) throw UseCaseError.notFound(arrangementMissing);
+  return file.score;
+}
+
 export function createArrangementUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-): ArrangementUseCases {
-  const write = <T>(
-    actor: Actor,
-    work: (tx: Prisma.TransactionClient) => Promise<T>,
-  ) => {
-    authorizeArrangementWrite({
-      simulation: actor.simulation,
-      edit: allows(actor.rights, "song.edit"),
-    });
-    return db.writeOwned(
-      "songs",
-      actor.personId,
-      work,
-      verifyWriteActor(auth, access, actor),
-    );
-  };
-  async function requireSong(songId: string, tx = db.readClient("songs")) {
-    if (
-      !(await tx.song.findUnique({
-        where: { id: songId },
-        select: { id: true },
-      }))
-    )
-      throw missing();
-  }
-  async function target(
-    tx: Prisma.TransactionClient,
-    songId: string,
-    id: string,
-  ) {
-    const row = await tx.songArrangement.findFirst({
-      where: { songId, id },
-      select: arrangementFields,
-    });
-    if (!row) throw missing();
-    return row;
-  }
+) {
+  const deps: WriteDeps = { db, auth, access };
   return {
-    async list(actor, songId) {
+    list: (actor: Actor, { songId }: Query<"list">) => list(db, actor, songId),
+    create: (actor: Actor, { songId, input }: Command<"create">) =>
+      write(deps, actor, (tx) => save(tx, songId, input)),
+    update: (
+      actor: Actor,
+      { songId, arrangementId, input }: Command<"update">,
+    ) => write(deps, actor, (tx) => save(tx, songId, input, arrangementId)),
+    archive: (actor: Actor, { songId, arrangementId }: Command<"archive">) =>
+      write(deps, actor, (tx) => archive(tx, songId, arrangementId)),
+    updateScore: (
+      actor: Actor,
+      { songId, arrangementId, content }: Command<"score">,
+    ) =>
+      write(deps, actor, (tx) =>
+        updateScore(tx, songId, arrangementId, content),
+      ),
+    songBeamer: async (
+      actor: Actor,
+      { songId, arrangementId }: Query<"songBeamer">,
+    ) => {
       read(actor);
-      await requireSong(songId);
-      const rows = await db.readClient("songs").songArrangement.findMany({
-        where: { songId },
-        select: arrangementFields,
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-      });
-      return rows.map(arrangementMetadata);
-    },
-    save: (actor, songId, input, id) =>
-      write(actor, async (tx) => {
-        if (id && (await target(tx, songId, id)).archivedAt) throw missing();
-        if (input.verseOrder?.length) {
-          const song = await tx.song.findUnique({
-            where: { id: songId },
-            select: { fileName: true, content: true, lyrics: true },
-          });
-          if (!song) throw missing();
-          validateArrangementVerseOrder(input.verseOrder, song);
-        } else if (!id) await requireSong(songId, tx);
-        return arrangementMetadata(
-          id
-            ? await tx.songArrangement.update({
-                where: { id },
-                data: input,
-                select: arrangementFields,
-              })
-            : await tx.songArrangement.create({
-                data: { ...input, songId },
-                select: arrangementFields,
-              }),
-        );
-      }),
-    archive: (actor, songId, id) =>
-      write(actor, async (tx) => {
-        const row = await target(tx, songId, id);
-        return arrangementMetadata(
-          row.archivedAt
-            ? row
-            : await tx.songArrangement.update({
-                where: { id },
-                data: { archivedAt: new Date() },
-                select: arrangementFields,
-              }),
-        );
-      }),
-    updateScore: (actor, songId, id, content) =>
-      write(actor, async (tx) => {
-        if ((await target(tx, songId, id)).archivedAt) throw missing();
-        return arrangementMetadata(
-          await tx.songArrangement.update({
-            where: { id },
-            data: await scoreData(content),
-            select: arrangementFields,
-          }),
-        );
-      }),
-    async songBeamer(actor, songId, id) {
-      read(actor);
-      const file = await loadArrangementSongBeamer(db, songId, id);
-      if (!file) throw missing();
+      const file = await loadArrangementSongBeamer(db, songId, arrangementId);
+      if (!file) throw UseCaseError.notFound(arrangementMissing);
       return file;
     },
-    async score(actor, songId, id) {
+    score: (actor: Actor, { songId, arrangementId }: Query<"score">) => {
       read(actor);
-      const file = await db.readClient("songs").songArrangement.findFirst({
-        where: { songId, id },
-        select: { score: true },
-      });
-      if (!file?.score) throw missing();
-      return file.score;
+      return score(db, songId, arrangementId);
     },
   };
 }
+export type ArrangementUseCases = ReturnType<typeof createArrangementUseCases>;

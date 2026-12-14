@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
+import type { PreferenceView } from "../types";
 const props = defineProps<{ writable: boolean }>();
-type Preference = z.infer<typeof dto.preferenceView>;
-const entries = ref<Preference[]>([]);
+const entries = ref<PreferenceView[]>([]);
 const { run, busy, error, notice } = useTask();
 void run(async () => {
   entries.value = await result(api.GET("/api/my-services/preferences"));
 });
-function save(entry: Preference) {
+function save(entry: PreferenceView) {
   return run(async () => {
     if (!props.writable) return;
     await result(

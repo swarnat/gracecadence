@@ -4,6 +4,7 @@ import {
   getPersonDetails,
   getPersonHistory,
   listMailRecipients,
+  mayExportPeople,
   searchPeople,
   type PeopleFilter,
 } from "@gemeinde/backend/people";
@@ -18,7 +19,6 @@ import {
 import type { AuditReads } from "../../audit-reads";
 import type { Database, DatabaseReadClient } from "../../database";
 import { groupTarget } from "@gemeinde/backend/groups";
-import type { PeopleQueries } from "../../people-query";
 import {
   loadPerson,
   membershipSelect,
@@ -31,6 +31,7 @@ import {
   filterPerson,
   personLabel,
 } from "../../primitives";
+import type { UseCaseInput } from "../use-case-input";
 
 type ScopedPerson = NonNullable<Awaited<ReturnType<typeof loadPerson>>> &
   ReturnType<typeof target>;
@@ -46,12 +47,16 @@ const match = (value: string) => ({
   mode: "insensitive" as const,
 });
 
+type SearchRight = {
+  permission: "person.read" | "person.export";
+  level: number;
+};
+
 function people(
   db: DatabaseReadClient,
   actor: Actor,
   filters: PeopleFilter,
-  permission: "person.read" | "person.export",
-  level: number,
+  { permission, level }: SearchRight,
 ) {
   const combined = (classification: number) => ({
     AND: [
@@ -105,10 +110,10 @@ function searchable(db: DatabaseReadClient, actor: Actor) {
     },
     async search(
       filters: PeopleFilter,
-      permission: "person.read" | "person.export",
+      permission: SearchRight["permission"],
       level: number,
     ) {
-      return (await people(db, actor, filters, permission, level)).map(
+      return (await people(db, actor, filters, { permission, level })).map(
         (person) => ({ ...person, ...target(person) }),
       );
     },
@@ -242,21 +247,18 @@ function reader(db: DatabaseReadClient) {
   };
 }
 
-export function createPeopleQueries(
-  database: Database,
-  audit: AuditReads,
-): PeopleQueries {
+export function createPeopleQueries(database: Database, audit: AuditReads) {
   return {
-    list: (actor, filter) =>
+    list: (actor: Actor, query: UseCaseInput<typeof searchPeople>) =>
       searchPeople<ScopedPerson, PersonView>(
-        { name: "people.search.v1", filter },
+        query,
         peopleActor(actor),
         searchable(database.readClient("people"), actor),
       ),
-    detail: (actor, personId) => {
+    detail: (actor: Actor, query: UseCaseInput<typeof getPersonDetails>) => {
       const db = database.readClient("people");
       return getPersonDetails<ScopedPerson, PersonView>(
-        { name: "people.get-details.v1", personId },
+        query,
         peopleActor(actor),
         {
           ...reader(db),
@@ -266,38 +268,34 @@ export function createPeopleQueries(
         },
       );
     },
-    activity: (actor, personId) => {
+    activity: (actor: Actor, query: UseCaseInput<typeof getPersonActivity>) => {
       const db = database.readClient("people");
-      return getPersonActivity(
-        { name: "people.get-activity.v1", personId },
-        peopleActor(actor),
-        {
-          ...reader(db),
-          activity: (id) => activity(db, actor, id),
-        },
-      );
+      return getPersonActivity(query, peopleActor(actor), {
+        ...reader(db),
+        activity: (id) => activity(db, actor, id),
+      });
     },
-    async history(actor, personId) {
+    history: async (
+      actor: Actor,
+      query: UseCaseInput<typeof getPersonHistory>,
+    ) => {
       const db = database.readClient("people");
-      const events = await getPersonHistory(
-        { name: "people.get-history.v1", personId },
-        peopleActor(actor),
-        {
-          ...reader(db),
-          audit: audit.personChanges.bind(audit),
-          visibleAuthors: (ids) => visibleAuthors(db, actor, ids),
-        },
-      );
+      const events = await getPersonHistory(query, peopleActor(actor), {
+        ...reader(db),
+        audit: (id) => audit.personChanges(id),
+        visibleAuthors: (ids) => visibleAuthors(db, actor, ids),
+      });
       return events.map((event) => ({ ...event, at: event.at.toISOString() }));
     },
-    exportCsv: (actor, filter) =>
+    exportCsv: (actor: Actor, query: UseCaseInput<typeof exportPeopleCsv>) =>
       exportPeopleCsv<ScopedPerson, PersonView>(
-        { name: "people.export-csv.v1", filter },
+        query,
         peopleActor(actor),
-        actor.rights.some((right) => right.permission === "person.export"),
+        mayExportPeople(actor.rights),
         searchable(database.readClient("people"), actor),
       ),
-    recipients: (actor, groupId, q) =>
+    /** Mail recipients for the messaging module, within the actor's scopes. */
+    recipients: (actor: Actor, groupId?: string, q?: string) =>
       listMailRecipients<ScopedPerson, PersonView>(
         { name: "people.list-mail-recipients.v1", groupId, q },
         peopleActor(actor),
@@ -305,3 +303,4 @@ export function createPeopleQueries(
       ),
   };
 }
+export type PeopleQueries = ReturnType<typeof createPeopleQueries>;

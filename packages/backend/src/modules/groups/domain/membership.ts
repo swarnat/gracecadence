@@ -1,4 +1,4 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { assertPeriod } from "@gemeinde/foundation";
 
 export type MemberPeriod = {
   id: string;
@@ -34,8 +34,7 @@ export function planMembershipPeriod(
 export function membershipDates(from: string, to?: string | null) {
   const validFrom = date(from);
   const requestedEnd = to ? date(to) : null;
-  if (requestedEnd && requestedEnd <= validFrom)
-    throw new UseCaseError("invalid", "Das Ende muss nach dem Beginn liegen.");
+  if (requestedEnd) assertPeriod(validFrom, requestedEnd);
   return { validFrom, requestedEnd };
 }
 

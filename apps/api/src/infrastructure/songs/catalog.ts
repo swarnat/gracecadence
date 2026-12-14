@@ -1,5 +1,6 @@
 import { describeStoredSong } from "@gemeinde/backend/songs";
-import type { SongQuery } from "@gemeinde/contracts/songs";
+import type { SongQuery, SongTag } from "@gemeinde/contracts/songs";
+import { pageWindow, slicePage } from "@gemeinde/foundation";
 import type { Database } from "../../database";
 import type { AgendaSongLookup } from "../../song-use-cases";
 import {
@@ -7,6 +8,7 @@ import {
   arrangementMetadata,
   loadArrangementSongBeamer,
 } from "./arrangements";
+import { searchSongIndex } from "./song-search";
 
 export const songSummaryFields = {
   id: true,
@@ -15,36 +17,125 @@ export const songSummaryFields = {
   author: true,
   melody: true,
 } as const;
-async function searchSongs(db: Database, { q, page }: SongQuery) {
-  const offset = (page - 1) * 30;
-  const rows = q
-    ? await db.searchSongIndex(q, offset, 31)
-    : await db.readClient("songs").song.findMany({
-        orderBy: [{ title: "asc" }, { id: "asc" }],
-        select: songSummaryFields,
-        skip: offset,
-        take: 31,
-      });
-  return { items: rows.slice(0, 30), hasMore: rows.length > 30 };
+const songPageSize = 30;
+const activeAssignment = { archivedAt: null };
+
+/** Tags in display order. */
+function sortSongTags(tags: SongTag[]) {
+  return tags.sort((a, b) => a.name.localeCompare(b.name, "de"));
+}
+
+/** The active tags of each given song, sorted by name. */
+async function songTags(db: Database, songIds: string[]) {
+  const byId = new Map(songIds.map((id) => [id, [] as SongTag[]]));
+  if (!songIds.length) return byId;
+  const rows = await db.readClient("songs").songTagAssignment.findMany({
+    where: { songId: { in: songIds }, ...activeAssignment },
+    select: { songId: true, tag: { select: { id: true, name: true } } },
+  });
+  for (const { songId, tag } of rows) byId.get(songId)?.push(tag);
+  for (const tags of byId.values()) sortSongTags(tags);
+  return byId;
+}
+
+function findSongPage(db: Database, { q, tag }: SongQuery, offset: number) {
+  const { limit } = pageWindow(offset, songPageSize);
+  if (q)
+    return searchSongIndex(
+      db,
+      { term: q, tag: tag ?? null },
+      { offset, limit },
+    );
+  return db.readClient("songs").song.findMany({
+    where: tag
+      ? { tagAssignments: { some: { tagId: tag, ...activeAssignment } } }
+      : {},
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+    select: songSummaryFields,
+    skip: offset,
+    take: limit,
+  });
+}
+
+async function searchSongs(db: Database, filter: SongQuery) {
+  const rows = await findSongPage(db, filter, (filter.page - 1) * songPageSize);
+  const { items, hasMore } = slicePage(rows, songPageSize);
+  const tags = await songTags(
+    db,
+    items.map(({ id }) => id),
+  );
+  return {
+    items: items.map((song) => ({
+      id: song.id,
+      fileName: song.fileName,
+      title: song.title,
+      author: song.author,
+      melody: song.melody,
+      tags: tags.get(song.id) ?? [],
+    })),
+    hasMore,
+  };
+}
+
+/** Tags that at least one song uses, sorted by name. */
+export async function usedSongTags(db: Database) {
+  return sortSongTags(
+    await db.readClient("songs").songTag.findMany({
+      where: { assignments: { some: activeAssignment } },
+      select: { id: true, name: true },
+    }),
+  );
+}
+
+export async function loadSongDetail(db: Database, id: string) {
+  const song = await db.readClient("songs").song.findUnique({
+    where: { id },
+    select: {
+      ...songSummaryFields,
+      lyrics: true,
+      content: true,
+      youtubeUrl: true,
+      spotifyUrl: true,
+      songSelectUrl: true,
+    },
+  });
+  if (!song) return null;
+  const tags = await songTags(db, [id]);
+  return describeStoredSong({ ...song, tags: tags.get(id) ?? [] });
+}
+
+function songRows(db: Database, ids: string[]) {
+  return db.readClient("songs").song.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, title: true, fileName: true },
+  });
+}
+
+async function arrangementsOf(
+  db: Database,
+  songIds: string[],
+  linkedIds: string[] = [],
+) {
+  const rows = await db.readClient("songs").songArrangement.findMany({
+    where: {
+      OR: [
+        { songId: { in: songIds }, archivedAt: null },
+        { id: { in: linkedIds } },
+      ],
+    },
+    select: arrangementFields,
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+  return rows.map(arrangementMetadata);
 }
 
 export function createSongLookup(db: Database): AgendaSongLookup {
+  const arrangements = () => db.readClient("songs").songArrangement;
   return {
-    async arrangements(songIds, linkedIds = []) {
-      const rows = await db.readClient("songs").songArrangement.findMany({
-        where: {
-          OR: [
-            { songId: { in: songIds }, archivedAt: null },
-            { id: { in: linkedIds } },
-          ],
-        },
-        select: arrangementFields,
-        orderBy: [{ name: "asc" }, { id: "asc" }],
-      });
-      return rows.map(arrangementMetadata);
-    },
+    arrangements: (songIds, linkedIds) =>
+      arrangementsOf(db, songIds, linkedIds),
     async validArrangement(songId, id) {
-      return !!(await db.readClient("songs").songArrangement.findFirst({
+      return !!(await arrangements().findFirst({
         where: { songId, id, archivedAt: null },
         select: { id: true },
       }));
@@ -52,29 +143,17 @@ export function createSongLookup(db: Database): AgendaSongLookup {
     arrangementSongBeamer: (songId, id) =>
       loadArrangementSongBeamer(db, songId, id),
     async arrangementScore(id) {
-      const row = await db
-        .readClient("songs")
-        .songArrangement.findUnique({ where: { id }, select: { score: true } });
+      const row = await arrangements().findUnique({
+        where: { id },
+        select: { score: true },
+      });
       return row?.score ?? null;
     },
     search: (filter) => searchSongs(db, filter),
-    async detail(id) {
-      const song = await db.readClient("songs").song.findUnique({
-        where: { id },
-        select: { ...songSummaryFields, lyrics: true, content: true },
-      });
-      return song ? describeStoredSong(song) : null;
-    },
-    titles: (ids) =>
-      db.readClient("songs").song.findMany({
-        where: { id: { in: ids } },
-        select: { id: true, title: true },
-      }),
-    files: (ids) =>
-      db.readClient("songs").song.findMany({
-        where: { id: { in: ids } },
-        select: { id: true, title: true, fileName: true },
-      }),
+    detail: (id) => loadSongDetail(db, id),
+    titles: async (ids) =>
+      (await songRows(db, ids)).map(({ id, title }) => ({ id, title })),
+    files: (ids) => songRows(db, ids),
     count: (ids) =>
       db.readClient("songs").song.count({ where: { id: { in: ids } } }),
   };

@@ -78,8 +78,8 @@ function memory() {
   return { store, series, occurrences };
 }
 
-describe("Serientermine", () => {
-  it("materialisiert echte Termine einmal und lehnt fremde Eventgruppen und archivierte Orte ab", async () => {
+describe("series occurrences", () => {
+  it("materializes actual occurrences once and rejects foreign event groups and archived venues", async () => {
     const { store, occurrences } = memory();
     await expect(
       createSeries(input, actor("woche"), store, now),
@@ -101,7 +101,7 @@ describe("Serientermine", () => {
     expect(occurrences).toHaveLength(6);
   });
 
-  it("löst einen einzelnen Termin ab und teilt die Serie, ohne diesen und frühere Termine zu ändern", async () => {
+  it("detaches a single occurrence and splits the series without changing it or earlier occurrences", async () => {
     const { store, occurrences, series } = memory();
     await createSeries(input, actor("sonntag"), store, now);
     const [, second, third, fourth] = occurrences;

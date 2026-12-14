@@ -4,18 +4,42 @@ import {
   getMailDeliveryStatus,
   listEligibleRecipients,
   listMailTemplates,
+  messagingActor,
   queueMailMessage,
-  type TemplateTransaction,
   type MessageTransaction,
+  type TemplateTransaction,
 } from "@gemeinde/backend/messaging";
+import type {
+  MailTemplateCommand,
+  QueueMailMessageCommand,
+} from "@gemeinde/contracts/messaging";
+import { hour } from "@gemeinde/foundation";
 import type { MailTemplate, Prisma } from "@prisma/client";
-import { allows, scopesFor, type Access, type Actor } from "../../access";
+import { principal, scopesFor, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { Mail } from "../../mail";
-import type { MessagingUseCases } from "../../messaging-use-cases";
-import type { PeopleQueries } from "../../people-query";
-import { verifyWriteActor } from "../../security";
+import type { MailRecipientSource } from "../../people-query";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { messagingWrite } from "./write";
+
+interface MessagingDeps extends WriteDeps {
+  readonly people: MailRecipientSource;
+  readonly mail: Mail;
+}
+type MessagingInjections = [
+  db: Database,
+  auth: Auth,
+  access: Access,
+  people: MailRecipientSource,
+  mail: Mail,
+];
+/** Mails one person may queue per hour. */
+const recipientQuota = 1000;
+
+const capabilities = (actor: Actor) =>
+  messagingActor(principal(actor), scopesFor(actor, "mail.send").length > 0);
 
 function templates(
   tx: Prisma.TransactionClient,
@@ -28,94 +52,112 @@ function templates(
   };
 }
 
-export function createMessagingUseCases(
-  db: Database,
-  auth: Auth,
-  access: Access,
-  people: PeopleQueries,
-  mail: Mail,
-): MessagingUseCases {
-  function port<Tx>(
-    actor: Actor,
-    transaction: (tx: Prisma.TransactionClient) => Tx,
-  ) {
-    return {
-      now: () => new Date(),
-      inTransaction<T>(work: (tx: Tx) => Promise<T>) {
-        return db.writeOwned(
-          "messaging",
-          actor.personId,
-          (tx) => work(transaction(tx)),
-          verifyWriteActor(auth, access, actor),
-        );
-      },
-    };
-  }
+function messages(
+  deps: MessagingDeps,
+  actor: Actor,
+  tx: Prisma.TransactionClient,
+): MessageTransaction {
+  const operation = randomUUID();
   return {
-    recipients(actor, filter) {
-      return listEligibleRecipients(
-        { name: "mail-recipients.list.v1", filter },
-        ({ groupId, q }) => people.recipients(actor, groupId, q),
-      );
-    },
-    deliveryStatus(actor) {
-      return getMailDeliveryStatus(
-        { name: "mail-delivery.get-status.v1" },
-        allows(actor.rights, "settings.manage"),
-        (since) => mail.countFailures(since),
-        new Date(),
-      );
-    },
-    templates(actor) {
-      const mayList =
-        scopesFor(actor, "mail.send").length > 0 ||
-        allows(actor.rights, "mail.template.manage");
-      return listMailTemplates(
-        { name: "mail-templates.list.v1" },
-        mayList,
-        () =>
-          db.readClient("messaging").mailTemplate.findMany({
-            where: { archivedAt: null },
-            orderBy: { name: "asc" },
-          }),
-      );
-    },
-    changeTemplate(actor, command) {
-      return changeMailTemplate<MailTemplate>(
-        command,
-        {
-          simulation: actor.simulation,
-          canManageTemplates: allows(actor.rights, "mail.template.manage"),
-        },
-        port(actor, templates),
-      );
-    },
-    queue(actor, command) {
-      const operation = randomUUID();
-      return queueMailMessage(
-        command,
-        actor,
-        port<MessageTransaction>(actor, (tx) => ({
-          loadTemplate: (id) =>
-            tx.mailTemplate.findFirst({
-              where: { id, archivedAt: null },
-              select: { subject: true, text: true },
-            }),
-          eligibleRecipients: (groupId) => people.recipients(actor, groupId),
-          reserveQuota: (count) =>
-            auth.rateLimit(
-              "mail-recipients:" + actor.personId,
-              1000,
-              3600000,
-              count,
-            ),
-          enqueue: (message) =>
-            mail.enqueue(
-              "message:" + operation + ":" + message.recipientId,
-              message,
-            ),
-        })),
-      );
-    },
+    loadTemplate: (id) =>
+      tx.mailTemplate.findFirst({
+        where: { id, archivedAt: null },
+        select: { subject: true, text: true },
+      }),
+    eligibleRecipients: (groupId) => deps.people.recipients(actor, groupId),
+    reserveQuota: (count) =>
+      deps.auth.rateLimit(
+        "mail-recipients:" + actor.personId,
+        recipientQuota,
+        hour,
+        count,
+      ),
+    enqueue: (message) =>
+      deps.mail.enqueue(
+        "message:" + operation + ":" + message.recipientId,
+        message,
+      ),
   };
 }
+
+/** The port of a messaging write: its clock and transaction. */
+function port<Tx>(
+  deps: MessagingDeps,
+  actor: Actor,
+  transaction: (tx: Prisma.TransactionClient) => Tx,
+) {
+  return {
+    now: () => new Date(),
+    inTransaction: <T>(work: (tx: Tx) => Promise<T>) =>
+      messagingWrite(deps, actor, (tx) => work(transaction(tx))),
+  };
+}
+
+function listTemplates(
+  deps: MessagingDeps,
+  actor: Actor,
+  query: UseCaseInput<typeof listMailTemplates>,
+) {
+  return listMailTemplates(query, capabilities(actor).canListTemplates, () =>
+    deps.db.readClient("messaging").mailTemplate.findMany({
+      where: { archivedAt: null },
+      orderBy: { name: "asc" },
+    }),
+  );
+}
+
+function changeTemplate(
+  deps: MessagingDeps,
+  actor: Actor,
+  command: MailTemplateCommand,
+) {
+  return changeMailTemplate<MailTemplate>(
+    command,
+    capabilities(actor),
+    port(deps, actor, templates),
+  );
+}
+
+function queue(
+  deps: MessagingDeps,
+  actor: Actor,
+  command: QueueMailMessageCommand,
+) {
+  return queueMailMessage(
+    command,
+    actor,
+    port(deps, actor, (tx) => messages(deps, actor, tx)),
+  );
+}
+
+export function createMessagingUseCases(
+  ...[db, auth, access, people, mail]: MessagingInjections
+) {
+  const deps: MessagingDeps = { db, auth, access, people, mail };
+  return {
+    recipients: (
+      actor: Actor,
+      query: UseCaseInput<typeof listEligibleRecipients>,
+    ) =>
+      listEligibleRecipients(query, ({ groupId, q }) =>
+        people.recipients(actor, groupId, q),
+      ),
+    deliveryStatus: (
+      actor: Actor,
+      query: UseCaseInput<typeof getMailDeliveryStatus>,
+    ) =>
+      getMailDeliveryStatus(
+        query,
+        capabilities(actor).canSeeDeliveryStatus,
+        (since) => mail.countFailures(since),
+        new Date(),
+      ),
+    templates: (actor: Actor, query: UseCaseInput<typeof listMailTemplates>) =>
+      listTemplates(deps, actor, query),
+    changeTemplate: (actor: Actor, command: MailTemplateCommand) =>
+      changeTemplate(deps, actor, command),
+    queue: (actor: Actor, command: QueueMailMessageCommand) =>
+      queue(deps, actor, command),
+  };
+}
+export type MessagingUseCases = ReturnType<typeof createMessagingUseCases>;

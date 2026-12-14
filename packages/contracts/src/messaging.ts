@@ -1,8 +1,6 @@
 import { z } from "zod";
 import { personLabel } from "./people.js";
-import { id, instant, longText, name } from "./scalars.js";
-
-const archiveDate = instant.nullable();
+import { archiveDate, id, longText, name } from "./scalars.js";
 
 export const mailTemplateInput = z.object({
   name,
@@ -26,18 +24,28 @@ export const recipientsQuery = z.object({
   q: z.string().max(200).optional(),
 });
 
+export const mailTemplatesCreateCommand = z.object({
+  name: z.literal("mail-templates.create.v1"),
+  input: mailTemplateInput,
+});
+export const mailTemplatesUpdateCommand = z.object({
+  name: z.literal("mail-templates.update.v1"),
+  templateId: id,
+  input: mailTemplateInput,
+});
+export const mailTemplatesArchiveCommand = z.object({
+  name: z.literal("mail-templates.archive.v1"),
+  templateId: id,
+});
+export const mailTemplatesRestoreCommand = z.object({
+  name: z.literal("mail-templates.restore.v1"),
+  templateId: id,
+});
 export const mailTemplateCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("mail-templates.create.v1"),
-    input: mailTemplateInput,
-  }),
-  z.object({
-    name: z.literal("mail-templates.update.v1"),
-    templateId: id,
-    input: mailTemplateInput,
-  }),
-  z.object({ name: z.literal("mail-templates.archive.v1"), templateId: id }),
-  z.object({ name: z.literal("mail-templates.restore.v1"), templateId: id }),
+  mailTemplatesCreateCommand,
+  mailTemplatesUpdateCommand,
+  mailTemplatesArchiveCommand,
+  mailTemplatesRestoreCommand,
 ]);
 
 export const queueMailMessageCommand = z.object({
@@ -49,13 +57,20 @@ export const deliveryStatus = z.object({
   failedLast24Hours: z.number().int().min(0),
 });
 
+export const mailTemplatesListQuery = z.object({
+  name: z.literal("mail-templates.list.v1"),
+});
+export const mailRecipientsListQuery = z.object({
+  name: z.literal("mail-recipients.list.v1"),
+  filter: recipientsQuery,
+});
+export const mailDeliveryGetStatusQuery = z.object({
+  name: z.literal("mail-delivery.get-status.v1"),
+});
 export const messagingQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("mail-templates.list.v1") }),
-  z.object({
-    name: z.literal("mail-recipients.list.v1"),
-    filter: recipientsQuery,
-  }),
-  z.object({ name: z.literal("mail-delivery.get-status.v1") }),
+  mailTemplatesListQuery,
+  mailRecipientsListQuery,
+  mailDeliveryGetStatusQuery,
 ]);
 
 export type MailTemplateCommand = z.infer<typeof mailTemplateCommand>;

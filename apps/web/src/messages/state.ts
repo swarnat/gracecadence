@@ -1,0 +1,18 @@
+export const state = {
+  OPEN: "Offen",
+  REQUESTED: "Angefragt",
+  ACCEPTED: "Zugesagt",
+  DECLINED: "Abgesagt",
+  SWAP_PENDING: "Tausch ausstehend",
+  RECONFIRM_PENDING: "Bestätigung ausstehend",
+  CANCELED: "Abgesagt",
+  DRAFT: "Entwurf",
+  ACTIVE: "Aktiv",
+  ENDED: "Beendet",
+  ARCHIVED: "Archiviert",
+  PENDING: "Ausstehend",
+  LEFT: "Ausgetreten",
+  EXPIRED: "Abgelaufen",
+  FAILED: "Versand fehlgeschlagen",
+  VERIFICATION_REQUIRED: "Kontobestätigung erforderlich",
+};

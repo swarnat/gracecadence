@@ -35,9 +35,10 @@ watch(
   },
   { immediate: true },
 );
-const title = computed(() =>
-  login.value ? "auth.login" : invite.value ? "auth.invite" : "auth.reset",
-);
+const title = computed(() => {
+  if (login.value) return "auth.login";
+  return invite.value ? "auth.invite" : "auth.reset";
+});
 
 function internalPath(value: unknown) {
   if (typeof value !== "string" || !value.startsWith("/")) return null;
@@ -55,10 +56,9 @@ function submit() {
   if (login.value)
     return run(async () => {
       await session.login(credentials.value);
-      const fallback =
-        session.has("calendar.read") || session.has("event.read")
-          ? "/kalender"
-          : "/meine-dienste";
+      const fallback = session.hasAny(["calendar.read", "event.read"])
+        ? "/kalender"
+        : "/meine-dienste";
       const next = internalPath(route.query.weiter) ?? fallback;
       await router.replace(next);
     });

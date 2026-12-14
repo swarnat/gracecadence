@@ -1,16 +1,18 @@
-import { UseCaseError, type Principal } from "@gemeinde/foundation";
-import type { AccountActor } from "@gemeinde/contracts/accounts";
-import { resolveEffectivePermissions } from "@gemeinde/backend/access";
-import { ForbiddenException, Inject, Injectable } from "@nestjs/common";
 import {
-  agendaPermissions,
-  dto,
+  effective,
   matchesScope,
-  permissions,
   type Permission,
+  permissions,
   type Scope,
   type Target,
-} from "@gemeinde/shared";
+} from "@gemeinde/contracts/access";
+import { requireAllowed, second, type Principal } from "@gemeinde/foundation";
+import type { AccountActor } from "@gemeinde/contracts/accounts";
+import {
+  preserveAccessManagers,
+  resolveEffectivePermissions,
+} from "@gemeinde/backend/access";
+import { Inject, Injectable } from "@nestjs/common";
 import type { Prisma } from "@prisma/client";
 import type { z } from "zod";
 import { ACCOUNT_READS, type AccountReads } from "./account-reads";
@@ -23,7 +25,7 @@ import {
   dayOf,
 } from "./primitives";
 
-export type Effective = z.infer<typeof dto.effective>;
+export type Effective = z.infer<typeof effective>;
 export type Actor = AccountActor;
 
 /** The actor in the form the application layer checks permissions with. */
@@ -55,8 +57,7 @@ export function assert(
   target?: Target,
   level?: number,
 ) {
-  if (!allows(actor.rights, permission, target, level))
-    throw new ForbiddenException("Für diese Aktion fehlt die Berechtigung.");
+  requireAllowed(allows(actor.rights, permission, target, level));
 }
 
 export function scopesFor(
@@ -101,19 +102,6 @@ export function personWhere(
   });
 }
 
-export const eventDataVisibility = [
-  "event.data.read",
-  "event.data.edit",
-] as const;
-export const eventVisibility = [
-  ...agendaPermissions,
-  "event.read",
-  "event.edit",
-  "service.read",
-  "service.assign",
-  ...eventDataVisibility,
-] as const;
-
 export function eventWhere(actor: Actor, ...permissions: Permission[]) {
   const scopes = permissions.flatMap((permission) =>
     scopesFor(actor, permission),
@@ -157,54 +145,42 @@ export class Access {
     @Inject(ACCOUNT_READS) private readonly accounts: AccountReads,
   ) {}
 
+  /** Rejects a change that removes the last global access manager. */
   async preserveAccessManagers<T>(
     work: () => Promise<T>,
     dates: string[] = [],
   ) {
     const today = dayOf();
-    const effectiveDates = [
-      ...new Set([today, ...dates.filter((date) => date > today)]),
-    ];
-    const hasManager = async (date: string) => {
-      const members = await this.db.readClient("access").membership.findMany({
-        where: {
-          ...activeMemberships(date),
-          person: { archivedAt: null },
-          group: {
-            state: { not: "ARCHIVED" },
-            type: { purpose: "USER" },
-            grants: { some: { scope: "GLOBAL", archivedAt: null } },
-          },
+    return preserveAccessManagers({
+      today,
+      dates,
+      work,
+      hasManager: (date) =>
+        this.hasAccessManager(date === today ? undefined : date),
+    });
+  }
+
+  private async hasAccessManager(at?: string) {
+    const members = await this.db.readClient("access").membership.findMany({
+      where: {
+        ...activeMemberships(at),
+        person: { archivedAt: null },
+        group: {
+          state: { not: "ARCHIVED" },
+          type: { purpose: "USER" },
+          grants: { some: { scope: "GLOBAL", archivedAt: null } },
         },
-        distinct: ["personId"],
-        select: { personId: true },
-      });
-      for (const { personId } of members)
-        if (
-          allows(
-            await this.resolve(
-              personId,
-              date === today ? undefined : date,
-              true,
-            ),
-            "access.manage",
-          ) &&
-          (await this.accounts.hasActiveAccount(personId))
-        )
-          return true;
-      return false;
-    };
-    const protectedDates = [];
-    for (const date of effectiveDates)
-      if (await hasManager(date)) protectedDates.push(date);
-    const result = await work();
-    for (const date of protectedDates)
-      if (!(await hasManager(date)))
-        throw new UseCaseError(
-          "conflict",
-          "Mindestens eine Person muss die globale Rechteverwaltung behalten.",
-        );
-    return result;
+      },
+      distinct: ["personId"],
+      select: { personId: true },
+    });
+    for (const { personId } of members)
+      if (
+        allows(await this.resolve(personId, at, true), "access.manage") &&
+        (await this.accounts.hasActiveAccount(personId))
+      )
+        return true;
+    return false;
   }
 
   async resolve(
@@ -222,79 +198,102 @@ export class Access {
     const revision = this.db.revision;
     const db = this.db.readClient("access");
     const atInstant = at ? berlinDayEnd(at) : now;
-    if (at) {
-      const person = await db.person.findUnique({
-        where: { id: personId },
-        select: { id: true, archivedAt: true },
+    if (at && (await this.archivedAt(db, personId, atInstant))) return [];
+    const memberships = await loadMemberships(db, {
+      personId,
+      day,
+      historic: !!at,
+      atInstant,
+    });
+    const permissions = resolveEffectivePermissions(memberships, {
+      atInstant,
+      historic: !!at,
+    });
+    const result = await withoutArchivedCampuses(db, permissions, atInstant);
+    if (cacheable) {
+      if (this.cache.size >= permissionCache.maxEntries) this.cache.clear();
+      this.cache.set(key, {
+        revision,
+        entries: result,
+        expires: +now + permissionCache.ttl,
       });
-      if (
-        !person ||
-        (await this.audit.archivedPeopleAt([person], atInstant)).size
-      )
-        return [];
     }
-    const memberships = await db.membership.findMany({
-      where: {
-        ...activeMemberships(day),
-        personId,
-        person: at ? undefined : { archivedAt: null },
-      },
-      include: {
-        role: true,
-        group: {
-          include: {
-            states: {
-              where: { from: { lte: atInstant } },
-              orderBy: { from: "desc" },
-              take: 1,
+    return result;
+  }
+
+  private async archivedAt(
+    db: DatabaseReadClient,
+    personId: string,
+    atInstant: Date,
+  ) {
+    const person = await db.person.findUnique({
+      where: { id: personId },
+      select: { id: true, archivedAt: true },
+    });
+    return (
+      !person || (await this.audit.archivedPeopleAt([person], atInstant)).size
+    );
+  }
+}
+
+/** Bounds of the per-process cache of effective permissions. */
+const permissionCache = { maxEntries: 1000, ttl: 5 * second } as const;
+
+function loadMemberships(
+  db: DatabaseReadClient,
+  query: { personId: string; day: string; historic: boolean; atInstant: Date },
+) {
+  const { atInstant } = query;
+  const asOf = { where: { from: { lte: atInstant } }, take: 1 } as const;
+  return db.membership.findMany({
+    where: {
+      ...activeMemberships(query.day),
+      personId: query.personId,
+      person: query.historic ? undefined : { archivedAt: null },
+    },
+    include: {
+      role: true,
+      group: {
+        include: {
+          states: { ...asOf, orderBy: { from: "desc" } },
+          grants: {
+            where: {
+              createdAt: { lte: atInstant },
+              OR: [{ archivedAt: null }, { archivedAt: { gt: atInstant } }],
             },
-            grants: {
-              where: {
-                createdAt: { lte: atInstant },
-                OR: [{ archivedAt: null }, { archivedAt: { gt: atInstant } }],
-              },
-              include: {
-                bundle: {
-                  include: {
-                    revisions: {
-                      where: { from: { lte: atInstant } },
-                      orderBy: { from: "desc" },
-                      take: 1,
-                    },
-                  },
+            include: {
+              bundle: {
+                include: {
+                  revisions: { ...asOf, orderBy: { from: "desc" } },
                 },
               },
             },
           },
         },
       },
-    });
-    const permissions = resolveEffectivePermissions(
-      { name: "access.resolve-effective.v1", personId, at },
-      memberships,
-      atInstant,
-    );
-    const campusIds = permissions.flatMap(({ scope }) =>
-      scope.kind === "CAMPUS" && scope.id ? [scope.id] : [],
-    );
-    const archived = new Set(
-      campusIds.length
-        ? (
-            await db.campus.findMany({
-              where: { id: { in: campusIds }, archivedAt: { lte: atInstant } },
-              select: { id: true },
-            })
-          ).map(({ id }) => id)
-        : [],
-    );
-    const result = permissions.filter(
-      ({ scope }) =>
-        scope.kind !== "CAMPUS" || !scope.id || !archived.has(scope.id),
-    );
-    if (cacheable) {
-      if (this.cache.size >= 1000) this.cache.clear();
-      this.cache.set(key, { revision, entries: result, expires: +now + 5000 });
-    }
-    return result;
-  }
+    },
+  });
+}
+
+async function withoutArchivedCampuses(
+  db: DatabaseReadClient,
+  permissions: Effective[],
+  atInstant: Date,
+) {
+  const campusIds = permissions.flatMap(({ scope }) =>
+    scope.kind === "CAMPUS" && scope.id ? [scope.id] : [],
+  );
+  if (!campusIds.length) return permissions;
+  const archived = new Set(
+    (
+      await db.campus.findMany({
+        where: { id: { in: campusIds }, archivedAt: { lte: atInstant } },
+        select: { id: true },
+      })
+    ).map(({ id }) => id),
+  );
+  return permissions.filter(
+    ({ scope }) =>
+      scope.kind !== "CAMPUS" || !scope.id || !archived.has(scope.id),
+  );
 }

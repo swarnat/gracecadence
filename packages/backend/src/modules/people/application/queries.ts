@@ -4,9 +4,13 @@ import {
   type PersonField,
   type PersonInput,
 } from "@gemeinde/contracts/people";
-import { UseCaseError } from "@gemeinde/foundation";
 import {
-  assert,
+  keysOf,
+  requireAllowed,
+  requirePermission,
+  UseCaseError,
+} from "@gemeinde/foundation";
+import {
   find,
   type Actor,
   type PersonScope,
@@ -18,7 +22,8 @@ type Query<Name extends PeopleQuery["name"]> = Extract<
   { name: Name }
 >;
 export type PeopleFilter = Query<"people.search.v1">["filter"];
-const fields = Object.keys(personFields) as PersonField[];
+const fields = keysOf(personFields);
+const personRead = "person.read";
 type PersonLabel = { id: string; firstName: string; lastName: string };
 type Relationship = {
   id: string;
@@ -42,7 +47,7 @@ interface SearchPort<Person extends VisibleRow, View extends VisiblePerson> {
 function level(
   actor: Actor,
   person: PersonScope,
-  permission: "person.read" | "person.edit" | "person.export" = "person.read",
+  permission: "person.read" | "person.edit" | "person.export" = personRead,
 ) {
   return (
     [5, 4, 3, 2, 1].find((classification) =>
@@ -55,14 +60,16 @@ async function search<Person extends VisibleRow, View extends VisiblePerson>(
   actor: Actor,
   filter: PeopleFilter,
   port: SearchPort<Person, View>,
-  permission: "person.read" | "person.export" = "person.read",
-  minimum = 1,
+  {
+    permission = personRead,
+    minimum = 1,
+  }: { permission?: "person.read" | "person.export"; minimum?: number } = {},
 ) {
-  if (filter.archived === "true") assert(actor, "person.archive");
+  if (filter.archived === "true") requirePermission(actor, "person.archive");
   if (filter.groupId) {
     const group = await port.loadGroup(filter.groupId);
-    if (!group) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-    assert(actor, "group.read", group);
+    if (!group) throw UseCaseError.notFound();
+    requirePermission(actor, "group.read", group);
   }
   return port.search(filter, permission, minimum);
 }
@@ -208,9 +215,9 @@ export async function exportPeopleCsv<
   canExport: boolean,
   port: SearchPort<Person, View>,
 ) {
-  if (!canExport) throw new UseCaseError("forbidden", "Forbidden");
+  requireAllowed(canExport);
   const records = (
-    await search(actor, query.filter, port, "person.export")
+    await search(actor, query.filter, port, { permission: "person.export" })
   ).flatMap((person) => {
     const visible = Math.min(
       level(actor, person),
@@ -243,7 +250,7 @@ export async function listMailRecipients<
   port: SearchPort<Person, View>,
 ) {
   const { groupId, q } = query;
-  const people = await search(actor, { groupId, q }, port, "person.read", 3);
+  const people = await search(actor, { groupId, q }, port, { minimum: 3 });
   return people.flatMap((person) => {
     const visible = level(actor, person);
     if (!person.email || visible < 3 || !actor.allows("mail.send", person))

@@ -7,7 +7,13 @@ import {
   type CreateEventCommand,
   type UpdateEventScheduleCommand,
 } from "@gemeinde/contracts/events";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  requireAllowed,
+  requireFound,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import {
   eventSchedule,
   scheduleMoved,
@@ -60,28 +66,6 @@ type EventCommandActor = {
   canEdit(target: EventTarget): boolean;
 };
 
-function assertWrite(actor: EventCommandActor) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-}
-
-function requireEntry<T>(entry: T | null): T {
-  if (entry === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return entry;
-}
-
-function assertEdit(actor: EventCommandActor, target: EventTarget) {
-  if (!actor.canEdit(target))
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
-
 async function buildSchedule<Event>(
   tx: EventTransaction<Event>,
   input: CreateEventCommand["input"] | UpdateEventScheduleCommand["input"],
@@ -92,7 +76,7 @@ async function buildSchedule<Event>(
     input.venueId !== existingVenueId &&
     !(await tx.venueAvailable(input.venueId, campusId))
   )
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+    throw UseCaseError.notFound();
   return eventSchedule(input);
 }
 
@@ -101,18 +85,12 @@ export async function createEvent<Event>(
   actor: EventCommandActor,
   port: EventCommandPort<Event>,
 ) {
-  assertWrite(actor);
-  const parsed = createEventCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { input } = parsed.data;
+  assertWritable(actor);
+  const { input } = parseInput(createEventCommand, command);
 
   return port.inTransaction(async (tx) => {
-    const group = requireEntry(await tx.loadGroup(input.eventGroupId));
-    assertEdit(actor, group);
+    const group = requireFound(await tx.loadGroup(input.eventGroupId));
+    requireAllowed(actor.canEdit(group));
     const schedule = await buildSchedule(tx, input, group.campusId);
     return tx.create(group.eventGroupId, schedule);
   });
@@ -123,29 +101,26 @@ export async function updateEventSchedule<Event>(
   actor: EventCommandActor,
   port: EventCommandPort<Event>,
 ) {
-  assertWrite(actor);
-  const parsed = updateEventScheduleCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { eventId, input, expectedRevision, reconfirm = false } = parsed.data;
+  assertWritable(actor);
+  const {
+    eventId,
+    input,
+    expectedRevision,
+    reconfirm = false,
+  } = parseInput(updateEventScheduleCommand, command);
 
   return port.inTransaction(async (tx) => {
-    const previous = requireEntry(await tx.loadEvent(eventId));
-    assertEdit(actor, previous.target);
+    const previous = requireFound(await tx.loadEvent(eventId));
+    requireAllowed(actor.canEdit(previous.target));
     if (previous.series)
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Wähle den Umfang der Änderung im Seriendialog.",
       );
     if (
       expectedRevision !== undefined &&
       expectedRevision !== previous.revision
     )
-      throw new UseCaseError(
-        "conflict",
+      throw UseCaseError.conflict(
         "Der Termin wurde zwischenzeitlich geändert.",
       );
     const schedule = await buildSchedule(
@@ -157,27 +132,32 @@ export async function updateEventSchedule<Event>(
     const moved = scheduleMoved(previous.schedule, schedule);
     const event = await tx.update(previous.event, schedule, moved);
     if (!moved) return { event, changedPeople: [] };
-    const changedPeople = await applyScheduleChange(
-      tx,
+    const changedPeople = await applyScheduleChange(tx, {
       event,
       eventId,
-      previous.schedule,
+      previous: previous.schedule,
       schedule,
-      port.now(),
+      now: port.now(),
       reconfirm,
-    );
+    });
     return { event, changedPeople };
   });
 }
 
+/** A moved event: its schedule before and after the change. */
+type ScheduleChange<Event> = {
+  event: Event;
+  eventId: string;
+  previous: EventSchedule;
+  schedule: EventSchedule;
+  now: Date;
+  /** Asks assigned people to confirm their service again. */
+  reconfirm: boolean;
+};
+
 export async function applyScheduleChange<Event>(
   tx: EventTransaction<Event>,
-  event: Event,
-  eventId: string,
-  previous: EventSchedule,
-  schedule: EventSchedule,
-  now: Date,
-  reconfirm: boolean,
+  { event, eventId, previous, schedule, now, reconfirm }: ScheduleChange<Event>,
 ) {
   const extras = await tx.extraRecipients(eventId);
   await tx.moveBookings(eventId, schedule);
@@ -204,19 +184,14 @@ export async function archiveEvent<Event>(
   actor: EventCommandActor,
   port: EventCommandPort<Event>,
 ) {
-  assertWrite(actor);
-  const parsed = archiveEventCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
+  assertWritable(actor);
+  const request = parseInput(archiveEventCommand, command);
 
   return port.inTransaction(async (tx) => {
-    const previous = requireEntry(await tx.loadEvent(parsed.data.eventId));
-    assertEdit(actor, previous.target);
+    const previous = requireFound(await tx.loadEvent(request.eventId));
+    requireAllowed(actor.canEdit(previous.target));
     const now = port.now();
-    const people = await tx.cancelServiceAssignments(parsed.data.eventId, now);
+    const people = await tx.cancelServiceAssignments(request.eventId, now);
     await tx.archive(previous.event, now);
     return people;
   });

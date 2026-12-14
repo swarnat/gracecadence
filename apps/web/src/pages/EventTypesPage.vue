@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import AgendaPresetEditor from "../components/AgendaPresetEditor.vue";
 import EventFieldEditor from "../components/EventFieldEditor.vue";
 import Feedback from "../components/Feedback.vue";
+import FormActions from "../components/FormActions.vue";
 import PageHeading from "../components/PageHeading.vue";
-import type { EventField, FieldDraft } from "../event-fields";
+import type { FieldDraft } from "../event-fields";
 import { useSession } from "../session";
 import { useTask } from "../task";
-
-type EventType = z.infer<typeof dto.eventType>;
+import type { EventField, EventType } from "../types";
 type TemplatePoint = EventType["agendaTemplate"][number] & { key: string };
 const agendaPoints = ref<TemplatePoint[]>([]);
 const agendaBlocks = ref<TemplatePoint[]>([]);
@@ -24,6 +23,7 @@ function presetDraft(points: EventType["agendaTemplate"] = []) {
 function presetInput({ title, duration, teamId, notes }: TemplatePoint) {
   return { title, duration, teamId, notes };
 }
+const { t } = useI18n();
 const session = useSession();
 const permitted = computed(() => session.can("settings.manage"));
 const { run, busy, error, notice } = useTask();
@@ -31,7 +31,7 @@ const types = ref<EventType[]>([]);
 const selected = ref<EventType>();
 const name = ref("");
 const entriesEnabled = ref(false);
-const entryLabel = ref("Einträge");
+const entryLabel = ref(t("admin.eventType.entries"));
 const eventFields = ref<FieldDraft[]>([]);
 const entryFields = ref<FieldDraft[]>([]);
 const savedIds = computed(() =>
@@ -41,7 +41,7 @@ const savedIds = computed(() =>
   ].map(({ id }) => id),
 );
 const writable = computed(
-  () => permitted.value && !session.actor?.simulation && !busy.value,
+  () => permitted.value && !session.readOnly && !busy.value,
 );
 
 function draft({ options, ...field }: EventField): FieldDraft {
@@ -52,17 +52,19 @@ function select(type?: EventType) {
   selected.value = type;
   name.value = type?.name ?? "";
   entriesEnabled.value = type?.entriesEnabled ?? false;
-  entryLabel.value = type?.entryLabel ?? "Einträge";
+  entryLabel.value = type?.entryLabel ?? t("admin.eventType.entries");
   agendaPoints.value = presetDraft(type?.agendaTemplate);
   agendaBlocks.value = presetDraft(type?.agendaBlocks);
   eventFields.value = type?.eventFields.map(draft) ?? [];
   entryFields.value = type?.entryFields.map(draft) ?? [];
 }
 
-function choose(event: Event) {
-  const id = (event.target as HTMLSelectElement).value;
-  select(types.value.find((item) => item.id === id));
-}
+const selectedId = computed({
+  get: () => selected.value?.id ?? "",
+  set: (id) => {
+    select(types.value.find((item) => item.id === id));
+  },
+});
 
 function definition({ optionText, ...field }: FieldDraft): EventField {
   return {
@@ -88,7 +90,7 @@ function refresh() {
     agendaTeams.value = teams;
     select(
       types.value.find((item) => item.id === id) ??
-        (session.actor?.simulation ? types.value[0] : undefined),
+        (session.readOnly ? types.value[0] : undefined),
     );
   });
 }
@@ -131,20 +133,20 @@ function save() {
 <template>
   <RouterLink to="/verwaltung" class="small">{{ $t("nav.admin") }}</RouterLink>
   <PageHeading
-    title="Veranstaltungstypen"
-    summary="Lege Zusatzinfos, Einträge, Ablaufplan-Vorlage und Standardbausteine für einen Veranstaltungstyp fest."
+    :title="$t('admin.eventTypes')"
+    :summary="$t('admin.eventType.summary')"
   />
   <p v-if="!permitted" class="error" role="alert">
-    Für die Verwaltung der Veranstaltungstypen fehlt die Berechtigung.
+    {{ $t("admin.eventType.forbidden") }}
   </p>
   <div v-else class="stack">
     <Feedback :busy="busy" :error="error" :notice="notice" />
     <div class="actions type-selection">
       <label class="field"
-        >Veranstaltungstyp
-        <select :value="selected?.id ?? ''" :disabled="busy" @change="choose">
-          <option v-if="!session.actor?.simulation" value="">
-            Neuer Veranstaltungstyp
+        >{{ $t("admin.eventType.type") }}
+        <select v-model="selectedId" :disabled="busy">
+          <option v-if="!session.readOnly" value="">
+            {{ $t("admin.eventType.new") }}
           </option>
           <option v-for="type in types" :key="type.id" :value="type.id">
             {{ type.name }}
@@ -155,19 +157,19 @@ function save() {
         v-if="error"
         flat
         no-caps
-        label="Aktualisieren"
+        :label="$t('common.refresh')"
         :disable="busy"
         @click="refresh"
       />
     </div>
     <form
-      v-if="!session.actor?.simulation || selected"
+      v-if="!session.readOnly || selected"
       class="stack"
       @submit.prevent="save"
     >
-      <section class="panel fields" aria-label="Bezeichnungen">
+      <section class="panel fields" :aria-label="$t('admin.eventType.names')">
         <label class="field"
-          >Typname
+          >{{ $t("admin.eventType.name") }}
           <input v-model="name" required maxlength="150" :disabled="!writable"
         /></label>
         <label class="check">
@@ -176,10 +178,10 @@ function save() {
             type="checkbox"
             :disabled="!writable"
           />
-          Eintragsliste verwenden
+          {{ $t("admin.eventType.useEntries") }}
         </label>
         <label v-if="entriesEnabled" class="field"
-          >Bezeichnung für die Eintragsliste
+          >{{ $t("admin.eventType.entryLabel") }}
           <input
             v-model="entryLabel"
             required
@@ -189,44 +191,39 @@ function save() {
       </section>
       <EventFieldEditor
         v-model="eventFields"
-        title="Zusatzinfos der Veranstaltung"
+        :title="$t('admin.eventType.eventFields')"
         :editable="writable"
         :saved-fields="savedIds"
       />
       <EventFieldEditor
         v-if="entriesEnabled"
         v-model="entryFields"
-        title="Felder pro Eintrag"
+        :title="$t('admin.eventType.entryFields')"
         :editable="writable"
         :saved-fields="savedIds"
       />
       <AgendaPresetEditor
         v-model="agendaPoints"
-        title="Ablaufplan-Vorlage"
-        add-label="Vorlagenpunkt hinzufügen"
+        :title="$t('admin.eventType.agendaTemplate')"
+        :add-label="$t('admin.eventType.addTemplatePoint')"
         :teams="agendaTeams"
-        :editable="!session.actor?.simulation"
+        :editable="!session.readOnly"
         :writable="writable"
         ordered
       />
       <AgendaPresetEditor
         v-model="agendaBlocks"
-        title="Standardbausteine"
-        add-label="Standardbaustein hinzufügen"
+        :title="$t('admin.eventType.blocks')"
+        :add-label="$t('admin.eventType.addBlock')"
         :teams="agendaTeams"
-        :editable="!session.actor?.simulation"
+        :editable="!session.readOnly"
         :writable="writable"
       />
-      <div v-if="!session.actor?.simulation">
-        <q-btn
-          unelevated
-          no-caps
-          color="primary"
-          type="submit"
-          label="Typ speichern"
-          :disable="!writable"
-        />
-      </div>
+      <FormActions
+        v-if="!session.readOnly"
+        :label="$t('admin.eventType.save')"
+        :disabled="!writable"
+      />
     </form>
   </div>
 </template>

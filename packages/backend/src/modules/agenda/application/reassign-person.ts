@@ -5,7 +5,7 @@ import {
 import { UseCaseError } from "@gemeinde/foundation";
 import type { AgendaItem } from "../domain/agenda.js";
 
-export interface AgendaReassignmentTransaction {
+interface AgendaReassignmentTransaction {
   findAssignments(
     personId: string,
   ): Promise<{ id: string; items: AgendaItem[] }[]>;
@@ -18,8 +18,7 @@ export async function reassignAgendaPerson(
 ) {
   const parsed = reassignAgendaPersonCommand.safeParse(command);
   if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       "Für die Umbuchung sind zwei Personen erforderlich.",
     );
   const { fromPersonId, toPersonId } = parsed.data;

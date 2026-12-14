@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { agendaItemLimit } from "@gemeinde/contracts/agenda";
 import { computed } from "vue";
-import { agendaItemLimit, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
+import type { EventType } from "../types";
+import { moveRow } from "./agenda/agenda-plan";
 
-type Point = z.infer<typeof dto.eventType>["agendaTemplate"][number] & {
+type Point = EventType["agendaTemplate"][number] & {
   key: string;
 };
 const props = defineProps<{
@@ -25,12 +26,6 @@ function addAgendaPoint() {
     notes: "",
   });
 }
-function moveAgendaPoint(index: number, offset: number) {
-  const rows = points.value;
-  if (!rows[index] || !rows[index + offset]) return;
-  const [point] = rows.splice(index, 1);
-  if (point) rows.splice(index + offset, 0, point);
-}
 </script>
 
 <template>
@@ -39,7 +34,7 @@ function moveAgendaPoint(index: number, offset: number) {
     <div v-for="(point, index) in points" :key="point.key" class="stack">
       <div class="fields">
         <label class="field"
-          >Programmpunkt
+          >{{ $t("agenda.point") }}
           <input
             v-model="point.title"
             required
@@ -48,7 +43,7 @@ function moveAgendaPoint(index: number, offset: number) {
           />
         </label>
         <label class="field"
-          >Dauer in Minuten
+          >{{ $t("agenda.duration") }}
           <input
             v-model.number="point.duration"
             type="number"
@@ -59,15 +54,15 @@ function moveAgendaPoint(index: number, offset: number) {
           />
         </label>
         <label class="field"
-          >Zuständiges Team
+          >{{ $t("agenda.presetTeam") }}
           <select v-model="point.teamId" :disabled="!writable">
-            <option :value="null">Offen</option>
+            <option :value="null">{{ $t("agenda.open") }}</option>
             <option
               v-if="point.teamId && !teamIds.has(point.teamId)"
               :value="point.teamId"
               disabled
             >
-              Nicht verfügbares Team
+              {{ $t("agenda.unavailableTeam") }}
             </option>
             <option v-for="team in teams" :key="team.id" :value="team.id">
               {{ team.name }}{{ team.campus ? " · " + team.campus.name : "" }}
@@ -76,7 +71,7 @@ function moveAgendaPoint(index: number, offset: number) {
         </label>
       </div>
       <label class="field"
-        >Hinweise
+        >{{ $t("agenda.notes") }}
         <textarea
           v-model="point.notes"
           rows="2"
@@ -89,22 +84,22 @@ function moveAgendaPoint(index: number, offset: number) {
           v-if="ordered"
           outline
           no-caps
-          label="Nach oben"
+          :label="$t('agenda.up')"
           :disable="!writable || index === 0"
-          @click="moveAgendaPoint(index, -1)"
+          @click="moveRow(points, index, -1)"
         />
         <q-btn
           v-if="ordered"
           outline
           no-caps
-          label="Nach unten"
+          :label="$t('agenda.down')"
           :disable="!writable || index === points.length - 1"
-          @click="moveAgendaPoint(index, 1)"
+          @click="moveRow(points, index, 1)"
         />
         <q-btn
           flat
           no-caps
-          label="Punkt entfernen"
+          :label="$t('agenda.removePoint')"
           :disable="!writable"
           @click="points.splice(index, 1)"
         />

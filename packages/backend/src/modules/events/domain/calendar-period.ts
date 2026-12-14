@@ -1,13 +1,16 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { assertPeriod } from "@gemeinde/foundation";
+
+/** The longest period that one calendar view may cover. */
+const calendarMaxDays = 93;
+const calendarPeriodMessage = `Wähle einen Zeitraum von höchstens ${calendarMaxDays} Tagen.`;
 
 export function calendarPeriod(query: { from: string; to: string }) {
   const from = new Date(query.from);
   const to = new Date(query.to);
-  const duration = +to - +from;
-  if (!(duration > 0 && duration <= 93 * 24 * 60 * 60 * 1000))
-    throw new UseCaseError(
-      "invalid",
-      "Wähle einen Zeitraum von höchstens 93 Tagen.",
-    );
+  assertPeriod(from, to, {
+    maxDays: calendarMaxDays,
+    message: calendarPeriodMessage,
+    tooLong: calendarPeriodMessage,
+  });
   return { from, to };
 }

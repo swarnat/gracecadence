@@ -12,7 +12,13 @@ import {
   type RelationshipCommand,
   type SendInvitationCommand,
 } from "@gemeinde/contracts/people";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  parseInput,
+  requireFound,
+  requirePermission,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import { relationshipKey } from "../domain/relationship.js";
 
 export type PersonScope = { campusId?: string | null; groupIds?: string[] };
@@ -27,6 +33,7 @@ type Permission =
   | "mail.send"
   | "person.export"
   | "access.manage";
+const personEdit: Permission = "person.edit";
 export type Actor = {
   simulation: boolean;
   allows(permission: Permission, scope?: PersonScope, level?: number): boolean;
@@ -75,47 +82,23 @@ export interface RelationshipTransaction extends PersonLookup {
   archive(id: string, now: Date): Promise<void>;
 }
 
-export interface InvitationRepository<View> extends IdentityLookup {
+interface InvitationRepository<View> extends IdentityLookup {
   invitation(id: string): Promise<View | null>;
 }
-export interface InvitationTransaction extends IdentityLookup {
+interface InvitationTransaction extends IdentityLookup {
   send(id: string, canManageAccess: boolean): Promise<void>;
 }
 
-function requireEntry<T>(entry: T | null): T {
-  if (entry === null)
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  return entry;
-}
-export function assertWrite(actor: { simulation: boolean }) {
-  if (actor.simulation)
-    throw new UseCaseError(
-      "forbidden",
-      "Die Rechte-Simulation ist schreibgeschützt.",
-    );
-}
-export function assert(
-  actor: Actor,
-  permission: Permission,
-  scope?: PersonScope,
-  level?: number,
-) {
-  if (!actor.allows(permission, scope, level))
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
-}
 export async function find<Person extends PersonState>(
   tx: { loadPerson(id: string): Promise<Person | null> },
   actor: Actor,
   id: string,
   permission: Permission = "person.read",
 ) {
-  const person = requireEntry(await tx.loadPerson(id));
+  const person = requireFound(await tx.loadPerson(id));
   if (person.archivedAt && !actor.allows("person.archive"))
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
-  assert(actor, permission, person);
+    throw UseCaseError.notFound();
+  requirePermission(actor, permission, person);
   return person;
 }
 async function assertIdentityManagement(
@@ -124,8 +107,7 @@ async function assertIdentityManagement(
   id: string,
 ) {
   if (!actor.allows("access.manage") && (await tx.hasUserMembership(id)))
-    throw new UseCaseError(
-      "forbidden",
+    throw UseCaseError.forbidden(
       "Für Änderungen an dieser Identität fehlt die Rechteverwaltung.",
     );
 }
@@ -147,7 +129,7 @@ async function verifyReferences<View>(
     (data.campusId && !(await tx.campusExists(data.campusId))) ||
     (data.statusId && !(await tx.statusExists(data.statusId)))
   )
-    throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+    throw UseCaseError.notFound();
 }
 
 export async function createPersonRecord<View>(
@@ -155,9 +137,9 @@ export async function createPersonRecord<View>(
   actor: Actor,
   input: PersonInput,
 ) {
-  assert(
+  requirePermission(
     actor,
-    "person.edit",
+    personEdit,
     { campusId: input.campusId },
     requiredLevel(input),
   );
@@ -165,19 +147,38 @@ export async function createPersonRecord<View>(
   return tx.create(input);
 }
 
+async function setArchived<View>(
+  tx: PersonTransaction<View>,
+  actor: Actor,
+  {
+    personId,
+    archived,
+    now,
+  }: { personId: string; archived: boolean; now: Date },
+) {
+  requirePermission(actor, "person.archive");
+  const person = await find(tx, actor, personId);
+  await assertIdentityManagement(tx, actor, personId);
+  if (person.mergedIntoId && !archived)
+    throw UseCaseError.conflict(
+      "Zusammengeführte Datensätze können nicht einzeln reaktiviert werden.",
+    );
+  if (Boolean(person.archivedAt) === archived) return { archived };
+  await tx.setArchivedAt(personId, archived ? now : null);
+  if (archived) {
+    await tx.revokeAccess(personId, now);
+    await tx.releasePositions(personId, "active");
+  }
+  return { archived };
+}
+
 export async function changePerson<View>(
   command: PersonCommand,
   actor: Actor,
   port: Port<PersonTransaction<View>>,
 ) {
-  assertWrite(actor);
-  const parsed = personCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  assertWritable(actor);
+  const request = parseInput(personCommand, command);
   return port.inTransaction(async (tx) => {
     if (request.name === "people.create.v1")
       return createPersonRecord(tx, actor, request.input);
@@ -185,34 +186,20 @@ export async function changePerson<View>(
     if (
       request.name === "people.archive.v1" ||
       request.name === "people.restore.v1"
-    ) {
-      assert(actor, "person.archive");
-      const person = await find(tx, actor, personId);
-      await assertIdentityManagement(tx, actor, personId);
-      const archived = request.name === "people.archive.v1";
-      if (person.mergedIntoId && !archived)
-        throw new UseCaseError(
-          "conflict",
-          "Zusammengeführte Datensätze können nicht einzeln reaktiviert werden.",
-        );
-      if (Boolean(person.archivedAt) === archived) return { archived };
-      const now = port.now();
-      await tx.setArchivedAt(personId, archived ? now : null);
-      if (archived) {
-        await tx.revokeAccess(personId, now);
-        await tx.releasePositions(personId, "active");
-      }
-      return { archived };
-    }
-
+    )
+      return setArchived(tx, actor, {
+        personId,
+        archived: request.name === "people.archive.v1",
+        now: port.now(),
+      });
     const { input } = request;
-    const previous = await find(tx, actor, personId, "person.edit");
+    const previous = await find(tx, actor, personId, personEdit);
     if (previous.archivedAt)
-      throw new UseCaseError("conflict", "Die Person ist archiviert.");
+      throw UseCaseError.conflict("Die Person ist archiviert.");
     const level = requiredLevel(input);
-    assert(
+    requirePermission(
       actor,
-      "person.edit",
+      personEdit,
       {
         campusId:
           input.campusId === undefined ? previous.campusId : input.campusId,
@@ -220,17 +207,17 @@ export async function changePerson<View>(
       },
       level,
     );
-    assert(actor, "person.edit", previous, level);
+    requirePermission(actor, personEdit, previous, level);
     if (input.campusId !== undefined && input.campusId !== previous.campusId) {
-      assert(
+      requirePermission(
         actor,
-        "person.edit",
+        personEdit,
         { campusId: previous.campusId },
         personFields.campusId,
       );
-      assert(
+      requirePermission(
         actor,
-        "person.edit",
+        personEdit,
         { campusId: input.campusId },
         personFields.campusId,
       );
@@ -250,20 +237,14 @@ export async function changeRelationship(
   actor: Actor,
   port: Port<RelationshipTransaction>,
 ) {
-  assertWrite(actor);
-  const parsed = relationshipCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  assertWritable(actor);
+  const request = parseInput(relationshipCommand, command);
   return port.inTransaction(async (tx) => {
-    const person = await find(tx, actor, request.personId, "person.edit");
+    const person = await find(tx, actor, request.personId, personEdit);
     if (request.name === "people.add-relationship.v1") {
       const related = await find(tx, actor, request.input.targetId);
-      assert(actor, "person.edit", person, 2);
-      assert(actor, "person.edit", related, 2);
+      requirePermission(actor, personEdit, person, 2);
+      requirePermission(actor, personEdit, related, 2);
       const relation = await tx.save(
         relationshipKey(person, related, request.input.kind),
       );
@@ -274,14 +255,14 @@ export async function changeRelationship(
         person: { id, firstName, lastName },
       };
     }
-    assert(actor, "person.edit", person, 2);
-    const link = requireEntry(await tx.find(request.relationshipId, person.id));
+    requirePermission(actor, personEdit, person, 2);
+    const link = requireFound(await tx.find(request.relationshipId, person.id));
     const related = await find(
       tx,
       actor,
       link.sourceId === person.id ? link.targetId : link.sourceId,
     );
-    assert(actor, "person.edit", related, 2);
+    requirePermission(actor, personEdit, related, 2);
     await tx.archive(request.relationshipId, port.now());
     return { ok: true } as const;
   });
@@ -293,7 +274,7 @@ async function verifyInvitationAccess(
   id: string,
 ) {
   const person = await find(tx, actor, id, "person.invite");
-  assert(actor, "person.read", person, 3);
+  requirePermission(actor, "person.read", person, 3);
   await assertIdentityManagement(tx, actor, id);
 }
 
@@ -304,14 +285,8 @@ export async function sendInvitation<View>(
     invitation(id: string): Promise<View | null>;
   },
 ) {
-  assertWrite(actor);
-  const parsed = sendInvitationCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const { personId } = parsed.data;
+  assertWritable(actor);
+  const { personId } = parseInput(sendInvitationCommand, command);
   await port.inTransaction(async (tx) => {
     await verifyInvitationAccess(tx, actor, personId);
     await tx.send(personId, actor.allows("access.manage"));

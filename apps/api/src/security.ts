@@ -1,16 +1,18 @@
+import { id } from "@gemeinde/contracts/scalars";
 import {
   CanActivate,
   CallHandler,
   ExecutionContext,
-  ForbiddenException,
   Inject,
   Injectable,
   NestInterceptor,
-  UnauthorizedException,
-  UnsupportedMediaTypeException,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { dto, type Permission, type Target } from "@gemeinde/shared";
+import {
+  assertWritable,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import { Observable } from "rxjs";
 import { Access, allows, assert, type Actor, type Effective } from "./access";
 import { Auth } from "./auth";
@@ -21,6 +23,7 @@ import {
   getContract,
   PUBLIC,
   REQUIREMENT,
+  type Requirement,
   sessionCookie,
   validate,
 } from "./http";
@@ -36,63 +39,52 @@ export class Security implements CanActivate {
   async canActivate(context: ExecutionContext) {
     const req = context.switchToHttp().getRequest<AppRequest>();
     const contract = getContract(this.reflector, context);
-    if (!contract) throw new ForbiddenException();
-    const reading = isRead(req);
-    if (!reading)
+    // Every route declares a contract; a route without one is never served.
+    if (!contract) throw UseCaseError.forbidden();
+    if (!isRead(req))
       verifyWriteRequest(req, contract.formFiles, this.config.env.APP_URL);
-    if (!this.reflector.get(PUBLIC, context.getHandler())) {
-      const actor = await this.auth.resolveSession(
-        { name: "accounts.resolve-session.v1" },
-        sessionCookie(req, this.config.sessionCookie),
-      );
-      if (!actor) throw new UnauthorizedException("Bitte melde dich an.");
-      const simulation = req.get("x-simulate-person");
-      if (simulation) {
-        const canSimulate = allows(actor.rights, "access.simulate");
-        if (!canSimulate)
-          throw new ForbiddenException(
-            "Für diese Aktion fehlt die Berechtigung.",
-          );
-        if (!reading)
-          throw new ForbiddenException(
-            "Die Rechte-Simulation ist schreibgeschützt.",
-          );
-        const input = dto.id.safeParse(simulation);
-        if (!input.success)
-          throw new ForbiddenException("Ungültige Simulation.");
-        req.actor = await this.auth.simulateAccount(
-          { name: "accounts.simulate-account.v1", personId: input.data },
-          actor,
-          canSimulate,
-        );
-      } else {
-        req.actor = actor;
-      }
-    }
-    const requirement = this.reflector.get<
-      | {
-          permission: Permission | readonly Permission[];
-          scopeResolver: (request: AppRequest) => Target;
-        }
-      | undefined
-    >(REQUIREMENT, context.getHandler());
+    if (!this.reflector.get(PUBLIC, context.getHandler()))
+      req.actor = await this.authenticate(req);
     if (contract.formFiles && !req.is("multipart/form-data"))
-      throw new UnsupportedMediaTypeException("Datei-Upload erforderlich.");
+      throw new UseCaseError(
+        "unsupported_media_type",
+        "Datei-Upload erforderlich.",
+      );
     validate(contract, req);
-    const actor = req.actor;
-    if (requirement && actor) {
-      const target = requirement.scopeResolver(req);
-      const required = requirement.permission;
-      if (typeof required === "string") assert(actor, required, target);
-      else if (
-        !required.some((permission) => allows(actor.rights, permission, target))
-      )
-        throw new ForbiddenException(
-          "Für diese Aktion fehlt die Berechtigung.",
-        );
-    }
+    const requirement = this.reflector.get<Requirement | undefined>(
+      REQUIREMENT,
+      context.getHandler(),
+    );
+    if (requirement && req.actor) checkRequirement(req.actor, requirement);
     return true;
   }
+
+  private async authenticate(req: AppRequest) {
+    const actor = await this.auth.resolveSession(
+      sessionCookie(req, this.config.sessionCookie),
+    );
+    if (!actor) throw UseCaseError.unauthorized();
+    const simulation = req.get("x-simulate-person");
+    return simulation ? this.simulate(req, actor, simulation) : actor;
+  }
+
+  private async simulate(req: AppRequest, actor: Actor, simulation: string) {
+    const canSimulate = allows(actor.rights, "access.simulate");
+    requireAllowed(canSimulate);
+    // A simulated session may only read.
+    if (!isRead(req)) assertWritable({ simulation: true });
+    const input = id.safeParse(simulation);
+    if (!input.success) throw UseCaseError.forbidden("Ungültige Simulation.");
+    return this.auth.simulateAccount(actor, input.data, canSimulate);
+  }
+}
+
+function checkRequirement(actor: Actor, { permission }: Requirement) {
+  if (typeof permission === "string") assert(actor, permission);
+  else
+    requireAllowed(
+      permission.some((candidate) => allows(actor.rights, candidate)),
+    );
 }
 
 const isRead = (req: AppRequest) =>
@@ -108,9 +100,9 @@ function verifyWriteRequest(
     (origin && origin !== new URL(appUrl).origin) ||
     ["cross-site", "same-site"].includes(req.get("sec-fetch-site") ?? "")
   )
-    throw new ForbiddenException("Anfrage von einer fremden Website.");
+    throw UseCaseError.forbidden("Anfrage von einer fremden Website.");
   if (!formFiles && req.body && !req.is("application/json"))
-    throw new ForbiddenException("JSON-Anfrage erforderlich.");
+    throw UseCaseError.forbidden("JSON-Anfrage erforderlich.");
 }
 
 function effectiveRights(rights: Effective[]) {
@@ -128,18 +120,13 @@ function effectiveRights(rights: Effective[]) {
 export function verifyWriteActor(auth: Auth, access: Access, actor: Actor) {
   const initial = effectiveRights(actor.rights);
   return async () => {
-    if (
-      !(await auth.isCurrentSession(
-        { name: "accounts.check-session.v1" },
-        actor,
-      ))
-    )
-      throw new UnauthorizedException("Bitte melde dich an.");
+    if (!(await auth.isCurrentSession(actor)))
+      throw UseCaseError.unauthorized();
     if (
       initial !==
       effectiveRights(await access.resolve(actor.personId, undefined, true))
     )
-      throw new ForbiddenException(
+      throw UseCaseError.forbidden(
         "Deine Berechtigungen wurden geändert. Bitte wiederhole die Aktion.",
       );
   };

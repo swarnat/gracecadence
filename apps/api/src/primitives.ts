@@ -1,3 +1,4 @@
+import { personFields } from "@gemeinde/contracts/people";
 import {
   createCipheriv,
   createDecipheriv,
@@ -6,7 +7,7 @@ import {
   randomBytes,
 } from "node:crypto";
 import type { Person, Prisma } from "@prisma/client";
-import { personFields } from "@gemeinde/shared";
+import { hours, parishDay } from "@gemeinde/foundation";
 
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
@@ -15,14 +16,11 @@ export const serviceResponseToken = (key: string, id: string) =>
   createHmac("sha256", Buffer.from(key, "hex"))
     .update("service-response:" + id)
     .digest("base64url");
-export const hours = (count: number) => count * 3_600_000;
+export { hours } from "@gemeinde/foundation";
 export const dateObject = (value: string) => new Date(value + "T00:00:00.000Z");
 export const dateLabel = (value: Date) => value.toISOString().slice(0, 10);
 
-const berlinDate = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: "Europe/Berlin",
-});
-export const dayOf = (value = new Date()) => berlinDate.format(value);
+export const dayOf = (value = new Date()) => parishDay(value);
 export function berlinDayEnd(day: string) {
   const standardTime = new Date(day + "T22:59:59.999Z");
   return dayOf(standardTime) === day

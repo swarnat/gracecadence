@@ -126,9 +126,176 @@
         "tags": ["Konto"]
       }
     },
+    "/api/auth/reset-request": {
+      "post": {
+        "operationId": "AuthController_resetRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "format": "email",
+                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
+                  }
+                },
+                "required": ["email"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          },
+          {}
+        ],
+        "summary": "Passwortlink anfordern",
+        "tags": ["Konto"]
+      }
+    },
+    "/api/auth/reset": {
+      "post": {
+        "operationId": "AuthController_reset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 128
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": ["token", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          },
+          {}
+        ],
+        "summary": "Passwort zurücksetzen",
+        "tags": ["Konto"]
+      }
+    },
+    "/api/auth/accept-invitation": {
+      "post": {
+        "operationId": "AuthController_accept",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 128
+                  },
+                  "password": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  }
+                },
+                "required": ["token", "password"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          },
+          {}
+        ],
+        "summary": "Einladung annehmen",
+        "tags": ["Konto"]
+      }
+    },
     "/api/auth/me": {
       "get": {
-        "operationId": "AuthController_me",
+        "operationId": "AccountController_me",
         "parameters": [],
         "responses": {
           "200": {
@@ -331,7 +498,7 @@
     },
     "/api/auth/password-policy": {
       "get": {
-        "operationId": "AuthController_passwordPolicy",
+        "operationId": "AccountController_passwordPolicy",
         "parameters": [],
         "responses": {
           "200": {
@@ -364,176 +531,9 @@
         "tags": ["Konto"]
       }
     },
-    "/api/auth/reset-request": {
-      "post": {
-        "operationId": "AuthController_resetRequest",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "maxLength": 254,
-                    "format": "email",
-                    "pattern": "^(?:[A-Za-z0-9_'+\\-]+\\.)*[A-Za-z0-9_'+\\-]*[A-Za-z0-9_+-]@(?:[A-Za-z0-9][A-Za-z0-9\\-]*\\.)+[A-Za-z]{2,}$"
-                  }
-                },
-                "required": ["email"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": ["ok"],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "gemeinde_session": []
-          },
-          {}
-        ],
-        "summary": "Passwortlink anfordern",
-        "tags": ["Konto"]
-      }
-    },
-    "/api/auth/reset": {
-      "post": {
-        "operationId": "AuthController_reset",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "token": {
-                    "type": "string",
-                    "minLength": 32,
-                    "maxLength": 128
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                },
-                "required": ["token", "password"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": ["ok"],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "gemeinde_session": []
-          },
-          {}
-        ],
-        "summary": "Passwort zurücksetzen",
-        "tags": ["Konto"]
-      }
-    },
-    "/api/auth/accept-invitation": {
-      "post": {
-        "operationId": "AuthController_accept",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "token": {
-                    "type": "string",
-                    "minLength": 32,
-                    "maxLength": 128
-                  },
-                  "password": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 128
-                  }
-                },
-                "required": ["token", "password"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "const": true
-                    }
-                  },
-                  "required": ["ok"],
-                  "additionalProperties": false
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "gemeinde_session": []
-          },
-          {}
-        ],
-        "summary": "Einladung annehmen",
-        "tags": ["Konto"]
-      }
-    },
     "/api/auth/totp/setup": {
       "post": {
-        "operationId": "AuthController_setup",
+        "operationId": "AccountController_setup",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -586,7 +586,7 @@
     },
     "/api/auth/totp/confirm": {
       "post": {
-        "operationId": "AuthController_confirm",
+        "operationId": "AccountController_confirm",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -638,7 +638,7 @@
     },
     "/api/auth/totp/disable": {
       "post": {
-        "operationId": "AuthController_disable",
+        "operationId": "AccountController_disable",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -7284,7 +7284,7 @@
     },
     "/api/event-groups": {
       "get": {
-        "operationId": "PlanningController_groups",
+        "operationId": "EventGroupsController_groups",
         "parameters": [],
         "responses": {
           "200": {
@@ -7381,7 +7381,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "post": {
-        "operationId": "PlanningController_createGroup",
+        "operationId": "EventGroupsController_createGroup",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -7521,7 +7521,7 @@
     },
     "/api/event-groups/{id}/templates": {
       "get": {
-        "operationId": "PlanningController_listTemplates",
+        "operationId": "EventGroupsController_listTemplates",
         "parameters": [
           {
             "name": "id",
@@ -7644,7 +7644,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "post": {
-        "operationId": "PlanningController_createTemplate",
+        "operationId": "EventGroupsController_createTemplate",
         "parameters": [
           {
             "name": "id",
@@ -7835,7 +7835,7 @@
     },
     "/api/event-groups/{id}/templates/options": {
       "get": {
-        "operationId": "PlanningController_templateOptions",
+        "operationId": "EventGroupsController_templateOptions",
         "parameters": [
           {
             "name": "id",
@@ -7955,7 +7955,7 @@
     },
     "/api/event-groups/{id}/templates/{templateId}": {
       "patch": {
-        "operationId": "PlanningController_updateTemplate",
+        "operationId": "EventGroupsController_updateTemplate",
         "parameters": [
           {
             "name": "id",
@@ -8156,7 +8156,7 @@
     },
     "/api/event-groups/{id}/templates/{templateId}/archive": {
       "patch": {
-        "operationId": "PlanningController_archiveTemplate",
+        "operationId": "EventGroupsController_archiveTemplate",
         "parameters": [
           {
             "name": "id",
@@ -8288,7 +8288,7 @@
     },
     "/api/event-groups/{id}": {
       "patch": {
-        "operationId": "PlanningController_editGroup",
+        "operationId": "EventGroupsController_editGroup",
         "parameters": [
           {
             "name": "id",
@@ -8439,7 +8439,7 @@
     },
     "/api/event-groups/{id}/archive": {
       "patch": {
-        "operationId": "PlanningController_archiveGroup",
+        "operationId": "EventGroupsController_archiveGroup",
         "parameters": [
           {
             "name": "id",
@@ -8562,7 +8562,7 @@
     },
     "/api/venues": {
       "get": {
-        "operationId": "PlanningController_venues",
+        "operationId": "EventGroupsController_venues",
         "parameters": [
           {
             "name": "eventGroupId",
@@ -8652,7 +8652,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "post": {
-        "operationId": "PlanningController_createVenue",
+        "operationId": "EventGroupsController_createVenue",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -8775,7 +8775,7 @@
     },
     "/api/venues/{id}": {
       "patch": {
-        "operationId": "PlanningController_editVenue",
+        "operationId": "EventGroupsController_editVenue",
         "parameters": [
           {
             "name": "id",
@@ -8909,7 +8909,7 @@
     },
     "/api/appointments": {
       "get": {
-        "operationId": "PlanningController_appointments",
+        "operationId": "CalendarController_appointments",
         "parameters": [
           {
             "name": "from",
@@ -9162,7 +9162,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "post": {
-        "operationId": "PlanningController_createAppointment",
+        "operationId": "CalendarController_createAppointment",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -9416,7 +9416,7 @@
     },
     "/api/appointments/{id}": {
       "patch": {
-        "operationId": "PlanningController_editAppointment",
+        "operationId": "CalendarController_editAppointment",
         "parameters": [
           {
             "name": "id",
@@ -9681,7 +9681,7 @@
     },
     "/api/appointments/{id}/archive": {
       "patch": {
-        "operationId": "PlanningController_archiveAppointment",
+        "operationId": "CalendarController_archiveAppointment",
         "parameters": [
           {
             "name": "id",
@@ -9725,7 +9725,7 @@
     },
     "/api/events": {
       "get": {
-        "operationId": "PlanningController_list",
+        "operationId": "CalendarController_list",
         "parameters": [
           {
             "name": "from",
@@ -10099,7 +10099,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "post": {
-        "operationId": "PlanningController_create",
+        "operationId": "CalendarController_create",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -10480,7 +10480,7 @@
     },
     "/api/calendar/series": {
       "post": {
-        "operationId": "PlanningController_createSeries",
+        "operationId": "CalendarController_createSeries",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -10629,7 +10629,7 @@
     },
     "/api/calendar/series/occurrences/{id}": {
       "patch": {
-        "operationId": "PlanningController_updateSeries",
+        "operationId": "CalendarController_updateSeries",
         "parameters": [
           {
             "name": "id",
@@ -10807,7 +10807,7 @@
     },
     "/api/events/{id}": {
       "get": {
-        "operationId": "PlanningController_detail",
+        "operationId": "CalendarController_detail",
         "parameters": [
           {
             "name": "id",
@@ -11399,7 +11399,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "patch": {
-        "operationId": "PlanningController_edit",
+        "operationId": "CalendarController_edit",
         "parameters": [
           {
             "name": "id",
@@ -11780,7 +11780,7 @@
     },
     "/api/events/{id}/archive": {
       "patch": {
-        "operationId": "PlanningController_archive",
+        "operationId": "CalendarController_archive",
         "parameters": [
           {
             "name": "id",
@@ -11824,7 +11824,7 @@
     },
     "/api/events/{id}/preview-change": {
       "post": {
-        "operationId": "PlanningController_previewChange",
+        "operationId": "CalendarController_previewChange",
         "parameters": [
           {
             "name": "id",
@@ -12112,7 +12112,7 @@
     },
     "/api/events/{id}/change": {
       "patch": {
-        "operationId": "PlanningController_change",
+        "operationId": "CalendarController_change",
         "parameters": [
           {
             "name": "id",
@@ -12508,7 +12508,7 @@
     },
     "/api/service-plan": {
       "get": {
-        "operationId": "PlanningController_matrix",
+        "operationId": "ServicePlanController_matrix",
         "parameters": [
           {
             "name": "from",
@@ -13130,7 +13130,7 @@
     },
     "/api/service-categories": {
       "get": {
-        "operationId": "PlanningController_categories",
+        "operationId": "ServicePlanController_categories",
         "parameters": [],
         "responses": {
           "200": {
@@ -13182,7 +13182,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "post": {
-        "operationId": "PlanningController_createCategory",
+        "operationId": "ServicePlanController_createCategory",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -13251,7 +13251,7 @@
     },
     "/api/service-categories/{id}": {
       "patch": {
-        "operationId": "PlanningController_editCategory",
+        "operationId": "ServicePlanController_editCategory",
         "parameters": [
           {
             "name": "id",
@@ -13344,7 +13344,7 @@
     },
     "/api/services": {
       "get": {
-        "operationId": "PlanningController_services",
+        "operationId": "ServicePlanController_services",
         "parameters": [
           {
             "name": "eventId",
@@ -13453,7 +13453,7 @@
         "tags": ["Kalender und Dienste"]
       },
       "post": {
-        "operationId": "PlanningController_createService",
+        "operationId": "ServicePlanController_createService",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -13578,7 +13578,7 @@
     },
     "/api/services/{id}": {
       "patch": {
-        "operationId": "PlanningController_editService",
+        "operationId": "ServicePlanController_editService",
         "parameters": [
           {
             "name": "id",
@@ -13714,7 +13714,7 @@
     },
     "/api/events/{id}/demand": {
       "patch": {
-        "operationId": "PlanningController_demand",
+        "operationId": "ServicePlanController_demand",
         "parameters": [
           {
             "name": "id",
@@ -13781,7 +13781,7 @@
     },
     "/api/positions/{id}/candidates": {
       "get": {
-        "operationId": "PlanningController_candidates",
+        "operationId": "ServicePlanController_candidates",
         "parameters": [
           {
             "name": "id",
@@ -13875,7 +13875,7 @@
     },
     "/api/positions/{id}/withdraw": {
       "post": {
-        "operationId": "PlanningController_withdraw",
+        "operationId": "ServicePlanController_withdraw",
         "parameters": [
           {
             "name": "id",
@@ -13919,7 +13919,7 @@
     },
     "/api/positions/{id}/request": {
       "post": {
-        "operationId": "PlanningController_request",
+        "operationId": "ServicePlanController_request",
         "parameters": [
           {
             "name": "id",
@@ -13981,7 +13981,7 @@
     },
     "/api/my-services/updates": {
       "get": {
-        "operationId": "PlanningController_updates",
+        "operationId": "ServicePlanController_updates",
         "parameters": [],
         "responses": {
           "200": {
@@ -14006,7 +14006,7 @@
     },
     "/api/my-services": {
       "get": {
-        "operationId": "PlanningController_mine",
+        "operationId": "ServicePlanController_mine",
         "parameters": [],
         "responses": {
           "200": {
@@ -14308,7 +14308,7 @@
     },
     "/api/my-services/{id}/answer": {
       "post": {
-        "operationId": "PlanningController_answer",
+        "operationId": "ServicePlanController_answer",
         "parameters": [
           {
             "name": "id",
@@ -14635,7 +14635,7 @@
     },
     "/api/service-link/preview": {
       "post": {
-        "operationId": "PlanningController_preview",
+        "operationId": "ServicePlanController_preview",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -14953,7 +14953,7 @@
     },
     "/api/service-link/answer": {
       "post": {
-        "operationId": "PlanningController_answerLink",
+        "operationId": "ServicePlanController_answerLink",
         "parameters": [],
         "requestBody": {
           "required": true,
@@ -18994,6 +18994,274 @@
         "tags": ["Veranstaltungstypen und Einträge"]
       }
     },
+    "/api/songs/tags": {
+      "get": {
+        "operationId": "SongsController_tags",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["id", "name"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Verwendete Schlagworte der Lieddatenbank auflisten",
+        "tags": ["Lieddatenbank"]
+      }
+    },
+    "/api/songs/{id}/details": {
+      "put": {
+        "operationId": "SongsController_updateDetails",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "youtubeUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "spotifyUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "songSelectUrl": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 500
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tags": {
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 50,
+                      "pattern": "^[^\\p{Cc}\\p{Zl}\\p{Zp}]+$"
+                    }
+                  }
+                },
+                "required": [
+                  "youtubeUrl",
+                  "spotifyUrl",
+                  "songSelectUrl",
+                  "tags"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fileName": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "author": {
+                      "type": "string"
+                    },
+                    "melody": {
+                      "type": "string"
+                    },
+                    "ccli": {
+                      "type": ["string", "null"]
+                    },
+                    "youtubeUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "spotifyUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectLink": {
+                      "type": ["string", "null"]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "lyrics": {
+                      "type": "string"
+                    },
+                    "sections": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "position": {
+                            "type": "integer",
+                            "exclusiveMinimum": 0,
+                            "maximum": 9007199254740991
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": ["marker", "custom", "unmarked"]
+                          },
+                          "label": {
+                            "type": ["string", "null"]
+                          },
+                          "marker": {
+                            "type": ["string", "null"]
+                          },
+                          "text": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "position",
+                          "kind",
+                          "label",
+                          "marker",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "originalVerseOrder": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string"
+                          },
+                          "position": {
+                            "anyOf": [
+                              {
+                                "type": "integer",
+                                "exclusiveMinimum": 0,
+                                "maximum": 9007199254740991
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": ["label", "position"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "fileName",
+                    "title",
+                    "author",
+                    "melody",
+                    "ccli",
+                    "youtubeUrl",
+                    "spotifyUrl",
+                    "songSelectUrl",
+                    "songSelectLink",
+                    "tags",
+                    "lyrics",
+                    "sections",
+                    "originalVerseOrder"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Links und Schlagworte eines Lieds speichern",
+        "tags": ["Lieddatenbank"]
+      }
+    },
     "/api/songs/{id}/arrangements": {
       "get": {
         "operationId": "SongsController_arrangements",
@@ -19999,6 +20267,16 @@
             }
           },
           {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -20039,6 +20317,24 @@
                           },
                           "melody": {
                             "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["id", "name"],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -20046,7 +20342,8 @@
                           "fileName",
                           "title",
                           "author",
-                          "melody"
+                          "melody",
+                          "tags"
                         ],
                         "additionalProperties": false
                       }
@@ -20172,6 +20469,39 @@
                     "melody": {
                       "type": "string"
                     },
+                    "ccli": {
+                      "type": ["string", "null"]
+                    },
+                    "youtubeUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "spotifyUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectLink": {
+                      "type": ["string", "null"]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
+                      }
+                    },
                     "lyrics": {
                       "type": "string"
                     },
@@ -20241,6 +20571,12 @@
                     "title",
                     "author",
                     "melody",
+                    "ccli",
+                    "youtubeUrl",
+                    "spotifyUrl",
+                    "songSelectUrl",
+                    "songSelectLink",
+                    "tags",
                     "lyrics",
                     "sections",
                     "originalVerseOrder"
@@ -21840,6 +22176,16 @@
             }
           },
           {
+            "name": "tag",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          },
+          {
             "name": "page",
             "required": false,
             "in": "query",
@@ -21880,6 +22226,24 @@
                           },
                           "melody": {
                             "type": "string"
+                          },
+                          "tags": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "name": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["id", "name"],
+                              "additionalProperties": false
+                            }
                           }
                         },
                         "required": [
@@ -21887,7 +22251,8 @@
                           "fileName",
                           "title",
                           "author",
-                          "melody"
+                          "melody",
+                          "tags"
                         ],
                         "additionalProperties": false
                       }
@@ -21962,6 +22327,39 @@
                     "melody": {
                       "type": "string"
                     },
+                    "ccli": {
+                      "type": ["string", "null"]
+                    },
+                    "youtubeUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "spotifyUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectUrl": {
+                      "type": ["string", "null"]
+                    },
+                    "songSelectLink": {
+                      "type": ["string", "null"]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
+                      }
+                    },
                     "lyrics": {
                       "type": "string"
                     },
@@ -22031,6 +22429,12 @@
                     "title",
                     "author",
                     "melody",
+                    "ccli",
+                    "youtubeUrl",
+                    "spotifyUrl",
+                    "songSelectUrl",
+                    "songSelectLink",
+                    "tags",
                     "lyrics",
                     "sections",
                     "originalVerseOrder"

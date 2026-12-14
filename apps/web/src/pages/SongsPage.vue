@@ -1,35 +1,36 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
 import {
   songReadPermissions,
   songWritePermissions,
-  type dto,
-} from "@gemeinde/shared";
-import type { z } from "zod";
+} from "@gemeinde/contracts/songs";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result, saveDownload } from "../api";
 import Feedback from "../components/Feedback.vue";
 import SongArrangements from "../components/SongArrangements.vue";
+import SongDetails from "../components/SongDetails.vue";
 import SongLyrics from "../components/SongLyrics.vue";
+import TagList from "../components/TagList.vue";
 import PageHeading from "../components/PageHeading.vue";
+import { chosenFiles } from "../dom";
 import { useSession } from "../session";
 import { useTask } from "../task";
-
-type Song = z.infer<typeof dto.songSummary>;
+import type { SongDetail, SongListItem, SongTag } from "../types";
 const session = useSession();
-const canRead = computed(() =>
-  songReadPermissions.some((permission) => session.can(permission)),
-);
-const canImport = computed(
-  () =>
-    !session.actor?.simulation &&
-    songWritePermissions.some((permission) => session.can(permission)),
+const { t } = useI18n();
+const canRead = computed(() => session.canAny(songReadPermissions));
+/** Import and song details share the song write rights. */
+const canEdit = computed(
+  () => !session.readOnly && session.canAny(songWritePermissions),
 );
 const { run, error, busy, notice } = useTask();
 const { run: runDetail, error: detailError, busy: detailBusy } = useTask();
-const songs = ref<Song[]>([]);
-const selectedSong = ref<z.infer<typeof dto.songDetail>>();
+const songs = ref<SongListItem[]>([]);
+const selectedSong = ref<SongDetail>();
 const search = ref("");
 const query = ref("");
+const tags = ref<SongTag[]>([]);
+const tag = ref("");
 const page = ref(1);
 const hasMore = ref(false);
 const failures = ref<string[]>([]);
@@ -38,7 +39,9 @@ const fileInput = ref<HTMLInputElement>();
 
 async function load(nextPage: number, q = query.value) {
   const response = await result(
-    api.GET("/api/songs", { params: { query: { q, page: nextPage } } }),
+    api.GET("/api/songs", {
+      params: { query: { q, tag: tag.value || undefined, page: nextPage } },
+    }),
   );
   songs.value = response.items;
   hasMore.value = response.hasMore;
@@ -46,10 +49,21 @@ async function load(nextPage: number, q = query.value) {
   page.value = nextPage;
 }
 
+async function loadTags() {
+  tags.value = await result(api.GET("/api/songs/tags"));
+  if (tag.value && !tags.value.some(({ id }) => id === tag.value))
+    tag.value = "";
+}
+
+function detailsSaved(song: SongDetail) {
+  selectedSong.value = song;
+  const listed = songs.value.find(({ id }) => id === song.id);
+  if (listed) listed.tags = song.tags;
+  void run(loadTags);
+}
+
 function selectFiles(event: Event) {
-  selectedFiles.value = Array.from(
-    (event.target as HTMLInputElement).files ?? [],
-  );
+  selectedFiles.value = chosenFiles(event);
 }
 
 function upload() {
@@ -69,7 +83,7 @@ function upload() {
         failures.value.push(
           file.name +
             " · " +
-            (cause instanceof Error ? cause.message : "Import fehlgeschlagen"),
+            (cause instanceof Error ? cause.message : t("songs.importFailed")),
         );
       }
     }
@@ -80,7 +94,7 @@ function upload() {
   });
 }
 
-function preview(song: Song) {
+function preview(song: SongListItem) {
   selectedSong.value = undefined;
   return runDetail(async () => {
     selectedSong.value = await result(
@@ -89,7 +103,7 @@ function preview(song: Song) {
   });
 }
 
-function download(song: Song) {
+function download(song: SongListItem) {
   return run(async () => {
     const file = await result(
       api.GET("/api/songs/{id}/file", {
@@ -101,18 +115,18 @@ function download(song: Song) {
   });
 }
 
-if (canRead.value) void run(() => load(1));
+if (canRead.value) void run(() => Promise.all([load(1), loadTags()]).then());
 </script>
 
 <template>
-  <PageHeading title="Lieddatenbank" />
+  <PageHeading :title="$t('songs.title')" />
   <p v-if="!canRead" class="panel">
-    Für die Lieddatenbank fehlt die Berechtigung.
+    {{ $t("songs.forbidden") }}
   </p>
   <div v-else class="stack">
-    <form v-if="canImport" class="panel stack" @submit.prevent="upload">
+    <form v-if="canEdit" class="panel stack" @submit.prevent="upload">
       <label class="field">
-        SongBeamer-Dateien (.sng)
+        {{ $t("songs.files") }}
         <input
           ref="fileInput"
           type="file"
@@ -127,7 +141,7 @@ if (canRead.value) void run(() => load(1));
           type="submit"
           color="primary"
           no-caps
-          label="Importieren"
+          :label="$t('songs.import')"
           :disable="busy || !selectedFiles.length"
         />
       </div>
@@ -138,19 +152,30 @@ if (canRead.value) void run(() => load(1));
     <div class="panel stack">
       <form class="actions" @submit.prevent="run(() => load(1, search.trim()))">
         <label class="field">
-          Titel, Autor, Melodie oder Liedtext
+          {{ $t("songs.search") }}
           <input v-model="search" type="search" maxlength="150" />
+        </label>
+        <label v-if="tags.length" class="field">
+          {{ $t("songs.tag") }}
+          <select v-model="tag" @change="run(() => load(1, search.trim()))">
+            <option value="">{{ $t("songs.allTags") }}</option>
+            <option v-for="option in tags" :key="option.id" :value="option.id">
+              {{ option.name }}
+            </option>
+          </select>
         </label>
         <q-btn
           type="submit"
           color="primary"
           no-caps
-          label="Suchen"
+          :label="$t('common.search')"
           :disable="busy"
         />
       </form>
       <Feedback :error="error" :busy="busy" :notice="notice" />
-      <p v-if="!songs.length && !busy" class="muted">Keine Lieder gefunden.</p>
+      <p v-if="!songs.length && !busy" class="muted">
+        {{ $t("songs.none") }}
+      </p>
       <ul v-else class="song-list stack">
         <li v-for="song in songs" :key="song.id" class="toolbar">
           <div>
@@ -159,13 +184,18 @@ if (canRead.value) void run(() => load(1));
               {{ [song.author, song.melody].filter(Boolean).join(" · ") }}
             </div>
             <div class="small muted">{{ song.fileName }}</div>
+            <TagList
+              class="song-tags"
+              :tags="song.tags"
+              :label="$t('songs.tagsOf', { title: song.title })"
+            />
           </div>
           <div class="actions">
             <q-btn
               flat
               no-caps
               color="primary"
-              label="Liedtext ansehen"
+              :label="$t('songs.showLyrics')"
               :disable="detailBusy"
               @click="preview(song)"
             />
@@ -173,7 +203,7 @@ if (canRead.value) void run(() => load(1));
               outline
               no-caps
               color="primary"
-              label=".sng herunterladen"
+              :label="$t('songs.download')"
               :disable="busy"
               @click="download(song)"
             />
@@ -184,15 +214,15 @@ if (canRead.value) void run(() => load(1));
         <q-btn
           flat
           no-caps
-          label="Vorherige Seite"
+          :label="$t('songs.previous')"
           :disable="busy || page === 1"
           @click="run(() => load(page - 1))"
         />
-        <span>Seite {{ page }}</span>
+        <span>{{ $t("songs.page", { page }) }}</span>
         <q-btn
           flat
           no-caps
-          label="Nächste Seite"
+          :label="$t('songs.next')"
           :disable="busy || !hasMore"
           @click="run(() => load(page + 1))"
         />
@@ -206,6 +236,14 @@ if (canRead.value) void run(() => load(1));
     >
       <q-card v-if="selectedSong" class="dialog-panel song-lyrics-dialog">
         <h2 id="song-lyrics-title">{{ selectedSong.title }}</h2>
+        <SongDetails
+          :key="selectedSong.id"
+          class="song-lyrics-dialog__details"
+          :song="selectedSong"
+          :known-tags="tags"
+          :can-edit="canEdit"
+          @saved="detailsSaved"
+        />
         <div class="song-lyrics-dialog__body">
           <SongLyrics
             class="song-lyrics-dialog__pane"
@@ -216,15 +254,15 @@ if (canRead.value) void run(() => load(1));
             :key="selectedSong.id"
             class="song-lyrics-dialog__pane"
             :song="selectedSong"
-            :writable="!session.actor?.simulation && session.can('song.edit')"
-            :simulated="!!session.actor?.simulation"
+            :writable="!session.readOnly && session.can('song.edit')"
+            :simulated="session.readOnly"
             tabindex="0"
           />
         </div>
         <q-btn
           flat
           no-caps
-          label="Schließen"
+          :label="$t('common.close')"
           @click="selectedSong = undefined"
         />
       </q-card>
@@ -238,9 +276,12 @@ if (canRead.value) void run(() => load(1));
   padding: 0;
   margin: 0;
 }
-.song-list li {
+.song-list > li {
   border-bottom: 1px solid var(--line);
-  padding: 0.5rem 0;
+  padding: var(--space-2) 0;
   overflow-wrap: anywhere;
+}
+.song-tags {
+  margin-top: var(--space-1);
 }
 </style>

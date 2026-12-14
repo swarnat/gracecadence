@@ -1,6 +1,5 @@
 export {
   saveAgenda,
-  type AgendaWritePort,
   type AgendaWriteTransaction,
 } from "./application/save-agenda.js";
 export {
@@ -14,7 +13,8 @@ export {
   searchAgendaSongs,
   type AgendaReadPort,
 } from "./application/read-agenda.js";
+export { reassignAgendaPerson } from "./application/reassign-person.js";
 export {
-  reassignAgendaPerson,
-  type AgendaReassignmentTransaction,
-} from "./application/reassign-person.js";
+  agendaCapabilities,
+  canReadAgenda,
+} from "./application/capabilities.js";

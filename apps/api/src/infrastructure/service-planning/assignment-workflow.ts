@@ -3,12 +3,13 @@ import {
   listPersonalAssignments,
   previewAssignmentLink,
   runAssignmentJob,
+  serviceCapabilities,
   swapPossible,
   type AssignmentJobTransaction,
   type AssignmentKey,
 } from "@gemeinde/backend/service-planning";
 import type { Prisma } from "@prisma/client";
-import { allows, type Actor } from "../../access";
+import { principal, type Actor } from "../../access";
 import type { Database, DatabaseReadClient } from "../../database";
 import {
   activeEvents,
@@ -19,6 +20,10 @@ import type { Mail } from "../../mail";
 import { digest } from "../../primitives";
 import { eligibleMembership } from "../../service-planning-store";
 import { recordAssignmentAnswer } from "../../service-assignment-record";
+import { serviceRequestMessage } from "./service-request-mail";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { servicePlanningWrite, systemWrite } from "./write";
 
 const attemptInclude = {
   position: {
@@ -53,13 +58,9 @@ async function responseAllowed(
   assignment: AttemptRow,
   actor?: Actor,
 ) {
+  const target = eventTarget(assignment.position.event);
   return (
-    (!actor ||
-      allows(
-        actor.rights,
-        "service.respond",
-        eventTarget(assignment.position.event),
-      )) &&
+    (!actor || serviceCapabilities(principal(actor)).canRespond(target)) &&
     !!(await db.membership.findFirst({
       where: {
         personId: assignment.personId,
@@ -86,6 +87,50 @@ async function loadAssignment(
   );
 }
 
+type PersonalState = AttemptRow["state"] | "RECONFIRM_PENDING" | "SWAP_PENDING";
+
+/** The state the person sees: a pending reconfirmation or swap counts as such. */
+function personalState(
+  state: AttemptRow["state"],
+  reconfirm: boolean,
+  positionState: AttemptRow["position"]["state"],
+): PersonalState {
+  if (reconfirm && state === "REQUESTED") return "RECONFIRM_PENDING";
+  if (state === "ACCEPTED" && positionState === "SWAP_PENDING")
+    return "SWAP_PENDING";
+  return state;
+}
+
+type SwapCheck = Pick<AttemptRow, "position" | "supersededAt" | "state">;
+
+/** Whether the actor may offer this accepted service for a swap now. */
+function canOfferSwap(
+  { position, supersededAt, state }: SwapCheck,
+  actor?: Actor,
+) {
+  if (!actor || actor.simulation) return false;
+  const { appointment, eventGroup } = position.event;
+  const possible = swapPossible(
+    {
+      attemptState: state,
+      superseded: !!supersededAt,
+      positionState: position.state,
+      archived: !!(
+        position.archivedAt ||
+        position.event.archivedAt ||
+        eventGroup.archivedAt ||
+        appointment.archivedAt
+      ),
+      startsAt: appointment.startsAt,
+    },
+    new Date(),
+  );
+  return (
+    possible &&
+    serviceCapabilities(principal(actor)).canSwap(eventTarget(position.event))
+  );
+}
+
 function personalService(
   record: {
     assignment: Pick<
@@ -105,33 +150,10 @@ function personalService(
   const { appointment, eventGroup } = position.event;
   return {
     id,
-    state:
-      reconfirm && state === "REQUESTED"
-        ? ("RECONFIRM_PENDING" as const)
-        : state === "ACCEPTED" && position.state === "SWAP_PENDING"
-          ? ("SWAP_PENDING" as const)
-          : state,
+    state: personalState(state, reconfirm, position.state),
     positionId: position.id,
     canRespond,
-    canSwap:
-      !!actor &&
-      !actor.simulation &&
-      swapPossible(
-        {
-          attemptState: state,
-          superseded: !!supersededAt,
-          positionState: position.state,
-          archived: !!(
-            position.archivedAt ||
-            position.event.archivedAt ||
-            eventGroup.archivedAt ||
-            appointment.archivedAt
-          ),
-          startsAt: appointment.startsAt,
-        },
-        new Date(),
-      ) &&
-      allows(actor.rights, "service.swap", eventTarget(position.event)),
+    canSwap: canOfferSwap({ position, supersededAt, state }, actor),
     event: {
       appointment,
       eventGroup: { id: eventGroup.id, name: eventGroup.name },
@@ -143,11 +165,14 @@ function personalService(
 }
 
 type Answer = Parameters<typeof answerAssignment>[0];
+/**
+ * Answers an assignment request, either as the signed-in actor or, without
+ * an actor, through the answer link.
+ */
 export async function executeAssignmentAnswer(
-  db: Database,
+  deps: WriteDeps,
   command: Answer,
-  actor: Actor | undefined,
-  authorize?: () => Promise<void>,
+  actor?: Actor,
 ) {
   const result = await answerAssignment<ReturnType<typeof assignmentState>>(
     command,
@@ -155,77 +180,81 @@ export async function executeAssignmentAnswer(
     {
       now: () => new Date(),
       inTransaction: (work) =>
-        db.writeOwned(
-          "service-planning",
-          actor?.personId ?? null,
-          (tx) =>
-            work({
-              load: (key) => loadAssignment(tx, key, actor),
-              async record(assignment, answer, at) {
-                db.attribute(assignment.personId);
-                await recordAssignmentAnswer(tx, assignment, answer, at);
-              },
-            }),
-          authorize,
+        servicePlanningWrite(deps, actor, (tx) =>
+          work({
+            load: (key) => loadAssignment(tx, key, actor),
+            async record(assignment, answer, at) {
+              deps.db.attribute(assignment.personId);
+              await recordAssignmentAnswer(tx, assignment, answer, at);
+            },
+          }),
         ),
     },
   );
   return { personId: result.personId, entry: personalService(result) };
 }
 
-export async function previewPersonalService(db: Database, token: string) {
+export async function previewPersonalService(
+  db: Database,
+  query: UseCaseInput<typeof previewAssignmentLink>,
+) {
   return personalService(
-    await previewAssignmentLink(
-      { name: "service-assignments.preview-link.v1", token },
-      {
-        load: (key) => loadAssignment(db.readClient("service-planning"), key),
-        now: () => new Date(),
-      },
-    ),
+    await previewAssignmentLink(query, {
+      load: (key) => loadAssignment(db.readClient("service-planning"), key),
+      now: () => new Date(),
+    }),
   );
 }
 
-export async function listPersonalServices(db: Database, actor: Actor) {
-  const results = await listPersonalAssignments(
-    { name: "service-assignments.list-mine.v1" },
-    actor.personId,
-    {
-      now: () => new Date(),
-      async list(id, now) {
-        const attempts = await db
-          .readClient("service-planning")
-          .assignmentAttempt.findMany({
-            where: {
-              personId: id,
-              supersededAt: null,
-              position: {
-                archivedAt: null,
-                event: {
-                  ...activeEvents,
-                  appointment: { archivedAt: null, endsAt: { gte: now } },
-                },
-              },
-            },
-            include: attemptInclude,
-            orderBy: [
-              { position: { event: { appointment: { startsAt: "asc" } } } },
-              { requestedAt: "desc" },
-            ],
-          });
-        const client = db.readClient("service-planning");
-        return Promise.all(
-          attempts.map(async (attempt) =>
-            assignmentState(
-              attempt,
-              attempt.state === "REQUESTED" || attempt.state === "ACCEPTED"
-                ? await responseAllowed(client, attempt, actor)
-                : false,
-            ),
-          ),
-        );
+/** Open services of the person that have not ended yet, earliest first. */
+async function upcomingAttempts(
+  read: DatabaseReadClient,
+  personId: string,
+  now: Date,
+) {
+  return read.assignmentAttempt.findMany({
+    where: {
+      personId,
+      supersededAt: null,
+      position: {
+        archivedAt: null,
+        event: {
+          ...activeEvents,
+          appointment: { archivedAt: null, endsAt: { gte: now } },
+        },
       },
     },
-  );
+    include: attemptInclude,
+    orderBy: [
+      { position: { event: { appointment: { startsAt: "asc" } } } },
+      { requestedAt: "desc" },
+    ],
+  });
+}
+
+const answerable = new Set<string>(["REQUESTED", "ACCEPTED"]);
+
+export async function listPersonalServices(
+  db: Database,
+  actor: Actor,
+  query: UseCaseInput<typeof listPersonalAssignments>,
+) {
+  const read = db.readClient("service-planning");
+  const results = await listPersonalAssignments(query, actor.personId, {
+    now: () => new Date(),
+    async list(id, now) {
+      const attempts = await upcomingAttempts(read, id, now);
+      return Promise.all(
+        attempts.map(async (attempt) =>
+          assignmentState(
+            attempt,
+            answerable.has(attempt.state) &&
+              (await responseAllowed(read, attempt, actor)),
+          ),
+        ),
+      );
+    },
+  });
   return results.map((entry) => personalService(entry, actor));
 }
 
@@ -260,13 +289,13 @@ function jobs(
     async queueReminder({ id, position }, email) {
       await mail.enqueue(
         "reminder:" + id,
-        mail.serviceMessage(
-          email,
-          id,
-          position.service.name,
-          position.event.appointment,
-          true,
-        ),
+        serviceRequestMessage(mail, {
+          to: email,
+          attemptId: id,
+          service: position.service.name,
+          appointment: position.event.appointment,
+          reminder: true,
+        }),
         id,
       );
     },
@@ -304,9 +333,7 @@ export function createAssignmentWorker(db: Database, mail: Mail) {
           {
             now: () => new Date(),
             inTransaction: (work) =>
-              db.writeOwned("service-planning", null, (tx) =>
-                work(jobs(tx, mail)),
-              ),
+              systemWrite(db, (tx) => work(jobs(tx, mail))),
           },
         ),
       ),

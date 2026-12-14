@@ -1,14 +1,14 @@
 <script setup lang="ts">
+import { eventGroupColors } from "../event-group-colors";
 import { computed, ref } from "vue";
-import { eventGroupColors, type dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { useTask } from "../task";
+import type { EventGroup, NamedRecord } from "../types";
 
-const groups = ref<z.infer<typeof dto.eventGroup>[]>([]);
-const campuses = ref<z.infer<typeof dto.named>[]>([]);
+const groups = ref<EventGroup[]>([]);
+const campuses = ref<NamedRecord[]>([]);
 const search = ref("");
 const { run, busy, error } = useTask();
 const matches = computed(() => {
@@ -41,24 +41,26 @@ void run(async () => {
   <PageHeading :title="$t('nav.eventGroups')" />
   <Feedback :busy="busy" :error="error" />
   <label v-if="groups.length" class="field">
-    Eventgruppe oder Standort suchen
+    {{ $t("admin.eventGroupList.search") }}
     <input v-model="search" type="search" />
   </label>
   <p v-if="!busy && !error && !matches.length" class="panel">
     {{
-      search.trim()
-        ? "Keine passenden Eventgruppen gefunden."
-        : "Für dich sind keine Eventgruppen sichtbar."
+      $t(
+        search.trim()
+          ? "admin.eventGroupList.noMatch"
+          : "admin.eventGroupList.noneVisible",
+      )
     }}
   </p>
   <ul v-if="matches.length" class="grid group-list">
     <li v-for="group in matches" :key="group.id" class="panel stack">
       <h2>
         <span
+          class="group-dot"
           :style="{ color: eventGroupColors[group.color] }"
           aria-hidden="true"
-          >●</span
-        >
+        ></span>
         <RouterLink :to="'/eventgruppen/' + group.id">{{
           group.name
         }}</RouterLink>
@@ -72,6 +74,9 @@ void run(async () => {
 .group-list {
   list-style: none;
   padding: 0;
+}
+.group-dot::before {
+  content: "●";
 }
 .group-list h2,
 .group-list p {

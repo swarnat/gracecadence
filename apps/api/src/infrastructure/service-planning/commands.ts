@@ -9,9 +9,10 @@ import {
   type RequestAssignmentTransaction,
   type ServiceCatalogTransaction,
   type ServiceDemandTransaction,
+  serviceCapabilities,
 } from "@gemeinde/backend/service-planning";
 import type { Prisma, ServiceCategory } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { AppConfig } from "../../config";
 import type { Database } from "../../database";
@@ -20,8 +21,6 @@ import { groupTarget } from "@gemeinde/backend/groups";
 import type { Mail } from "../../mail";
 import type { PersonalServiceUpdates } from "../../personal-service-updates";
 import { digest, serviceResponseToken } from "../../primitives";
-import { verifyWriteActor } from "../../security";
-import type { ServicePlanningCommands } from "../../service-planning-command";
 import {
   candidateFilter,
   findAssignablePosition,
@@ -30,6 +29,10 @@ import {
 
 import { cancelAssignments } from "./event-assignment-reconciliation";
 import { executeAssignmentAnswer } from "./assignment-workflow";
+import { serviceRequestMessage } from "./service-request-mail";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { writePort } from "./write";
 
 const includeCategory = { category: true } as const;
 type Service = Prisma.ServiceGetPayload<{ include: typeof includeCategory }>;
@@ -172,13 +175,13 @@ function requests(
     async queueRequest(id, email, position) {
       await mail.enqueue(
         "request:" + id,
-        mail.serviceMessage(
-          email,
-          id,
-          position.service.name,
-          position.event.appointment,
-          false,
-        ),
+        serviceRequestMessage(mail, {
+          to: email,
+          attemptId: id,
+          service: position.service.name,
+          appointment: position.event.appointment,
+          reminder: false,
+        }),
         id,
       );
     },
@@ -188,105 +191,159 @@ function requests(
   };
 }
 
-export function createServicePlanningCommands(
+interface CommandDeps extends WriteDeps {
+  readonly mail: Mail;
+  readonly config: AppConfig;
+  readonly updates: PersonalServiceUpdates;
+}
+
+/** Tells the personal service pages of these people to reload after commit. */
+function publish(deps: CommandDeps, people: Iterable<string>) {
+  deps.db.afterCommit(() => deps.updates.publish(new Set(people)));
+}
+
+const assignActor = (actor: Actor) => {
+  const can = serviceCapabilities(principal(actor));
+  return { simulation: actor.simulation, allowed: can.canAssign };
+};
+
+function changeCategory(
+  deps: CommandDeps,
+  actor: Actor,
+  command: UseCaseInput<typeof changeServiceCategory>,
+) {
+  return changeServiceCategory<ServiceCategory>(
+    command,
+    {
+      simulation: actor.simulation,
+      canManage: serviceCapabilities(principal(actor)).canManage(),
+    },
+    writePort(deps, actor, categories),
+  );
+}
+
+function changeCatalogService(
+  deps: CommandDeps,
+  actor: Actor,
+  command: UseCaseInput<typeof changeService>,
+) {
+  const can = serviceCapabilities(principal(actor));
+  return changeService<Service>(
+    command,
+    {
+      simulation: actor.simulation,
+      allowed: (team) => can.canManage(groupTarget(team)),
+    },
+    writePort(deps, actor, catalog),
+  );
+}
+
+type AnswerCommand = Parameters<typeof executeAssignmentAnswer>[1];
+
+/** Answers an assignment as the actor or, without one, through the mailed link. */
+async function answer(
+  deps: CommandDeps,
+  actor: Actor | undefined,
+  command: AnswerCommand,
+) {
+  const { personId, entry } = await executeAssignmentAnswer(
+    deps,
+    command,
+    actor,
+  );
+  publish(deps, [personId]);
+  return entry;
+}
+
+function withdrawal(deps: CommandDeps, tx: Prisma.TransactionClient) {
+  return {
+    async target(id: string) {
+      const position = await findAssignablePosition(tx, id);
+      return (
+        position && {
+          ...eventTarget(position.event),
+          startsAt: position.event.appointment.startsAt,
+        }
+      );
+    },
+    cancel: (id: string, now: Date) =>
+      cancelAssignments(tx, deps.mail, { id }, now),
+  };
+}
+
+async function withdrawAssignment(
+  deps: CommandDeps,
+  actor: Actor,
+  command: UseCaseInput<typeof withdrawServiceAssignment>,
+) {
+  const people = await withdrawServiceAssignment(
+    command,
+    assignActor(actor),
+    writePort(deps, actor, (tx) => withdrawal(deps, tx)),
+  );
+  publish(deps, people);
+  return { ok: true as const };
+}
+
+async function requestAssignment(
+  deps: CommandDeps,
+  actor: Actor,
+  command: UseCaseInput<typeof requestServiceAssignment>,
+) {
+  const result = await requestServiceAssignment<RequestPosition>(
+    command,
+    assignActor(actor),
+    writePort(deps, actor, (tx) =>
+      requests(tx, deps.mail, deps.config.env.APP_SECRET),
+    ),
+  );
+  publish(deps, [command.personId]);
+  return result;
+}
+
+/** Positional parameters, because Nest injects the factory dependencies. */
+type CommandInjections = [
   db: Database,
   auth: Auth,
   access: Access,
   mail: Mail,
   config: AppConfig,
   updates: PersonalServiceUpdates,
-): ServicePlanningCommands {
-  function port<Tx>(
-    actor: Actor,
-    transaction: (tx: Prisma.TransactionClient) => Tx,
-  ) {
-    return {
-      inTransaction<T>(work: (tx: Tx) => Promise<T>) {
-        return db.writeOwned(
-          "service-planning",
-          actor.personId,
-          (tx) => work(transaction(tx)),
-          verifyWriteActor(auth, access, actor),
-        );
-      },
-      now: () => new Date(),
-    };
-  }
-  const assignActor = (actor: Actor) => ({
-    simulation: actor.simulation,
-    allowed: (target: ReturnType<typeof eventTarget>) =>
-      allows(actor.rights, "service.assign", target),
-  });
+];
+
+export function createServicePlanningCommands(
+  ...[db, auth, access, mail, config, updates]: CommandInjections
+) {
+  const deps: CommandDeps = { db, auth, access, mail, config, updates };
   return {
-    changeCategory: (actor, command) =>
-      changeServiceCategory<ServiceCategory>(
-        command,
-        {
-          simulation: actor.simulation,
-          canManage: allows(actor.rights, "service.manage"),
-        },
-        port(actor, categories),
-      ),
-    async answerMine(actor, command) {
-      const { personId, entry } = await executeAssignmentAnswer(
-        db,
-        command,
-        actor,
-        verifyWriteActor(auth, access, actor),
-      );
-      db.afterCommit(() => updates.publish(new Set([personId])));
-      return entry;
-    },
-    async answerLink(command) {
-      const { personId, entry } = await executeAssignmentAnswer(
-        db,
-        command,
-        undefined,
-      );
-      db.afterCommit(() => updates.publish(new Set([personId])));
-      return entry;
-    },
-    changeService: (actor, command) =>
-      changeService<Service>(
-        command,
-        {
-          simulation: actor.simulation,
-          allowed: (team) =>
-            allows(actor.rights, "service.manage", groupTarget(team)),
-        },
-        port(actor, catalog),
-      ),
-    setDemand: (actor, command) =>
-      setServiceDemand(command, assignActor(actor), port(actor, demand)),
-    async withdrawAssignment(actor, command) {
-      const people = await withdrawServiceAssignment(
+    changeCategory: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeServiceCategory>,
+    ) => changeCategory(deps, actor, command),
+    answerMine: (actor: Actor, command: AnswerCommand) =>
+      answer(deps, actor, command),
+    /** Answers through the mailed link; the caller limits the attempts. */
+    answerLink: (command: AnswerCommand) => answer(deps, undefined, command),
+    changeService: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeService>,
+    ) => changeCatalogService(deps, actor, command),
+    setDemand: (actor: Actor, command: UseCaseInput<typeof setServiceDemand>) =>
+      setServiceDemand(
         command,
         assignActor(actor),
-        port(actor, (tx) => ({
-          async target(id: string) {
-            const position = await findAssignablePosition(tx, id);
-            return (
-              position && {
-                ...eventTarget(position.event),
-                startsAt: position.event.appointment.startsAt,
-              }
-            );
-          },
-          cancel: (id: string, now: Date) =>
-            cancelAssignments(tx, mail, { id }, now),
-        })),
-      );
-      db.afterCommit(() => updates.publish(new Set(people)));
-      return { ok: true };
-    },
-    async requestAssignment(actor, command) {
-      const result = await requestServiceAssignment<RequestPosition>(
-        command,
-        assignActor(actor),
-        port(actor, (tx) => requests(tx, mail, config.env.APP_SECRET)),
-      );
-      db.afterCommit(() => updates.publish(new Set([command.personId])));
-      return result;
-    },
+        writePort(deps, actor, demand),
+      ),
+    withdrawAssignment: (
+      actor: Actor,
+      command: UseCaseInput<typeof withdrawServiceAssignment>,
+    ) => withdrawAssignment(deps, actor, command),
+    requestAssignment: (
+      actor: Actor,
+      command: UseCaseInput<typeof requestServiceAssignment>,
+    ) => requestAssignment(deps, actor, command),
   };
 }
+export type ServicePlanningCommands = ReturnType<
+  typeof createServicePlanningCommands
+>;

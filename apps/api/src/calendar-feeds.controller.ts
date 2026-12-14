@@ -1,3 +1,4 @@
+import { idParam, ok } from "@gemeinde/contracts/scalars";
 import {
   Controller,
   Delete,
@@ -7,14 +8,13 @@ import {
   Req,
   StreamableFile,
 } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
+import { ApiTags } from "@nestjs/swagger";
 import {
   calendarFeedInput,
   calendarFeedIssued,
   calendarFeedView,
   calendarToken,
 } from "@gemeinde/contracts/accounts";
-import { dto } from "@gemeinde/shared";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -25,6 +25,7 @@ import {
   Input,
   Public,
   type AppRequest,
+  ApiSession,
 } from "./http";
 import {
   PUBLIC_QUERY_REGISTRY,
@@ -39,8 +40,10 @@ function calendarFile(text: string, download = false) {
     disposition: download ? 'attachment; filename="termin.ics"' : undefined,
   });
 }
+const tokenParam = z.object({ token: calendarToken });
+
 @ApiTags("Kalenderabonnements")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class CalendarFeedsController {
   constructor(
@@ -75,11 +78,14 @@ export class CalendarFeedsController {
   }
   @Delete("calendar/feeds/:id")
   @Contract({
-    params: dto.idParam,
-    response: dto.ok,
+    params: idParam,
+    response: ok,
     summary: "Kalenderabonnement widerrufen",
   })
-  revoke(@Current() actor: Actor, @Input("params") { id }: { id: string }) {
+  revoke(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
     return this.commands.execute(actor, {
       name: "calendar.feeds.revoke.v1",
       feedId: id,
@@ -88,13 +94,13 @@ export class CalendarFeedsController {
   @Public()
   @Get("calendar/feeds/:token.ics")
   @Contract({
-    params: z.object({ token: calendarToken }),
+    params: tokenParam,
     response: "calendar-file",
     summary: "Kalenderabonnement abrufen",
   })
   async read(
     @Req() req: AppRequest,
-    @Input("params") { token }: { token: string },
+    @Input("params") { token }: Input<typeof tokenParam>,
   ) {
     return calendarFile(
       await this.publicQueries.execute(
@@ -105,13 +111,13 @@ export class CalendarFeedsController {
   }
   @Get("events/:id/calendar.ics")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: "calendar-file",
     summary: "Einzelnes Event als Kalenderdatei herunterladen",
   })
   async event(
     @Current() actor: Actor,
-    @Input("params") { id }: { id: string },
+    @Input("params") { id }: Input<typeof idParam>,
   ) {
     return calendarFile(
       await this.queries.execute(actor, {

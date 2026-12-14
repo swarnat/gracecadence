@@ -1,5 +1,5 @@
+import type { Permission } from "@gemeinde/contracts/access";
 import { describe, expect, it, vi } from "vitest";
-import type { Permission } from "@gemeinde/shared";
 import { Access, allows } from "./access";
 import type { Database } from "./database";
 
@@ -31,8 +31,8 @@ function source(
   };
 }
 
-describe("Auflösung von Gruppenrechten", () => {
-  it("vereinigt Mitgliedschaften und invalidiert die zwischengespeicherten Rechte beim Austritt", async () => {
+describe("group right resolution", () => {
+  it("merges memberships and invalidates cached rights when a member leaves", async () => {
     const leadership = source("Lesungsleitung", "membership.edit", "Lesung");
     const technician = source("Technikteam", "group.read", "Technik");
     const draft = source("Entwurf", "membership.edit", "Technik", "DRAFT");

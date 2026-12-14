@@ -1,10 +1,10 @@
 import type { SaveAgendaCommand } from "@gemeinde/contracts/agenda";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   saveAgenda,
   type AgendaWritePort,
   type AgendaWriteTransaction,
-} from "../public.js";
+} from "./save-agenda.js";
 
 const eventId = "00000000-0000-4000-8000-000000000001";
 const itemId = "00000000-0000-4000-8000-000000000002";
@@ -19,25 +19,42 @@ const item = {
   song: null,
 };
 
+type Saved = Parameters<AgendaWriteTransaction["save"]>;
+
+/**
+ * In-memory agenda store. Nothing is assignable except the songs, so a save
+ * only succeeds when it keeps existing service links unchanged.
+ */
 function memory(state: Awaited<ReturnType<AgendaWriteTransaction["load"]>>) {
-  const tx = {
-    load: vi.fn(() => Promise.resolve(state)),
-    countAssignableServices: vi.fn(() => Promise.resolve(1)),
-    countAssignableTeams: vi.fn(() => Promise.resolve(1)),
-    countVisiblePeople: vi.fn(() => Promise.resolve(1)),
-    countSongs: vi.fn(() => Promise.resolve(1)),
-    validArrangement: vi.fn(() => Promise.resolve(true)),
-    save: vi.fn(() => Promise.resolve()),
-  } satisfies AgendaWriteTransaction;
-  const port: AgendaWritePort = { inTransaction: (work) => work(tx) };
-  return { port, tx };
+  const store: { saved?: Saved; transactionOpened: boolean } = {
+    transactionOpened: false,
+  };
+  const tx: AgendaWriteTransaction = {
+    load: () => Promise.resolve(state),
+    countAssignableServices: () => Promise.resolve(0),
+    countAssignableTeams: () => Promise.resolve(0),
+    countVisiblePeople: () => Promise.resolve(0),
+    countSongs: (ids) => Promise.resolve(ids.length),
+    validArrangement: () => Promise.resolve(true),
+    save: (...saved) => {
+      store.saved = saved;
+      return Promise.resolve();
+    },
+  };
+  const port: AgendaWritePort = {
+    inTransaction: (work) => {
+      store.transactionOpened = true;
+      return work(tx);
+    },
+  };
+  return { port, store };
 }
 
 function command(input: SaveAgendaCommand["input"]): SaveAgendaCommand {
   return { name: "agenda.save.v1", eventId, input };
 }
 
-describe("agenda.save.v1 über einen unabhängigen Adapter", () => {
+describe("agenda.save.v1 with an in-memory adapter", () => {
   const state = {
     campusId: "Standort",
     revision: 1,
@@ -48,36 +65,34 @@ describe("agenda.save.v1 über einen unabhängigen Adapter", () => {
     items: [{ ...item, serviceId }],
   };
 
-  it("ordnet ein Lied zu und übernimmt einen bestehenden Dienstbezug", async () => {
-    const { port, tx } = memory(state);
+  it("assigns a song and keeps an existing service link", async () => {
+    const { port, store } = memory(state);
     const song = { id: songId, arrangement: "Akustik", key: "D" };
     await saveAgenda(
       command({ revision: 1, items: [{ ...item, song }] }),
       { simulation: false },
       port,
     );
-    expect(tx.countAssignableServices).not.toHaveBeenCalled();
-    expect(tx.countSongs).toHaveBeenCalledWith([songId]);
-    expect(tx.save).toHaveBeenCalledWith(eventId, {
-      revision: 2,
-      items: [{ ...item, song, serviceId, teamId: null }],
-    });
+    expect(store.saved).toEqual([
+      eventId,
+      { revision: 2, items: [{ ...item, song, serviceId, teamId: null }] },
+    ]);
   });
 
   it.each([
     { revision: 0, items: [item], error: "conflict" },
     { revision: 1, items: [{ ...item, duration: 10 }], error: "forbidden" },
     { revision: 1, items: [{ ...item, serviceId: null }], error: "forbidden" },
-  ])("speichert nicht bei $error", async ({ error, ...input }) => {
-    const { port, tx } = memory(state);
+  ])("saves nothing on $error", async ({ error, ...input }) => {
+    const { port, store } = memory(state);
     await expect(
       saveAgenda(command(input), { simulation: false }, port),
     ).rejects.toMatchObject({ code: error });
-    expect(tx.save).not.toHaveBeenCalled();
+    expect(store.saved).toBeUndefined();
   });
 
-  it("weist Schreibzugriffe aus der Simulation vor der Transaktion ab", async () => {
-    const { port, tx } = memory(state);
+  it("rejects writes from a simulation before opening a transaction", async () => {
+    const { port, store } = memory(state);
     await expect(
       saveAgenda(
         command({ revision: 1, items: [item] }),
@@ -85,6 +100,6 @@ describe("agenda.save.v1 über einen unabhängigen Adapter", () => {
         port,
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
-    expect(tx.load).not.toHaveBeenCalled();
+    expect(store.transactionOpened).toBe(false);
   });
 });

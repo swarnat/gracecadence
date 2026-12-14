@@ -56,28 +56,43 @@ export const invitation = z.object({
   expiresAt: instant.nullable(),
 });
 
+export const peopleCreateCommand = z.object({
+  name: z.literal("people.create.v1"),
+  input: personInput,
+});
+export const peopleUpdateCommand = z.object({
+  name: z.literal("people.update.v1"),
+  personId: id,
+  input: personPatch,
+});
+export const peopleArchiveCommand = z.object({
+  name: z.literal("people.archive.v1"),
+  personId: id,
+});
+export const peopleRestoreCommand = z.object({
+  name: z.literal("people.restore.v1"),
+  personId: id,
+});
 export const personCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("people.create.v1"), input: personInput }),
-  z.object({
-    name: z.literal("people.update.v1"),
-    personId: id,
-    input: personPatch,
-  }),
-  z.object({ name: z.literal("people.archive.v1"), personId: id }),
-  z.object({ name: z.literal("people.restore.v1"), personId: id }),
+  peopleCreateCommand,
+  peopleUpdateCommand,
+  peopleArchiveCommand,
+  peopleRestoreCommand,
 ]);
 
+export const peopleAddRelationshipCommand = z.object({
+  name: z.literal("people.add-relationship.v1"),
+  personId: id,
+  input: relationshipInput,
+});
+export const peopleArchiveRelationshipCommand = z.object({
+  name: z.literal("people.archive-relationship.v1"),
+  personId: id,
+  relationshipId: id,
+});
 export const relationshipCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("people.add-relationship.v1"),
-    personId: id,
-    input: relationshipInput,
-  }),
-  z.object({
-    name: z.literal("people.archive-relationship.v1"),
-    personId: id,
-    relationshipId: id,
-  }),
+  peopleAddRelationshipCommand,
+  peopleArchiveRelationshipCommand,
 ]);
 
 export const sendInvitationCommand = z.object({
@@ -165,23 +180,55 @@ export const mergePeopleCommand = z.object({
   input: mergeInput,
 });
 
+export const peopleSaveViewCommand = z.object({
+  name: z.literal("people.save-view.v1"),
+  input: viewInput,
+});
+export const peopleArchiveViewCommand = z.object({
+  name: z.literal("people.archive-view.v1"),
+  viewId: id,
+});
 export const personViewCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("people.save-view.v1"), input: viewInput }),
-  z.object({ name: z.literal("people.archive-view.v1"), viewId: id }),
+  peopleSaveViewCommand,
+  peopleArchiveViewCommand,
 ]);
 
+export const peopleSearchQuery = z.object({
+  name: z.literal("people.search.v1"),
+  filter: peopleQuery,
+});
+export const peopleGetDetailsQuery = z.object({
+  name: z.literal("people.get-details.v1"),
+  personId: id,
+});
+export const peopleGetActivityQuery = z.object({
+  name: z.literal("people.get-activity.v1"),
+  personId: id,
+});
+export const peopleGetHistoryQuery = z.object({
+  name: z.literal("people.get-history.v1"),
+  personId: id,
+});
+export const peopleExportCsvQuery = z.object({
+  name: z.literal("people.export-csv.v1"),
+  filter: peopleQuery,
+});
+export const peopleListMailRecipientsQuery = z.object({
+  name: z.literal("people.list-mail-recipients.v1"),
+  groupId: id.optional(),
+  q: z.string().max(200).optional(),
+});
+export const peopleListViewsQuery = z.object({
+  name: z.literal("people.list-views.v1"),
+});
 export const peopleQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("people.search.v1"), filter: peopleQuery }),
-  z.object({ name: z.literal("people.get-details.v1"), personId: id }),
-  z.object({ name: z.literal("people.get-activity.v1"), personId: id }),
-  z.object({ name: z.literal("people.get-history.v1"), personId: id }),
-  z.object({ name: z.literal("people.export-csv.v1"), filter: peopleQuery }),
-  z.object({
-    name: z.literal("people.list-mail-recipients.v1"),
-    groupId: id.optional(),
-    q: z.string().max(200).optional(),
-  }),
-  z.object({ name: z.literal("people.list-views.v1") }),
+  peopleSearchQuery,
+  peopleGetDetailsQuery,
+  peopleGetActivityQuery,
+  peopleGetHistoryQuery,
+  peopleExportCsvQuery,
+  peopleListMailRecipientsQuery,
+  peopleListViewsQuery,
 ]);
 
 export type MergePeopleCommand = z.infer<typeof mergePeopleCommand>;
@@ -197,4 +244,16 @@ export const personLabel = person.pick({
   id: true,
   firstName: true,
   lastName: true,
+});
+
+export const relationship = z.object({
+  id,
+  person: personLabel,
+  kind: relationKind,
+});
+export const personDetail = person.extend({
+  relationships: z.array(relationship),
+  editableFields: z.array(personField),
+  canInvite: z.boolean(),
+  canArchive: z.boolean(),
 });

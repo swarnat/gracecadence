@@ -99,35 +99,50 @@ async function revokeAccountSessions(
     });
 }
 
-export function accountTransaction(
-  db: Database,
-  tx: Prisma.TransactionClient,
-  mail: Mail,
-): AccountTransaction {
+type Tx = Prisma.TransactionClient;
+type Link = Parameters<AccountTransaction["issueLink"]>[0];
+
+function sessionStore(tx: Tx) {
   return {
-    ...accountReader((query) => query(tx)),
-    accountById: (id) =>
-      tx.userAccount.findUnique({ where: { id }, include: { person: true } }),
-    async createSession(accountId, digest, expiresAt) {
+    async createSession(accountId: string, digest: string, expiresAt: Date) {
       await tx.session.create({ data: { accountId, digest, expiresAt } });
     },
-    async revokeSession(id, revokedAt) {
+    async revokeSession(id: string, revokedAt: Date) {
       await tx.session.updateMany({
         where: { id, revokedAt: null },
         data: { revokedAt },
       });
     },
-    revokeSessions: (accountId, revokedAt, except) =>
+    revokeSessions: (accountId: string, revokedAt: Date, except?: string) =>
       revokeAccountSessions(tx, accountId, revokedAt, except),
-    async changeCredentials(id, data) {
+  } satisfies Partial<AccountTransaction>;
+}
+
+function credentialStore(tx: Tx) {
+  return {
+    accountById: (id: string) =>
+      tx.userAccount.findUnique({ where: { id }, include: { person: true } }),
+    async changeCredentials(
+      id: string,
+      data: Parameters<AccountTransaction["changeCredentials"]>[1],
+    ) {
       await tx.userAccount.update({ where: { id }, data });
     },
-    async createAccount(personId, email, passwordHash, verifiedForAccess) {
+    async createAccount(
+      personId: string,
+      email: string,
+      passwordHash: string,
+      verifiedForAccess: boolean,
+    ) {
       await tx.userAccount.create({
         data: { personId, email, passwordHash, verifiedForAccess },
       });
     },
-    async verifyExistingAccount(id, email, passwordHash) {
+    async verifyExistingAccount(
+      id: string,
+      email: string,
+      passwordHash: string,
+    ) {
       await tx.userAccount.update({
         where: { id },
         data: {
@@ -140,24 +155,43 @@ export function accountTransaction(
         },
       });
     },
+  } satisfies Partial<AccountTransaction>;
+}
+
+/** Stores an invitation or reset link and queues its mail in the same transaction. */
+async function issueLink(
+  tx: Tx,
+  mail: Mail,
+  { link, digest, raw }: { link: Link; digest: string; raw: string },
+) {
+  const token = await tx.accountToken.create({ data: { ...link, digest } });
+  const invite = link.kind === "INVITATION";
+  const subject = invite
+    ? "Einladung zur Gemeindeplanung"
+    : "Passwort zurücksetzen";
+  const url = mail.link(invite ? "/einladung" : "/passwort", raw);
+  await mail.enqueue(accountLinkMail.key({ tokenId: token.id }), {
+    to: link.email,
+    subject,
+    text: subject + "\n\n" + url,
+  });
+}
+
+function linkStore(
+  tx: Tx,
+  mail: Mail,
+): Pick<
+  AccountTransaction,
+  "linkByDigest" | "issueLink" | "revokeLinks" | "consumeLink"
+> {
+  return {
     linkByDigest: (digest) =>
       tx.accountToken.findUnique({
         where: { digest },
         include: { person: { include: { account: true } } },
       }),
-    async issueLink(link, digest, raw) {
-      const token = await tx.accountToken.create({ data: { ...link, digest } });
-      const invite = link.kind === "INVITATION";
-      const subject = invite
-        ? "Einladung zur Gemeindeplanung"
-        : "Passwort zurücksetzen";
-      const url = mail.link(invite ? "/einladung" : "/passwort", raw);
-      await mail.enqueue(accountLinkMail.key({ tokenId: token.id }), {
-        to: link.email,
-        subject,
-        text: subject + "\n\n" + url,
-      });
-    },
+    issueLink: (link, digest, raw) =>
+      issueLink(tx, mail, { link, digest, raw }),
     async revokeLinks(personId, kind, revokedAt, except) {
       await tx.accountToken.updateMany({
         where: {
@@ -173,7 +207,16 @@ export function accountTransaction(
     async consumeLink(id, usedAt) {
       await tx.accountToken.update({ where: { id }, data: { usedAt } });
     },
-    attribute: (personId) => db.attribute(personId),
+  };
+}
+
+function recoveryCodeStore(
+  tx: Tx,
+): Pick<
+  AccountTransaction,
+  "createRecoveryCodes" | "consumeRecoveryCode" | "revokeRecoveryCodes"
+> {
+  return {
     async createRecoveryCodes(personId, digests) {
       for (const digest of digests)
         await tx.recoveryCode.create({ data: { personId, digest } });
@@ -191,6 +234,21 @@ export function accountTransaction(
         data: { usedAt },
       });
     },
+  };
+}
+
+export function accountTransaction(
+  db: Database,
+  tx: Prisma.TransactionClient,
+  mail: Mail,
+): AccountTransaction {
+  return {
+    ...accountReader((query) => query(tx)),
+    ...sessionStore(tx),
+    ...credentialStore(tx),
+    ...linkStore(tx, mail),
+    attribute: (personId) => db.attribute(personId),
+    ...recoveryCodeStore(tx),
   };
 }
 

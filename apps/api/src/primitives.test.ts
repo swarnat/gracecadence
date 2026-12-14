@@ -3,8 +3,8 @@ import { filterPerson, seal, unseal, digest } from "./primitives";
 import { fillTemplate } from "@gemeinde/backend/messaging";
 import type { Person } from "@prisma/client";
 
-describe("Feldfilter und Mailvorlagen", () => {
-  it("gibt in jeder Stufe nur klassifizierte Felder zurück", () => {
+describe("field filters and mail templates", () => {
+  it("returns only classified fields at every level", () => {
     const person = {
       id: "test",
       firstName: "Lea",
@@ -26,7 +26,7 @@ describe("Feldfilter und Mailvorlagen", () => {
     expect(filterPerson(person, 4)).not.toHaveProperty("officeNote");
     expect(filterPerson(person, 5)).toHaveProperty("officeNote");
   });
-  it("ersetzt nur sichtbare Platzhalter und schützt gespeicherte Mailinhalte", () => {
+  it("replaces only visible placeholders and protects stored mail content", () => {
     expect(
       fillTemplate("Hallo {{Vorname}} {{Nachname}}, {{officeNote}}", {
         Vorname: "Lea",

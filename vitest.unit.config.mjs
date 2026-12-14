@@ -1,3 +1,4 @@
+import process from "node:process";
 import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vitest/config";
@@ -8,13 +9,18 @@ export default defineConfig({
   plugins: [vue()],
   resolve: {
     alias: [
+      // plugin-vue dedupes "vue" to the repository root, which has no copy.
+      { find: /^vue$/, replacement: source("./apps/web/node_modules/vue") },
+      // Component tests render in happy-dom, not in an SSR context.
+      {
+        find: /^quasar$/,
+        replacement: source(
+          "./apps/web/node_modules/quasar/dist/quasar.client.js",
+        ),
+      },
       {
         find: "@gemeinde/foundation",
         replacement: source("./packages/foundation/src/index.ts"),
-      },
-      {
-        find: "@gemeinde/shared",
-        replacement: source("./packages/shared/src/index.ts"),
       },
       {
         find: /^@gemeinde\/contracts\/([^/]+)$/,
@@ -29,6 +35,7 @@ export default defineConfig({
   test: {
     include: ["{apps,packages}/*/src/**/*.test.ts"],
     maxWorkers: 4,
+    allowOnly: !process.env.CI,
     coverage: {
       provider: "v8",
       include: [
@@ -39,6 +46,33 @@ export default defineConfig({
       exclude: ["**/*.test.ts", "**/*.d.ts", "**/api.generated.ts"],
       reporter: ["text", "html", "json", "json-summary", "lcovonly"],
       reportsDirectory: "coverage/unit",
+      // Ratchet: raise these values when coverage improves. Never lower a
+      // value to make a change pass. Values are fixed because partial runs
+      // would corrupt an automatic update.
+      thresholds: {
+        statements: 11,
+        branches: 8,
+        functions: 6,
+        lines: 11,
+        "apps/web/src/**": {
+          statements: 8,
+          branches: 6,
+          functions: 7,
+          lines: 8,
+        },
+        "packages/backend/src/**": {
+          statements: 25,
+          branches: 26,
+          functions: 28,
+          lines: 25,
+        },
+        "packages/foundation/src/**": {
+          statements: 95,
+          branches: 95,
+          functions: 95,
+          lines: 95,
+        },
+      },
     },
   },
 });

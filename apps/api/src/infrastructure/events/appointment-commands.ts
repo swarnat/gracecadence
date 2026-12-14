@@ -7,15 +7,18 @@ import {
   calendarEditor,
 } from "@gemeinde/backend/events";
 import type { EventResourceBookings } from "@gemeinde/contracts/resources";
-import type { Prisma, Venue } from "@prisma/client";
+import type { Appointment, Prisma, Venue } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
-import type {
-  AppointmentCommands,
-  StandaloneAppointmentView,
-} from "../../appointment-command";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import { verifyWriteActor } from "../../security";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { eventsWrite } from "./write";
+
+type StandaloneAppointmentView = Appointment & {
+  venue: Venue;
+  canEdit: boolean;
+};
 
 function transaction(
   tx: Prisma.TransactionClient,
@@ -71,42 +74,45 @@ function transaction(
   };
 }
 
+interface AppointmentDeps extends WriteDeps {
+  readonly bookings: EventResourceBookings;
+}
+
+function port(
+  deps: AppointmentDeps,
+  actor: Actor,
+): StandaloneAppointmentPort<StandaloneAppointmentView, Venue> {
+  return {
+    now: () => new Date(),
+    inTransaction: (work) =>
+      eventsWrite(deps, actor, (tx) =>
+        work(transaction(tx, deps.bookings, actor.personId)),
+      ),
+  };
+}
+
 export function createAppointmentCommands(
   db: Database,
   auth: Auth,
   access: Access,
   bookings: EventResourceBookings,
-): AppointmentCommands {
-  const port = (
-    actor: Actor,
-  ): StandaloneAppointmentPort<StandaloneAppointmentView, Venue> => ({
-    now: () => new Date(),
-    inTransaction: (work) =>
-      db.writeOwned(
-        "events",
-        actor.personId,
-        (tx) => work(transaction(tx, bookings, actor.personId)),
-        verifyWriteActor(auth, access, actor),
-      ),
-  });
+) {
+  const deps: AppointmentDeps = { db, auth, access, bookings };
+  const editor = (actor: Actor) => calendarEditor(principal(actor));
   return {
-    create: (actor, command) =>
-      createStandaloneAppointment(
-        command,
-        calendarEditor(principal(actor)),
-        port(actor),
-      ),
-    update: (actor, command) =>
-      updateStandaloneAppointment(
-        command,
-        calendarEditor(principal(actor)),
-        port(actor),
-      ),
-    archive: (actor, command) =>
-      archiveStandaloneAppointment(
-        command,
-        calendarEditor(principal(actor)),
-        port(actor),
-      ),
+    create: (
+      actor: Actor,
+      command: UseCaseInput<typeof createStandaloneAppointment>,
+    ) => createStandaloneAppointment(command, editor(actor), port(deps, actor)),
+    update: (
+      actor: Actor,
+      command: UseCaseInput<typeof updateStandaloneAppointment>,
+    ) => updateStandaloneAppointment(command, editor(actor), port(deps, actor)),
+    archive: (
+      actor: Actor,
+      command: UseCaseInput<typeof archiveStandaloneAppointment>,
+    ) =>
+      archiveStandaloneAppointment(command, editor(actor), port(deps, actor)),
   };
 }
+export type AppointmentCommands = ReturnType<typeof createAppointmentCommands>;

@@ -1,0 +1,334 @@
+import { defaultBundles } from "../src/default-bundles";
+import { requireFixture } from "../../../tests/fixture";
+import { describe, expect, it } from "vitest";
+import { ADMIN } from "./environment";
+import { mailText } from "./mailbox";
+import { futureStart, futureEnd } from "./support/dates";
+import { apiTest } from "./support/api";
+import { discardQueuedMail } from "./support/mail-queue";
+
+const { env, office, login, person, group, member, grant, invite } = apiTest();
+
+describe("Ressourcen und Raumbuchungen", () => {
+  it("schützt Ressourcen und bestätigt parallele Buchungen höchstens einmal", async () => {
+    const campus = await office.add("/api/admin/directory/campuses", {
+      name: "Buchungsstandort",
+    });
+    const other = await office.add("/api/admin/directory/campuses", {
+      name: "Fremder Buchungsstandort",
+    });
+    const approvers = await group("Fuhrparktest", "TEAM", {
+      campusId: campus.id,
+    });
+    const grants = await group("Buchungstest-Rechte", "USER");
+    const requester = await person("Buchungstest");
+    await member(grants.id, requester.id, requireFixture(grants.roles[0]).id);
+    await invite(requester.id, "buchungstest@example.test");
+    const browser = await login("buchungstest@example.test");
+    const route = "/api/resources";
+    const input = {
+      name: "Gemeindebus",
+      campusId: campus.id,
+      kind: "VEHICLE",
+      mode: "APPROVAL",
+      approvalGroupId: approvers.id,
+      venueId: null,
+    };
+    expect(await browser.json(route)).toEqual([]);
+    expect((await browser.call(route, "POST", input)).status).toBe(403);
+    const resourceManager = await env.db.bundle.findUniqueOrThrow({
+      where: { name: "Ressourcenmanager" },
+      include: { revisions: true },
+    });
+    expect(resourceManager.entries).toEqual(defaultBundles.Ressourcenmanager);
+    expect(resourceManager.revisions).toMatchObject([
+      { entries: defaultBundles.Ressourcenmanager },
+    ]);
+    await office.add("/api/access/grants", {
+      recipientId: grants.id,
+      bundleId: resourceManager.id,
+      scope: "CAMPUS",
+      scopeId: other.id,
+    });
+    expect((await browser.call(route, "POST", input)).status).toBe(403);
+    const resource = await office.add(route, input);
+    expect(await browser.json(route)).toEqual([]);
+    expect(
+      (await browser.call(route + "/" + resource.id, "PATCH", input)).status,
+    ).toBe(403);
+    expect(
+      (await browser.call(route + "/" + resource.id + "/archive", "PATCH"))
+        .status,
+    ).toBe(403);
+
+    const time = { startsAt: futureStart, endsAt: futureEnd };
+    const bookingInput = { ...time, resourceId: resource.id };
+    expect(
+      (await browser.call(route + "/availability", "POST", bookingInput))
+        .status,
+    ).toBe(403);
+    expect(
+      (await browser.call(route + "/bookings", "POST", bookingInput)).status,
+    ).toBe(403);
+    await grant(grants.id, "resource.book", "CAMPUS", campus.id);
+    expect(
+      await browser.json(route + "/availability", "POST", bookingInput),
+    ).toEqual({ conflicts: [] });
+    const first = await office.add<{ id: string; status: string }>(
+      route + "/bookings",
+      bookingInput,
+    );
+    const second = await browser.add<{ id: string; status: string }>(
+      route + "/bookings",
+      bookingInput,
+    );
+    expect([first.status, second.status]).toEqual(["REQUESTED", "REQUESTED"]);
+    const decisionPath = (id: string) => route + "/bookings/" + id;
+    expect(
+      (
+        await browser.call(decisionPath(first.id), "PATCH", {
+          status: "CONFIRMED",
+        })
+      ).status,
+    ).toBe(403);
+    const decisions = await Promise.all(
+      [first, second].map(({ id }) =>
+        office.call(decisionPath(id), "PATCH", { status: "CONFIRMED" }),
+      ),
+    );
+    expect(decisions.map(({ status }) => status).sort()).toEqual([200, 409]);
+    const loser = requireFixture(decisions[0]).status === 409 ? first : second;
+    const winner = loser === first ? second : first;
+    expect(
+      await env.db.booking.count({
+        where: { resourceId: resource.id, status: "CONFIRMED" },
+      }),
+    ).toBe(1);
+    expect(
+      await env.db.booking.findUniqueOrThrow({ where: { id: loser.id } }),
+    ).toMatchObject({
+      status: "REQUESTED",
+      decidedAt: null,
+      decidedById: null,
+    });
+    expect(
+      (
+        await office.call(decisionPath(loser.id), "PATCH", {
+          status: "CONFIRMED",
+        })
+      ).status,
+    ).toBe(409);
+    for (let replay = 0; replay < 2; replay++) {
+      expect(
+        await office.json(decisionPath(loser.id), "PATCH", {
+          status: "REJECTED",
+          reason: "Fahrzeug eingeplant",
+        }),
+      ).toMatchObject({ id: loser.id, status: "REJECTED" });
+    }
+    expect(
+      await office.json(decisionPath(winner.id), "PATCH", {
+        status: "CONFIRMED",
+      }),
+    ).toMatchObject({ id: winner.id, status: "CONFIRMED" });
+    const audit = await env.db.auditLog.findMany({
+      where: {
+        model: "Booking",
+        recordId: { in: [first.id, second.id] },
+        operation: "UPDATE",
+      },
+      select: { recordId: true, after: true },
+    });
+    expect(audit).toHaveLength(2);
+    expect(
+      audit.find(({ recordId }) => recordId === winner.id)?.after,
+    ).toMatchObject({ status: "CONFIRMED" });
+    expect(
+      audit.find(({ recordId }) => recordId === loser.id)?.after,
+    ).toMatchObject({ status: "REJECTED" });
+    const notifications = await env.db.outboundMail.findMany({
+      where: {
+        OR: [first, second].map(({ id }) => ({
+          key: { startsWith: `booking:${id}:` },
+        })),
+      },
+      select: { key: true },
+    });
+    expect(notifications.map(({ key }) => key).sort()).toEqual(
+      [`booking:${winner.id}:CONFIRMED`, `booking:${loser.id}:REJECTED`].sort(),
+    );
+    const query = new URLSearchParams({ ...time, resourceId: resource.id });
+    expect(await browser.json(route + "/bookings?" + query.toString())).toEqual(
+      [],
+    );
+    expect(
+      await office.json(route + "/availability", "POST", bookingInput),
+    ).toMatchObject({ conflicts: [time] });
+    await mailText(
+      env.mailUrl,
+      ADMIN,
+      "Buchung " +
+        (winner === first ? "bestätigt" : "abgelehnt") +
+        ": Gemeindebus",
+    );
+    await mailText(
+      env.mailUrl,
+      "buchungstest@example.test",
+      "Buchung " +
+        (winner === second ? "bestätigt" : "abgelehnt") +
+        ": Gemeindebus",
+    );
+  });
+
+  it("bucht einen mit dem Eventort verknüpften Saal und gibt die Belegung beim Archivieren frei", async () => {
+    const campus = await office.add("/api/admin/directory/campuses", {
+      name: "Automatische Buchungen",
+    });
+    const eventGroup = await office.add("/api/event-groups", {
+      name: "Events mit Saal",
+      campusId: campus.id,
+    });
+    const venue = await office.add("/api/venues", {
+      name: "Foyer",
+      room: "Saal",
+      campusId: campus.id,
+    });
+    const room = await office.add("/api/resources", {
+      name: "Saal",
+      campusId: campus.id,
+      kind: "ROOM",
+      mode: "DIRECT",
+      approvalGroupId: null,
+      venueId: venue.id,
+    });
+    const input = {
+      title: "Event im Saal",
+      eventGroupId: eventGroup.id,
+      venueId: venue.id,
+      startsAt: futureStart,
+      endsAt: futureEnd,
+    };
+    const event = await office.add("/api/events", input);
+    const bookingQuery = new URLSearchParams({
+      eventId: event.id,
+      startsAt: futureStart,
+      endsAt: futureEnd,
+    });
+    expect(
+      await office.json("/api/resources/bookings?" + bookingQuery.toString()),
+    ).toMatchObject([{ resourceId: room.id, status: "CONFIRMED" }]);
+    const overlap = await office.add("/api/events", {
+      ...input,
+      title: "Überlappendes Event",
+    });
+    expect(
+      await office.json(
+        "/api/resources/bookings?" +
+          new URLSearchParams({
+            ...Object.fromEntries(bookingQuery),
+            eventId: overlap.id,
+          }).toString(),
+      ),
+    ).toMatchObject([{ resourceId: room.id, status: "REQUESTED" }]);
+    await office.json("/api/events/" + event.id + "/archive", "PATCH");
+    expect(
+      await office.json("/api/resources/bookings?" + bookingQuery.toString()),
+    ).toEqual([]);
+    expect(
+      await office.json("/api/resources/availability", "POST", {
+        resourceId: room.id,
+        startsAt: futureStart,
+        endsAt: futureEnd,
+      }),
+    ).toEqual({ conflicts: [] });
+    const appointment = await office.add("/api/appointments", {
+      title: "Einzeltermin im Saal",
+      venueId: venue.id,
+      startsAt: futureStart,
+      endsAt: futureEnd,
+    });
+    expect(
+      await env.db.booking.findFirst({
+        where: {
+          resourceId: room.id,
+          eventId: null,
+          startsAt: new Date(futureStart),
+        },
+      }),
+    ).toMatchObject({ status: "CONFIRMED" });
+    await office.json(
+      "/api/appointments/" + appointment.id + "/archive",
+      "PATCH",
+    );
+    expect(
+      await office.json("/api/resources/availability", "POST", {
+        resourceId: room.id,
+        startsAt: futureStart,
+        endsAt: futureEnd,
+      }),
+    ).toEqual({ conflicts: [] });
+  });
+
+  it("meldet bei parallelen Freigaben überlappender Anfragen einen Buchungskonflikt", async () => {
+    const campus = await office.add("/api/admin/directory/campuses", {
+      name: "Parallele Freigaben",
+    });
+    const approvers = await group("Freigabetest", "TEAM", {
+      campusId: campus.id,
+    });
+    const resource = await office.add("/api/resources", {
+      name: "Testfahrzeug",
+      campusId: campus.id,
+      kind: "VEHICLE",
+      mode: "APPROVAL",
+      approvalGroupId: approvers.id,
+      venueId: null,
+    });
+    const notices: string[] = [];
+    for (let iteration = 0; iteration < 100; iteration++) {
+      const startsAt = new Date(+new Date(futureStart) + iteration * 3600000);
+      const endsAt = new Date(+startsAt + 3600000);
+      const { id: first } = await office.add("/api/resources/bookings", {
+        resourceId: resource.id,
+        startsAt,
+        endsAt,
+      });
+      const { id: second } = await office.add("/api/resources/bookings", {
+        resourceId: resource.id,
+        startsAt,
+        endsAt,
+      });
+      const decisions = await Promise.all(
+        [first, second].map((id) =>
+          office.call("/api/resources/bookings/" + id, "PATCH", {
+            status: "CONFIRMED",
+          }),
+        ),
+      );
+      expect(
+        decisions.map(({ status }) => status).sort(),
+        `Freigaberunde ${iteration + 1}`,
+      ).toEqual([200, 409]);
+      const rejected = requireFixture(
+        decisions.find(({ status }) => status === 409),
+      );
+      expect(await rejected.json()).toMatchObject({
+        error: {
+          code: "conflict",
+          message: "Die Ressource ist in diesem Zeitraum bereits belegt.",
+        },
+      });
+      const persisted = await env.db.booking.findMany({
+        where: { id: { in: [first, second] } },
+        select: { status: true },
+      });
+      expect(persisted.map(({ status }) => status).sort()).toEqual([
+        "CONFIRMED",
+        "REQUESTED",
+      ]);
+      notices.push("booking:" + first + ":CONFIRMED");
+      notices.push("booking:" + second + ":CONFIRMED");
+    }
+    await discardQueuedMail(env.db, notices);
+  });
+});

@@ -1,54 +1,53 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { api, result } from "../api";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
-
-type Template = z.infer<typeof dto.mailTemplate>;
+import FormActions from "../components/FormActions.vue";
+import { useEntityForm } from "../entity-form";
+import { useLatest } from "../latest";
+import type {
+  Group,
+  MailTemplate,
+  MailTemplateInput,
+  Recipient,
+} from "../types";
 const session = useSession();
 const { run, error, busy, notice } = useTask();
-const groups = ref<z.infer<typeof dto.group>[]>([]);
-const people = ref<z.infer<typeof dto.recipient>[]>([]);
-const templates = ref<Template[]>([]);
+const groups = ref<Group[]>([]);
+const people = ref<Recipient[]>([]);
+const templates = ref<MailTemplate[]>([]);
 const groupId = ref("");
 const search = ref("");
 const selected = ref<string[]>([]);
 const templateId = ref("");
 const subject = ref("");
 const message = ref("");
-const template = ref<z.infer<typeof dto.mailTemplateInput>>({
-  name: "",
-  subject: "",
-  text: "",
-});
-const editTemplateId = ref("");
-const writable = computed(() => !session.actor?.simulation);
+const writable = computed(() => !session.readOnly);
 const placeholders = {
   first: "{{Vorname}}",
   last: "{{Nachname}}",
   email: "{{Email}}",
 };
 
-let recipientRequest = 0;
-async function loadPeople() {
-  const request = ++recipientRequest;
-  const id = groupId.value;
-  const q = search.value;
-  const entries = await result(
+const recipients = useLatest((signal) =>
+  result(
     api.GET("/api/mail/recipients", {
-      params: { query: { groupId: id || undefined, q: q || undefined } },
+      params: {
+        query: {
+          groupId: groupId.value || undefined,
+          q: search.value || undefined,
+        },
+      },
+      signal,
     }),
-  );
-  if (
-    request !== recipientRequest ||
-    id !== groupId.value ||
-    q !== search.value
-  )
-    return;
+  ),
+);
+async function loadPeople() {
+  const entries = await recipients.run();
+  if (!entries) return;
   people.value = entries;
   selected.value = selected.value.filter((personId) =>
     entries.some((person) => person.id === personId),
@@ -64,7 +63,7 @@ void run(async () => {
 watch(
   [groupId, search],
   (_, __, onCleanup) => {
-    recipientRequest++;
+    recipients.abort();
     people.value = [];
     selected.value = [];
     if (!session.has("mail.send")) return;
@@ -99,26 +98,23 @@ function chooseTemplate() {
   subject.value = item?.subject ?? "";
   message.value = item?.text ?? "";
 }
-function beginTemplate(item?: Template) {
-  editTemplateId.value = item?.id ?? "";
-  template.value = item
-    ? { name: item.name, subject: item.subject, text: item.text }
-    : { name: "", subject: "", text: "" };
-}
+const {
+  id: editTemplateId,
+  draft: template,
+  edit: beginTemplate,
+  save,
+} = useEntityForm<MailTemplate, MailTemplateInput>({
+  empty: () => ({ name: "", subject: "", text: "" }),
+  fromItem: ({ name, subject, text }) => ({ name, subject, text }),
+  create: (body) => result(api.POST("/api/mail/templates", { body })),
+  update: (id, body) =>
+    result(
+      api.PATCH("/api/mail/templates/{id}", { params: { path: { id } }, body }),
+    ),
+  reload: loadTemplates,
+});
 function saveTemplate() {
-  return run(async () => {
-    if (editTemplateId.value)
-      await result(
-        api.PATCH("/api/mail/templates/{id}", {
-          params: { path: { id: editTemplateId.value } },
-          body: template.value,
-        }),
-      );
-    else
-      await result(api.POST("/api/mail/templates", { body: template.value }));
-    beginTemplate();
-    await loadTemplates();
-  }, "common.saved");
+  return run(save, "common.saved");
 }
 function archive(id: string) {
   return run(async () => {
@@ -254,21 +250,12 @@ function archive(id: string) {
           >{{ $t("mail.text") }}
           <textarea v-model="template.text" required maxlength="10000" />
         </label>
-        <div class="actions">
-          <q-btn
-            type="submit"
-            no-caps
-            color="primary"
-            :label="$t(editTemplateId ? 'common.save' : 'common.add')"
-            :disable="busy"
-          /><q-btn
-            v-if="editTemplateId"
-            flat
-            no-caps
-            :label="$t('common.cancel')"
-            @click="beginTemplate()"
-          />
-        </div>
+        <FormActions
+          :label="$t(editTemplateId ? 'common.save' : 'common.add')"
+          :busy="busy"
+          :cancelable="!!editTemplateId"
+          @cancel="beginTemplate()"
+        />
       </form>
     </section>
   </div>

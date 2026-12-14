@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { dto } from "@gemeinde/shared";
-import type { z } from "zod";
 import { dateTime } from "../date";
-defineProps<{ entries: z.infer<typeof dto.audit>[] }>();
+import type { AuditEntry } from "../types";
+defineProps<{ entries: AuditEntry[] }>();
 </script>
 
 <template>

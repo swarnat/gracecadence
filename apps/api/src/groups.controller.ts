@@ -1,14 +1,25 @@
+import {
+  atQuery,
+  group,
+  groupInput,
+  groupType,
+  groupTypeInput,
+  member,
+  memberInput,
+} from "@gemeinde/contracts/groups";
+import { idParam } from "@gemeinde/contracts/scalars";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
+import { ApiTags } from "@nestjs/swagger";
 import type { z } from "zod";
 import { type Actor } from "./access";
-import { Contract, Current, Input, Require } from "./http";
+import { Contract, Current, Input, Require, ApiSession } from "./http";
+
+const ManageGroupTypes = Require("group.type.manage");
 
 @ApiTags("Gruppen")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class GroupsController {
   constructor(
@@ -17,9 +28,9 @@ export class GroupsController {
   ) {}
 
   @Get("group-types")
-  @Require("group.type.manage")
+  @ManageGroupTypes
   @Contract({
-    response: dto.groupType.array(),
+    response: groupType.array(),
     summary: "Gruppentypen und Rollen",
   })
   types(@Current() actor: Actor) {
@@ -27,16 +38,16 @@ export class GroupsController {
   }
 
   @Post("group-types")
-  @Require("group.type.manage")
+  @ManageGroupTypes
   @Contract({
-    body: dto.groupTypeInput,
-    response: dto.groupType,
+    body: groupTypeInput,
+    response: groupType,
     code: 201,
     summary: "Gruppentyp anlegen",
   })
   createType(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.groupTypeInput>,
+    @Input("body") data: z.infer<typeof groupTypeInput>,
   ) {
     return this.registry.execute(actor, {
       name: "group-types.create.v1",
@@ -45,17 +56,17 @@ export class GroupsController {
   }
 
   @Patch("group-types/:id")
-  @Require("group.type.manage")
+  @ManageGroupTypes
   @Contract({
-    params: dto.idParam,
-    body: dto.groupTypeInput,
-    response: dto.groupType,
+    params: idParam,
+    body: groupTypeInput,
+    response: groupType,
     summary: "Gruppentyp bearbeiten und Rollen ergänzen",
   })
   editType(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
-    @Input("body") data: z.infer<typeof dto.groupTypeInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof groupTypeInput>,
   ) {
     return this.registry.execute(actor, {
       name: "group-types.update.v1",
@@ -65,21 +76,21 @@ export class GroupsController {
   }
 
   @Get("groups")
-  @Contract({ response: dto.group.array(), summary: "Sichtbare Gruppen" })
+  @Contract({ response: group.array(), summary: "Sichtbare Gruppen" })
   list(@Current() actor: Actor) {
     return this.queries.execute(actor, { name: "groups.list-visible.v1" });
   }
 
   @Post("groups")
   @Contract({
-    body: dto.groupInput,
-    response: dto.group,
+    body: groupInput,
+    response: group,
     code: 201,
     summary: "Gruppe anlegen",
   })
   create(
     @Current() actor: Actor,
-    @Input("body") data: z.infer<typeof dto.groupInput>,
+    @Input("body") data: z.infer<typeof groupInput>,
   ) {
     return this.registry.execute(actor, {
       name: "groups.create.v1",
@@ -89,15 +100,15 @@ export class GroupsController {
 
   @Patch("groups/:id")
   @Contract({
-    params: dto.idParam,
-    body: dto.groupInput,
-    response: dto.group,
+    params: idParam,
+    body: groupInput,
+    response: group,
     summary: "Gruppe bearbeiten",
   })
   edit(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
-    @Input("body") data: z.infer<typeof dto.groupInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof groupInput>,
   ) {
     return this.registry.execute(actor, {
       name: "groups.update.v1",
@@ -108,15 +119,15 @@ export class GroupsController {
 
   @Get("groups/:id/members")
   @Contract({
-    params: dto.idParam,
-    query: dto.atQuery,
-    response: dto.member.array(),
+    params: idParam,
+    query: atQuery,
+    response: member.array(),
     summary: "Mitglieder zum Stichtag",
   })
   members(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
-    @Input("query") query: z.infer<typeof dto.atQuery>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("query") query: z.infer<typeof atQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "memberships.list-at-date.v1",
@@ -127,11 +138,14 @@ export class GroupsController {
 
   @Get("groups/:id/member-history")
   @Contract({
-    params: dto.idParam,
-    response: dto.member.array(),
+    params: idParam,
+    response: member.array(),
     summary: "Verlauf der Mitgliedschaften",
   })
-  history(@Current() actor: Actor, @Input("params") params: { id: string }) {
+  history(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof idParam>,
+  ) {
     return this.queries.execute(actor, {
       name: "memberships.list-history.v1",
       groupId: params.id,
@@ -140,16 +154,16 @@ export class GroupsController {
 
   @Post("groups/:id/members")
   @Contract({
-    params: dto.idParam,
-    body: dto.memberInput,
-    response: dto.member,
+    params: idParam,
+    body: memberInput,
+    response: member,
     code: 201,
     summary: "Mitgliedschaft mit Gültigkeit ändern",
   })
   save(
     @Current() actor: Actor,
-    @Input("params") params: { id: string },
-    @Input("body") data: z.infer<typeof dto.memberInput>,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") data: z.infer<typeof memberInput>,
   ) {
     return this.registry.execute(actor, {
       name: "memberships.record-period.v1",

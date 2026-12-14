@@ -1,7 +1,7 @@
+import { id, idParam } from "@gemeinde/contracts/scalars";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import {
-  BadRequestException,
   Controller,
   Get,
   Inject,
@@ -9,33 +9,44 @@ import {
   Patch,
   Put,
   StreamableFile,
-  UploadedFiles,
-  UseInterceptors,
 } from "@nestjs/common";
-import { FileFieldsInterceptor } from "@nestjs/platform-express";
 import {
   arrangementFileLimit,
   arrangementInput,
   arrangementUpload,
   arrangementView,
+  songDetailsInput,
+  songTag,
   type ArrangementInput,
-} from "@gemeinde/contracts/songs";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
-import {
-  dto,
+  type SongDetailsInput,
+  songDetail,
+  songFileLimit,
+  songList,
+  songQuery,
   songReadPermissions,
+  songSummary,
+  songUpload,
   songWritePermissions,
-} from "@gemeinde/shared";
+} from "@gemeinde/contracts/songs";
+import { ApiTags } from "@nestjs/swagger";
 import type { z } from "zod";
 import type { Actor } from "./access";
-import { attachment, Contract, Current, Input, Require } from "./http";
+import { RequiredFile, singleFileUpload, type UploadedFile } from "./upload";
+import {
+  attachment,
+  Contract,
+  Current,
+  Input,
+  Require,
+  ApiSession,
+} from "./http";
 
-type IdParam = z.infer<typeof dto.idParam>;
-const arrangementParams = dto.idParam.extend({ arrangementId: dto.id });
+type IdParam = z.infer<typeof idParam>;
+const arrangementParams = idParam.extend({ arrangementId: id });
 type ArrangementParams = z.infer<typeof arrangementParams>;
 
 @ApiTags("Lieddatenbank")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api/songs")
 export class SongsController {
   constructor(
@@ -43,9 +54,40 @@ export class SongsController {
     @Inject(COMMAND_REGISTRY) private readonly registry: CommandRegistry,
   ) {}
 
+  // Declared before ":id" so that "tags" is not read as a song id.
+  @Get("tags")
+  @Require(songReadPermissions)
+  @Contract({
+    response: songTag.array(),
+    summary: "Verwendete Schlagworte der Lieddatenbank auflisten",
+  })
+  tags(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "songs.tags.list.v1" });
+  }
+
+  @Put(":id/details")
+  @Require(songWritePermissions)
+  @Contract({
+    params: idParam,
+    body: songDetailsInput,
+    response: songDetail,
+    summary: "Links und Schlagworte eines Lieds speichern",
+  })
+  updateDetails(
+    @Current() actor: Actor,
+    @Input("params") { id }: IdParam,
+    @Input("body") input: SongDetailsInput,
+  ) {
+    return this.registry.execute(actor, {
+      name: "songs.update-details.v1",
+      songId: id,
+      input,
+    });
+  }
+
   @Get(":id/arrangements")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: arrangementView.array(),
     summary: "Arrangements eines Lieds auflisten",
   })
@@ -57,7 +99,7 @@ export class SongsController {
   }
   @Post(":id/arrangements")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     body: arrangementInput,
     response: arrangementView,
     code: 201,
@@ -111,16 +153,7 @@ export class SongsController {
   }
   @Put(":id/arrangements/:arrangementId/score")
   @Require("song.edit")
-  @UseInterceptors(
-    FileFieldsInterceptor([{ name: "file", maxCount: 1 }], {
-      limits: {
-        files: 1,
-        fields: 0,
-        parts: 2,
-        fileSize: arrangementFileLimit + 1,
-      },
-    }),
-  )
+  @singleFileUpload({ field: "file", limit: arrangementFileLimit })
   @Contract({
     params: arrangementParams,
     body: arrangementUpload,
@@ -131,11 +164,9 @@ export class SongsController {
   uploadScore(
     @Current() actor: Actor,
     @Input("params") { id, arrangementId }: ArrangementParams,
-    @UploadedFiles()
-    files: { file?: { buffer: Buffer<ArrayBuffer> }[] } | undefined,
+    @RequiredFile({ field: "file", message: "Wähle eine PDF-Datei aus." })
+    file: UploadedFile,
   ) {
-    const file = files?.file?.[0];
-    if (!file) throw new BadRequestException("Wähle eine PDF-Datei aus.");
     return this.registry.execute(actor, {
       name: "songs.arrangements.save-score.v1",
       songId: id,
@@ -188,13 +219,13 @@ export class SongsController {
   @Get()
   @Require(songReadPermissions)
   @Contract({
-    query: dto.songQuery,
-    response: dto.songList,
+    query: songQuery,
+    response: songList,
     summary: "Lieddatenbank durchsuchen",
   })
   list(
     @Current() actor: Actor,
-    @Input("query") filter: z.infer<typeof dto.songQuery>,
+    @Input("query") filter: z.infer<typeof songQuery>,
   ) {
     return this.queries.execute(actor, { name: "songs.search.v1", filter });
   }
@@ -202,8 +233,8 @@ export class SongsController {
   @Get(":id")
   @Require(songReadPermissions)
   @Contract({
-    params: dto.idParam,
-    response: dto.songDetail,
+    params: idParam,
+    response: songDetail,
     summary: "Liedtext ansehen",
   })
   detail(@Current() actor: Actor, @Input("params") { id }: IdParam) {
@@ -215,33 +246,19 @@ export class SongsController {
 
   @Post()
   @Require(songWritePermissions)
-  @UseInterceptors(
-    FileFieldsInterceptor([{ name: "file", maxCount: 1 }], {
-      limits: {
-        files: 1,
-        fields: 0,
-        parts: 2,
-        fileSize: dto.songFileLimit + 1,
-      },
-      defParamCharset: "utf8",
-    }),
-  )
+  @singleFileUpload({ field: "file", limit: songFileLimit })
   @Contract({
-    body: dto.songUpload,
+    body: songUpload,
     formFiles: { file: true },
-    response: dto.songSummary,
+    response: songSummary,
     code: 201,
     summary: "SongBeamer-Datei importieren",
   })
   async importSong(
     @Current() actor: Actor,
-    @UploadedFiles()
-    files:
-      | { file?: { originalname: string; buffer: Buffer<ArrayBuffer> }[] }
-      | undefined,
+    @RequiredFile({ field: "file", message: "Wähle eine .sng-Datei aus." })
+    file: UploadedFile,
   ) {
-    const file = files?.file?.[0];
-    if (!file) throw new BadRequestException("Wähle eine .sng-Datei aus.");
     return this.registry.execute(actor, {
       name: "songs.import-songbeamer.v1",
       fileName: file.originalname,
@@ -252,7 +269,7 @@ export class SongsController {
   @Get(":id/file")
   @Require(songReadPermissions)
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: "binary-file",
     summary: "SongBeamer-Datei herunterladen",
   })

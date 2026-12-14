@@ -5,11 +5,10 @@ import { totp } from "./application/totp.js";
 
 export { sessionAge } from "./domain/account.js";
 export type {
-  AccountPorts,
   AccountReader,
   AccountTransaction,
+  CredentialContext,
 } from "./application/ports.js";
-export type { InvitationStatus } from "./application/account-links.js";
 
 export function createAccountUseCases(port: AccountPorts) {
   return { ...sessions(port), ...accountLinks(port), ...totp(port) };
@@ -20,4 +19,8 @@ export {
   applyAccountIdentityChange,
   type IdentityChangeTransaction,
 } from "./application/identity-changes.js";
-export { renderCalendar, type CalendarEntry } from "./domain/ical.js";
+export { renderCalendar } from "./domain/ical.js";
+export {
+  calendarFeedStart,
+  canReadCalendar,
+} from "./application/calendar-feeds.js";

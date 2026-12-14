@@ -1,16 +1,23 @@
-import { templateDemand } from "@gemeinde/contracts/events";
+import {
+  templateDemand,
+  type templateCommands,
+  type templateQueries,
+} from "@gemeinde/contracts/events";
+import type { z } from "zod";
 import {
   archiveTemplate,
   listTemplates,
   saveTemplate,
+  templateEditor,
   templateOptions,
   type TemplateStore,
 } from "@gemeinde/backend/events";
 import type { EventTemplate, Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import { verifyWriteActor } from "../../security";
+import type { WriteDeps } from "../write-transaction";
+import { eventsWrite } from "./write";
 
 export const templateRow = (row: EventTemplate) => ({
   ...row,
@@ -84,45 +91,50 @@ function store(tx: Prisma.TransactionClient): TemplateStore {
     },
   };
 }
+type TemplateDeps = WriteDeps;
+type Command<Kind extends keyof typeof templateCommands> = z.output<
+  (typeof templateCommands)[Kind]
+>;
+type Query<Kind extends keyof typeof templateQueries> = z.output<
+  (typeof templateQueries)[Kind]
+>;
+const editor = (actor: Actor) => templateEditor(principal(actor));
+
 export function createTemplateUseCases(
   db: Database,
   auth: Auth,
   access: Access,
 ) {
-  const context = (actor: Actor) => ({
-    simulation: actor.simulation,
-    manage: (target: { campusId: string; eventGroupId: string }) =>
-      allows(actor.rights, "eventGroup.manage", target),
-    use: (target: { campusId: string; eventGroupId: string }) =>
-      allows(actor.rights, "calendar.edit", target),
-  });
+  const deps: TemplateDeps = { db, auth, access };
   return {
-    list: (actor: Actor, groupId: string) =>
+    list: (actor: Actor, { eventGroupId }: Query<"list">) =>
       db.readOwned("events", (tx) =>
-        listTemplates(store(tx), context(actor), groupId),
+        listTemplates(store(tx), editor(actor), eventGroupId),
       ),
-    options: (actor: Actor, groupId: string) =>
+    options: (actor: Actor, { eventGroupId }: Query<"options">) =>
       db.readOwned("events", (tx) =>
-        templateOptions(store(tx), context(actor), groupId),
+        templateOptions(store(tx), editor(actor), eventGroupId),
       ),
-    save: (
+    create: (actor: Actor, { eventGroupId, input }: Command<"create">) =>
+      eventsWrite(deps, actor, (tx) =>
+        saveTemplate(store(tx), editor(actor), input, {
+          groupId: eventGroupId,
+        }),
+      ),
+    update: (
       actor: Actor,
-      groupId: string,
-      input: Parameters<typeof saveTemplate>[3],
-      id?: string,
+      { eventGroupId, templateId, input }: Command<"update">,
     ) =>
-      db.writeOwned(
-        "events",
-        actor.personId,
-        (tx) => saveTemplate(store(tx), context(actor), groupId, input, id),
-        verifyWriteActor(auth, access, actor),
+      eventsWrite(deps, actor, (tx) =>
+        saveTemplate(store(tx), editor(actor), input, {
+          groupId: eventGroupId,
+          id: templateId,
+        }),
       ),
-    archive: (actor: Actor, groupId: string, id: string) =>
-      db.writeOwned(
-        "events",
-        actor.personId,
-        (tx) => archiveTemplate(store(tx), context(actor), groupId, id),
-        verifyWriteActor(auth, access, actor),
+    archive: (actor: Actor, { eventGroupId, templateId }: Command<"archive">) =>
+      eventsWrite(deps, actor, (tx) =>
+        archiveTemplate(store(tx), editor(actor), eventGroupId, templateId),
       ),
   };
 }
+export type EventTemplateUseCases = ReturnType<typeof createTemplateUseCases>;

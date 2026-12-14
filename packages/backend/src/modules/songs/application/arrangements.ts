@@ -2,9 +2,14 @@ import {
   arrangementSongBeamerFileName,
   type SongBeamerFile,
 } from "@gemeinde/contracts/songs";
-import { UseCaseError } from "@gemeinde/foundation";
+import {
+  assertWritable,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 import { writeSongBeamerArrangement } from "../domain/songbeamer.js";
 import { resolveVerseOrder } from "../domain/songbeamer-sections.js";
+import type { SongActor } from "./song-actor.js";
 import { describeSongText } from "./use-cases.js";
 
 export function validateArrangementVerseOrder(
@@ -16,21 +21,18 @@ export function validateArrangementVerseOrder(
     ({ position }) => position === null,
   );
   if (missing)
-    throw new UseCaseError(
-      "invalid",
+    throw UseCaseError.invalid(
       `Der Versmarker „${missing.label}“ in der Versfolge ist diesem Lied nicht eindeutig zugeordnet.`,
     );
 }
 
-export function authorizeArrangementWrite(actor: {
-  simulation: boolean;
-  edit: boolean;
-}) {
-  if (actor.simulation || !actor.edit)
-    throw new UseCaseError(
-      "forbidden",
-      "Für diese Aktion fehlt die Berechtigung.",
-    );
+export function authorizeArrangementRead(actor: SongActor) {
+  requireAllowed(actor.canRead);
+}
+
+export function authorizeArrangementWrite(actor: SongActor) {
+  assertWritable(actor);
+  requireAllowed(actor.canArrange);
 }
 
 export function arrangementSongBeamerFile(

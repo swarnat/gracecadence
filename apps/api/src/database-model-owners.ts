@@ -1,5 +1,8 @@
 import { Prisma } from "@prisma/client";
 
+const eventData = "event-data";
+const servicePlanning = "service-planning";
+
 export const modelWriteOwners = {
   Settings: "administration",
   Campus: "administration",
@@ -30,17 +33,17 @@ export const modelWriteOwners = {
   Bundle: "access",
   BundleRevision: "access",
   Grant: "access",
-  EventType: "event-data",
-  EventCustomData: "event-data",
-  EventCustomEntry: "event-data",
-  ServiceCategory: "service-planning",
-  Service: "service-planning",
-  Position: "service-planning",
-  AssignmentAttempt: "service-planning",
-  Absence: "service-planning",
-  ServicePreference: "service-planning",
-  SwapRequest: "service-planning",
-  SwapOffer: "service-planning",
+  EventType: eventData,
+  EventCustomData: eventData,
+  EventCustomEntry: eventData,
+  ServiceCategory: servicePlanning,
+  Service: servicePlanning,
+  Position: servicePlanning,
+  AssignmentAttempt: servicePlanning,
+  Absence: servicePlanning,
+  ServicePreference: servicePlanning,
+  SwapRequest: servicePlanning,
+  SwapOffer: servicePlanning,
   OutboundMail: "mail",
   MailTemplate: "messaging",
   DocumentSeries: "documents",
@@ -49,6 +52,8 @@ export const modelWriteOwners = {
   AuditLog: "audit",
   Song: "songs",
   SongArrangement: "songs",
+  SongTag: "songs",
+  SongTagAssignment: "songs",
   EventAgenda: "agenda",
   Resource: "resources",
   Booking: "resources",
@@ -88,10 +93,13 @@ const relations = new Map(
 type ModelOwner = (typeof modelWriteOwners)[Prisma.ModelName];
 export type DatabaseReadOwner = ModelOwner;
 
+/** Prisma delegate name of a model, e.g. `documentFile` for `DocumentFile`. */
+export function delegateName(model: string) {
+  return model.charAt(0).toLowerCase() + model.slice(1);
+}
+
 export const modelDelegates = new Set(
-  Object.keys(modelWriteOwners).map(
-    (model) => model.charAt(0).toLowerCase() + model.slice(1),
-  ),
+  Object.keys(modelWriteOwners).map(delegateName),
 );
 
 // Each entry describes the read models needed by the adapter. The owner's
@@ -152,7 +160,7 @@ const crossModuleReads: Partial<
     "EventAgenda",
     "Booking",
   ],
-  "event-data": [
+  [eventData]: [
     "Event",
     "EventGroup",
     "Appointment",
@@ -161,16 +169,7 @@ const crossModuleReads: Partial<
     "Campus",
   ],
   groups: ["Campus", "Grant", "Service", "Person"],
-  mail: [
-    "Person",
-    "AssignmentAttempt",
-    "Position",
-    "Event",
-    "EventGroup",
-    "Appointment",
-    "Service",
-    "Venue",
-  ],
+  mail: ["Person"],
   people: [
     "Group",
     "GroupType",
@@ -194,7 +193,7 @@ const crossModuleReads: Partial<
     "Appointment",
     "Person",
   ],
-  "service-planning": [
+  [servicePlanning]: [
     "Group",
     "GroupType",
     "Membership",
@@ -226,54 +225,63 @@ const queryContainers = new Set([
   "every",
 ]);
 
+type AccessOwner = DatabaseWriteOwner | "audit" | undefined;
+
+function mayRead(owner: AccessOwner, model: Prisma.ModelName) {
+  if (owner === modelWriteOwners[model]) return true;
+  if (owner === "seed") return seedModels.has(model);
+  return !!owner && !!crossModuleReads[owner]?.includes(model);
+}
+
 export function assertModelRead(
-  owner: DatabaseWriteOwner | "audit" | undefined,
+  owner: AccessOwner,
   model: Prisma.ModelName,
   args: unknown,
 ) {
-  const required = modelWriteOwners[model];
-  if (
-    owner !== required &&
-    !(owner === "seed"
-      ? seedModels.has(model)
-      : owner && crossModuleReads[owner]?.includes(model))
-  )
+  if (!mayRead(owner, model))
     throw new Error(
-      `Database read of ${model} requires the ${required} owner or an explicit read grant`,
+      `Database read of ${model} requires the ${modelWriteOwners[model]} owner or an explicit read grant`,
     );
+  inspectRelations(owner, model, args);
+}
 
-  inspectRelations(model, args);
+function assertCountedRelations(owner: AccessOwner, model: Prisma.ModelName) {
+  for (const relation of relations.get(model)?.values() ?? []) {
+    if (relation.many) assertModelRead(owner, relation.model, undefined);
+  }
+}
 
-  function inspectRelations(
-    current: Prisma.ModelName,
-    value: unknown,
-    projection = false,
-  ) {
-    if (Array.isArray(value)) {
-      for (const clause of value) inspectRelations(current, clause, projection);
-      return;
-    }
-    if (!value || typeof value !== "object") return;
-    for (const [field, selection] of Object.entries(value)) {
-      const related = relations.get(current)?.get(field);
-      if (related && selection !== false && selection !== undefined)
-        assertModelRead(owner, related.model, selection);
-      else if (field === "_count" && projection && selection === true) {
-        for (const relation of relations.get(current)?.values() ?? []) {
-          if (relation.many) assertModelRead(owner, relation.model, undefined);
-        }
-      } else if (queryContainers.has(field))
-        inspectRelations(
-          current,
-          selection,
-          field === "select" || field === "include",
-        );
-    }
+/** Checks every relation that a query selects, filters or counts. */
+function inspectRelations(
+  owner: AccessOwner,
+  current: Prisma.ModelName,
+  value: unknown,
+  projection = false,
+) {
+  if (Array.isArray(value)) {
+    for (const clause of value)
+      inspectRelations(owner, current, clause, projection);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  for (const [field, selection] of Object.entries(value)) {
+    const related = relations.get(current)?.get(field);
+    if (related && selection !== false && selection !== undefined)
+      assertModelRead(owner, related.model, selection);
+    else if (field === "_count" && projection && selection === true)
+      assertCountedRelations(owner, current);
+    else if (queryContainers.has(field))
+      inspectRelations(
+        owner,
+        current,
+        selection,
+        field === "select" || field === "include",
+      );
   }
 }
 
 export function assertModelWrite(
-  owner: DatabaseWriteOwner | "audit" | undefined,
+  owner: AccessOwner,
   model: Prisma.ModelName,
   args: unknown,
 ) {

@@ -1,28 +1,54 @@
 <script setup lang="ts">
+import {
+  type PersonField,
+  personFields,
+  personPatch,
+  relationKind,
+} from "@gemeinde/contracts/people";
+import { keysOf } from "@gemeinde/foundation";
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
-import { dto, personFields, type PersonField } from "@gemeinde/shared";
-import type { z } from "zod";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
-import { dateTime } from "../date";
+import { useConfirm } from "../confirm";
+import { displayField } from "../person-display";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import Feedback from "../components/Feedback.vue";
+import FormActions from "../components/FormActions.vue";
 import AbsencePanel from "../components/AbsencePanel.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
 import AuditHistory from "../components/AuditHistory.vue";
+import PersonActivity from "../components/person/PersonActivity.vue";
+import PersonInvitation from "../components/person/PersonInvitation.vue";
+import PersonMergeFields from "../components/person/PersonMergeFields.vue";
+import type {
+  AuditEntry,
+  Directory,
+  Person,
+  PersonDetail,
+  RelationshipInput,
+} from "../types";
 
 const id = String(useRoute().params.id);
 const params = { path: { id } };
 const session = useSession();
+const { t } = useI18n();
+const ask = useConfirm();
 const { run, error, busy, notice } = useTask();
-const person = ref<z.infer<typeof dto.personDetail>>();
-const directory = ref<z.infer<typeof dto.directory>>();
-const invitation = ref<z.infer<typeof dto.invitation> | null>();
-const people = ref<z.infer<typeof dto.person>[]>([]);
-const history = ref<z.infer<typeof dto.audit>[]>();
-const activity = ref<z.infer<typeof dto.personActivity>>();
+/** Runs a change, then reloads the person and confirms the save. */
+const change = (callback: () => Promise<void>) =>
+  run(async () => {
+    await callback();
+    await load();
+  }, "common.saved");
+const person = ref<PersonDetail>();
+const directory = ref<Directory>();
+const people = ref<Person[]>([]);
+const history = ref<AuditEntry[]>();
+/** Counts saves so that child sections reload what they show. */
+const revision = ref(0);
 const dialog = ref<"" | "edit" | "relation" | "merge">("");
 const dialogOpen = computed({
   get: () => !!dialog.value,
@@ -31,16 +57,13 @@ const dialogOpen = computed({
   },
 });
 const form = ref<Partial<Record<PersonField, string | null>>>({});
-const relation = ref<z.infer<typeof dto.relationshipInput>>({
+const relation = ref<RelationshipInput>({
   targetId: "",
   kind: "PARENT",
 });
 const sourceId = ref("");
 const selected = ref<PersonField[]>([]);
-const source = computed(() =>
-  people.value.find((item) => item.id === sourceId.value),
-);
-const fields = Object.keys(personFields) as PersonField[];
+const fields = keysOf(personFields);
 const profileFields = computed(() =>
   fields.filter(
     (field) =>
@@ -50,29 +73,21 @@ const profileFields = computed(() =>
       Object.hasOwn(person.value, field),
   ),
 );
-const conflicts = computed(() =>
-  source.value && person.value
-    ? fields.filter((field) => source.value?.[field] !== person.value?.[field])
-    : [],
-);
 const title = computed(() =>
   person.value
     ? person.value.firstName + " " + person.value.lastName
     : undefined,
 );
-const write = computed(() => !session.actor?.simulation);
+const write = computed(() => !session.readOnly);
 const canLink = computed(
   () => person.value?.editableFields.includes("campusId") && write.value,
 );
+const own = computed(() => session.actor?.personId === person.value?.id);
 
 async function load() {
   person.value = await result(api.GET("/api/people/{id}", { params }));
-  if (person.value.canInvite)
-    invitation.value = await result(
-      api.GET("/api/people/{id}/invitation", { params }),
-    );
+  revision.value++;
   if (history.value) await showHistory();
-  if (activity.value) await showActivity();
 }
 void run(async () => {
   directory.value = await result(api.GET("/api/directory"));
@@ -88,9 +103,9 @@ function begin() {
   );
   dialog.value = "edit";
 }
-function save() {
-  return run(async () => {
-    const body = dto.personPatch.parse(
+const actions = {
+  edit: async () => {
+    const body = personPatch.parse(
       Object.fromEntries(
         Object.entries(form.value).map(([field, value]) => [
           field,
@@ -99,37 +114,51 @@ function save() {
       ),
     );
     await result(api.PATCH("/api/people/{id}", { params, body }));
+  },
+  relation: async () => {
+    await result(
+      api.POST("/api/people/{id}/relationships", {
+        params,
+        body: relation.value,
+      }),
+    );
+  },
+  merge: async () => {
+    await result(
+      api.POST("/api/people/{id}/merge", {
+        params,
+        body: { sourceId: sourceId.value, takeFromSource: selected.value },
+      }),
+    );
+  },
+};
+function submitDialog() {
+  const mode = dialog.value;
+  if (!mode) return;
+  return change(async () => {
+    await actions[mode]();
     dialog.value = "";
-    await load();
-  }, "common.saved");
+  });
 }
-function changeArchive() {
-  if (!person.value?.archivedAt && !window.confirm("Diese Person archivieren?"))
+async function changeArchive() {
+  if (
+    !person.value?.archivedAt &&
+    !(await ask({
+      title: t("person.archiveTitle"),
+      message: t("person.archiveMessage"),
+      action: t("common.archive"),
+      danger: true,
+    }))
+  )
     return;
-  return run(async () => {
+  await change(async () => {
     await result(
       api.PATCH("/api/people/{id}/archive", {
         params,
         body: { archived: !person.value?.archivedAt },
       }),
     );
-    await load();
-  }, "common.saved");
-}
-function invite() {
-  if (
-    invitation.value?.requiresVerification &&
-    session.can("access.manage") &&
-    !window.confirm(
-      "Hast du geprüft, dass diese E-Mail-Adresse der Person gehört?",
-    )
-  )
-    return;
-  return run(async () => {
-    invitation.value = await result(
-      api.POST("/api/people/{id}/invitation", { params }),
-    );
-  }, "common.saved");
+  });
 }
 function openPicker(mode: "relation" | "merge") {
   return run(async () => {
@@ -142,63 +171,17 @@ function openPicker(mode: "relation" | "merge") {
     dialog.value = mode;
   });
 }
-function relate() {
-  return run(async () => {
-    await result(
-      api.POST("/api/people/{id}/relationships", {
-        params,
-        body: relation.value,
-      }),
-    );
-    dialog.value = "";
-    await load();
-  }, "common.saved");
-}
 function archiveRelation(relationId: string) {
-  return run(async () => {
+  return change(async () => {
     await result(
       api.PATCH("/api/people/{id}/relationships/{relationId}/archive", {
         params: { path: { id, relationId } },
       }),
     );
-    await load();
-  }, "common.saved");
-}
-function merge() {
-  return run(async () => {
-    await result(
-      api.POST("/api/people/{id}/merge", {
-        params,
-        body: { sourceId: sourceId.value, takeFromSource: selected.value },
-      }),
-    );
-    dialog.value = "";
-    await load();
-  }, "common.saved");
+  });
 }
 async function showHistory() {
   history.value = await result(api.GET("/api/people/{id}/history", { params }));
-}
-async function showActivity() {
-  activity.value = await result(
-    api.GET("/api/people/{id}/activity", { params }),
-  );
-}
-function display(
-  row: z.infer<typeof dto.person> | undefined,
-  field: PersonField,
-) {
-  if (field === "campusId")
-    return (
-      directory.value?.campuses.find((item) => item.id === row?.campusId)
-        ?.name ?? ""
-    );
-  if (field === "statusId")
-    return (
-      directory.value?.statuses.find((item) => item.id === row?.statusId)
-        ?.name ?? ""
-    );
-  return row?.[field] ?? "";
 }
 </script>
 
@@ -233,7 +216,7 @@ function display(
         <dl class="gp-dl">
           <div v-for="field in profileFields" :key="field">
             <dt>{{ $t("person." + field) }}</dt>
-            <dd>{{ display(person, field) || "—" }}</dd>
+            <dd>{{ displayField(directory, person, field) || "—" }}</dd>
           </div>
         </dl>
         <q-btn
@@ -278,105 +261,20 @@ function display(
         </ul>
         <p v-else class="muted">{{ $t("common.empty") }}</p>
       </section>
-      <section v-if="person.canInvite" class="panel stack">
-        <h2>{{ $t("person.invitations") }}</h2>
-        <p v-if="invitation">
-          {{ invitation.email }} · {{ $t("state." + invitation.state) }}
-          <template v-if="invitation.createdAt">
-            · {{ dateTime(invitation.createdAt) }}
-          </template>
-        </p>
-        <p v-else class="muted">{{ $t("person.noInvitation") }}</p>
-        <div
-          v-if="
-            write &&
-            person.email &&
-            ((invitation?.state !== 'ACCEPTED' &&
-              invitation?.state !== 'VERIFICATION_REQUIRED') ||
-              (invitation?.requiresVerification &&
-                session.can('access.manage')))
-          "
-        >
-          <q-btn
-            outline
-            color="primary"
-            no-caps
-            :label="
-              $t(
-                invitation
-                  ? 'person.resendInvitation'
-                  : 'person.sendInvitation',
-              )
-            "
-            @click="invite"
-          />
-        </div>
-      </section>
-      <section
-        v-if="
-          session.has('group.read') ||
-          session.has('service.read') ||
-          session.has('service.assign')
-        "
-        class="panel stack"
-      >
-        <div class="toolbar">
-          <h2>{{ $t("person.activity") }}</h2>
-          <q-btn
-            flat
-            no-caps
-            :label="$t('person.showActivity')"
-            @click="run(showActivity)"
-          />
-        </div>
-        <template v-if="activity">
-          <div v-if="activity.memberships.length">
-            <h3>{{ $t("person.memberships") }}</h3>
-            <ul>
-              <li
-                v-for="membership in activity.memberships"
-                :key="membership.id"
-              >
-                {{ membership.groupName }} · {{ membership.roleName }} ·
-                {{ $t("state." + membership.state) }}
-                <span class="muted">
-                  · {{ $t("group.validFrom") }} {{ membership.validFrom }}
-                  <template v-if="membership.validTo">
-                    – {{ membership.validTo }}</template
-                  >
-                </span>
-              </li>
-            </ul>
-          </div>
-          <div v-if="activity.assignments.length">
-            <h3>{{ $t("person.assignments") }}</h3>
-            <ul>
-              <li
-                v-for="assignment in activity.assignments"
-                :key="assignment.id"
-              >
-                <RouterLink
-                  v-if="assignment.eventId"
-                  :to="'/events/' + assignment.eventId"
-                >
-                  {{ assignment.title }}
-                </RouterLink>
-                <span v-else>{{ assignment.title }}</span>
-                · {{ dateTime(assignment.startsAt) }} ·
-                {{ assignment.serviceName }} ·
-                {{ $t("service.position", { number: assignment.number }) }} ·
-                {{ $t("state." + assignment.state) }}
-              </li>
-            </ul>
-          </div>
-          <p
-            v-if="!activity.memberships.length && !activity.assignments.length"
-            class="muted"
-          >
-            {{ $t("common.empty") }}
-          </p>
-        </template>
-      </section>
+      <PersonInvitation
+        v-if="person.canInvite"
+        :person-id="person.id"
+        :has-email="!!person.email"
+        :writable="write"
+        :revision="revision"
+        :run="run"
+      />
+      <PersonActivity
+        v-if="session.hasAny(['group.read', 'service.read', 'service.assign'])"
+        :person-id="person.id"
+        :revision="revision"
+        :run="run"
+      />
       <section class="panel stack">
         <div class="toolbar">
           <h2>{{ $t("common.history") }}</h2>
@@ -390,128 +288,68 @@ function display(
         <AuditHistory v-if="history" :entries="history" />
       </section>
       <AbsencePanel
-        v-if="
-          !person.archivedAt &&
-          (session.actor?.personId === person.id || session.has('absence.edit'))
-        "
+        v-if="!person.archivedAt && (own || session.has('absence.edit'))"
         :key="person.id"
         :person-id="person.id"
         :writable="write"
-        :show-reason="
-          session.actor?.personId === person.id ||
-          Object.hasOwn(person, 'leaderNote')
-        "
+        :show-reason="own || Object.hasOwn(person, 'leaderNote')"
       />
     </template>
   </div>
   <q-dialog v-model="dialogOpen">
     <q-card class="dialog-panel stack">
       <Feedback :error="error" :busy="busy" />
-      <form
-        v-if="dialog === 'edit' && person"
-        id="person-action-form"
-        class="stack"
-        @submit.prevent="save"
-      >
-        <h2>{{ $t("common.edit") }}</h2>
-        <PersonFields
-          v-model="form"
-          :fields="person.editableFields"
-          :campuses="directory?.campuses ?? []"
-          :statuses="directory?.statuses ?? []"
+      <form class="stack" @submit.prevent="submitDialog">
+        <template v-if="dialog === 'edit' && person">
+          <h2>{{ $t("common.edit") }}</h2>
+          <PersonFields
+            v-model="form"
+            :fields="person.editableFields"
+            :campuses="directory?.campuses ?? []"
+            :statuses="directory?.statuses ?? []"
+          />
+        </template>
+        <template v-else-if="dialog === 'relation'">
+          <h2>{{ $t("person.link") }}</h2>
+          <label class="field"
+            >{{ $t("person.relationPerson") }}
+            <select v-model="relation.targetId" required>
+              <option value="">{{ $t("common.choose") }}</option>
+              <option v-for="item in people" :key="item.id" :value="item.id">
+                {{ item.firstName }} {{ item.lastName }}
+              </option>
+            </select>
+          </label>
+          <label class="field"
+            >{{ $t("person.relationKind") }}
+            <select v-model="relation.kind">
+              <option
+                v-for="kind in relationKind.options"
+                :key="kind"
+                :value="kind"
+              >
+                {{ $t("person." + kind) }}
+              </option>
+            </select></label
+          >
+        </template>
+        <PersonMergeFields
+          v-else-if="dialog === 'merge' && person"
+          v-model:source-id="sourceId"
+          v-model:selected="selected"
+          :person="person"
+          :people="people"
+          :title="title"
+          :directory="directory"
         />
-      </form>
-      <form
-        v-else-if="dialog === 'relation'"
-        id="person-action-form"
-        class="stack"
-        @submit.prevent="relate"
-      >
-        <h2>{{ $t("person.link") }}</h2>
-        <label class="field"
-          >{{ $t("person.relationPerson") }}
-          <select v-model="relation.targetId" required>
-            <option value="">{{ $t("common.choose") }}</option>
-            <option v-for="item in people" :key="item.id" :value="item.id">
-              {{ item.firstName }} {{ item.lastName }}
-            </option>
-          </select>
-        </label>
-        <label class="field"
-          >{{ $t("person.relationKind") }}
-          <select v-model="relation.kind">
-            <option
-              v-for="kind in dto.relationKind.options"
-              :key="kind"
-              :value="kind"
-            >
-              {{ $t("person." + kind) }}
-            </option>
-          </select></label
-        >
-      </form>
-      <form
-        v-else-if="dialog === 'merge'"
-        id="person-action-form"
-        class="stack"
-        @submit.prevent="merge"
-      >
-        <h2>{{ $t("person.merge") }}</h2>
-        <p>{{ $t("person.mergeHelp") }}</p>
-        <p>
-          <strong>{{ $t("person.keep") }}</strong> · {{ title }}
-        </p>
-        <label class="field"
-          >{{ $t("person.source") }}
-          <select v-model="sourceId" required @change="selected = []">
-            <option value="">{{ $t("common.choose") }}</option>
-            <option v-for="item in people" :key="item.id" :value="item.id">
-              {{ item.firstName }} {{ item.lastName }}
-            </option>
-          </select>
-        </label>
-        <div v-if="source" class="table-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ $t("access.field") }}</th>
-                <th>{{ $t("person.keep") }}</th>
-                <th>{{ $t("person.source") }}</th>
-                <th>{{ $t("person.select") }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="field in conflicts" :key="field">
-                <td>{{ $t("person." + field) }}</td>
-                <td>{{ display(person, field) || "—" }}</td>
-                <td>{{ display(source, field) || "—" }}</td>
-                <td>
-                  <input
-                    v-model="selected"
-                    type="checkbox"
-                    :aria-label="
-                      $t('person.select') + ' ' + $t('person.' + field)
-                    "
-                    :value="field"
-                  />
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </form>
-      <div class="actions">
-        <q-btn
-          v-if="dialog"
-          type="submit"
-          form="person-action-form"
-          no-caps
-          color="primary"
+        <FormActions
           :label="$t(dialog === 'merge' ? 'person.mergeAction' : 'common.save')"
-          :disable="busy || (dialog === 'merge' && !sourceId)"
+          :busy="busy"
+          :disabled="dialog === 'merge' && !sourceId"
+          cancelable
+          @cancel="dialog = ''"
         />
-        <q-btn flat no-caps :label="$t('common.cancel')" @click="dialog = ''" />
-      </div>
+      </form>
     </q-card>
   </q-dialog>
 </template>

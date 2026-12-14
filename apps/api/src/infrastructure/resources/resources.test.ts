@@ -29,6 +29,13 @@ function rawQueryError(code: string, message: string) {
   );
 }
 
+function decision(input: {
+  status: "CONFIRMED" | "REJECTED";
+  reason?: string;
+}) {
+  return { name: "resources.decide.v1", bookingId: "booking", input } as const;
+}
+
 function adapter() {
   const writeOwned = vi.fn<() => Promise<never>>();
   const resources = createResources(
@@ -63,19 +70,19 @@ it.each<{ sqlstate: string; error: unknown }>([
     writeOwned.mockRejectedValueOnce(error).mockRejectedValueOnce(conflict);
 
     await expect(
-      resources.decide(actor, "booking", { status: "CONFIRMED" }),
+      resources.decide(actor, decision({ status: "CONFIRMED" })),
     ).rejects.toBe(conflict);
     expect(writeOwned).toHaveBeenCalledTimes(2);
   },
 );
 
-it("begrenzt die Wiederholung der Freigabe auf eine neue Transaktion", async () => {
+it("retries a deadlocked approval in only one new transaction", async () => {
   const { resources, writeOwned } = adapter();
   const error = postgresError("40P01", "deadlock detected");
   writeOwned.mockRejectedValue(error);
 
   await expect(
-    resources.decide(actor, "booking", { status: "CONFIRMED" }),
+    resources.decide(actor, decision({ status: "CONFIRMED" })),
   ).rejects.toBe(error);
   expect(writeOwned).toHaveBeenCalledTimes(2);
 });
@@ -85,26 +92,23 @@ it.each([
   postgresError("XX000", "unrelated detail 40P01"),
   rawQueryError("23514", "violates check constraint"),
   new Error('PostgresError { code: "40P01", message: "deadlock detected" }'),
-])("reicht andere Fehler einer Freigabe unverändert weiter", async (error) => {
+])("rethrows other approval errors unchanged", async (error) => {
   const { resources, writeOwned } = adapter();
   writeOwned.mockRejectedValue(error);
 
   await expect(
-    resources.decide(actor, "booking", { status: "CONFIRMED" }),
+    resources.decide(actor, decision({ status: "CONFIRMED" })),
   ).rejects.toBe(error);
   expect(writeOwned).toHaveBeenCalledTimes(1);
 });
 
-it("wiederholt keine Ablehnung bei derselben Prisma-Fehlerform", async () => {
+it("does not retry a rejection with the same Prisma error shape", async () => {
   const { resources, writeOwned } = adapter();
   const error = postgresError("40P01", "deadlock detected");
   writeOwned.mockRejectedValue(error);
 
   await expect(
-    resources.decide(actor, "booking", {
-      status: "REJECTED",
-      reason: "Belegt",
-    }),
+    resources.decide(actor, decision({ status: "REJECTED", reason: "Belegt" })),
   ).rejects.toBe(error);
   expect(writeOwned).toHaveBeenCalledTimes(1);
 });

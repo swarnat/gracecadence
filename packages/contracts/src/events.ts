@@ -1,5 +1,13 @@
 import { z } from "zod";
-import { date, id, instant, name, revision, shortText } from "./scalars.js";
+import {
+  archiveDate,
+  date,
+  id,
+  instant,
+  name,
+  revision,
+  shortText,
+} from "./scalars.js";
 
 export const scheduleInput = z.object({
   title: name,
@@ -89,27 +97,42 @@ export const eventQuery = z.object({
   eventGroupId: id.optional(),
 });
 
+export const eventGroupsCreateCommand = z.object({
+  name: z.literal("event-groups.create.v1"),
+  input: eventGroupInput,
+});
+export const eventGroupsUpdateCommand = z.object({
+  name: z.literal("event-groups.update.v1"),
+  eventGroupId: id,
+  input: eventGroupInput,
+});
+export const eventGroupsArchiveCommand = z.object({
+  name: z.literal("event-groups.archive.v1"),
+  eventGroupId: id,
+});
+export const eventGroupsRestoreCommand = z.object({
+  name: z.literal("event-groups.restore.v1"),
+  eventGroupId: id,
+});
 export const eventGroupCommand = z.discriminatedUnion("name", [
-  z.object({
-    name: z.literal("event-groups.create.v1"),
-    input: eventGroupInput,
-  }),
-  z.object({
-    name: z.literal("event-groups.update.v1"),
-    eventGroupId: id,
-    input: eventGroupInput,
-  }),
-  z.object({ name: z.literal("event-groups.archive.v1"), eventGroupId: id }),
-  z.object({ name: z.literal("event-groups.restore.v1"), eventGroupId: id }),
+  eventGroupsCreateCommand,
+  eventGroupsUpdateCommand,
+  eventGroupsArchiveCommand,
+  eventGroupsRestoreCommand,
 ]);
 
+export const venuesCreateCommand = z.object({
+  name: z.literal("venues.create.v1"),
+  input: venueInput,
+});
+export const venuesUpdateCommand = z.object({
+  name: z.literal("venues.update.v1"),
+  venueId: id,
+  input: venueInput,
+});
 export const venueCommand = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("venues.create.v1"), input: venueInput }),
-  z.object({
-    name: z.literal("venues.update.v1"),
-    venueId: id,
-    input: venueInput,
-  }),
+  venuesCreateCommand,
+  venuesUpdateCommand,
 ]);
 
 export type EventGroupCommand = z.infer<typeof eventGroupCommand>;
@@ -118,19 +141,36 @@ export type EventGroupInput = z.infer<typeof eventGroupInput>;
 export type VenueInput = z.infer<typeof venueInput>;
 export type EventQueryFilter = z.infer<typeof eventQuery>;
 
+export const eventsListCalendarQuery = z.object({
+  name: z.literal("events.list-calendar.v1"),
+  filter: eventQuery,
+});
+export const eventsGetDetailsQuery = z.object({
+  name: z.literal("events.get-details.v1"),
+  eventId: id,
+});
+export const appointmentsListStandaloneQuery = z.object({
+  name: z.literal("appointments.list-standalone.v1"),
+  filter: eventQuery,
+});
+export const servicePlanListQuery = z.object({
+  name: z.literal("service-plan.list.v1"),
+  filter: eventQuery,
+});
+export const eventGroupsListVisibleQuery = z.object({
+  name: z.literal("event-groups.list-visible.v1"),
+});
+export const venuesListSelectableQuery = z.object({
+  name: z.literal("venues.list-selectable.v1"),
+  eventGroupId: id.optional(),
+});
 export const eventQueries = z.discriminatedUnion("name", [
-  z.object({ name: z.literal("events.list-calendar.v1"), filter: eventQuery }),
-  z.object({ name: z.literal("events.get-details.v1"), eventId: id }),
-  z.object({
-    name: z.literal("appointments.list-standalone.v1"),
-    filter: eventQuery,
-  }),
-  z.object({ name: z.literal("service-plan.list.v1"), filter: eventQuery }),
-  z.object({ name: z.literal("event-groups.list-visible.v1") }),
-  z.object({
-    name: z.literal("venues.list-selectable.v1"),
-    eventGroupId: id.optional(),
-  }),
+  eventsListCalendarQuery,
+  eventsGetDetailsQuery,
+  appointmentsListStandaloneQuery,
+  servicePlanListQuery,
+  eventGroupsListVisibleQuery,
+  venuesListSelectableQuery,
 ]);
 
 export type EventQuery = z.infer<typeof eventQueries>;
@@ -280,3 +320,49 @@ export const eventChangePreview = z.object({
 });
 export type EventChangePreview = z.infer<typeof eventChangePreview>;
 export type RescheduleEventCommand = z.infer<typeof rescheduleEventCommand>;
+export type PreviewEventChangeQuery = z.infer<typeof previewEventChangeQuery>;
+
+/** Names of the domain events that the event outbox records. */
+export const outboxEvents = {
+  appointmentRescheduled: "appointment.rescheduled.v1",
+} as const;
+
+/** Event group as the calendar and the administration show it. */
+export const eventGroup = eventGroupInput.extend({
+  color: eventGroupColor,
+  description: z.string(),
+  swapNeedsApproval: z.boolean(),
+  id,
+  archivedAt: archiveDate,
+  canEdit: z.boolean(),
+  canCalendarEdit: z.boolean(),
+  canAssign: z.boolean(),
+});
+export const venue = venueInput.extend({ id, archivedAt: archiveDate });
+export const schedule = scheduleInput.extend({
+  id,
+  venue,
+  scheduleVersion: z.number(),
+  revision: z.number(),
+  seriesId: id.nullable(),
+  recurrenceRule: recurrenceInput.optional(),
+  detached: z.boolean(),
+});
+export const eventItem = z.object({
+  id,
+  eventGroupId: id,
+  appointment: schedule,
+  eventGroup,
+  canEdit: z.boolean(),
+  canSeriesEdit: z.boolean(),
+  canAssign: z.boolean(),
+  canReadServices: z.boolean(),
+  canReadData: z.boolean(),
+  canOpen: z.boolean(),
+});
+export const eventSummary = z.object({
+  appointment: schedule,
+  eventGroup: eventGroup.pick({ id: true, name: true }),
+  title: z.string(),
+});
+export const standalone = schedule.extend({ canEdit: z.boolean() });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import type { Prisma } from "@prisma/client";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import type { Mail } from "../../mail";
 import { cancelAssignments } from "./event-assignment-reconciliation";
 
@@ -24,20 +24,35 @@ function attempt(id: string, eventId = "event", service = id) {
     },
   };
 }
+type Update = { where: { id: string }; data: { state: string } };
+type Notice = Parameters<Mail["enqueue"]>;
+
+/** In-memory store that keeps the resulting state instead of call counts. */
 function harness(attempts: ReturnType<typeof attempt>[]) {
-  const update = vi.fn().mockResolvedValue({});
-  const positionUpdate = vi.fn().mockResolvedValue({});
-  const swapUpdate = vi.fn().mockResolvedValue({ count: 0 });
+  const attemptStates = new Map<string, string>();
+  const positionStates = new Map<string, string>();
+  const outbox: Notice[] = [];
+  const record =
+    (states: Map<string, string>) =>
+    ({ where, data }: Update) => {
+      states.set(where.id, data.state);
+      return Promise.resolve({});
+    };
   const tx = {
     assignmentAttempt: {
-      findMany: vi.fn().mockResolvedValue(attempts),
-      update,
+      findMany: () => Promise.resolve(attempts),
+      update: record(attemptStates),
     },
-    position: { update: positionUpdate },
-    swapRequest: { updateMany: swapUpdate },
+    position: { update: record(positionStates) },
+    swapRequest: { updateMany: () => Promise.resolve({ count: 0 }) },
   } as unknown as Prisma.TransactionClient;
-  const enqueue = vi.fn<Mail["enqueue"]>().mockResolvedValue(undefined);
-  return { tx, mail: { enqueue }, enqueue, update };
+  const mail = {
+    enqueue: (...notice: Notice) => {
+      outbox.push(notice);
+      return Promise.resolve();
+    },
+  };
+  return { tx, mail, attemptStates, positionStates, outbox };
 }
 
 it("cancels every position but sends one notice per person and event with every service name", async () => {
@@ -46,11 +61,18 @@ it("cancels every position but sends one notice per person and event with every 
     attempt("a", "event", "Welcome"),
   ]);
   expect(await cancelAssignments(h.tx, h.mail, {}, now)).toEqual(["person"]);
-  expect(h.update).toHaveBeenCalledTimes(2);
-  expect(h.enqueue).toHaveBeenCalledTimes(1);
-  const [call] = h.enqueue.mock.calls;
-  assert(call);
-  const [key, message] = call;
+  expect(Object.fromEntries(h.attemptStates)).toEqual({
+    a: "CANCELED",
+    b: "CANCELED",
+  });
+  expect(Object.fromEntries(h.positionStates)).toEqual({
+    "position-a": "OPEN",
+    "position-b": "OPEN",
+  });
+  expect(h.outbox).toHaveLength(1);
+  const [notice] = h.outbox;
+  assert(notice);
+  const [key, message] = notice;
   expect(key).toBe("service-canceled:a:b");
   expect(message).toMatchObject({
     to: "person@example.test",
@@ -68,15 +90,12 @@ it("keeps separate events separate and preserves the single-service subject and 
     attempt("b", "second", "Welcome"),
   ]);
   await cancelAssignments(h.tx, h.mail, {}, now);
-  expect(h.enqueue).toHaveBeenCalledTimes(2);
-  expect(h.enqueue).toHaveBeenCalledWith(
-    "service-canceled:a",
-    expect.objectContaining({ subject: "Dienst abgesagt: Sound" }),
-  );
-  expect(h.enqueue).toHaveBeenCalledWith(
-    "service-canceled:b",
-    expect.objectContaining({ subject: "Dienst abgesagt: Welcome" }),
-  );
+  expect(
+    h.outbox.map(([key, message]) => [key, message.subject]).sort(),
+  ).toEqual([
+    ["service-canceled:a", "Dienst abgesagt: Sound"],
+    ["service-canceled:b", "Dienst abgesagt: Welcome"],
+  ]);
 });
 
 it("uses a stable attempt-set key without suppressing a later cancellation", async () => {
@@ -88,9 +107,9 @@ it("uses a stable attempt-set key without suppressing a later cancellation", asy
   ]) {
     const h = harness(ids.map((id) => attempt(id)));
     await cancelAssignments(h.tx, h.mail, {}, now);
-    const [call] = h.enqueue.mock.calls;
-    assert(call);
-    keys.push(call[0]);
+    const [notice] = h.outbox;
+    assert(notice);
+    keys.push(notice[0]);
   }
   expect(keys[0]).toBe(keys[1]);
   expect(keys[2]).not.toBe(keys[0]);
@@ -105,6 +124,10 @@ it("still cancels archived, addressless and past assignments without emailing th
   past.position.event.appointment.startsAt = now;
   const h = harness([archived, addressless, past]);
   expect(await cancelAssignments(h.tx, h.mail, {}, now)).toEqual(["person"]);
-  expect(h.update).toHaveBeenCalledTimes(3);
-  expect(h.enqueue).not.toHaveBeenCalled();
+  expect([...h.attemptStates.values()]).toEqual([
+    "CANCELED",
+    "CANCELED",
+    "CANCELED",
+  ]);
+  expect(h.outbox).toEqual([]);
 });

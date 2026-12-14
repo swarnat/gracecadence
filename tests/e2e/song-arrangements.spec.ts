@@ -1,16 +1,9 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  expect,
-  test,
-  type BrowserContext,
-  type Locator,
-  type Page,
-} from "@playwright/test";
-import { ADMIN, PASSWORD } from "../../apps/api/test/environment";
+import type { Locator, Page } from "@playwright/test";
+import { expect, test, url } from "./fixtures";
 import { requireFixture } from "../fixture";
 
-const url = () => requireFixture(process.env.GEMEINDE_E2E_URL);
 const file = [
   "#VerseOrder=Verse 2,Chorus,Verse 1",
   "#verseorder=Verse 2,Chorus,Verse 1",
@@ -29,23 +22,22 @@ const file = [
   "Wir hören einander",
 ].join("\r\n");
 
-let cookies: Awaited<ReturnType<BrowserContext["cookies"]>>;
-
-test.beforeAll(async ({ browser }) => {
-  const page = await browser.newPage();
-  try {
-    await page.goto(url() + "/lieder");
-    await page.getByLabel("E-Mail-Adresse").fill(ADMIN);
-    await page.getByLabel("Passwort", { exact: true }).fill(PASSWORD);
-    await page.getByRole("button", { name: "Anmelden", exact: true }).click();
-    await expect(
-      page.getByRole("heading", { name: "Lieddatenbank" }),
-    ).toBeVisible();
-    cookies = await page.context().cookies();
-  } finally {
-    await page.context().close();
-  }
-});
+/**
+ * Stores a screenshot of the dialog for a visual review when
+ * GEMEINDE_SONG_EVIDENCE names a directory. Regular runs skip it.
+ */
+async function saveEvidence(dialog: Locator, name: string | undefined) {
+  const directory = process.env.GEMEINDE_SONG_EVIDENCE;
+  if (!directory || !name) return;
+  await mkdir(directory, { recursive: true });
+  await dialog.locator(".song-lyrics-dialog__body").evaluate((body) => {
+    body.scrollTop = 0;
+  });
+  await dialog.locator(".song-lyrics-dialog").screenshot({
+    path: join(directory, name + ".png"),
+    animations: "disabled",
+  });
+}
 
 async function openLyrics(page: Page, title: string) {
   await page
@@ -86,14 +78,13 @@ async function checkGeometry(dialog: Locator, desktop: boolean) {
   expect(geometry).toEqual({ aligned: true, fits: true });
 }
 
-test.describe("SongBeamer · lange Liedtexte und Arrangements", () => {
+test.describe("lange Liedtexte und Arrangements", () => {
   const lastLyricText = "Letzte Zeile des Liedtexts";
   const lastArrangementName = "Fassung 12";
 
   async function openLongLyrics(page: Page, width: number) {
     const title = "Langes Lied für die Dialogprüfung · " + width;
     await page.setViewportSize({ width, height: 844 });
-    await page.context().addCookies(cookies);
     const sections = Array.from({ length: 60 }, (_, index) =>
       [
         "---",
@@ -138,7 +129,7 @@ test.describe("SongBeamer · lange Liedtexte und Arrangements", () => {
 
   for (const width of [390, 760]) {
     test(`scrollt bei ${width}px im Dialogkörper bis hinter den Liedtext`, async ({
-      page,
+      adminPage: page,
     }) => {
       const dialog = await openLongLyrics(page, width);
       await checkGeometry(dialog, false);
@@ -164,21 +155,14 @@ test.describe("SongBeamer · lange Liedtexte und Arrangements", () => {
       const close = dialog.getByRole("button", { name: "Schließen" });
       await expect(close).toBeInViewport();
 
-      const screenshotDir = process.env.GEMEINDE_SONG_EVIDENCE;
-      if (screenshotDir && width === 390) {
-        await mkdir(screenshotDir, { recursive: true });
-        await dialog.locator(".song-lyrics-dialog").screenshot({
-          path: join(screenshotDir, "mobil-lang.png"),
-          animations: "disabled",
-        });
-      }
+      await saveEvidence(dialog, width === 390 ? "mobil-lang" : undefined);
       await close.click();
       await expect(dialog).toHaveCount(0);
     });
   }
 
   test("scrollt Liedtext und Arrangements auf dem Desktop unabhängig", async ({
-    page,
+    adminPage: page,
   }) => {
     const dialog = await openLongLyrics(page, 1280);
     await checkGeometry(dialog, true);
@@ -222,11 +206,10 @@ async function download(page: Page, row: Locator) {
   return readFile(requireFixture(await result.path()), "utf8");
 }
 
-test("SongBeamer · warnt bei mehrdeutigen Aliasen im Versfolgeneditor", async ({
-  page,
+test("warnt bei mehrdeutigen Aliasen im Versfolgeneditor", async ({
+  adminPage: page,
 }) => {
   const title = "Mehrdeutige Versmarker";
-  await page.context().addCookies(cookies);
   await page.goto(url() + "/lieder");
   await page.getByLabel("SongBeamer-Dateien (.sng)").setInputFiles({
     name: title + ".sng",
@@ -265,15 +248,14 @@ for (const viewport of [
   { label: "Desktop", width: 1280, height: 900, desktop: true },
   { label: "Mobil", width: 390, height: 844, desktop: false },
 ]) {
-  test(`SongBeamer · Versfolgen bearbeiten und exportieren · ${viewport.label}`, async ({
-    page,
+  test(`bearbeitet und exportiert Versfolgen (${viewport.label})`, async ({
+    adminPage: page,
   }) => {
     await page.setViewportSize({
       width: viewport.width,
       height: viewport.height,
     });
     const title = "Licht am Morgen · " + viewport.label;
-    await page.context().addCookies(cookies);
     await page.goto(url() + "/lieder");
     await expect(
       page.getByRole("heading", { name: "Lieddatenbank" }),
@@ -338,17 +320,7 @@ for (const viewport of [
     await save.click();
     await expect(acoustic.getByText("Verse 1 → Verse 2")).toBeVisible();
 
-    const screenshotDir = process.env.GEMEINDE_SONG_EVIDENCE;
-    if (screenshotDir) {
-      await mkdir(screenshotDir, { recursive: true });
-      await dialog.locator(".song-lyrics-dialog__body").evaluate((body) => {
-        body.scrollTop = 0;
-      });
-      await dialog.locator(".song-lyrics-dialog").screenshot({
-        path: join(screenshotDir, viewport.label.toLowerCase() + ".png"),
-        animations: "disabled",
-      });
-    }
+    await saveEvidence(dialog, viewport.label.toLowerCase());
     const bandFile = await download(page, band);
     expect(bandFile).toContain("#VerseOrder=Verse 2,Chorus,Chorus,Verse 1\r\n");
     const acousticFile = await download(page, acoustic);

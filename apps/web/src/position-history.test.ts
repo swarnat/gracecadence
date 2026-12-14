@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { positionHistory } from "./position-history";
 
-describe("Dienstverlauf", () => {
-  it("ordnet Anfragen, Zusagen und den Tausch gemeinsam chronologisch", () => {
+describe("position history", () => {
+  it("orders requests, commitments and the swap together chronologically", () => {
     const history = positionHistory({
       attempts: [
         {
@@ -48,7 +48,7 @@ describe("Dienstverlauf", () => {
     expect(history[2]?.person).toBeUndefined();
     expect(history[4]?.person).toEqual({ firstName: "Bea", lastName: "Neu" });
   });
-  it("erfindet für unbeantwortete Anfragen und Tausche keinen Abschluss", () => {
+  it("does not invent an outcome for unanswered requests and swaps", () => {
     expect(
       positionHistory({
         attempts: [

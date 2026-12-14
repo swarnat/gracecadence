@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { berlinDate, Recurrence } from "./recurrence.js";
+import { parishDay } from "@gemeinde/foundation";
+import { Recurrence } from "./recurrence.js";
 
 const sunday = {
   frequency: "weekly",
@@ -12,8 +13,8 @@ const sunday = {
 
 const dates = (entries: { date: string }[]) => entries.map(({ date }) => date);
 
-describe("Wiederholungsregel", () => {
-  it("behält Sonntag 10 Uhr über beide Berliner Zeitumstellungen", () => {
+describe("recurrence rule", () => {
+  it("keeps Sunday 10:00 across both Berlin clock changes", () => {
     const rule = new Recurrence(sunday);
     expect(
       rule
@@ -31,10 +32,10 @@ describe("Wiederholungsregel", () => {
       "2026-11-01T09:00:00.000Z",
     ]);
     expect(october[1]?.endsAt.toISOString()).toBe("2026-10-25T10:15:00.000Z");
-    expect(berlinDate(new Date("2026-10-24T22:30:00Z"))).toBe("2026-10-25");
+    expect(parishDay(new Date("2026-10-24T22:30:00Z"))).toBe("2026-10-25");
   });
 
-  it("berechnet ersten, dritten und letzten Sonntag mit Intervall und inklusivem Enddatum", () => {
+  it("computes first, third and last Sunday with interval and inclusive end date", () => {
     const monthly = {
       ...sunday,
       startDate: "2026-02-01",
@@ -66,7 +67,7 @@ describe("Wiederholungsregel", () => {
     ).toEqual(["2026-02-22", "2026-03-29", "2026-04-26"]);
   });
 
-  it("zählt vom Serienbeginn und materialisiert ausgelassene und abgelöste Termine nicht erneut", () => {
+  it("counts from the series start and does not rematerialize skipped or detached occurrences", () => {
     const rule = new Recurrence({ ...sunday, count: 4 });
     expect(
       dates(
@@ -83,7 +84,7 @@ describe("Wiederholungsregel", () => {
     expect(rule.expand("2026-04-13", "2026-05-01")).toEqual([]);
   });
 
-  it("verschiebt eine fehlende Uhrzeit um die Sommerzeitlücke und nimmt im Herbst die spätere Uhrzeit", () => {
+  it("shifts a nonexistent time past the spring gap and takes the later time in autumn", () => {
     const rule = new Recurrence({ ...sunday, localTime: "02:30" });
     expect(
       rule.expand("2026-03-29", "2026-03-29")[0]?.startsAt.toISOString(),
@@ -93,7 +94,7 @@ describe("Wiederholungsregel", () => {
     ).toBe("2026-10-25T01:30:00.000Z");
   });
 
-  it("lehnt unmögliche Daten und widersprüchliche Regeln ab", () => {
+  it("rejects impossible dates and contradictory rules", () => {
     for (const patch of [
       { startDate: "2026-02-30" },
       { localTime: "24:00" },

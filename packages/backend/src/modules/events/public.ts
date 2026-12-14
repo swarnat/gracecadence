@@ -33,8 +33,6 @@ export {
   createSeries,
   refreshSeries,
   updateSeries,
-  type Series,
-  type SeriesData,
   type SeriesStore,
 } from "./application/series.js";
 export {
@@ -49,6 +47,9 @@ export { scheduleMoved } from "./domain/schedule.js";
 export {
   calendarEditor,
   canEditEvent,
+  catalogManager,
   eventCapabilities,
   eventEditor,
+  previewShowsPerson,
+  templateEditor,
 } from "./application/capabilities.js";

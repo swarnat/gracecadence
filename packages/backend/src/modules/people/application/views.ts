@@ -4,8 +4,7 @@ import {
   type PersonViewCommand,
   type PersonViewInput,
 } from "@gemeinde/contracts/people";
-import { UseCaseError } from "@gemeinde/foundation";
-import { assertWrite } from "./people.js";
+import { assertWritable, parseInput, UseCaseError } from "@gemeinde/foundation";
 
 type ViewActor = { accountId?: string; simulation: boolean };
 export interface PersonViewTransaction<View> {
@@ -25,21 +24,15 @@ export async function changePersonView<View>(
   },
 ) {
   // Personal views are writable only for an authenticated, nonsimulated account.
-  assertWrite(actor);
+  assertWritable(actor);
   const accountId = actor.accountId;
-  if (!accountId) throw new UseCaseError("forbidden", "Forbidden");
-  const parsed = personViewCommand.safeParse(command);
-  if (!parsed.success)
-    throw new UseCaseError(
-      "invalid",
-      parsed.error.issues[0]?.message ?? "Die Eingaben sind ungültig.",
-    );
-  const request = parsed.data;
+  if (!accountId) throw UseCaseError.forbidden();
+  const request = parseInput(personViewCommand, command);
   return port.inTransaction(async (tx) => {
     if (request.name === "people.save-view.v1")
       return tx.upsert(accountId, request.input);
     const view = await tx.find(accountId, request.viewId);
-    if (!view) throw new UseCaseError("not_found", "Eintrag nicht gefunden.");
+    if (!view) throw UseCaseError.notFound();
     await tx.archive(view.id, port.now());
     return { ok: true } as const;
   });

@@ -25,40 +25,16 @@ const transitions = {
     "access",
     "auth",
     "database",
-    "document-use-cases",
     "pdf-inspection",
     "primitives",
     "security",
   ],
-  messaging: [
-    "access",
-    "auth",
-    "database",
-    "mail",
-    "messaging-use-cases",
-    "people-query",
-    "security",
-  ],
-  administration: [
-    "audit-reads",
-    "access",
-    "administration-use-cases",
-    "auth",
-    "database",
-    "security",
-  ],
-  access: [
-    "access",
-    "access-use-cases",
-    "auth",
-    "database",
-    "primitives",
-    "security",
-  ],
+  messaging: ["access", "auth", "database", "mail", "people-query", "security"],
+  administration: ["audit-reads", "access", "auth", "database", "security"],
+  access: ["access", "auth", "database", "primitives", "security"],
   agenda: [
     "access",
     "agenda-command",
-    "agenda-query",
     "auth",
     "database",
     "event-view",
@@ -68,17 +44,13 @@ const transitions = {
   ],
   events: [
     "access",
-    "appointment-command",
     "auth",
     "config",
     "database",
-    "event-command",
-    "event-query",
     "event-view",
     "mail",
     "mail-kinds",
     "personal-service-updates",
-    "planning-catalog-command",
     "security",
     "service-planning-command",
   ],
@@ -98,7 +70,6 @@ const transitions = {
     "agenda-command",
     "auth",
     "database",
-    "people-command",
     "groups-use-cases",
     "service-planning-command",
     "people-query",
@@ -106,14 +77,7 @@ const transitions = {
     "primitives",
     "security",
   ],
-  "event-data": [
-    "access",
-    "auth",
-    "database",
-    "event-data-use-cases",
-    "event-view",
-    "security",
-  ],
+  "event-data": ["access", "auth", "database", "event-view", "security"],
   "service-planning": [
     "access",
     "auth",
@@ -126,7 +90,6 @@ const transitions = {
     "primitives",
     "security",
     "service-planning-command",
-    "service-planning-query",
     "service-assignment-record",
     "service-planning-store",
   ],
@@ -139,6 +102,13 @@ function forbid(name, from, to) {
 export default {
   forbidden: [
     forbid("no-cycles", {}, { circular: true }),
+    // packages/shared was dissolved (C-14). Contracts, foundation, modules or
+    // the app that uses a value own it now; the package must not return.
+    forbid(
+      "no-shared-package",
+      {},
+      { path: "(^|/)(packages/shared/|@gemeinde/shared($|/))" },
+    ),
     forbid(
       "foundation-is-independent",
       { path: foundation },
@@ -158,6 +128,20 @@ export default {
         path: [backend, "^apps/api/"],
       },
     ),
+    {
+      // Prisma values (clients, errors, SQL helpers) stay in the database
+      // layer and the module adapters. Type imports are fine everywhere.
+      name: "prisma-values-stay-in-database-layer",
+      severity: "error",
+      from: {
+        path: "^apps/api/src/[^/]+\\.ts$",
+        pathNot: "^apps/api/src/database[^/]*\\.ts$",
+      },
+      to: {
+        path: "node_modules/@prisma/client/",
+        dependencyTypesNot: ["type-only"],
+      },
+    },
     forbid(
       "rest-uses-operation-registries",
       { path: "^apps/api/src/[^/]+\\.controller\\.ts$" },
@@ -176,7 +160,8 @@ export default {
         return [
           forbid(
             name + "-adapters-use-composition-root",
-            { pathNot: ["^apps/api/src/app\\.ts$", adapter] },
+            // The module's composition file wires its adapters.
+            { pathNot: ["^apps/api/src/composition/", adapter] },
             { path: adapter },
           ),
           forbid(
@@ -187,6 +172,8 @@ export default {
               pathNot: [
                 adapter,
                 "^apps/api/src/(" + dependencies.join("|") + ")\\.ts$",
+                // Shared helpers for all adapters, not module transitions.
+                "^apps/api/src/infrastructure/(write-transaction|use-case-input)\\.ts$",
               ],
             },
           ),

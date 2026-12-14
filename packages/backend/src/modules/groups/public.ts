@@ -3,7 +3,6 @@ export {
   recordMembership,
   saveGroup,
   saveGroupType,
-  type GroupsActor,
   type GroupTransaction,
   type GroupTypeTransaction,
   type MembershipTransaction,
@@ -13,7 +12,5 @@ export {
   listMemberships,
   listVisibleGroups,
 } from "./application/queries.js";
-export {
-  transferMemberships,
-  type TransferMembershipsTransaction,
-} from "./application/transfer-memberships.js";
+export { rightsGainedThroughGroup } from "./application/membership-rights.js";
+export { transferMemberships } from "./application/transfer-memberships.js";

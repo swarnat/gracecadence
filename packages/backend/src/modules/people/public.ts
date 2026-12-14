@@ -3,8 +3,6 @@ export {
   changeRelationship,
   getInvitation,
   sendInvitation,
-  type InvitationRepository,
-  type InvitationTransaction,
   type PersonState,
   type Actor as PeopleActor,
   type PersonTransaction,
@@ -27,6 +25,7 @@ export {
   type PersonViewTransaction,
 } from "./application/views.js";
 
+export { mayExportPeople } from "./application/export-access.js";
 export {
   searchPeople,
   getPersonDetails,

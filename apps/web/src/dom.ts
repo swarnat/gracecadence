@@ -1,0 +1,17 @@
+/** Typed access to DOM event targets instead of `event.target as …` casts. */
+
+/** Files chosen in the `<input type="file">` that fired the event. */
+export function chosenFiles(event: Event): File[] {
+  return event.target instanceof HTMLInputElement
+    ? [...(event.target.files ?? [])]
+    : [];
+}
+
+/** Selects the whole text of the focused field, for example to copy a link. */
+export function selectAll(event: Event) {
+  if (
+    event.target instanceof HTMLInputElement ||
+    event.target instanceof HTMLTextAreaElement
+  )
+    event.target.select();
+}

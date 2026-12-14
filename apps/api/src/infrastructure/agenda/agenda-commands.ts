@@ -1,21 +1,20 @@
+import { agendaItems } from "@gemeinde/contracts/agenda";
 import {
   reassignAgendaPerson,
   saveAgenda,
   type AgendaWriteTransaction,
 } from "@gemeinde/backend/agenda";
-import { dto } from "@gemeinde/shared";
 import type { Prisma } from "@prisma/client";
 import { personWhere, type Access, type Actor } from "../../access";
-import type {
-  AgendaCommands,
-  AgendaPersonReassignment,
-} from "../../agenda-command";
+import type { AgendaPersonReassignment } from "../../agenda-command";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
+import { agendaIdsForPerson } from "./agenda-person-index";
 import { serviceForCampus, teamForCampus } from "../../service-planning-store";
-import { verifyWriteActor } from "../../security";
 import type { AgendaSongLookup } from "../../song-use-cases";
 import { loadAgendaAccess, type AgendaReadDb } from "./agenda-access";
+import type { UseCaseInput } from "../use-case-input";
+import { agendaWrite } from "./write";
 
 type AgendaWriteDb = AgendaReadDb & {
   eventAgenda: Pick<Prisma.TransactionClient["eventAgenda"], "upsert">;
@@ -62,20 +61,19 @@ export function createAgendaCommands(
   auth: Auth,
   access: Access,
   catalog: AgendaSongLookup,
-): AgendaCommands {
+) {
   return {
-    save: (actor, command) =>
+    save: (actor: Actor, command: UseCaseInput<typeof saveAgenda>) =>
       saveAgenda(command, actor, {
         inTransaction: (work) =>
-          db.writeOwned(
-            "agenda",
-            actor.personId,
-            (tx) => work(transaction(tx, actor, catalog)),
-            verifyWriteActor(auth, access, actor),
+          agendaWrite({ db, auth, access }, actor, (tx) =>
+            work(transaction(tx, actor, catalog)),
           ),
       }),
   };
 }
+
+export type AgendaCommands = ReturnType<typeof createAgendaCommands>;
 
 export function createAgendaPersonReassignment(
   db: Database,
@@ -86,14 +84,14 @@ export function createAgendaPersonReassignment(
         { name: "agenda.reassign-person.v1", fromPersonId, toPersonId },
         {
           async findAssignments(personId) {
-            const ids = await db.agendaIdsForPerson(personId);
+            const ids = await agendaIdsForPerson(db, personId);
             const agendas = await tx.eventAgenda.findMany({
               where: { id: { in: ids } },
               select: { id: true, items: true },
             });
             return agendas.map(({ id, items }) => ({
               id,
-              items: dto.agendaItems.parse(items),
+              items: agendaItems.parse(items),
             }));
           },
           async updateAssignments(id, items) {

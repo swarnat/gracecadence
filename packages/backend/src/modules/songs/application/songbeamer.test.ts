@@ -5,7 +5,7 @@ import {
   writeSongBeamerArrangement,
 } from "../domain/songbeamer.js";
 
-describe("SongBeamer-Dateien", () => {
+describe("SongBeamer files", () => {
   const text =
     "#Title=Lied für dich\r\n#Chords=AQID\r\n#VerseOrder=Refrain,Vers 1,Refrain\r\n---\r\nVers 1\r\nÜberall\r\n---\r\nRefrain";
   const files = {
@@ -17,7 +17,7 @@ describe("SongBeamer-Dateien", () => {
   };
 
   it.each(Object.entries(files))(
-    "liest %s und behält die Originaldatei",
+    "reads %s and keeps the original file",
     (_encoding, bytes) => {
       const song = readSongBeamer("Anbetung.sng", bytes, songFileLimit);
       expect(song.title).toBe("Lied für dich");
@@ -53,7 +53,7 @@ describe("SongBeamer-Dateien", () => {
     },
   );
 
-  it("liest typografische CP1252-Zeichen im Text und im Versmarker", () => {
+  it("reads typographic CP1252 characters in text and verse markers", () => {
     const bytes = Buffer.concat([
       Buffer.from("#VerseOrder=[Ruf]\n---\n$$M=[Ruf]\nGr", "latin1"),
       Buffer.from([0xfc, 0xdf, 0x65, 0x20, 0x92, 0x96, 0x80]),
@@ -63,7 +63,7 @@ describe("SongBeamer-Dateien", () => {
     ).toBe("Grüße ’–€");
   });
 
-  it("weist Dateien ohne SongBeamer-Folientrenner ab", () => {
+  it("rejects files without SongBeamer slide separators", () => {
     expect(() =>
       readSongBeamer(
         "keine-folien.sng",

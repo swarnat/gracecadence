@@ -1,4 +1,9 @@
 import {
+  eventDataPermissions,
+  eventOpenPermissions,
+} from "@gemeinde/contracts/access";
+import {
+  canEditEventData,
   changeEventData,
   changeEventEntry,
   changeEventType,
@@ -8,6 +13,7 @@ import {
   listEventOverview,
   listEventTypes,
   listEventTypeAgendaTeams,
+  eventDataActor,
   type DataRepository,
   type DataTransaction,
   type EntryTransaction,
@@ -20,26 +26,24 @@ import {
   eventTypeDetails,
 } from "@gemeinde/contracts/event-data";
 import type { EventCustomEntry, Prisma } from "@prisma/client";
-import {
-  allows,
-  eventDataVisibility,
-  eventVisibility,
-  eventWhere,
-  type Access,
-  type Actor,
-} from "../../access";
+import { eventWhere, principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
-import type { EventDataUseCases } from "../../event-data-use-cases";
 import { activeEvents, eventPeriod } from "../../event-view";
-import { verifyWriteActor } from "../../security";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { eventDataWrite } from "./write";
 
+const capabilities = (actor: Actor) => eventDataActor(principal(actor));
+const byName = { name: "asc" } as const;
+
+/** Settings managers see every visible event, others only events with data rights. */
 function dataWhere(actor: Actor) {
   return eventWhere(
     actor,
-    ...(allows(actor.rights, "settings.manage")
-      ? eventVisibility
-      : eventDataVisibility),
+    ...(capabilities(actor).canManage
+      ? eventOpenPermissions
+      : eventDataPermissions),
   );
 }
 function dataRepository(db: DatabaseReadClient, actor: Actor): DataRepository {
@@ -60,13 +64,9 @@ function dataRepository(db: DatabaseReadClient, actor: Actor): DataRepository {
         eventGroupId: event.eventGroupId,
         campusId: event.eventGroup.campusId,
       };
-      const canEdit =
-        !actor.simulation &&
-        (allows(actor.rights, "settings.manage") ||
-          allows(actor.rights, "event.data.edit", target));
       const data = event.customData;
       return {
-        canEdit,
+        canEdit: canEditEventData(principal(actor), target),
         data: data && {
           id: data.id,
           typeId: data.typeId,
@@ -80,7 +80,7 @@ function dataRepository(db: DatabaseReadClient, actor: Actor): DataRepository {
     listTypeOptions: () =>
       db.eventType.findMany({
         select: { id: true, name: true },
-        orderBy: { name: "asc" },
+        orderBy: byName,
       }),
   };
 }
@@ -201,132 +201,133 @@ function entries(tx: Prisma.TransactionClient, actor: Actor): EntryTransaction {
   };
 }
 
+type OverviewSelection = Parameters<Parameters<typeof listEventOverview>[1]>[0];
+type EntryPage = Parameters<
+  Parameters<typeof listEventEntries>[1]["listEntries"]
+>[1];
+
+/** The port of an event data write: its clock and transaction. */
+function port<Tx>(
+  deps: WriteDeps,
+  actor: Actor,
+  transaction: (tx: Prisma.TransactionClient) => Tx,
+) {
+  return {
+    now: () => new Date(),
+    inTransaction: <T>(work: (tx: Tx) => Promise<T>) =>
+      eventDataWrite(deps, actor, (tx) => work(transaction(tx))),
+  };
+}
+
+const reads = (db: Database) => db.readClient("event-data");
+
+async function listTypes(db: Database) {
+  const rows = await reads(db).eventType.findMany({ orderBy: byName });
+  return rows.map((row) => eventType.parse(row));
+}
+
+function listAgendaTeams(db: Database) {
+  return reads(db).group.findMany({
+    where: agendaTeamFilter,
+    select: { id: true, name: true, campus: { select: { name: true } } },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+}
+
+async function overview(
+  db: Database,
+  actor: Actor,
+  selection: OverviewSelection,
+) {
+  const records = await reads(db).event.findMany({
+    where: {
+      ...activeEvents,
+      ...dataWhere(actor),
+      eventGroupId: selection.eventGroupId,
+      appointment: eventPeriod(selection),
+      customData: { typeId: { not: null } },
+    },
+    select: {
+      id: true,
+      customData: {
+        select: { values: true, type: { select: { eventFields: true } } },
+      },
+    },
+  });
+  return records.flatMap(({ id, customData }) =>
+    customData?.type
+      ? [
+          {
+            eventId: id,
+            values: customValues.parse(customData.values),
+            fields: eventField.array().parse(customData.type.eventFields),
+          },
+        ]
+      : [],
+  );
+}
+
+async function entryPage(
+  db: Database,
+  dataId: string,
+  { archived, offset, limit }: EntryPage,
+) {
+  const rows = await reads(db).eventCustomEntry.findMany({
+    where: { dataId, archivedAt: archived ? { not: null } : null },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    skip: offset,
+    take: limit,
+  });
+  return rows.map(entry);
+}
+
 export function createEventDataUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-): EventDataUseCases {
-  function port<Tx>(
-    actor: Actor,
-    transaction: (tx: Prisma.TransactionClient) => Tx,
-  ) {
-    return {
-      now: () => new Date(),
-      inTransaction<T>(work: (tx: Tx) => Promise<T>) {
-        return db.writeOwned(
-          "event-data",
-          actor.personId,
-          (tx) => work(transaction(tx)),
-          verifyWriteActor(auth, access, actor),
-        );
-      },
-    };
-  }
-  const canManage = (actor: Actor) => allows(actor.rights, "settings.manage");
-
+) {
+  const deps: WriteDeps = { db, auth, access };
   return {
-    changeType: (actor, command) =>
-      changeEventType(
-        command,
-        { simulation: actor.simulation, canManage: canManage(actor) },
-        port(actor, types),
-      ),
-    changeData: (actor, command) =>
+    changeType: (actor: Actor, command: UseCaseInput<typeof changeEventType>) =>
+      changeEventType(command, capabilities(actor), port(deps, actor, types)),
+    changeData: (actor: Actor, command: UseCaseInput<typeof changeEventData>) =>
       changeEventData(
         command,
         actor,
-        port(actor, (tx) => dataTransaction(tx, actor)),
+        port(deps, actor, (tx) => dataTransaction(tx, actor)),
       ),
-    changeEntry: (actor, command) =>
+    changeEntry: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeEventEntry>,
+    ) =>
       changeEventEntry(
         command,
         actor,
-        port(actor, (tx) => entries(tx, actor)),
+        port(deps, actor, (tx) => entries(tx, actor)),
       ),
-    listAgendaTeams: (actor, query) =>
-      listEventTypeAgendaTeams(query, canManage(actor), () =>
-        db.readClient("event-data").group.findMany({
-          where: agendaTeamFilter,
-          select: { id: true, name: true, campus: { select: { name: true } } },
-          orderBy: [{ name: "asc" }, { id: "asc" }],
-        }),
+    listAgendaTeams: (
+      actor: Actor,
+      query: UseCaseInput<typeof listEventTypeAgendaTeams>,
+    ) =>
+      listEventTypeAgendaTeams(query, capabilities(actor).canManage, () =>
+        listAgendaTeams(db),
       ),
-    listTypes: (actor) =>
-      listEventTypes(
-        { name: "event-types.list.v1" },
-        canManage(actor),
-        async () =>
-          (
-            await db
-              .readClient("event-data")
-              .eventType.findMany({ orderBy: { name: "asc" } })
-          ).map((row) => eventType.parse(row)),
-      ),
-    listOverview: (actor, filter) =>
-      listEventOverview(
-        { name: "event-data.list-overview.v1", filter },
-        async (selection) => {
-          const records = await db.readClient("event-data").event.findMany({
-            where: {
-              ...activeEvents,
-              ...dataWhere(actor),
-              eventGroupId: selection.eventGroupId,
-              appointment: eventPeriod(selection),
-              customData: { typeId: { not: null } },
-            },
-            select: {
-              id: true,
-              customData: {
-                select: {
-                  values: true,
-                  type: { select: { eventFields: true } },
-                },
-              },
-            },
-          });
-          return records.flatMap(({ id, customData }) =>
-            customData?.type
-              ? [
-                  {
-                    eventId: id,
-                    values: customValues.parse(customData.values),
-                    fields: eventField
-                      .array()
-                      .parse(customData.type.eventFields),
-                  },
-                ]
-              : [],
-          );
-        },
-      ),
-    getData: (actor, eventId) =>
-      getEventData(
-        { name: "event-data.get.v1", eventId },
-        dataRepository(db.readClient("event-data"), actor),
-      ),
-    listEntries: (actor, eventId, filter) =>
-      listEventEntries(
-        { name: "event-entries.list.v1", eventId, filter },
-        {
-          loadContext: (id) =>
-            dataRepository(db.readClient("event-data"), actor).loadContext(id),
-          async listEntries(dataId, { archived, skip, take }) {
-            const rows = await db
-              .readClient("event-data")
-              .eventCustomEntry.findMany({
-                where: { dataId, archivedAt: archived ? { not: null } : null },
-                orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-                skip,
-                take,
-              });
-            return rows.map(entry);
-          },
-        },
-      ),
-    getEntry: (actor, eventId, entryId) =>
-      getEventEntry(
-        { name: "event-entries.get.v1", eventId, entryId },
-        entryLookup(db.readClient("event-data"), actor),
-      ),
+    listTypes: (actor: Actor, query: UseCaseInput<typeof listEventTypes>) =>
+      listEventTypes(query, capabilities(actor).canManage, () => listTypes(db)),
+    listOverview: (
+      actor: Actor,
+      query: UseCaseInput<typeof listEventOverview>,
+    ) =>
+      listEventOverview(query, (selection) => overview(db, actor, selection)),
+    getData: (actor: Actor, query: UseCaseInput<typeof getEventData>) =>
+      getEventData(query, dataRepository(reads(db), actor)),
+    listEntries: (actor: Actor, query: UseCaseInput<typeof listEventEntries>) =>
+      listEventEntries(query, {
+        loadContext: (id) => dataRepository(reads(db), actor).loadContext(id),
+        listEntries: (dataId, page) => entryPage(db, dataId, page),
+      }),
+    getEntry: (actor: Actor, query: UseCaseInput<typeof getEventEntry>) =>
+      getEventEntry(query, entryLookup(reads(db), actor)),
   };
 }
+export type EventDataUseCases = ReturnType<typeof createEventDataUseCases>;

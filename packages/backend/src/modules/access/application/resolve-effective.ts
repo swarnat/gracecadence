@@ -1,16 +1,15 @@
 import {
   permissionEntry,
   permissions,
-  type AccessQuery,
   type EffectivePermission,
-  type Permission,
   type PermissionEntry,
   type ScopeKind,
 } from "@gemeinde/contracts/access";
+import { keysOf } from "@gemeinde/foundation";
 
-const administratorEntries: PermissionEntry[] = (
-  Object.keys(permissions) as Permission[]
-).map((permission) => ({ permission, level: 5 }));
+const administratorEntries: PermissionEntry[] = keysOf(permissions).map(
+  (permission) => ({ permission, level: 5 }),
+);
 
 type BundleRevision = { name: string; entries: unknown };
 type StoredGrant = {
@@ -65,47 +64,68 @@ function grantEntries(
   return { entries: parsed.success ? parsed.data : [], bundleName };
 }
 
-export function resolveEffectivePermissions(
-  query: Extract<AccessQuery, { name: "access.resolve-effective.v1" }>,
-  memberships: Membership[],
-  atInstant: Date,
+/** A global grant of full access management makes a person administrator. */
+function grantsAdministration(
+  grant: StoredGrant,
+  entries: readonly PermissionEntry[],
 ) {
-  const result: EffectivePermission[] = [];
-  for (const membership of memberships) {
+  const required = permissions["access.manage"].level;
+  return (
+    grant.scope === "GLOBAL" &&
+    entries.some(
+      ({ permission, level }) =>
+        permission === "access.manage" && (level ?? required) >= required,
+    )
+  );
+}
+
+/** The permissions one grant gives a member in one role. */
+function grantPermissions(
+  grant: StoredGrant,
+  { group, role }: Membership,
+  historical: boolean,
+  atInstant: Date,
+): EffectivePermission[] {
+  const { entries, bundleName } = grantEntries(
+    grant,
+    role.id,
+    historical,
+    atInstant,
+  );
+  const effective = grantsAdministration(grant, entries)
+    ? administratorEntries
+    : entries;
+  return effective
+    .filter(({ permission }) =>
+      permissions[permission].scopes.includes(grant.scope),
+    )
+    .map(({ permission, level }) => ({
+      permission,
+      level: level ?? permissions[permission].level,
+      scope: { kind: grant.scope, id: grant.scopeId ?? undefined },
+      grantId: grant.id,
+      groupId: group.id,
+      groupName: group.name,
+      roleId: role.id,
+      roleName: role.name,
+      bundleName,
+    }));
+}
+
+/**
+ * Effective permissions of the given memberships at an instant. A historic
+ * resolution reads group states and bundle revisions as of that instant.
+ */
+export function resolveEffectivePermissions(
+  memberships: Membership[],
+  { atInstant, historic }: { atInstant: Date; historic: boolean },
+) {
+  return memberships.flatMap((membership) => {
     const { group, role } = membership;
-    const state = query.at ? group.states[0]?.state : group.state;
-    if (state !== "ACTIVE" || group.typeId !== role.typeId) continue;
-    for (const grant of group.grants) {
-      const { entries, bundleName } = grantEntries(
-        grant,
-        role.id,
-        !!query.at,
-        atInstant,
-      );
-      const isAdministrator =
-        grant.scope === "GLOBAL" &&
-        entries.some(
-          ({ permission, level }) =>
-            permission === "access.manage" &&
-            (level ?? permissions["access.manage"].level) >=
-              permissions["access.manage"].level,
-        );
-      for (const entry of isAdministrator ? administratorEntries : entries) {
-        const { permission } = entry;
-        if (!permissions[permission].scopes.includes(grant.scope)) continue;
-        result.push({
-          permission,
-          level: entry.level ?? permissions[permission].level,
-          scope: { kind: grant.scope, id: grant.scopeId ?? undefined },
-          grantId: grant.id,
-          groupId: group.id,
-          groupName: group.name,
-          roleId: role.id,
-          roleName: role.name,
-          bundleName,
-        });
-      }
-    }
-  }
-  return result;
+    const state = historic ? group.states[0]?.state : group.state;
+    if (state !== "ACTIVE" || group.typeId !== role.typeId) return [];
+    return group.grants.flatMap((grant) =>
+      grantPermissions(grant, membership, historic, atInstant),
+    );
+  });
 }

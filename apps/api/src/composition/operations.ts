@@ -1,0 +1,53 @@
+import { ACCESS_OPERATIONS, type AccessOperations } from "./access";
+import { ACCOUNT_OPERATIONS, type AccountOperations } from "./accounts";
+import {
+  ADMINISTRATION_OPERATIONS,
+  type AdministrationOperations,
+} from "./administration";
+import { AGENDA_OPERATIONS, type AgendaOperations } from "./agenda";
+import { DOCUMENT_OPERATIONS, type DocumentOperations } from "./documents";
+import { EVENT_DATA_OPERATIONS, type EventDataOperations } from "./event-data";
+import { EVENT_OPERATIONS, type EventOperations } from "./events";
+import { GROUP_OPERATIONS, type GroupOperations } from "./groups";
+import { MESSAGING_OPERATIONS, type MessagingOperations } from "./messaging";
+import { PEOPLE_OPERATIONS, type PeopleOperations } from "./people";
+import { RESOURCE_OPERATIONS, type ResourceOperations } from "./resources";
+import {
+  SERVICE_PLANNING_OPERATIONS,
+  type ServicePlanningOperations,
+} from "./service-planning";
+import { SONG_OPERATIONS, type SongOperations } from "./songs";
+
+/** The registry entries each module contributes. */
+export type ModuleOperations = {
+  access: AccessOperations;
+  accounts: AccountOperations;
+  administration: AdministrationOperations;
+  agenda: AgendaOperations;
+  documents: DocumentOperations;
+  eventData: EventDataOperations;
+  events: EventOperations;
+  groups: GroupOperations;
+  messaging: MessagingOperations;
+  people: PeopleOperations;
+  resources: ResourceOperations;
+  servicePlanning: ServicePlanningOperations;
+  songs: SongOperations;
+};
+
+/** The provider tokens of the module entries, by module. */
+export const moduleOperations = {
+  access: ACCESS_OPERATIONS,
+  accounts: ACCOUNT_OPERATIONS,
+  administration: ADMINISTRATION_OPERATIONS,
+  agenda: AGENDA_OPERATIONS,
+  documents: DOCUMENT_OPERATIONS,
+  eventData: EVENT_DATA_OPERATIONS,
+  events: EVENT_OPERATIONS,
+  groups: GROUP_OPERATIONS,
+  messaging: MESSAGING_OPERATIONS,
+  people: PEOPLE_OPERATIONS,
+  resources: RESOURCE_OPERATIONS,
+  servicePlanning: SERVICE_PLANNING_OPERATIONS,
+  songs: SONG_OPERATIONS,
+} satisfies Record<keyof ModuleOperations, symbol>;

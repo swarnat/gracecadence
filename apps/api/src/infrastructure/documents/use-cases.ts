@@ -2,20 +2,27 @@ import { createHash } from "node:crypto";
 import {
   changeDocument,
   changeDocumentSeries,
+  documentActor,
   getDocumentFile,
   listDocumentEditions,
   listDocumentSeries,
+  type DocumentFileQuery,
   type DocumentTransaction,
 } from "@gemeinde/backend/documents";
-import { documentPermissions } from "@gemeinde/shared";
+import type { DocumentItem } from "@gemeinde/contracts/documents";
 import type { DocumentSeries, Prisma } from "@prisma/client";
-import { allows, type Access, type Actor } from "../../access";
+import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
-import type { DocumentUseCases, DocumentView } from "../../document-use-cases";
 import { dateObject } from "../../primitives";
-import { verifyWriteActor } from "../../security";
 import { inspectPdf } from "../../pdf-inspection";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { documentsWrite } from "./write";
+
+type DocumentView = Omit<DocumentItem, "publishedAt"> & {
+  publishedAt: Date | null;
+};
 
 const documentSelect = {
   id: true,
@@ -101,130 +108,162 @@ function documents(
   };
 }
 
+type FileSelector = Parameters<Parameters<typeof getDocumentFile>[2]>[0];
+type FileWhere = Prisma.DocumentFileWhereInput;
+
+const capabilities = (actor: Actor) => documentActor(principal(actor));
+const etagOf = (checksum: string) => '"' + checksum + '"';
+
+/** The port of a document write: clock, file checks and transaction. */
+function port<Tx>(
+  deps: WriteDeps,
+  actor: Actor,
+  transaction: (tx: Prisma.TransactionClient) => Tx,
+) {
+  return {
+    now: () => new Date(),
+    inspectPdf,
+    checksum: (content: Uint8Array) =>
+      createHash("sha256").update(content).digest("hex"),
+    inTransaction: <T>(work: (tx: Tx) => Promise<T>) =>
+      documentsWrite(deps, actor, (tx) => work(transaction(tx))),
+  };
+}
+
+function series(tx: Prisma.TransactionClient) {
+  return {
+    create: (input: Prisma.DocumentSeriesCreateInput) =>
+      tx.documentSeries.create({ data: input }),
+    rename: (id: string, name: string) =>
+      tx.documentSeries.update({ where: { id }, data: { name } }),
+  };
+}
+
+async function listEditions(db: Database, seriesId: string | undefined) {
+  const rows = await db.readClient("documents").document.findMany({
+    where: { seriesId: seriesId ?? null },
+    select: documentSelect,
+    orderBy: editionOrder,
+  });
+  return rows.map(metadata);
+}
+
+/** The document of the selection: the given one or the latest published of a series. */
+async function selectedDocumentId(db: Database, selection: FileSelector) {
+  if (!("slug" in selection)) return selection.documentId;
+  const latest = await db.readClient("documents").document.findFirst({
+    where: { publishedAt: { not: null }, series: { slug: selection.slug } },
+    orderBy: editionOrder,
+    select: { id: true },
+  });
+  return latest?.id;
+}
+
+function matchesEtag(ifNoneMatch: string, etag: string) {
+  return (
+    ifNoneMatch === "*" ||
+    ifNoneMatch
+      .split(",")
+      .some((tag) => tag.trim().replace(/^W\//, "") === etag)
+  );
+}
+
+/** Answers a conditional request without loading the content, if it matches. */
+async function unchangedFile(
+  db: Database,
+  where: FileWhere,
+  ifNoneMatch: string,
+) {
+  const file = await db.readClient("documents").documentFile.findFirst({
+    where,
+    select: { checksum: true, mediaType: true },
+  });
+  if (!file) return null;
+  const etag = etagOf(file.checksum);
+  return matchesEtag(ifNoneMatch, etag)
+    ? { content: null, mediaType: file.mediaType, etag }
+    : undefined;
+}
+
+async function loadFile(
+  db: Database,
+  selection: FileSelector,
+  ifNoneMatch?: string,
+) {
+  const documentId = await selectedDocumentId(db, selection);
+  if (!documentId) return null;
+  const where: FileWhere = {
+    kind: selection.kind,
+    documentId,
+    document: selection.publishedOnly
+      ? { publishedAt: { not: null } }
+      : undefined,
+  };
+  if (ifNoneMatch) {
+    const unchanged = await unchangedFile(db, where, ifNoneMatch);
+    if (unchanged !== undefined) return unchanged;
+  }
+  const file = await db.readClient("documents").documentFile.findFirst({
+    where,
+    select: { content: true, mediaType: true, checksum: true },
+  });
+  return (
+    file && {
+      content: file.content,
+      mediaType: file.mediaType,
+      etag: etagOf(file.checksum),
+    }
+  );
+}
+
+/** Validators for conditional requests of public files. */
+type FileRequest = { ifNoneMatch?: string };
+
 export function createDocumentUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-): DocumentUseCases {
-  function port<Tx>(
-    actor: Actor,
-    transaction: (tx: Prisma.TransactionClient) => Tx,
-  ) {
-    return {
-      now: () => new Date(),
-      inspectPdf,
-      checksum: (content: Uint8Array) =>
-        createHash("sha256").update(content).digest("hex"),
-      inTransaction<T>(work: (tx: Tx) => Promise<T>) {
-        return db.writeOwned(
-          "documents",
-          actor.personId,
-          (tx) => work(transaction(tx)),
-          verifyWriteActor(auth, access, actor),
-        );
-      },
-    };
-  }
-  const documentActor = (actor: Actor) => ({
-    simulation: actor.simulation,
-    canManage: documentPermissions.some((permission) =>
-      allows(actor.rights, permission),
-    ),
-  });
-
+) {
+  const deps: WriteDeps = { db, auth, access };
   return {
-    changeSeries: (actor, command) =>
+    changeSeries: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeDocumentSeries>,
+    ) =>
       changeDocumentSeries<DocumentSeries>(
         command,
-        documentActor(actor),
-        port(actor, (tx) => ({
-          create: (input) => tx.documentSeries.create({ data: input }),
-          rename: (id, name) =>
-            tx.documentSeries.update({ where: { id }, data: { name } }),
-        })),
+        capabilities(actor),
+        port(deps, actor, series),
       ),
-    change: (actor, command) =>
+    change: (actor: Actor, command: UseCaseInput<typeof changeDocument>) =>
       changeDocument<DocumentView>(
         command,
-        documentActor(actor),
-        port(actor, documents),
+        capabilities(actor),
+        port(deps, actor, documents),
       ),
-    listSeries: (actor) =>
-      listDocumentSeries(
-        { name: "document-series.list.v1" },
-        documentActor(actor),
-        () =>
-          db.readClient("documents").documentSeries.findMany({
-            orderBy: [{ name: "asc" }, { slug: "asc" }],
-          }),
+    listSeries: (
+      actor: Actor,
+      query: UseCaseInput<typeof listDocumentSeries>,
+    ) =>
+      listDocumentSeries(query, capabilities(actor), () =>
+        db.readClient("documents").documentSeries.findMany({
+          orderBy: [{ name: "asc" }, { slug: "asc" }],
+        }),
       ),
-    list: (actor, seriesId) =>
-      listDocumentEditions(
-        { name: "documents.list-editions.v1", seriesId },
-        documentActor(actor),
-        async (selected) =>
-          (
-            await db.readClient("documents").document.findMany({
-              where: { seriesId: selected ?? null },
-              select: documentSelect,
-              orderBy: editionOrder,
-            })
-          ).map(metadata),
+    list: (actor: Actor, query: UseCaseInput<typeof listDocumentEditions>) =>
+      listDocumentEditions(query, capabilities(actor), (selected) =>
+        listEditions(db, selected),
       ),
-    file: (query, actor, ifNoneMatch) =>
-      getDocumentFile(
-        query,
-        actor && documentActor(actor),
-        async (selection) => {
-          const latest = "slug" in selection;
-          const client = db.readClient("documents");
-          const documentId = latest
-            ? (
-                await client.document.findFirst({
-                  where: {
-                    publishedAt: { not: null },
-                    series: { slug: selection.slug },
-                  },
-                  orderBy: editionOrder,
-                  select: { id: true },
-                })
-              )?.id
-            : selection.documentId;
-          if (!documentId) return null;
-          const where = {
-            kind: selection.kind,
-            documentId,
-            document: selection.publishedOnly
-              ? { publishedAt: { not: null } }
-              : undefined,
-          };
-          if (ifNoneMatch) {
-            const metadata = await client.documentFile.findFirst({
-              where,
-              select: { checksum: true, mediaType: true },
-            });
-            if (!metadata) return null;
-            const etag = '"' + metadata.checksum + '"';
-            if (
-              ifNoneMatch === "*" ||
-              ifNoneMatch
-                .split(",")
-                .some((tag) => tag.trim().replace(/^W\//, "") === etag)
-            )
-              return { content: null, mediaType: metadata.mediaType, etag };
-          }
-          const file = await client.documentFile.findFirst({
-            where,
-            select: { content: true, mediaType: true, checksum: true },
-          });
-          return (
-            file && {
-              content: file.content,
-              mediaType: file.mediaType,
-              etag: '"' + file.checksum + '"',
-            }
-          );
-        },
+    /** A draft or published file for document managers. */
+    previewFile: (actor: Actor, query: DocumentFileQuery) =>
+      getDocumentFile(query, capabilities(actor), (selection) =>
+        loadFile(db, selection),
+      ),
+    /** A published file for everyone, answered from the ETag if unchanged. */
+    publishedFile: (request: FileRequest, query: DocumentFileQuery) =>
+      getDocumentFile(query, undefined, (selection) =>
+        loadFile(db, selection, request.ifNoneMatch),
       ),
   };
 }
+export type DocumentUseCases = ReturnType<typeof createDocumentUseCases>;

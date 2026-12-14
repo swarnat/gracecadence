@@ -1,18 +1,28 @@
+import {
+  agendaInput,
+  agendaResult,
+  personalAgendaTask,
+} from "@gemeinde/contracts/agenda";
+import { id, idParam } from "@gemeinde/contracts/scalars";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { Controller, Get, Inject, Patch, StreamableFile } from "@nestjs/common";
-import { ApiCookieAuth, ApiTags } from "@nestjs/swagger";
-import { dto } from "@gemeinde/shared";
-import { arrangementView } from "@gemeinde/contracts/songs";
+import { ApiTags } from "@nestjs/swagger";
+import {
+  arrangementView,
+  songDetail,
+  songList,
+  songQuery,
+} from "@gemeinde/contracts/songs";
 import type { z } from "zod";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
-import { attachment, Contract, Current, Input } from "./http";
+import { attachment, Contract, Current, Input, ApiSession } from "./http";
 
-type Id = z.infer<typeof dto.idParam>;
-type Agenda = z.infer<typeof dto.agendaInput>;
+type Id = z.infer<typeof idParam>;
+type Agenda = z.infer<typeof agendaInput>;
 
 @ApiTags("Ablaufpläne")
-@ApiCookieAuth("gemeinde_session")
+@ApiSession()
 @Controller("api")
 export class AgendaController {
   constructor(
@@ -22,7 +32,7 @@ export class AgendaController {
 
   @Get("events/:id/agenda/songbeamer.col")
   @Contract({
-    params: dto.idParam,
+    params: idParam,
     response: "binary-file",
     summary: "Ablaufdatei für SongBeamer herunterladen",
   })
@@ -39,7 +49,7 @@ export class AgendaController {
 
   @Get("events/:id/agenda/songs/:songId/arrangements")
   @Contract({
-    params: dto.idParam.extend({ songId: dto.id }),
+    params: idParam.extend({ songId: id }),
     response: arrangementView.array(),
     summary: "Arrangements für ein Lied im Ablauf auswählen",
   })
@@ -55,7 +65,7 @@ export class AgendaController {
   }
   @Get("events/:id/agenda/arrangements/:arrangementId/songbeamer.sng")
   @Contract({
-    params: dto.idParam.extend({ arrangementId: dto.id }),
+    params: idParam.extend({ arrangementId: id }),
     response: "binary-file",
     summary: "SongBeamer-Datei zu einem Ablaufpunkt herunterladen",
   })
@@ -76,7 +86,7 @@ export class AgendaController {
 
   @Get("events/:id/agenda/arrangements/:arrangementId/score")
   @Contract({
-    params: dto.idParam.extend({ arrangementId: dto.id }),
+    params: idParam.extend({ arrangementId: id }),
     response: "pdf-file",
     summary: "Noten-PDF zu einem Ablaufpunkt herunterladen",
   })
@@ -97,8 +107,8 @@ export class AgendaController {
 
   @Get("events/:id/agenda")
   @Contract({
-    params: dto.idParam,
-    response: dto.agendaResult,
+    params: idParam,
+    response: agendaResult,
     summary: "Ablaufplan mit Programmpunkten lesen",
   })
   read(@Current() actor: Actor, @Input("params") { id }: Id) {
@@ -107,9 +117,9 @@ export class AgendaController {
 
   @Patch("events/:id/agenda")
   @Contract({
-    params: dto.idParam,
-    body: dto.agendaInput,
-    response: dto.agendaResult,
+    params: idParam,
+    body: agendaInput,
+    response: agendaResult,
     summary: "Ablaufplan speichern",
   })
   async save(
@@ -127,7 +137,7 @@ export class AgendaController {
 
   @Get("my-agenda-tasks")
   @Contract({
-    response: dto.personalAgendaTask.array(),
+    response: personalAgendaTask.array(),
     summary: "Eigene bevorstehende Ablaufaufgaben lesen",
   })
   personalTasks(@Current() actor: Actor) {
@@ -136,15 +146,15 @@ export class AgendaController {
 
   @Get("events/:id/agenda/songs")
   @Contract({
-    params: dto.idParam,
-    query: dto.songQuery,
-    response: dto.songList,
+    params: idParam,
+    query: songQuery,
+    response: songList,
     summary: "Lieder für diesen Ablaufplan suchen",
   })
   songs(
     @Current() actor: Actor,
     @Input("params") { id }: Id,
-    @Input("query") query: z.infer<typeof dto.songQuery>,
+    @Input("query") query: z.infer<typeof songQuery>,
   ) {
     return this.queries.execute(actor, {
       name: "agenda.search-songs.v1",
@@ -155,8 +165,8 @@ export class AgendaController {
 
   @Get("events/:id/agenda/songs/:songId")
   @Contract({
-    params: dto.idParam.extend({ songId: dto.id }),
-    response: dto.songDetail,
+    params: idParam.extend({ songId: id }),
+    response: songDetail,
     summary: "Liedtext zu einem Ablaufpunkt lesen",
   })
   song(

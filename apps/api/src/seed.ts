@@ -1,10 +1,113 @@
+import { defaultBundles } from "./default-bundles";
+import { password } from "@gemeinde/contracts/accounts";
 import { hash } from "argon2";
-import { defaultBundles, dto } from "@gemeinde/shared";
-import { passwordMinimumSetting } from "./config";
+import { readSeedEnvironment } from "./config";
 import { Database } from "./database";
 import { dateObject, dayOf } from "./primitives";
 
+type Transaction = Database["client"];
+type SeedEnvironment = ReturnType<typeof readSeedEnvironment>;
+
+const userGroupType = "Benutzergruppe";
+const groupTypes = [
+  { name: userGroupType, purpose: "USER", roles: ["Mitglied"] },
+  { name: "Team", purpose: "TEAM", roles: ["Leitung", "Mitglied"] },
+] as const;
+const administratorPermissions = ["access.manage", "access.simulate"];
+
+async function seedBundles(tx: Transaction) {
+  for (const [name, entries] of Object.entries(defaultBundles)) {
+    const json = entries.map((entry) => ({
+      permission: entry.permission,
+      ...(entry.level ? { level: entry.level } : {}),
+    }));
+    const bundle = await tx.bundle.upsert({
+      where: { name },
+      update: {},
+      create: { name, entries: json },
+    });
+    if (!(await tx.bundleRevision.count({ where: { bundleId: bundle.id } })))
+      await tx.bundleRevision.create({
+        data: { bundleId: bundle.id, name, entries: bundle.entries ?? [] },
+      });
+  }
+}
+
+async function seedGroupTypes(tx: Transaction) {
+  for (const { name, purpose, roles } of groupTypes) {
+    const type = await tx.groupType.upsert({
+      where: { name },
+      update: {},
+      create: { name, purpose },
+    });
+    for (const role of roles)
+      await tx.groupRole.upsert({
+        where: { typeId_name: { typeId: type.id, name: role } },
+        update: {},
+        create: { name: role, typeId: type.id },
+      });
+  }
+}
+
+async function administrationGroup(tx: Transaction, personId: string) {
+  const type = await tx.groupType.findUniqueOrThrow({
+    where: { name: userGroupType },
+    include: { roles: true },
+  });
+  const [role] = type.roles;
+  if (!role) throw new Error("Die Benutzergruppe hat keine Rolle.");
+  const group = await tx.group.create({
+    data: { name: "Administration", typeId: type.id, state: "ACTIVE" },
+  });
+  await tx.groupStateChange.create({
+    data: { groupId: group.id, state: "ACTIVE", from: new Date() },
+  });
+  await tx.membership.create({
+    data: {
+      groupId: group.id,
+      personId,
+      roleId: role.id,
+      state: "ACTIVE",
+      validFrom: dateObject(dayOf()),
+    },
+  });
+  return group.id;
+}
+
+async function grantAdministration(tx: Transaction, groupId: string) {
+  const bundle = await tx.bundle.findUniqueOrThrow({ where: { name: "Büro" } });
+  await tx.grant.create({
+    data: { recipientId: groupId, bundleId: bundle.id, scope: "GLOBAL" },
+  });
+  for (const permission of administratorPermissions)
+    await tx.grant.create({
+      data: { recipientId: groupId, permission, scope: "GLOBAL" },
+    });
+}
+
+async function seedAdministrator(tx: Transaction, env: SeedEnvironment) {
+  const email = env.ADMIN_EMAIL;
+  if (await tx.userAccount.findUnique({ where: { email } })) return;
+  if (await tx.userAccount.count())
+    throw new Error("Ein Administrationskonto wurde bereits eingerichtet.");
+  const adminPassword = password
+    .min(env.PASSWORD_MIN_LENGTH)
+    .parse(env.ADMIN_PASSWORD);
+  const person = await tx.person.create({
+    data: { firstName: "Gemeinde", lastName: "Büro", email },
+  });
+  await tx.userAccount.create({
+    data: {
+      personId: person.id,
+      email,
+      passwordHash: await hash(adminPassword),
+    },
+  });
+  await grantAdministration(tx, await administrationGroup(tx, person.id));
+}
+
 async function seed() {
+  const env = readSeedEnvironment();
   const db = new Database();
   try {
     await db.writeOwned("seed", null, async (tx) => {
@@ -13,93 +116,9 @@ async function seed() {
         update: {},
         create: { name: "Gemeinde" },
       });
-      for (const [name, entries] of Object.entries(defaultBundles)) {
-        const json = entries.map((entry) => ({
-          permission: entry.permission,
-          ...(entry.level ? { level: entry.level } : {}),
-        }));
-        const bundle = await tx.bundle.upsert({
-          where: { name },
-          update: {},
-          create: { name, entries: json },
-        });
-        if (
-          !(await tx.bundleRevision.count({ where: { bundleId: bundle.id } }))
-        ) {
-          await tx.bundleRevision.create({
-            data: { bundleId: bundle.id, name, entries: bundle.entries ?? [] },
-          });
-        }
-      }
-      const types = [
-        { name: "Benutzergruppe", purpose: "USER", roles: ["Mitglied"] },
-        { name: "Team", purpose: "TEAM", roles: ["Leitung", "Mitglied"] },
-      ] as const;
-      for (const { name, purpose, roles } of types) {
-        const type = await tx.groupType.upsert({
-          where: { name },
-          update: {},
-          create: { name, purpose },
-        });
-        for (const name of roles)
-          await tx.groupRole.upsert({
-            where: { typeId_name: { typeId: type.id, name } },
-            update: {},
-            create: { name, typeId: type.id },
-          });
-      }
-      const email = dto.email.parse(process.env.ADMIN_EMAIL);
-      if (await tx.userAccount.findUnique({ where: { email } })) return;
-      if (await tx.userAccount.count())
-        throw new Error("Ein Administrationskonto wurde bereits eingerichtet.");
-      const minimum = passwordMinimumSetting.parse(
-        process.env.PASSWORD_MIN_LENGTH,
-      );
-      const password = dto.password
-        .min(minimum)
-        .parse(process.env.ADMIN_PASSWORD);
-      const person = await tx.person.create({
-        data: { firstName: "Gemeinde", lastName: "Büro", email },
-      });
-      await tx.userAccount.create({
-        data: {
-          personId: person.id,
-          email,
-          passwordHash: await hash(password),
-        },
-      });
-      const type = await tx.groupType.findUniqueOrThrow({
-        where: { name: "Benutzergruppe" },
-        include: { roles: true },
-      });
-      const [role] = type.roles;
-      if (!role) throw new Error("Die Benutzergruppe hat keine Rolle.");
-      const group = await tx.group.create({
-        data: { name: "Administration", typeId: type.id, state: "ACTIVE" },
-      });
-      await tx.groupStateChange.create({
-        data: { groupId: group.id, state: "ACTIVE", from: new Date() },
-      });
-      await tx.membership.create({
-        data: {
-          groupId: group.id,
-          personId: person.id,
-          roleId: role.id,
-          state: "ACTIVE",
-          validFrom: dateObject(dayOf()),
-        },
-      });
-      const bundle = await tx.bundle.findUniqueOrThrow({
-        where: { name: "Büro" },
-      });
-      await tx.grant.create({
-        data: { recipientId: group.id, bundleId: bundle.id, scope: "GLOBAL" },
-      });
-      for (const permission of ["access.manage", "access.simulate"]) {
-        await tx.grant.create({
-          data: { recipientId: group.id, permission, scope: "GLOBAL" },
-        });
-      }
+      await seedBundles(tx);
+      await seedGroupTypes(tx);
+      await seedAdministrator(tx, env);
     });
   } finally {
     await db.onApplicationShutdown();
