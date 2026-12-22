@@ -1,3 +1,112 @@
+.gallery {
+  padding-block: 48px;
+}
+.gallery h1 {
+  font-size: clamp(36px, 4vw, 56px);
+}
+.bar,
+.choices {
+  display: flex;
+  align-items: center;
+}
+.bar {
+  gap: 10px;
+  margin: 32px 0 40px;
+  scroll-margin-top: 24px;
+}
+.choices {
+  position: relative;
+  overflow: auto;
+  scrollbar-width: none;
+  flex-wrap: nowrap;
+  gap: 8px;
+  mask-image: linear-gradient(to right, black 96%, transparent);
+  padding-right: 30px;
+}
+.choices a,
+button {
+  border-radius: 12px;
+  border: 1px solid #b7ccc2;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 560;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.choices a {
+  padding: 10px 18px;
+}
+.choices a:hover,
+button:hover {
+  background: white;
+  text-decoration: none;
+}
+.choices a[aria-current] {
+  background: var(--green);
+  color: white;
+  border-color: transparent;
+}
+button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+article:not([hidden]) {
+  display: grid;
+  grid-template-columns: 58% 1fr;
+  gap: clamp(30px, 5vw, 72px);
+  align-items: center;
+  scroll-margin-top: 100px;
+}
+.tour:not(.interactive) article + article {
+  margin-top: 36px;
+}
+.shot {
+  grid-area: 1/1;
+  position: relative;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow:
+    0 12px 40px #17372e15,
+    0 0 0 1px #17372e12;
+}
+.shot span {
+  position: absolute;
+  bottom: 14px;
+  right: 14px;
+  background: var(--ink);
+  color: white;
+  padding: 10px;
+  border-radius: 50%;
+}
+.shot:hover span {
+  background: var(--green);
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  font-size: 15px;
+}
+li {
+  padding-left: 27px;
+  position: relative;
+  margin: 10px 0;
+}
+li:before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--green);
+  font-weight: bold;
+}
 dialog {
   background: transparent;
   padding: 0;
@@ -26,4 +135,21 @@ dialog .zoom {
 }
 body:has(dialog[open]) {
   overflow: hidden;
+}
+@media (max-width: 900px) {
+  article:not([hidden]) {
+    grid-template-columns: 1fr;
+  }
+  .bar {
+    gap: 4px;
+  }
+  .choices a {
+    padding: 10px;
+  }
+}
+.copy p {
+  margin-top: 14px;
+}
+.choices a:focus-visible {
+  outline-offset: -3px;
 }
