@@ -1,0 +1,37 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+const url = new URL("../../site/index.html", import.meta.url).href;
+for (const width of [320, 390, 860, 1440]) {
+  test("browse the entire tour at " + width + "px", async (t) => {
+    const browser = await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH,
+    });
+    t.after(() => browser.close());
+    const page = await browser.newPage({ viewport: { width, height: 820 } });
+    page.setDefaultTimeout(4000);
+    await page.goto(url);
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator(".hero .button").click();
+    const count = await page.locator("article").count();
+    assert.equal(await page.locator(".choices a").count(), count);
+    for (let i = 0; i < count; i++) {
+      const current = page.locator("article").nth(i);
+      await current.waitFor();
+      assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
+      assert.equal(await page.locator("article:visible").count(), 1);
+      await current.locator(".shot").click();
+      await page.locator("dialog img").evaluate((image) => image.decode());
+      await page.keyboard.press("Escape");
+      await page.locator("dialog").waitFor({ state: "hidden" });
+      await page.getByRole("button", { name: "Nächste Ansicht" }).click();
+    }
+    await page.locator("#kalender").waitFor();
+    await page.locator(".stories a").last().click();
+    await page.locator("#ablaufplan").waitFor();
+    await page.locator(".choices a").nth(1).press("Enter");
+    await page.locator("#dienstplan").waitFor();
+    await page.locator("summary").first().click();
+    await page.locator("details[open] p").waitFor();
+  });
+}

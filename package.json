@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "scripts": {
+    "check": "node --check site/tour.js && node --test tests/*.test.mjs",
+    "test:e2e": "node --test tests/e2e/*.mjs"
+  },
+  "devDependencies": {
+    "lint-staged": "^17.7.1",
+    "playwright": "1.66.1",
+    "prettier": "^3.10.3"
+  },
+  "lint-staged": {
+    "*.{mjs,js,css,json,md,yml,html}": "prettier --write"
+  }
+}
