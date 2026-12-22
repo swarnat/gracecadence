@@ -1,9 +1,0 @@
-node_modules/
-dist/
-pages/.vitepress/cache/
-.env
-coverage/
-test-results/
-playwright-report/
-*.tsbuildinfo
-.claude/worktrees/
