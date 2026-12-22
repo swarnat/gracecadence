@@ -12,7 +12,19 @@ for (const width of [320, 390, 860, 1440]) {
     page.setDefaultTimeout(4000);
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
+    const slot = page.getByRole("button", { name: /Mia im Beispiel/ });
+    await slot.press("Enter");
+    assert.equal(await page.locator(".plan button").innerText(), "MS");
+    assert.match(
+      await page.getByRole("status").innerText(),
+      /Mia hat zugesagt/,
+    );
+    await page.getByRole("button", { name: /zurücksetzen/ }).click();
+    assert.equal(await slot.innerText(), "+");
     await page.locator(".hero .button").click();
+    assert.equal(new URL(page.url()).hash, "#mitmachen");
+    await page.locator('#funktionen a[href="tour.html"]').click();
+    await page.locator("#kalender").waitFor();
     const count = await page.locator("article").count();
     assert.equal(await page.locator(".choices a").count(), count);
     for (let i = 0; i < count; i++) {
@@ -27,24 +39,36 @@ for (const width of [320, 390, 860, 1440]) {
       await page.getByRole("button", { name: "Nächste Ansicht" }).click();
     }
     await page.locator("#kalender").waitFor();
+    await page.getByText("Zur Funktionsübersicht").click();
     await page.locator(".stories a").last().click();
     await page.locator("#ablaufplan").waitFor();
     await page.locator(".choices a").nth(1).press("Enter");
     await page.locator("#dienstplan").waitFor();
+    await page.getByText("Zur Funktionsübersicht").click();
     await page.locator("summary").first().click();
-    await page.locator("details[open] p").waitFor();
+    await page.locator("details:first-child[open] p").waitFor();
     const trial = page.locator("details").filter({ hasText: "ausprobieren?" });
-    await trial.locator("summary").click();
+    await trial.locator("p").waitFor();
     assert.match(
       await trial.locator("p").innerText(),
       /kostenlos.*Open Source.*Docker/s,
     );
     await trial.getByRole("link", { name: "Installationsanleitung" }).waitFor();
     assert.equal(
-      await page.locator("#mitgestalten a").getAttribute("href"),
+      await page.getByText("Idee oder Fehler melden").getAttribute("href"),
       "https://github.com/swarnat/gracecadence/issues",
     );
     await page.locator("#impressum a[href^='tel:']").waitFor();
     assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
   });
 }
+test("open a bookmarked tour entry from the original homepage", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  await page.goto(url + "#lieder");
+  await page.waitForURL("**/tour.html#lieder", { timeout: 4000 });
+  await page.locator("#lieder").waitFor();
+});

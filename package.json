@@ -1,7 +1,7 @@
 {
   "private": true,
   "scripts": {
-    "check": "node --check site/tour.js && node --test tests/*.test.mjs",
+    "check": "node --check site/home.js && node --check site/tour.js && node --test tests/*.test.mjs",
     "test:e2e": "node --test tests/e2e/*.mjs"
   },
   "devDependencies": {

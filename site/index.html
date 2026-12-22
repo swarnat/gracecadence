@@ -10,324 +10,193 @@
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="preview.css" />
-    <link rel="stylesheet" href="responsive.css" />
-    <script src="tour.js" defer></script>
+    <link rel="stylesheet" href="schedule.css" />
+    <script src="home.js" defer></script>
   </head>
   <body id="oben">
-    <header class="wrap">
-      <a class="brand" href="#oben"><img src="mark.svg" alt="" width="39" height="39" />Grace Cadence</a>
-      <nav aria-label="Hauptnavigation">
-        <a href="#funktionen">Funktionen</a><a href="#alltag">Gemeindealltag</a><a href="#mitgestalten">Mitgestalten</a><a href="#fragen">Fragen</a>
-      </nav>
-      <a href="#start" class="button dark">Loslegen <span aria-hidden="true">↗</span></a>
+    <header>
+      <div class="wrap">
+        <a class="brand" href="#oben"><img src="mark.svg" width="32" height="32" alt="" />Grace Cadence</a>
+        <nav aria-label="Hauptmenü">
+          <a href="#alltag">Alltag</a><a href="#funktionen">Funktionen</a><a href="#mitmachen">Mitmachen</a><a href="#fragen">Fragen</a>
+        </nav>
+      </div>
     </header>
     <main>
-      <section class="hero wrap">
-        <div>
-          <p class="label">Software für Kirchengemeinden</p>
-          <h1>Gemeinde planen.<br /><em>Menschen verbinden.</em></h1>
-          <p>Grace Cadence bringt Termine, Dienste und Teams an einem Ort zusammen. So bleibt euch mehr Zeit für die Menschen in eurer Gemeinde.</p>
-          <div class="actions">
-            <a class="button" href="#funktionen">Funktionen entdecken <span aria-hidden="true">↓</span></a
-            ><a href="#alltag">Ein Sonntag mit uns <span aria-hidden="true">→</span></a>
+      <section class="hero" id="start">
+        <div class="wrap pair">
+          <div>
+            <h1>Gemeinde planen. <span>Menschen verbinden.</span></h1>
+            <p>
+              Grace Cadence ist freie Software für Kirchengemeinden. Termine, Dienste und Teams kommen an einem Ort zusammen, damit mehr Zeit für die
+              Menschen bleibt.
+            </p>
+            <div class="actions"><a class="button" href="#mitmachen">Loslegen</a><a href="#alltag">Einen Sonntag ansehen</a></div>
           </div>
-        </div>
-        <div class="portrait">
-          <img src="team.webp" width="1536" height="1024" alt="Drei Menschen planen gemeinsam am Laptop im Gemeindehaus" />
-          <svg aria-hidden="true" viewBox="0 0 92 84" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round">
-            <path d="M7 63l29 8M25 21l26 28M77 5l-4 30" />
-          </svg>
-        </div>
-      </section>
-      <section id="funktionen">
-        <div class="wrap">
-          <p class="label">Produkttour</p>
-          <h2>Grace Cadence im Einsatz</h2>
-          <div class="tour">
-            <article id="kalender">
-              <div class="copy">
-                <h3>Die Woche im Blick</h3>
-                <p>
-                  Vom Elterncafé bis zum Gottesdienst seht ihr, was ansteht. Wechselt zwischen Woche, Monat und Liste oder filtert nach Eventgruppe.
-                </p>
-                <ul>
-                  <li>Einzeltermine und Serien mit Vorlagen anlegen</li>
-                  <li>Termine verschieben und Mitwirkende informieren</li>
-                  <li>Zusatzinfos und Teilnehmendenlisten erfassen</li>
-                </ul>
-              </div>
-              <a class="shot" href="kalender.webp" aria-label="Kalender vergrößern"
-                ><img
-                  src="kalender.webp"
-                  alt="Wochenkalender mit farbigen Terminen von Montag bis Sonntag"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="dienstplan">
-              <div class="copy">
-                <h3>Wer übernimmt den Empfang?</h3>
-                <p>
-                  Legt für jedes Treffen fest, wie viele Menschen ihr für Musik, Technik oder Begrüßung braucht. Offene Plätze erkennt ihr im
-                  Dienstplan.
-                </p>
-                <ul>
-                  <li>Dienste mit den passenden Teams verknüpfen</li>
-                  <li>Verfügbarkeit und bisherige Zusagen prüfen</li>
-                  <li>Per E-Mail anfragen, erinnern und Ersatz finden</li>
-                </ul>
-              </div>
-              <a class="shot" href="dienstplan.webp" aria-label="Dienstplan vergrößern"
-                ><img
-                  src="dienstplan.webp"
-                  alt="Dienstplan für drei Gottesdienste mit offenen Positionen je Team"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="meine-dienste">
-              <div class="copy">
-                <h3>Mithelfen, wenn es passt</h3>
-                <p>Ehrenamtliche können über den Link in der E-Mail zu- oder absagen. Im eigenen Konto sehen sie ihre Einsätze und Aufgaben.</p>
-                <ul>
-                  <li>Abwesenheiten, Wünsche und Monatsgrenzen angeben</li>
-                  <li>Dienste mit Einzelnen oder im Team tauschen</li>
-                  <li>Aufgaben im eigenen Kalender abonnieren</li>
-                </ul>
-              </div>
-              <a class="shot" href="meine-dienste.webp" aria-label="Meine Dienste vergrößern"
-                ><img
-                  src="meine-dienste.webp"
-                  alt="Persönliche Übersicht mit Abwesenheiten und Kalenderabonnements"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="ablaufplan">
-              <div class="copy">
-                <h3>Vom ersten Lied bis zum Segen</h3>
-                <p>Gebt jedem Programmpunkt eine Dauer. Grace Cadence berechnet die Uhrzeiten, auch wenn ihr die Reihenfolge noch einmal ändert.</p>
-                <ul>
-                  <li>Vorlagen und wiederkehrende Bausteine nutzen</li>
-                  <li>Aufgaben, Teams und Hinweise ergänzen</li>
-                  <li>Ablauf drucken oder für SongBeamer exportieren</li>
-                </ul>
-              </div>
-              <a class="shot" href="ablaufplan.webp" aria-label="Ablaufplan vergrößern"
-                ><img
-                  src="ablaufplan.webp"
-                  alt="Ablauf eines Gottesdienstes mit Uhrzeiten und Dauer"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="lieder">
-              <div class="copy">
-                <h3>Die richtige Fassung finden</h3>
-                <p>Das Musikteam findet Lieder über Titel, Text oder Schlagworte und wählt für den Gottesdienst das passende Arrangement aus.</p>
-                <ul>
-                  <li>SongBeamer-Dateien importieren und herunterladen</li>
-                  <li>Links, Tonart und Versfolge pflegen</li>
-                  <li>Lieder direkt im Ablaufplan verknüpfen</li>
-                </ul>
-              </div>
-              <a class="shot" href="lieder.webp" aria-label="Lieddatenbank vergrößern"
-                ><img src="lieder.webp" alt="Lieddatenbank mit Suche und fünf SongBeamer-Dateien" width="2040" height="1260" loading="lazy" /><span
-                  aria-hidden="true"
-                  >⤢</span
-                ></a
-              >
-            </article>
-            <article id="ressourcen">
-              <div class="copy">
-                <h3>Ist der Gemeindesaal frei?</h3>
-                <p>Prüft vor dem Jugendabend, ob Raum, Beamer und Kleinbus verfügbar sind. Die Tages- und Wochenansichten zeigen die Belegung.</p>
-                <ul>
-                  <li>Nach Standort und Ressourcentyp filtern</li>
-                  <li>Einzeln oder zu einem Termin buchen</li>
-                  <li>Direkt buchen oder eine Freigabe anfordern</li>
-                </ul>
-              </div>
-              <a class="shot" href="ressourcen.webp" aria-label="Ressourcen vergrößern"
-                ><img src="ressourcen.webp" alt="Belegungsplan für Technik, Räume und Fahrzeuge" width="2040" height="1260" loading="lazy" /><span
-                  aria-hidden="true"
-                  >⤢</span
-                ></a
-              >
-            </article>
-            <article id="personen">
-              <div class="copy">
-                <h3>Kontakte gemeinsam pflegen</h3>
-                <p>
-                  Das Gemeindebüro übernimmt vorhandene Listen und verschickt Kontoeinladungen. Jede Person sieht die für sie freigegebenen Daten.
-                </p>
-                <ul>
-                  <li>CSV-Dateien prüfen, importieren und exportieren</li>
-                  <li>Dubletten zusammenführen und Familien verknüpfen</li>
-                  <li>Spalten und Filter als eigene Ansicht speichern</li>
-                </ul>
-              </div>
-              <a class="shot" href="personen.webp" aria-label="Personen vergrößern"
-                ><img
-                  src="personen.webp"
-                  alt="Gemeindekartei mit Suchfiltern und fiktiven Kontaktdaten"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="gruppen">
-              <div class="copy">
-                <h3>Wer gehört zum Musikteam?</h3>
-                <p>
-                  Organisiert eure Teams, Kleingruppen und Benutzergruppen. Auch nach einem Leitungswechsel bleibt nachvollziehbar, wer wann dabei
-                  war.
-                </p>
-                <ul>
-                  <li>Gruppen strukturieren und Rollen vergeben</li>
-                  <li>Ein- und Austritte mit Datum erfassen</li>
-                  <li>Teammitglieder für Dienste anfragen</li>
-                </ul>
-              </div>
-              <a class="shot" href="gruppen.webp" aria-label="Gruppen vergrößern"
-                ><img src="gruppen.webp" alt="Mitglieder und Rollen des Musikteams" width="2040" height="1260" loading="lazy" /><span
-                  aria-hidden="true"
-                  >⤢</span
-                ></a
-              >
-            </article>
-            <article id="nachrichten">
-              <div class="copy">
-                <h3>Das richtige Team erreichen</h3>
-                <p>Der Aufbau beginnt früher? Wählt die Helferinnen und Helfer aus und plant die E-Mail direkt in Grace Cadence ein.</p>
-                <ul>
-                  <li>Empfänger nach Gruppe oder Namen filtern</li>
-                  <li>Wiederkehrende Texte als Vorlage speichern</li>
-                  <li>Platzhalter für freigegebene Felder verwenden</li>
-                </ul>
-              </div>
-              <a class="shot" href="nachrichten.webp" aria-label="Nachrichten vergrößern"
-                ><img
-                  src="nachrichten.webp"
-                  alt="E-Mail-Entwurf mit Empfängerauswahl für einen Teamabend"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="dokumente">
-              <div class="copy">
-                <h3>Ein Link für den Gemeindebrief</h3>
-                <p>Stellt die aktuelle Ausgabe auf eurer Website bereit. Beim nächsten Gemeindebrief bleibt der Serienlink gleich.</p>
-                <ul>
-                  <li>PDFs einzeln oder als Serie mit Titelbild anlegen</li>
-                  <li>Entwürfe prüfen, veröffentlichen und zurückziehen</li>
-                  <li>Veröffentlichte Ausgaben ohne Anmeldung teilen</li>
-                </ul>
-              </div>
-              <a class="shot" href="dokumente.webp" aria-label="Dokumente vergrößern"
-                ><img
-                  src="dokumente.webp"
-                  alt="Dokumentenverwaltung mit dem Entwurf eines Gemeindebriefs"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="eventgruppen">
-              <div class="copy">
-                <h3>Eigene Regeln für jede Reihe</h3>
-                <p>
-                  Jugendtreffen und Gottesdienste haben unterschiedliche Teams. Bündelt zusammengehörige Veranstaltungen und regelt, wer sie planen
-                  darf.
-                </p>
-                <ul>
-                  <li>Standort und Kalenderfarbe festlegen</li>
-                  <li>Eventvorlagen für wiederkehrende Treffen nutzen</li>
-                  <li>Bei Bedarf Diensttausch freigeben lassen</li>
-                </ul>
-              </div>
-              <a class="shot" href="eventgruppen.webp" aria-label="Eventgruppen vergrößern"
-                ><img
-                  src="eventgruppen.webp"
-                  alt="Übersicht der fünf farblich markierten Eventgruppen"
-                  width="2040"
-                  height="1260"
-                  loading="lazy"
-                /><span aria-hidden="true">⤢</span></a
-              >
-            </article>
-            <article id="rechte">
-              <div class="copy">
-                <h3>Verantwortung klar verteilen</h3>
-                <p>
-                  Legt fest, was das Büro, die Leitung und einzelne Teams sehen und bearbeiten dürfen. Prüft die Ansicht einer Person in der
-                  schreibgeschützten Simulation.
-                </p>
-                <ul>
-                  <li>Rechte in Rollenbündeln zusammenfassen</li>
-                  <li>Zugriffe nach Bereich und Lesestufe begrenzen</li>
-                  <li>Berechtigungen erklären und Änderungen im Audit-Log prüfen</li>
-                </ul>
-              </div>
-              <a class="shot" href="rechte.webp" aria-label="Rollen und Rechte vergrößern"
-                ><img src="rechte.webp" alt="Rollenbündel und Rechtefreigaben der Administration" width="2040" height="1260" loading="lazy" /><span
-                  aria-hidden="true"
-                  >⤢</span
-                ></a
-              >
-            </article>
+          <div class="plan" aria-label="Beispiel für einen Dienstplan" role="group">
+            <table aria-label="Dienste an vier Sonntagen">
+              <thead>
+                <tr>
+                  <th>Sonntag</th>
+                  <th>27.12.</th>
+                  <th>3.1.</th>
+                  <th>10.1.</th>
+                  <th>17.1.</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">Empfang</th>
+                  <td><button type="button" disabled aria-label="Mia im Beispiel für den Empfang am 27.12. anfragen">+</button></td>
+                  <td><span class="mint">LK</span></td>
+                  <td><span class="white">MS</span></td>
+                  <td><span class="teal">EW</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Musik</th>
+                  <td><span class="white">NK</span></td>
+                  <td><span class="mint">TB</span></td>
+                  <td><span class="white">NK</span></td>
+                  <td><span class="mint">LK</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Technik</th>
+                  <td><span class="teal">EW</span></td>
+                  <td><span class="teal">JA</span></td>
+                  <td><span class="mint">TB</span></td>
+                  <td><span class="white">NK</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Kinder</th>
+                  <td><span class="mint">LK</span></td>
+                  <td><span class="white">MS</span></td>
+                  <td><span class="teal">JA</span></td>
+                  <td><span class="mint">TB</span></td>
+                </tr>
+                <tr>
+                  <th scope="row">Kaffee</th>
+                  <td><span class="teal">JA</span></td>
+                  <td><span class="white">NK</span></td>
+                  <td><span class="teal">EW</span></td>
+                  <td><span class="white">MS</span></td>
+                </tr>
+              </tbody>
+            </table>
+            <p role="status">Am 27. Dezember fehlt noch jemand am Empfang.</p>
           </div>
         </div>
       </section>
-      <section class="wrap" id="alltag">
-        <p class="label">Gemeindealltag</p>
-        <h2>Ein Sonntag mit Grace Cadence</h2>
-        <div class="stories">
-          <div>
-            <a href="#dienstplan"><img loading="lazy" src="dienstplan.webp" alt="Dienstplan öffnen" /></a>
-            <h3>Montag im Büro</h3>
-            <p>Lea sieht, dass für Sonntag noch jemand am Empfang fehlt. Sie fragt Mia an, die diesen Dienst besonders gern übernimmt.</p>
-          </div>
-          <div>
-            <a href="#gruppen"><img loading="lazy" src="gruppen.webp" alt="Musikteam ansehen" /></a>
-            <h3>Mittwoch im Team</h3>
-            <p>Mia hat per E-Mail zugesagt. Jetzt stimmt das Musikteam die Lieder ab und trägt die passenden Fassungen in den Ablauf ein.</p>
-          </div>
-          <div>
-            <a href="#ablaufplan"><img loading="lazy" src="ablaufplan.webp" alt="Ablaufplan öffnen" /></a>
-            <h3>Sonntag um zehn</h3>
-            <p>Mia begrüßt die Gäste. Am Technikpult liegt der Ablauf bereit und die Lieder stehen in SongBeamer in der richtigen Reihenfolge.</p>
-          </div>
-        </div>
-      </section>
-      <section class="wrap split" id="mitgestalten">
+      <section class="wrap pair people">
+        <img src="team.webp" width="1536" height="1024" alt="Drei Menschen planen gemeinsam am Laptop im Gemeindehaus" />
         <div>
-          <p class="label">Open Source</p>
-          <h2>Jede Gemeinde ist anders.</h2>
-        </div>
-        <div>
+          <h2>Gemeinde lebt von Menschen, die mitmachen.</h2>
           <p>
-            Wer plant bei euch den Gottesdienst? In manchen Gemeinden übernimmt das Büro die Einteilung, in anderen organisieren sich die Teams
-            selbst. Grace Cadence soll zu eurer Art der Zusammenarbeit passen.
+            Am Empfang, am Klavier, am Technikpult oder in der Küche. Grace Cadence zeigt, wo noch jemand fehlt, und macht das Fragen und Zusagen
+            leicht.
           </p>
-          <p>
-            Deshalb entwickeln wir Grace Cadence offen auf GitHub. Erzählt uns, was bei euch anders läuft und welche Funktion euch dabei helfen würde.
-            Ihr könnt euch an bestehenden Gesprächen beteiligen oder ein neues Thema eröffnen.
-          </p>
-          <div class="actions"><a class="button" href="https://github.com/swarnat/gracecadence/issues">Auf GitHub mitreden ↗</a></div>
+        </div>
+      </section>
+      <section id="alltag">
+        <div class="wrap block">
+          <h2>Ein Sonntag mit Grace Cadence</h2>
+          <div class="columns stories">
+            <div>
+              <a href="tour.html#dienstplan" class="sample"
+                ><strong>Dienstplan, 27.12.</strong>
+                <div><span>Musik</span><span>besetzt</span></div>
+                <div><span>Technik</span><span>besetzt</span></div>
+                <div><span>Empfang</span><span>noch offen</span></div>
+              </a>
+              <h3>Montag im Büro</h3>
+              <p>Lea sieht, dass für Sonntag noch jemand am Empfang fehlt. Sie fragt Mia an, die diesen Dienst besonders gern übernimmt.</p>
+            </div>
+            <div>
+              <a href="tour.html#lieder" class="sample"
+                ><strong>Lieder für Sonntag</strong>
+                <div><span>Lobe den Herren</span><span>F-Dur</span></div>
+                <div><span>Nun danket alle Gott</span><span>G-Dur</span></div>
+                <div><span>Großer Gott</span><span>D-Dur</span></div>
+              </a>
+              <h3>Mittwoch im Team</h3>
+              <p>Mia hat per E-Mail zugesagt. Jetzt stimmt das Musikteam die Lieder ab und trägt die passenden Fassungen in den Ablauf ein.</p>
+            </div>
+            <div>
+              <a href="tour.html#ablaufplan" class="sample"
+                ><strong>Ablaufplan</strong>
+                <div><span>10:00</span><span>Willkommen</span></div>
+                <div><span>10:05</span><span>Musik zum Ankommen</span></div>
+                <div><span>10:15</span><span>Lesung, Psalm 23</span></div>
+                <div><span>10:20</span><span>Predigt</span></div>
+              </a>
+              <h3>Sonntag um zehn</h3>
+              <p>Mia begrüßt die Gäste. Am Technikpult liegt der Ablauf bereit und die Lieder stehen in SongBeamer in der richtigen Reihenfolge.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="funktionen" class="wrap block">
+        <div>
+          <h2>Nehmt, was ihr braucht.</h2>
+          <p>Fangt mit dem Dienstplan an oder <a href="tour.html">entdeckt alle zwölf Ansichten in der Produkttour</a>.</p>
+        </div>
+        <div class="columns modules">
+          <div>
+            <h3>Planen</h3>
+            <a href="tour.html#kalender"><strong>Kalender</strong>Alle Termine der Gemeinde</a
+            ><a href="tour.html#dienstplan"><strong>Dienstplan</strong>Besetzung und offene Positionen je Gottesdienst</a
+            ><a href="tour.html#meine-dienste"><strong>Meine Dienste</strong>Eigene Einsätze, Abwesenheiten und Diensttausch</a
+            ><a href="tour.html#ablaufplan"><strong>Ablaufplan</strong>Programmpunkte mit Zeiten und Liedern</a
+            ><a href="tour.html#eventgruppen"><strong>Eventgruppen</strong>Termine, die zusammengehören</a
+            ><a href="tour.html#ressourcen"><strong>Ressourcen</strong>Räume und Ausstattung</a>
+          </div>
+          <div>
+            <h3>Gemeinde</h3>
+            <a href="tour.html#personen"><strong>Personen</strong>Wer zur Gemeinde gehört</a
+            ><a href="tour.html#gruppen"><strong>Gruppen</strong>Teams und ihre Mitglieder</a
+            ><a href="tour.html#nachrichten"><strong>Nachrichten</strong>Alle Beteiligten erreichen</a
+            ><a href="tour.html#dokumente"><strong>Dokumente</strong>Unterlagen an einem Ort</a
+            ><a href="tour.html#lieder"><strong>Lieddatenbank</strong>Lieder und ihre Fassungen</a>
+          </div>
+          <div>
+            <h3>Administration</h3>
+            <a href="tour.html#rechte"><strong>Rollen und Rechte</strong>Festlegen, wer was sehen und bearbeiten darf</a
+            ><a href="https://github.com/swarnat/gracecadence/blob/master/pages/verwaltung.md"
+              ><strong>Verwaltung</strong>Einstellungen für eure Gemeinde</a
+            >
+            <div class="idea">
+              <strong>Euer Baustein</strong>
+              <p>Fehlt euch etwas? Baut es selbst oder schlagt es vor.</p>
+              <a href="#mitmachen">So könnt ihr mitbauen</a>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="mitmachen">
+        <div class="wrap block" id="mitgestalten">
+          <div class="pair">
+            <h2>Offen für alle. Auch der Code.</h2>
+            <p>
+              Jede Gemeinde ist anders. Deshalb entwickeln wir Grace Cadence als Open-Source-Software gemeinsam mit euch weiter. Was ihr für euren
+              Alltag verbessert, kann auch anderen Gemeinden helfen.
+            </p>
+          </div>
+          <div class="columns">
+            <div>
+              <h3>Ausprobieren</h3>
+              <p>Probiert Grace Cadence kostenlos mit Docker aus. Die Anleitung führt euch bis zum ersten Bürokonto.</p>
+              <a href="https://github.com/swarnat/gracecadence#lokal-starten">Zur Installation</a>
+            </div>
+            <div>
+              <h3>Mitreden</h3>
+              <p>Was läuft bei euch anders? Erzählt uns auf GitHub, was euch fehlt. Dafür müsst ihr nicht programmieren können.</p>
+              <a href="https://github.com/swarnat/gracecadence/issues">Idee oder Fehler melden</a>
+            </div>
+            <div>
+              <h3>Mitbauen</h3>
+              <p>Mit Code, einer Übersetzung, einem Beitrag zum Handbuch oder einer Gestaltungsidee könnt ihr Grace Cadence mitentwickeln.</p>
+              <a href="https://github.com/swarnat/gracecadence">Auf GitHub ansehen</a>
+            </div>
+          </div>
           <aside>
             <strong>Wie Grace Cadence entsteht</strong>
             <p>
@@ -337,11 +206,8 @@
           </aside>
         </div>
       </section>
-      <section class="wrap split" id="fragen">
-        <div>
-          <p class="label">Häufige Fragen</p>
-          <h2>Gut zu wissen</h2>
-        </div>
+      <section class="wrap" id="fragen">
+        <h2>Gut zu wissen</h2>
         <div>
           <details>
             <summary>Brauchen alle Helfenden ein Konto?</summary>
@@ -364,7 +230,7 @@
               Für das eigene Konto lässt sich die Zwei-Faktor-Anmeldung einrichten.
             </p>
           </details>
-          <details>
+          <details open>
             <summary>Wie können wir Grace Cadence ausprobieren?</summary>
             <p>
               Grace Cadence ist kostenlos und Open Source. Ihr könnt die Anwendung mit Docker ausprobieren. Alle Details findet ihr in der
@@ -373,28 +239,28 @@
           </details>
         </div>
       </section>
-      <section id="start">
-        <div class="wrap">
-          <h2>Euren ersten Sonntag planen</h2>
-          <p>Richtet Grace Cadence lokal ein, legt euer Team an und plant den ersten Gottesdienst.</p>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="closing">
+          <div>
+            <h2>Euren ersten Sonntag planen</h2>
+            <p>Richtet Grace Cadence ein, legt euer Team an und plant den ersten Gottesdienst.</p>
+          </div>
           <div class="actions">
-            <a class="button" href="https://github.com/swarnat/gracecadence#lokal-starten">Zur Installation ↗</a
-            ><a href="https://github.com/swarnat/gracecadence/tree/master/pages">Handbuch ansehen ↗</a>
+            <a class="button" href="https://github.com/swarnat/gracecadence#lokal-starten">Zur Installation</a
+            ><a href="https://github.com/swarnat/gracecadence/tree/master/pages">Handbuch ansehen</a>
           </div>
         </div>
-      </section>
-    </main>
-    <footer class="wrap">
-      <a class="brand" href="#oben"><img src="mark.svg" width="30" height="30" alt="" />Grace Cadence</a>
-      <div id="impressum">
-        <strong>Impressum</strong>
-        <address>Stefan Warnat · Feldstraße 16 · 09394 Hohndorf<br />Telefon <a href="tel:+491622548568">0162 2548568</a></address>
+        <div class="legal">
+          <strong>Grace Cadence</strong>
+          <div id="impressum">
+            <strong>Impressum</strong>
+            <address>Stefan Warnat · Feldstraße 16 · 09394 Hohndorf<br />Telefon <a href="tel:+491622548568">0162 2548568</a></address>
+          </div>
+          <nav aria-label="Fußzeile"><a href="https://github.com/swarnat/gracecadence">GitHub</a><a href="#oben">Nach oben</a></nav>
+        </div>
       </div>
-      <a href="https://github.com/swarnat/gracecadence">GitHub ↗</a><a href="#oben">Nach oben ↑</a>
     </footer>
-    <dialog aria-label="Großansicht">
-      <form method="dialog"><button aria-label="Schließen">×</button></form>
-      <img alt="" />
-    </dialog>
   </body>
 </html>
