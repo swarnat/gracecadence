@@ -8,6 +8,10 @@ test("all local links and images resolve", () => {
   assert.equal(ids.length, new Set(ids).size);
   for (const [, url] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (url.startsWith("https://")) continue;
+    if (url.startsWith("tel:")) {
+      assert.match(url, /^tel:\+[1-9]\d+$/);
+      continue;
+    }
     if (url.startsWith("#")) assert.ok(ids.includes(url.slice(1)), url);
     else assert.ok(readFileSync("site/" + url).length, url);
   }

@@ -10,13 +10,16 @@
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="preview.css" />
     <link rel="stylesheet" href="responsive.css" />
     <script src="tour.js" defer></script>
   </head>
   <body id="oben">
     <header class="wrap">
       <a class="brand" href="#oben"><img src="mark.svg" alt="" width="39" height="39" />Grace Cadence</a>
-      <nav aria-label="Hauptnavigation"><a href="#funktionen">Funktionen</a><a href="#alltag">Gemeindealltag</a><a href="#fragen">Fragen</a></nav>
+      <nav aria-label="Hauptnavigation">
+        <a href="#funktionen">Funktionen</a><a href="#alltag">Gemeindealltag</a><a href="#mitgestalten">Mitgestalten</a><a href="#fragen">Fragen</a>
+      </nav>
       <a href="#start" class="button dark">Loslegen <span aria-hidden="true">↗</span></a>
     </header>
     <main>
@@ -310,7 +313,31 @@
           </div>
         </div>
       </section>
-      <section class="wrap faq" id="fragen">
+      <section class="wrap split" id="mitgestalten">
+        <div>
+          <p class="label">Open Source</p>
+          <h2>Jede Gemeinde ist anders.</h2>
+        </div>
+        <div>
+          <p>
+            Wer plant bei euch den Gottesdienst? In manchen Gemeinden übernimmt das Büro die Einteilung, in anderen organisieren sich die Teams
+            selbst. Grace Cadence soll zu eurer Art der Zusammenarbeit passen.
+          </p>
+          <p>
+            Deshalb entwickeln wir Grace Cadence offen auf GitHub. Erzählt uns, was bei euch anders läuft und welche Funktion euch dabei helfen würde.
+            Ihr könnt euch an bestehenden Gesprächen beteiligen oder ein neues Thema eröffnen.
+          </p>
+          <div class="actions"><a class="button" href="https://github.com/swarnat/gracecadence/issues">Auf GitHub mitreden ↗</a></div>
+          <aside>
+            <strong>Wie Grace Cadence entsteht</strong>
+            <p>
+              Wir haben die Anwendung vollständig mit künstlicher Intelligenz (KI) entwickelt. So können wir auch kleinen Gemeinden ein
+              professionelles Werkzeug für ihre tägliche Arbeit kostenlos zur Verfügung stellen.
+            </p>
+          </aside>
+        </div>
+      </section>
+      <section class="wrap split" id="fragen">
         <div>
           <p class="label">Häufige Fragen</p>
           <h2>Gut zu wissen</h2>
@@ -340,9 +367,8 @@
           <details>
             <summary>Wie können wir Grace Cadence ausprobieren?</summary>
             <p>
-              Für eine lokale Installation braucht ihr Make, Node.js ab 22.12, pnpm 10 und Docker mit Docker Compose. Die
-              <a href="https://github.com/swarnat/gracecadence#lokal-starten">Installationsanleitung</a>
-              führt euch von der Konfiguration bis zum ersten Bürokonto.
+              Grace Cadence ist kostenlos und Open Source. Ihr könnt die Anwendung mit Docker ausprobieren. Alle Details findet ihr in der
+              <a href="https://github.com/swarnat/gracecadence#lokal-starten">Installationsanleitung</a>.
             </p>
           </details>
         </div>
@@ -359,8 +385,12 @@
       </section>
     </main>
     <footer class="wrap">
-      <a class="brand" href="#oben"><img src="mark.svg" width="30" height="30" alt="" />Grace Cadence</a
-      ><a href="https://github.com/swarnat/gracecadence">GitHub ↗</a><a href="#oben">Nach oben ↑</a>
+      <a class="brand" href="#oben"><img src="mark.svg" width="30" height="30" alt="" />Grace Cadence</a>
+      <div id="impressum">
+        <strong>Impressum</strong>
+        <address>Stefan Warnat · Feldstraße 16 · 09394 Hohndorf<br />Telefon <a href="tel:+491622548568">0162 2548568</a></address>
+      </div>
+      <a href="https://github.com/swarnat/gracecadence">GitHub ↗</a><a href="#oben">Nach oben ↑</a>
     </footer>
     <dialog aria-label="Großansicht">
       <form method="dialog"><button aria-label="Schließen">×</button></form>

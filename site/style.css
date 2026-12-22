@@ -306,10 +306,26 @@ li:before {
   margin-top: 28px;
   font-size: 25px;
 }
-.faq {
+.split {
   display: grid;
   grid-template-columns: 40% 1fr;
   border-top: 1px solid var(--line);
+}
+aside {
+  background: var(--mint);
+  padding: 24px;
+  margin-top: 32px;
+  border-radius: var(--round);
+}
+aside p {
+  margin-top: 6px;
+}
+.split > div > p:first-child {
+  margin-top: 0;
+}
+address {
+  font-style: normal;
+  font-weight: 400;
 }
 details {
   padding: 20px 0;
@@ -329,6 +345,7 @@ summary:after {
 details[open] summary:after {
   content: "−";
 }
+address a,
 details a {
   text-decoration: underline;
 }
@@ -353,35 +370,6 @@ footer {
 footer .brand {
   margin-right: auto;
   font-size: 18px;
-}
-dialog {
-  background: transparent;
-  padding: 0;
-  border: none;
-  max-width: 96vw;
-  max-height: 96dvh;
-}
-dialog::backdrop {
-  background: #0b211ff2;
-}
-dialog button {
-  background: white;
-  position: fixed;
-  right: 2vw;
-  top: 2vh;
-  z-index: 1;
-}
-dialog img {
-  width: min(94vw, 140dvh);
-  display: block;
-  cursor: zoom-in;
-}
-dialog .zoom {
-  width: 1520px;
-  cursor: zoom-out;
-}
-body:has(dialog[open]) {
-  overflow: hidden;
 }
 :focus-visible {
   outline: 3px solid #bf6410;
