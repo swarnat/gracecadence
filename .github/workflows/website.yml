@@ -1,0 +1,45 @@
+name: Website auf StaticHub veröffentlichen
+on:
+  push:
+    branches: [website]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: statichub-website
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: node --test tests/*.test.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: website
+          path: site/
+          if-no-files-found: error
+          retention-days: 1
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: website
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: website
+          path: webroot/
+      - name: StaticHub
+        env:
+          STATICHUB_TOKEN: ${{ secrets.STATICHUB_TOKEN }}
+          DEPLOY_COMMIT: ${{ github.sha }}
+          DEPLOY_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          docker run --rm -e STATICHUB_TOKEN -e DEPLOY_COMMIT -e DEPLOY_RUN \
+            -e STATICHUB_URL=https://api.statichub.de \
+            -v "$PWD/webroot:/work/dist:ro" swarnat/statichub:deploy-1
