@@ -33,5 +33,18 @@ for (const width of [320, 390, 860, 1440]) {
     await page.locator("#dienstplan").waitFor();
     await page.locator("summary").first().click();
     await page.locator("details[open] p").waitFor();
+    const trial = page.locator("details").filter({ hasText: "ausprobieren?" });
+    await trial.locator("summary").click();
+    assert.match(
+      await trial.locator("p").innerText(),
+      /kostenlos.*Open Source.*Docker/s,
+    );
+    await trial.getByRole("link", { name: "Installationsanleitung" }).waitFor();
+    assert.equal(
+      await page.locator("#mitgestalten a").getAttribute("href"),
+      "https://github.com/swarnat/gracecadence/issues",
+    );
+    await page.locator("#impressum a[href^='tel:']").waitFor();
+    assert.equal(await page.evaluate(() => document.body.scrollWidth), width);
   });
 }

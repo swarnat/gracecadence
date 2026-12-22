@@ -25,7 +25,7 @@
     display: none;
   }
   .hero,
-  .faq,
+  .split,
   article:not([hidden]),
   .stories {
     grid-template-columns: 1fr;
@@ -59,11 +59,15 @@
   .bar {
     margin: 24px 0;
   }
-  .faq {
+  .split {
     gap: 14px;
   }
   .label {
     font-size: 11px;
+  }
+  #impressum {
+    order: 1;
+    width: 100%;
   }
   footer {
     flex-wrap: wrap;

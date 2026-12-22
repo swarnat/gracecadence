@@ -1,0 +1,29 @@
+dialog {
+  background: transparent;
+  padding: 0;
+  border: none;
+  max-width: 96vw;
+  max-height: 96dvh;
+}
+dialog::backdrop {
+  background: #0b211ff2;
+}
+dialog button {
+  background: white;
+  position: fixed;
+  right: 2vw;
+  top: 2vh;
+  z-index: 1;
+}
+dialog img {
+  width: min(94vw, 140dvh);
+  display: block;
+  cursor: zoom-in;
+}
+dialog .zoom {
+  width: 1520px;
+  cursor: zoom-out;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
