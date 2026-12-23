@@ -1,4 +1,5 @@
 import {
+  announcementPermissions,
   calendarPermissions,
   documentPermissions,
   eventGroupPermissions,
@@ -102,6 +103,13 @@ export const navLinks: readonly NavLink[] = [
     show: (session) => session.canAny(documentPermissions),
   },
   {
+    to: "/abkuendigungen",
+    group: "parish",
+    label: "nav.announcements",
+    glyph: "▣",
+    show: (session) => session.canAny(announcementPermissions),
+  },
+  {
     to: "/lieder",
     group: "parish",
     label: "nav.songs",
@@ -125,6 +133,7 @@ export const navLinks: readonly NavLink[] = [
 ];
 
 const areas = new Map<string, keyof import("./types").EnabledModules>([
+  ["/abkuendigungen", "announcements"],
   ["/dokumente", "documents"],
   ["/lieder", "songs"],
   ["/ressourcen", "resources"],

@@ -12,6 +12,7 @@ export function configure(raw = "{}") {
     throw new Error("Ablaufpläne benötigen Lieder.");
   const enabled = {
     documents: true,
+    announcements: true,
     resources: true,
     agenda: songs,
     songs,

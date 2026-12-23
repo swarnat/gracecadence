@@ -12,7 +12,7 @@ Der [Originalexport des Designsystems](docs/design-system/README.md) enthält To
 
 ## Lokal starten
 
-Voraussetzungen sind Make, Node.js ab 22.12, pnpm 10, Docker und Docker Compose.
+Voraussetzungen sind Make, Node.js ab 22.12, pnpm 10, Docker, Docker Compose und ffmpeg.
 
 ```sh
 cp .env.example .env
@@ -52,6 +52,13 @@ Unter **Dokumente** lädst du einzelne PDFs hoch oder legst eine Serie wie „Ki
 - Jede veröffentlichte Ausgabe hat eigene Links für das PDF und gegebenenfalls für das Titelbild. Die Links sind ohne Anmeldung abrufbar.
 - Die beiden festen Links unter **Aktuelle Ausgabe** liefern das PDF und das Titelbild der veröffentlichten Ausgabe mit dem neuesten Ausgabedatum. Die Link-Kennung einer Serie bleibt auch beim Umbenennen fest. Ziehst du die aktuelle Ausgabe zurück, wechseln die Links zur vorigen veröffentlichten Ausgabe.
 - PDFs bis 15 MiB werden als Download angeboten. Titelbilder bis 3 MiB können als JPG oder PNG hochgeladen und direkt auf anderen Webseiten eingebunden werden. Dateien liegen zusammen mit den übrigen Daten in PostgreSQL und sind im Datenbank-Backup enthalten. Hinter einem Reverse Proxy muss dessen Upload-Limit für das gemeinsame Formular mindestens 19 MiB betragen, damit beide Dateien in ihrer maximalen Größe ankommen.
+
+## Abkündigungen
+
+Unter **Abkündigungen** lädst du JPG- oder PNG-Bilder bis 10 MiB mit einem Löschdatum hoch und erzeugst aus einer Auswahl ein MP4-Video in 1080p. `announcement.manage` erlaubt das Hochladen und Löschen, `announcement.download` das Erzeugen und Herunterladen des Videos. Beide Rechte öffnen die Liste, keines schließt das andere ein. Neue Installationen geben dem Bündel **Büro** beide Rechte, in bestehenden ergänzt du sie unter **Rollen und Rechte**.
+
+- **ffmpeg** mit `libx264` muss auf dem API-Server im Suchpfad liegen, unter Debian und Ubuntu über das Paket `ffmpeg`. Fehlt es, schlägt nur die Videoerzeugung mit einer Meldung fehl. Während der Erzeugung belegt ein temporärer Ordner bis zu 350 MB. Pro API-Prozess entsteht immer nur ein Video gleichzeitig. Ein Reverse Proxy muss Antwortzeiten bis zu drei Minuten zulassen.
+- Die Bilder werden am Tag nach dem Löschdatum gelöscht, um 0:01 Uhr Berliner Zeit und zusätzlich bei jedem Start der API. Ab 0 Uhr sind sie nicht mehr abrufbar. Das Audit-Log behält Dateiname, Löschdatum, Größe und Löschzeitpunkt. Datenbank-Backups enthalten die Bilder, bis du die Backups entfernst.
 
 ## Prüfungen und Build
 

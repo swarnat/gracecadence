@@ -22,6 +22,8 @@ describe("defaultBundles", () => {
         "resource.approve",
         "resource.manage",
         "absence.edit",
+        "announcement.manage",
+        "announcement.download",
       ]),
     );
     expect(permissionsOf("Leitung")).toEqual(

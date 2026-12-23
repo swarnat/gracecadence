@@ -1,0 +1,28 @@
+export const announcements = {
+  title: "Abkündigungen",
+  forbidden: "Für die Abkündigungen fehlt die Berechtigung.",
+  files: "Bilder (JPG oder PNG, je max. {limit} MiB)",
+  deleteOn: "Löschdatum",
+  deleteHint:
+    "Die Bilder bleiben am Löschdatum noch sichtbar und werden am Tag danach endgültig gelöscht.",
+  upload: "Bilder hochladen",
+  uploaded: "Bilder hochgeladen.",
+  uploadFailed: "Das Bild konnte nicht hochgeladen werden.",
+  tooLarge: "Das Bild darf höchstens {limit} MiB groß sein.",
+  list: "Hochgeladene Bilder",
+  empty: "Noch keine Abkündigungen hochgeladen.",
+  include: "{name} ins Video aufnehmen",
+  delete: "Löschen",
+  deleteLabel: "{name} löschen",
+  confirmDelete: "Abkündigung löschen?",
+  deleteConsequence:
+    "„{name}“ wird endgültig gelöscht und lässt sich nicht wiederherstellen.",
+  deleted: "Abkündigung gelöscht.",
+  videoOptions: "Videooptionen",
+  secondsPerSlide: "Sekunden pro Slide",
+  generate: "Abkündigungsvideo generieren",
+  generated: "Das Video wurde heruntergeladen.",
+  selection: "{count} ausgewählt",
+  tooMany: "Ein Video darf höchstens {limit} Abkündigungen enthalten.",
+  generating: "Das Video wird erzeugt. Das kann einen Moment dauern.",
+};

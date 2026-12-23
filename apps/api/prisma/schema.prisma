@@ -583,6 +583,19 @@ model DocumentFile {
   @@unique([documentId, kind])
 }
 
+/// An image for the announcements. It is deleted for good after `deleteOn`.
+model Announcement {
+  id        String   @id @default(uuid())
+  fileName  String
+  deleteOn  DateTime @db.Date
+  mediaType String
+  size      Int
+  content   Bytes
+  createdAt DateTime @default(now())
+
+  @@index([deleteOn])
+}
+
 model AuditLog {
   id        String   @id @default(uuid())
   actorId   String?

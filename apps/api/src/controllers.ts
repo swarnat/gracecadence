@@ -3,6 +3,7 @@ import { available } from "./config";
 import { AccountController, AuthController } from "./auth.controller";
 import { AdminController } from "./admin.controller";
 import { AgendaController } from "./agenda.controller";
+import { AnnouncementsController } from "./announcements.controller";
 import { AvailabilityController } from "./availability.controller";
 import { CalendarController } from "./calendar.controller";
 import { CalendarFeedsController } from "./calendar-feeds.controller";
@@ -28,6 +29,7 @@ export const apiControllers = [
   CalendarController,
   ServicePlanController,
   ...available("documents", [DocumentsController]),
+  ...available("announcements", [AnnouncementsController]),
   EventDataController,
   ...available("songs", [SongsController]),
   ...available("agenda", [AgendaController]),

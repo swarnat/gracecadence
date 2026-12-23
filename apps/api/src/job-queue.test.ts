@@ -14,6 +14,7 @@ function fakeBoss() {
     start: vi.fn().mockResolvedValue(undefined),
     createQueue: vi.fn().mockResolvedValue(undefined),
     updateQueue: vi.fn().mockResolvedValue(undefined),
+    schedule: vi.fn().mockResolvedValue(undefined),
     work: vi.fn((name: string, options: object, handler: Handler) => {
       handlers.set(name, handler);
       return Promise.resolve(name);
@@ -56,6 +57,24 @@ describe("JobQueue", () => {
       { id: "job-2", status: "failed" },
       { id: "job-3", status: "completed" },
     ]);
+  });
+
+  it("runs a daily job at its time in the parish time zone", async () => {
+    const { boss, handlers } = fakeBoss();
+    const queue = new JobQueue(
+      () => "postgres://test",
+      noDatabase,
+      () => boss as unknown as PgBoss,
+    );
+    await queue.start();
+    const work = vi.fn().mockResolvedValue(undefined);
+    const name = queueNames.announcementCleanup;
+    await queue.daily(name, work);
+    expect(boss.schedule).toHaveBeenCalledWith(name, "1 0 * * *", undefined, {
+      tz: "Europe/Berlin",
+    });
+    await handlers.get(name)?.([{ id: "job", data: { n: 1 } }]);
+    expect(work).toHaveBeenCalledOnce();
   });
 
   it("logs the error object of the queue", async () => {

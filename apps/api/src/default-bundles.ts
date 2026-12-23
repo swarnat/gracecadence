@@ -1,4 +1,8 @@
-import type { Permission, PermissionEntry } from "@gemeinde/contracts/access";
+import {
+  announcementPermissions,
+  type Permission,
+  type PermissionEntry,
+} from "@gemeinde/contracts/access";
 
 /**
  * Starting bundles that the seed creates once. Administrators adapt them in
@@ -48,6 +52,7 @@ const office = [
   "absence.edit",
   "mail.send",
   "mail.template.manage",
+  ...announcementPermissions,
   "settings.manage",
   "audit.read",
 ] as const satisfies readonly Permission[];

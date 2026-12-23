@@ -53,11 +53,34 @@ async function recordsBefore(write: AuditedWrite, reads: AuditReads) {
 
 function writtenIds(operation: string, before: Row[], result: unknown) {
   if (operation === "updateMany") return before.map((row) => row.id);
+  if (operation === "delete") return [];
   return [(result as Row).id];
 }
 
+type AuditedChange = {
+  id: string;
+  operation: "CREATE" | "UPDATE" | "DELETE";
+  before?: Row;
+  after?: Row;
+};
+
+async function logChange(write: AuditedWrite, change: AuditedChange) {
+  await write.asAuditOwner(() =>
+    write.tx.auditLog.create({
+      data: {
+        actorId: write.actorId,
+        model: write.model,
+        recordId: change.id,
+        operation: change.operation,
+        before: auditSnapshot(write.model, change.before),
+        after: auditSnapshot(write.model, change.after),
+      },
+    }),
+  );
+}
+
 /**
- * Runs a create or update and logs one audit entry per changed record.
+ * Runs a create, update or delete and logs one audit entry per changed record.
  * Returns the query result and whether any record changed.
  */
 export async function auditWrite(write: AuditedWrite) {
@@ -74,18 +97,17 @@ export async function auditWrite(write: AuditedWrite) {
     // Compare privately: the snapshots below omit protected fields.
     if (previous && sameRecord(previous, row)) continue;
     changed = true;
-    await write.asAuditOwner(() =>
-      write.tx.auditLog.create({
-        data: {
-          actorId: write.actorId,
-          model: write.model,
-          recordId: row.id,
-          operation: previous ? "UPDATE" : "CREATE",
-          before: auditSnapshot(write.model, previous),
-          after: auditSnapshot(write.model, row),
-        },
-      }),
-    );
+    await logChange(write, {
+      id: row.id,
+      operation: previous ? "UPDATE" : "CREATE",
+      before: previous,
+      after: row,
+    });
   }
+  if (write.operation === "delete")
+    for (const row of before) {
+      changed = true;
+      await logChange(write, { id: row.id, operation: "DELETE", before: row });
+    }
   return { result, changed };
 }

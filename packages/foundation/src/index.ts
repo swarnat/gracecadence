@@ -28,3 +28,9 @@ export {
 } from "./time.js";
 export { pageWindow, slicePage } from "./pagination.js";
 export { keysOf } from "./objects.js";
+export {
+  imageMediaType,
+  imageOrientation,
+  imageSize,
+  type ImageMediaType,
+} from "./image.js";

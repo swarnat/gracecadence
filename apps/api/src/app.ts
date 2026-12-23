@@ -9,6 +9,7 @@ import { accessProviders } from "./composition/access";
 import { accountProviders } from "./composition/accounts";
 import { administrationProviders } from "./composition/administration";
 import { agendaProviders } from "./composition/agenda";
+import { announcementProviders } from "./composition/announcements";
 import { documentProviders } from "./composition/documents";
 import { eventDataProviders } from "./composition/event-data";
 import { eventProviders } from "./composition/events";
@@ -53,6 +54,7 @@ class HealthController {
     ...accessProviders,
     ...administrationProviders,
     ...agendaProviders,
+    ...announcementProviders,
     ...documentProviders,
     ...eventDataProviders,
     ...eventProviders,

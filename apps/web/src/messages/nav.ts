@@ -10,6 +10,7 @@ export const nav = {
   access: "Rollen und Rechte",
   mail: "Nachrichten",
   documents: "Dokumente",
+  announcements: "Abkündigungen",
   songs: "Lieddatenbank",
   resources: "Ressourcen",
   account: "Mein Konto",

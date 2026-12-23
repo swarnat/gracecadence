@@ -35,6 +35,7 @@
     "quality": "pnpm core:build && pnpm lint:verify && pnpm types:verify && pnpm arch:verify && pnpm knip && pnpm dup:verify && pnpm quality:config",
     "check": "pnpm quality && pnpm coverage:verify",
     "test:integration:verify": "pnpm --filter @gemeinde/api test:integration:verify",
+    "ci:ffmpeg": "sudo apt-get update && sudo apt-get install --yes ffmpeg",
     "test:e2e:verify": "playwright test",
     "style:verify": "stylelint \"apps/web/src/**/*.{css,vue}\"",
     "api:verify": "pnpm api:generate && git diff --exit-code -- apps/api/openapi.json apps/web/src/api.generated.ts"

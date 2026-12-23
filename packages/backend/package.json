@@ -43,6 +43,10 @@
       "types": "./dist/modules/messaging/public.d.ts",
       "default": "./dist/modules/messaging/public.js"
     },
+    "./announcements": {
+      "types": "./dist/modules/announcements/public.d.ts",
+      "default": "./dist/modules/announcements/public.js"
+    },
     "./documents": {
       "types": "./dist/modules/documents/public.d.ts",
       "default": "./dist/modules/documents/public.js"

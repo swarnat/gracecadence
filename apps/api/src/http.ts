@@ -52,6 +52,8 @@ type Contract = {
     | "document-file"
     | "binary-file"
     | "calendar-file"
+    | "image-file"
+    | "video-file"
     | "pdf-file";
   code?: number;
   summary: string;
@@ -69,12 +71,11 @@ const jsonSchema = (schema: z.ZodType, input = false) => {
 
 const binary = { schema: { type: "string", format: "binary" } };
 const text = { schema: { type: "string" } };
+const imageContent = { "image/jpeg": binary, "image/png": binary };
 const responseContent = {
-  "document-file": {
-    "application/pdf": binary,
-    "image/jpeg": binary,
-    "image/png": binary,
-  },
+  "document-file": { "application/pdf": binary, ...imageContent },
+  "image-file": imageContent,
+  "video-file": { "video/mp4": binary },
   "binary-file": { "application/octet-stream": binary },
   "calendar-file": { "text/calendar": text },
   "pdf-file": { "application/pdf": binary },

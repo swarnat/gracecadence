@@ -3,6 +3,7 @@ import { configure } from "./features";
 import { resolvePlugins, type Plugin } from "./plugin-api";
 it("defaults to all features and closes dependent features", () => {
   expect(configure().modules.agenda).toBe(true);
+  expect(configure().modules.announcements).toBe(true);
   expect(configure('{"modules":{"songs":false}}').modules.agenda).toBe(false);
   for (const value of [
     '{"modules":{"access":false}}',

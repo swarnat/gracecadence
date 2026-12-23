@@ -21,20 +21,28 @@ export function mebibytes(bytes: number) {
 }
 
 /**
- * Accepts exactly one multipart file in `field` and no other parts. The
+ * Accepts exactly one multipart file in `field` and at most `textFields`
+ * further parts, none by default. The
  * limit is one byte above the allowed size so that the use case can reject an
  * oversized file with its own message.
  */
 export function singleFileUpload({
   field,
   limit,
+  textFields = 0,
 }: {
   field: string;
   limit: number;
+  textFields?: number;
 }) {
   return UseInterceptors(
     FileFieldsInterceptor([{ name: field, maxCount: 1 }], {
-      limits: { files: 1, fields: 0, parts: 2, fileSize: limit + 1 },
+      limits: {
+        files: 1,
+        fields: textFields,
+        parts: 2 + textFields,
+        fileSize: limit + 1,
+      },
       defParamCharset: "utf8",
     }),
   );

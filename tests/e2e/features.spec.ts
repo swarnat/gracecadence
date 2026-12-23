@@ -51,12 +51,13 @@ test("lädt nach fehlgeschlagener Sitzungsprüfung beide Voraussetzungen und das
   expect(features).toBe(1);
 });
 
-test("öffnet alle vier eingeschalteten Direktziele", async ({
+test("öffnet alle fünf eingeschalteten Direktziele", async ({
   adminPage: page,
   api,
 }) => {
   const event = await eventFixture(api);
   for (const [path, heading] of [
+    ["/abkuendigungen", "Abkündigungen"],
     ["/dokumente", "Dokumente"],
     ["/lieder", "Lieddatenbank"],
     ["/ressourcen", "Ressourcen"],
@@ -78,7 +79,13 @@ test("unterdrückt abhängige Anfragen und Bedienelemente bei abgeschalteten Ber
   const dependent: string[] = [];
   await page.route("**/api/features", (route) =>
     route.fulfill({
-      json: { songs: false, agenda: false, resources: false, documents: false },
+      json: {
+        songs: false,
+        agenda: false,
+        resources: false,
+        announcements: false,
+        documents: false,
+      },
     }),
   );
   page.on("request", (request) => {
@@ -146,6 +153,7 @@ test("öffnet nach erfolgreichem Wiederholen keinen inzwischen abgeschalteten Be
             songs: false,
             agenda: false,
             resources: false,
+            announcements: false,
             documents: false,
           },
         }),
@@ -168,7 +176,13 @@ test("behält bei fehlgeschlagenen Bereichseinstellungen das Ziel und lädt erne
     return requests === 1
       ? route.fulfill({ status: 503, json: {} })
       : route.fulfill({
-          json: { songs: true, agenda: true, resources: true, documents: true },
+          json: {
+            songs: true,
+            agenda: true,
+            resources: true,
+            announcements: true,
+            documents: true,
+          },
         });
   });
   await page.goto(url() + "/dokumente?ansicht=alle#ziel");
@@ -197,10 +211,17 @@ test("blendet gesperrte Bereiche aus und schützt Direktlinks", async ({
 }) => {
   await page.route("**/api/features", (route) =>
     route.fulfill({
-      json: { songs: false, agenda: false, resources: false, documents: false },
+      json: {
+        songs: false,
+        agenda: false,
+        resources: false,
+        announcements: false,
+        documents: false,
+      },
     }),
   );
   for (const path of [
+    "/abkuendigungen",
     "/dokumente",
     "/lieder",
     "/ressourcen",
@@ -209,7 +230,12 @@ test("blendet gesperrte Bereiche aus und schützt Direktlinks", async ({
     await page.goto(url() + path);
     await expect(page).toHaveURL(url() + "/kalender");
   }
-  for (const name of ["Dokumente", "Lieddatenbank", "Ressourcen"])
+  for (const name of [
+    "Abkündigungen",
+    "Dokumente",
+    "Lieddatenbank",
+    "Ressourcen",
+  ])
     await expect(
       page.getByRole("navigation").getByRole("link", { name }),
     ).toHaveCount(0);
