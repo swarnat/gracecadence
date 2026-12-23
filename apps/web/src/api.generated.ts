@@ -623,6 +623,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/offers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Angebotsgruppen mit ihrer Anmeldung auflisten */
+    get: operations["OffersController_list"];
+    put?: never;
+    /** Anmeldung für eine Gruppe einrichten */
+    post: operations["OffersController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/offers/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Anmeldung einer Gruppe ändern */
+    patch: operations["OffersController_update"];
+    trace?: never;
+  };
   "/api/people": {
     parameters: {
       query?: never;
@@ -4698,7 +4733,7 @@ export interface operations {
             id: string;
             name: string;
             /** @enum {string} */
-            purpose: "TEAM" | "USER" | "OTHER";
+            purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
             roles: {
               /** Format: uuid */
               id: string;
@@ -4723,7 +4758,7 @@ export interface operations {
         "application/json": {
           name: string;
           /** @enum {string} */
-          purpose: "TEAM" | "USER" | "OTHER";
+          purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
           roles: string[];
         };
       };
@@ -4739,7 +4774,7 @@ export interface operations {
             id: string;
             name: string;
             /** @enum {string} */
-            purpose: "TEAM" | "USER" | "OTHER";
+            purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
             roles: {
               /** Format: uuid */
               id: string;
@@ -4766,7 +4801,7 @@ export interface operations {
         "application/json": {
           name: string;
           /** @enum {string} */
-          purpose: "TEAM" | "USER" | "OTHER";
+          purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
           roles: string[];
         };
       };
@@ -4782,7 +4817,7 @@ export interface operations {
             id: string;
             name: string;
             /** @enum {string} */
-            purpose: "TEAM" | "USER" | "OTHER";
+            purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
             roles: {
               /** Format: uuid */
               id: string;
@@ -4824,7 +4859,7 @@ export interface operations {
               id: string;
               name: string;
               /** @enum {string} */
-              purpose: "TEAM" | "USER" | "OTHER";
+              purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
               roles: {
                 /** Format: uuid */
                 id: string;
@@ -4881,7 +4916,7 @@ export interface operations {
               id: string;
               name: string;
               /** @enum {string} */
-              purpose: "TEAM" | "USER" | "OTHER";
+              purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
               roles: {
                 /** Format: uuid */
                 id: string;
@@ -4940,7 +4975,7 @@ export interface operations {
               id: string;
               name: string;
               /** @enum {string} */
-              purpose: "TEAM" | "USER" | "OTHER";
+              purpose: "TEAM" | "USER" | "OFFER" | "OTHER";
               roles: {
                 /** Format: uuid */
                 id: string;
@@ -5106,6 +5141,167 @@ export interface operations {
               typeId: string;
             };
           }[];
+        };
+      };
+    };
+  };
+  OffersController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            state: "DRAFT" | "ACTIVE" | "ENDED" | "ARCHIVED";
+            roles: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            offer: {
+              /** Format: date */
+              startsOn: string;
+              /** Format: date */
+              endsOn: string;
+              /** Format: date */
+              deadline: string;
+              capacity: number;
+              occupyingRoleIds: string[];
+              /** @enum {string} */
+              approval: "AUTOMATIC" | "MANUAL";
+              strictOrder: boolean;
+              minAge: number | null;
+              maxAge: number | null;
+              /** Format: uuid */
+              id: string;
+              revision: number;
+            } | null;
+          }[];
+        };
+      };
+    };
+  };
+  OffersController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: date */
+          startsOn: string;
+          /** Format: date */
+          endsOn: string;
+          /** Format: date */
+          deadline: string;
+          capacity: number;
+          occupyingRoleIds: string[];
+          /** @enum {string} */
+          approval: "AUTOMATIC" | "MANUAL";
+          strictOrder: boolean;
+          minAge: number | null;
+          maxAge: number | null;
+          /** Format: uuid */
+          groupId: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            deadline: string;
+            capacity: number;
+            occupyingRoleIds: string[];
+            /** @enum {string} */
+            approval: "AUTOMATIC" | "MANUAL";
+            strictOrder: boolean;
+            minAge: number | null;
+            maxAge: number | null;
+            /** Format: uuid */
+            id: string;
+            revision: number;
+          };
+        };
+      };
+    };
+  };
+  OffersController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: date */
+          startsOn: string;
+          /** Format: date */
+          endsOn: string;
+          /** Format: date */
+          deadline: string;
+          capacity: number;
+          occupyingRoleIds: string[];
+          /** @enum {string} */
+          approval: "AUTOMATIC" | "MANUAL";
+          strictOrder: boolean;
+          minAge: number | null;
+          maxAge: number | null;
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            deadline: string;
+            capacity: number;
+            occupyingRoleIds: string[];
+            /** @enum {string} */
+            approval: "AUTOMATIC" | "MANUAL";
+            strictOrder: boolean;
+            minAge: number | null;
+            maxAge: number | null;
+            /** Format: uuid */
+            id: string;
+            revision: number;
+          };
         };
       };
     };

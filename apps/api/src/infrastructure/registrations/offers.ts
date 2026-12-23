@@ -1,0 +1,176 @@
+import {
+  createOffer,
+  listOffers,
+  updateOffer,
+  type OfferReads,
+  type OfferTransaction,
+} from "@gemeinde/backend/registrations";
+import type {
+  OfferInput,
+  OffersCreateCommand,
+  OffersListQuery,
+  OffersUpdateCommand,
+} from "@gemeinde/contracts/registrations";
+import type { Prisma } from "@prisma/client";
+import { principal, type Access, type Actor } from "../../access";
+import type { Auth } from "../../auth";
+import type { Database } from "../../database";
+import { dateLabel, dateObject } from "../../primitives";
+import type { WriteDeps } from "../write-transaction";
+import { registrationsWrite } from "./write";
+
+const offerSelect = {
+  id: true,
+  startsOn: true,
+  endsOn: true,
+  deadline: true,
+  capacity: true,
+  approval: true,
+  strictOrder: true,
+  minAge: true,
+  maxAge: true,
+  revision: true,
+  roles: { where: { occupies: true }, select: { roleId: true } },
+} satisfies Prisma.OfferSelect;
+const groupSelect = {
+  id: true,
+  campusId: true,
+  state: true,
+  type: { select: { purpose: true, roles: { select: { id: true } } } },
+  offer: { select: { id: true, revision: true } },
+} satisfies Prisma.GroupSelect;
+
+function offerView({
+  startsOn,
+  endsOn,
+  deadline,
+  roles,
+  ...offer
+}: Prisma.OfferGetPayload<{ select: typeof offerSelect }>) {
+  return {
+    ...offer,
+    startsOn: dateLabel(startsOn),
+    endsOn: dateLabel(endsOn),
+    deadline: dateLabel(deadline),
+    occupyingRoleIds: roles.map(({ roleId }) => roleId),
+  };
+}
+
+function offerData(input: OfferInput) {
+  return {
+    startsOn: dateObject(input.startsOn),
+    endsOn: dateObject(input.endsOn),
+    deadline: dateObject(input.deadline),
+    capacity: input.capacity,
+    approval: input.approval,
+    strictOrder: input.strictOrder,
+    minAge: input.minAge,
+    maxAge: input.maxAge,
+  };
+}
+
+/** Makes `roleIds` the roles that take a place and clears all others. */
+async function saveRoles(
+  tx: Prisma.TransactionClient,
+  offerId: string,
+  roleIds: readonly string[],
+) {
+  await tx.offerRole.updateMany({
+    where: { offerId, roleId: { notIn: [...roleIds] }, occupies: true },
+    data: { occupies: false },
+  });
+  for (const roleId of new Set(roleIds))
+    await tx.offerRole.upsert({
+      where: { offerId_roleId: { offerId, roleId } },
+      update: { occupies: true },
+      create: { offerId, roleId, occupies: true },
+    });
+}
+
+function store(tx: Prisma.TransactionClient): OfferTransaction {
+  async function loadGroup(where: Prisma.GroupWhereInput) {
+    const group = await tx.group.findFirst({ where, select: groupSelect });
+    if (!group) return null;
+    const { type, ...rest } = group;
+    return {
+      ...rest,
+      purpose: type.purpose,
+      roleIds: type.roles.map(({ id }) => id),
+    };
+  }
+  async function saved(id: string, roleIds: readonly string[]) {
+    await saveRoles(tx, id, roleIds);
+    return offerView(
+      await tx.offer.findUniqueOrThrow({
+        where: { id },
+        select: offerSelect,
+      }),
+    );
+  }
+  return {
+    loadGroup: (id) => loadGroup({ id }),
+    loadGroupOfOffer: (id) => loadGroup({ offer: { id } }),
+    async create(groupId, input) {
+      const { id } = await tx.offer.create({
+        data: { ...offerData(input), groupId },
+      });
+      return saved(id, input.occupyingRoleIds);
+    },
+    async update(id, input) {
+      await tx.offer.update({
+        where: { id },
+        data: { ...offerData(input), revision: { increment: 1 } },
+      });
+      return saved(id, input.occupyingRoleIds);
+    },
+  };
+}
+
+function reads(db: Database): OfferReads {
+  return {
+    async listGroups() {
+      const groups = await db.readClient("registrations").group.findMany({
+        where: { type: { purpose: "OFFER" }, state: { not: "ARCHIVED" } },
+        select: {
+          id: true,
+          name: true,
+          campusId: true,
+          state: true,
+          type: {
+            select: {
+              roles: {
+                select: { id: true, name: true },
+                orderBy: { name: "asc" },
+              },
+            },
+          },
+          offer: { select: offerSelect },
+        },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+      });
+      return groups.map(({ type, offer, ...group }) => ({
+        ...group,
+        roles: type.roles,
+        offer: offer && offerView(offer),
+      }));
+    },
+  };
+}
+
+export function createOfferUseCases(db: Database, auth: Auth, access: Access) {
+  const deps: WriteDeps = { db, auth, access };
+  const read = reads(db);
+  const writes = (actor: Actor) => ({
+    inTransaction: <T>(work: (tx: OfferTransaction) => Promise<T>) =>
+      registrationsWrite(deps, actor, (tx) => work(store(tx))),
+  });
+  return {
+    create: (actor: Actor, command: OffersCreateCommand) =>
+      createOffer(principal(actor), command, writes(actor)),
+    update: (actor: Actor, command: OffersUpdateCommand) =>
+      updateOffer(principal(actor), command, writes(actor)),
+    list: (actor: Actor, query: OffersListQuery) =>
+      listOffers(principal(actor), query, read),
+  };
+}
+export type OfferUseCases = ReturnType<typeof createOfferUseCases>;

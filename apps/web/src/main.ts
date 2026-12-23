@@ -76,6 +76,7 @@ const router = createRouter({
       component: () => import("./pages/PersonPage.vue"),
     },
     { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
+    { path: "/angebote", component: () => import("./pages/OffersPage.vue") },
     {
       path: "/verwaltung/:area(" + adminAreaKeys.join("|") + ")?",
       component: () => import("./pages/AdminPage.vue"),

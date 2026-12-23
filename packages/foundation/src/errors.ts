@@ -57,6 +57,15 @@ export class UseCaseError extends Error {
   }
 }
 
+/** Raises `conflict` when the record changed since the caller loaded it. */
+export function assertRevision(
+  current: number,
+  expected: number,
+  message = "Die Daten wurden inzwischen geändert. Bitte lade sie neu.",
+) {
+  if (current !== expected) throw UseCaseError.conflict(message);
+}
+
 /** Returns the value or raises `not_found` when it is missing. */
 export function requireFound<T>(
   value: T | null | undefined,

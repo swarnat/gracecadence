@@ -7,6 +7,7 @@ export const group = {
   purpose: "Kategorie",
   TEAM: "Team",
   USER: "Benutzergruppe",
+  OFFER: "Angebot",
   OTHER: "Sonstige Gruppe",
   parent: "Übergeordnete Gruppe",
   role: "Rolle",

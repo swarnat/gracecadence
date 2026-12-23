@@ -1,4 +1,5 @@
 export {
+  assertRevision,
   errorMessages,
   requireFound,
   UseCaseError,

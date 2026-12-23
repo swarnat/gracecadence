@@ -57,6 +57,8 @@ export const modelWriteOwners = {
   SongTag: "songs",
   SongTagAssignment: "songs",
   EventAgenda: "agenda",
+  Offer: "registrations",
+  OfferRole: "registrations",
   Resource: "resources",
   Booking: "resources",
 } as const satisfies Record<Prisma.ModelName, string>;
@@ -185,7 +187,7 @@ const crossModuleReads: Partial<
     "GroupType",
     "Campus",
   ],
-  groups: ["Campus", "Grant", "Service", "Person"],
+  groups: ["Campus", "Grant", "Service", "Person", "Offer"],
   mail: ["Person"],
   people: [
     "Group",
@@ -201,6 +203,7 @@ const crossModuleReads: Partial<
     "EventGroup",
     "Appointment",
   ],
+  registrations: ["Group", "GroupType", "GroupRole"],
   resources: [
     "Campus",
     "Group",

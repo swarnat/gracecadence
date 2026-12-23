@@ -89,6 +89,13 @@ export const navLinks: readonly NavLink[] = [
     show: (session) => session.has("group.read"),
   },
   {
+    to: "/angebote",
+    group: "parish",
+    label: "nav.offers",
+    glyph: "◈",
+    show: (session) => session.has("registration.manage"),
+  },
+  {
     to: "/nachrichten",
     group: "parish",
     label: "nav.mail",

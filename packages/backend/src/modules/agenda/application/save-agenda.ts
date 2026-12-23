@@ -3,6 +3,7 @@ import {
   type SaveAgendaCommand,
 } from "@gemeinde/contracts/agenda";
 import {
+  assertRevision,
   assertWritable,
   parseInput,
   requireAllowed,
@@ -55,10 +56,11 @@ function assertEditable(current: AgendaWriteState, revision: number) {
     current.canEdit || current.canAssign || current.canChooseSongs,
     "Für Änderungen an diesem Ablaufplan fehlt die Berechtigung.",
   );
-  if (current.revision !== revision)
-    throw UseCaseError.conflict(
-      "Der Ablaufplan wurde inzwischen geändert. Lade ihn erneut.",
-    );
+  assertRevision(
+    current.revision,
+    revision,
+    "Der Ablaufplan wurde inzwischen geändert. Lade ihn erneut.",
+  );
 }
 
 /** Each kind of change needs its own capability. */

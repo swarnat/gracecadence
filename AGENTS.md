@@ -21,6 +21,7 @@ Kanonische Bausteine:
 | Eingabe prüfen                                  | `parseInput` aus `@gemeinde/foundation`                                               |
 | Schreibschutz bei Simulation, Rechte prüfen     | `assertWritable`, `requirePermission`, `requireAllowed` aus `@gemeinde/foundation`    |
 | Standardfehler und fehlende Datensätze          | `UseCaseError.invalid/forbidden/notFound/conflict`, `requireFound`, `errorMessages`   |
+| Veraltete Revision ablehnen                     | `assertRevision` aus `@gemeinde/foundation`                                           |
 | Zeiträume, Dauer, Kalendertag der Gemeinde, Uhr | `assertPeriod`, `minutes/hours/days`, `parishDay`, `Clock` aus `@gemeinde/foundation` |
 | Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`                                  |
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                   |

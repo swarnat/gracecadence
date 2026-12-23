@@ -27,6 +27,7 @@ import type {
   personalAgendaTask,
 } from "@gemeinde/contracts/agenda";
 import type { announcementItem } from "@gemeinde/contracts/announcements";
+import type { offerGroup, offerInput } from "@gemeinde/contracts/registrations";
 import type {
   documentItem,
   documentSeries,
@@ -161,6 +162,8 @@ export type MailTemplateInput = z.infer<typeof mailTemplateInput>;
 export type Member = z.infer<typeof member>;
 export type MemberInput = z.infer<typeof memberInput>;
 export type NamedRecord = z.infer<typeof named>;
+export type OfferGroup = z.infer<typeof offerGroup>;
+export type OfferInput = z.infer<typeof offerInput>;
 export type PeopleQuery = z.infer<typeof peopleQuery>;
 export type Person = z.infer<typeof person>;
 export type PersonActivity = z.infer<typeof personActivity>;

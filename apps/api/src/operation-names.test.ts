@@ -11,6 +11,7 @@ import * as events from "@gemeinde/contracts/events";
 import * as groups from "@gemeinde/contracts/groups";
 import * as messaging from "@gemeinde/contracts/messaging";
 import * as people from "@gemeinde/contracts/people";
+import * as registrations from "@gemeinde/contracts/registrations";
 import * as resources from "@gemeinde/contracts/resources";
 import * as servicePlanning from "@gemeinde/contracts/service-planning";
 import * as songs from "@gemeinde/contracts/songs";
@@ -29,6 +30,7 @@ const contracts = [
   groups,
   messaging,
   people,
+  registrations,
   resources,
   servicePlanning,
   songs,

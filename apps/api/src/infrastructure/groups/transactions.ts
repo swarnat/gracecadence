@@ -71,7 +71,14 @@ export function groups(tx: Prisma.TransactionClient): GroupTransaction<Group> {
           where: { recipientId: id },
           select: idOnly,
         })) ||
-        (await tx.service.findFirst({ where: { teamId: id }, select: idOnly }))
+        (await tx.service.findFirst({
+          where: { teamId: id },
+          select: idOnly,
+        })) ||
+        (await tx.offer.findUnique({
+          where: { groupId: id },
+          select: idOnly,
+        }))
       );
     },
     loadType: (id) =>
