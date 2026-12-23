@@ -864,3 +864,10 @@ model CalendarFeedToken {
 
   @@index([accountId, revokedAt])
 }
+
+model PluginState {
+  id        String @id
+  revision  Int
+  signature String
+  data      Json
+}

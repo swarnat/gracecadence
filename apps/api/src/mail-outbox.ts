@@ -1,3 +1,4 @@
+import { features } from "./config";
 import { randomUUID } from "node:crypto";
 import { Logger } from "@nestjs/common";
 import type { OutboundMail } from "@prisma/client";
@@ -174,6 +175,7 @@ export class MailOutbox {
   }
 
   private async mayDeliver(key: string, message: Message, now: Date) {
+    if (!features.modules.resources && key.startsWith("booking:")) return false;
     for (const check of this.deliveryChecks) {
       const result = check(key, message, now);
       if (result) return result;

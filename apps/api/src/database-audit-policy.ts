@@ -24,6 +24,7 @@ export type ModelAuditPolicy = {
 const accountDigest = { redact: ["digest"] } as const;
 
 export const auditPolicy = {
+  PluginState: { redact: ["data"] },
   Settings: {},
   Campus: {},
   PersonStatus: {},

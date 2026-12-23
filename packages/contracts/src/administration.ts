@@ -105,3 +105,22 @@ export type UpdateParishSettingsCommand = z.infer<
   typeof updateParishSettingsCommand
 >;
 export type AdministrationQuery = z.infer<typeof administrationQueries>;
+
+export const pluginIdentifier = z.string().regex(/^[a-z][a-z0-9-]{0,47}$/);
+export const pluginTarget = z.strictObject({
+  plugin: pluginIdentifier,
+  action: pluginIdentifier,
+});
+export const pluginInput = z.record(
+  pluginIdentifier,
+  z.union([z.int(), z.string().max(4096), z.boolean()]),
+);
+export const pluginResult = z.object({ saved: z.boolean() });
+/** Lokale Plugin-Aktion mit flachen Feldern. Globales Manifestrecht, keine
+ * Simulation. 400 bei Eingabefehlern, 403 ohne Recht, 404 bei unbekannter
+ * Aktion. Zustand und Audit werden gemeinsam serialisierbar geschrieben. */
+export const pluginCommand = pluginTarget.extend({
+  name: z.literal("plugins.execute.v1"),
+  input: pluginInput,
+});
+export type PluginCommand = z.infer<typeof pluginCommand>;

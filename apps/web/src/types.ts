@@ -190,3 +190,5 @@ export type SongTag = z.infer<typeof songTag>;
 export type SwapView = z.infer<typeof swapView>;
 export type Venue = z.infer<typeof venue>;
 export type VenueInput = z.infer<typeof venueInput>;
+export type EnabledModules =
+  import("./api.generated").operations["ExtensionsController_modules"]["responses"][200]["content"]["application/json"];

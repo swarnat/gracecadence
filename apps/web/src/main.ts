@@ -16,6 +16,7 @@ import "quasar/dist/quasar.css";
 import "@fontsource-variable/inter";
 import { createRouter, createWebHistory } from "vue-router";
 import App from "./App.vue";
+import { enabled } from "./navigation";
 import { api } from "./api";
 import { i18n } from "./i18n";
 import { adminAreaKeys } from "./pages/admin/keys";
@@ -105,32 +106,34 @@ const router = createRouter({
 const session = useSession(pinia);
 router.beforeEach(async (to) => {
   if (to.meta.public) return true;
-  if (!session.loaded) {
-    try {
-      await session.load();
-    } catch {
-      return true;
+  const permitted = () =>
+    to.matched.every((record) => enabled(session, record.path)) || "/kalender";
+  try {
+    if (session.bootstrap !== "ready" || !session.modules) {
+      if (!(await session.prepare())) return false;
     }
+    if (!session.actor)
+      return { path: "/anmelden", query: { weiter: to.fullPath } };
+  } catch {
+    // Keep the destination while the shell offers prerequisite recovery.
+    return true;
   }
-  if (!session.actor)
-    return { path: "/anmelden", query: { weiter: to.fullPath } };
-  return true;
+  return permitted();
 });
 
-const requestActors = new WeakMap<Request, typeof session.actor>();
+const requestEpochs = new WeakMap<Request, number>();
 api.use({
   onRequest({ request }) {
-    requestActors.set(request, session.actor);
+    requestEpochs.set(request, session.epoch);
   },
   onResponse({ request, response, schemaPath }) {
     if (
       response.status !== 401 ||
-      !session.actor ||
-      requestActors.get(request) !== session.actor ||
-      schemaPath.startsWith("/api/auth/")
+      schemaPath.startsWith("/api/auth/") ||
+      schemaPath === "/api/features" ||
+      !session.rejectUnauthorized(requestEpochs.get(request))
     )
       return;
-    session.clear();
     const route = router.currentRoute.value;
     if (!route.meta.public)
       void router.replace({

@@ -21,6 +21,8 @@ openssl rand -hex 32
 
 Trage den erzeugten Wert in `APP_SECRET` und ein individuelles Passwort in `ADMIN_PASSWORD` ein. Setze `PASSWORD_MIN_LENGTH` auf die gewünschte Mindestlänge (8 bis 128, Standard 12). Die Einstellung gilt für das erste Bürokonto, Einladungen und zurückgesetzte Passwörter. Eine Änderung wird beim nächsten Start der API wirksam. `ADMIN_EMAIL` ist die E-Mail-Adresse des ersten Bürokontos. Die Mailadresse und das Passwort werden nur beim ersten Anlegen des Kontos verwendet.
 
+Die optionalen Bereiche und lokalen Erweiterungen sind unter [Module und Plugins](docs/PLUGINS.md) beschrieben.
+
 ```sh
 make start
 ```

@@ -1,3 +1,4 @@
+import { features } from "../config";
 import {
   appointmentsListStandaloneQuery,
   archiveEventCommand,
@@ -144,7 +145,8 @@ export const eventProviders: Provider[] = [
   {
     provide: TEMPLATE_USE_CASES,
     inject: [Database, Auth, Access],
-    useFactory: createTemplateUseCases,
+    useFactory: (db: Database, auth: Auth, access: Access) =>
+      createTemplateUseCases(db, auth, access, features.modules.resources),
   },
   {
     provide: TEMPLATE_EFFECTS,
@@ -193,7 +195,8 @@ export const eventProviders: Provider[] = [
     provide: Symbol("schedule mail checks"),
     inject: [Database, Mail],
     useFactory: (db: Database, mail: Mail) => ({
-      onModuleInit: () => registerScheduleMailChecks(db, mail),
+      onModuleInit: () =>
+        registerScheduleMailChecks(db, mail, features.modules),
     }),
   },
   recordProvider(

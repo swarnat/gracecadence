@@ -4,8 +4,12 @@ import {
 } from "@gemeinde/contracts/agenda";
 import type { Database } from "../../database";
 
-export function createAgendaChangeTasks(db: Database): AgendaChangeTasks {
+export function createAgendaChangeTasks(
+  db: Database,
+  enabled: boolean,
+): AgendaChangeTasks {
   return async (eventId) => {
+    if (!enabled) return [];
     const tx = db.readClient("agenda");
     const agenda = await tx.eventAgenda.findUnique({
       where: { eventId },

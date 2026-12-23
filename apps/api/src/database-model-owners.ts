@@ -4,6 +4,7 @@ const eventData = "event-data";
 const servicePlanning = "service-planning";
 
 export const modelWriteOwners = {
+  PluginState: "plugins",
   Settings: "administration",
   Campus: "administration",
   PersonStatus: "administration",

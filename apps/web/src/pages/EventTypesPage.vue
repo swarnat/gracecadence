@@ -84,7 +84,9 @@ function refresh() {
     const id = selected.value?.id;
     const [availableTypes, teams] = await Promise.all([
       result(api.GET("/api/event-types")),
-      result(api.GET("/api/event-types/agenda-teams")),
+      session.modules?.agenda
+        ? result(api.GET("/api/event-types/agenda-teams"))
+        : [],
     ]);
     types.value = availableTypes;
     agendaTeams.value = teams;
@@ -101,8 +103,12 @@ function save() {
   return run(async () => {
     const body = {
       name: name.value,
-      agendaTemplate: agendaPoints.value.map(presetInput),
-      agendaBlocks: agendaBlocks.value.map(presetInput),
+      ...(session.modules?.agenda
+        ? {
+            agendaTemplate: agendaPoints.value.map(presetInput),
+            agendaBlocks: agendaBlocks.value.map(presetInput),
+          }
+        : {}),
       entriesEnabled: entriesEnabled.value,
       eventFields: eventFields.value.map(definition),
       ...(entriesEnabled.value
@@ -203,6 +209,7 @@ function save() {
         :saved-fields="savedIds"
       />
       <AgendaPresetEditor
+        v-if="session.modules?.agenda"
         v-model="agendaPoints"
         :title="$t('admin.eventType.agendaTemplate')"
         :add-label="$t('admin.eventType.addTemplatePoint')"
@@ -212,6 +219,7 @@ function save() {
         ordered
       />
       <AgendaPresetEditor
+        v-if="session.modules?.agenda"
         v-model="agendaBlocks"
         :title="$t('admin.eventType.blocks')"
         :add-label="$t('admin.eventType.addBlock')"

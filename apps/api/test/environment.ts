@@ -100,7 +100,10 @@ export async function startEnvironment(
         throw new Error(
           "Für lokale Tests PostgreSQL, Mailpit und SMTP gemeinsam angeben.",
         );
-      databaseUrl = externalDatabase;
+      const target = new URL(externalDatabase);
+      // Upgrade fixtures must start before the current migrations are applied.
+      if (prepareDatabase) target.pathname += "_upgrade";
+      databaseUrl = target.href;
       mailUrl = externalMailbox;
       smtpHost = new URL(externalMailbox).hostname;
       smtpPort = Number(externalSmtpPort);

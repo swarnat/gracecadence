@@ -1,4 +1,5 @@
 import {
+  pluginCommand,
   auditListRecentQuery,
   campusesArchiveCommand,
   campusesCreateCommand,
@@ -13,8 +14,9 @@ import {
   updateParishSettingsCommand,
 } from "@gemeinde/contracts/administration";
 import type { Provider } from "@nestjs/common";
+import { pluginHandler, settingsGuard } from "../infrastructure/plugins/store";
 import { Access } from "../access";
-import { AUDIT_READS } from "../audit-reads";
+import { AUDIT_READS, type AuditReads } from "../audit-reads";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
@@ -30,12 +32,19 @@ export const ADMINISTRATION_OPERATIONS = Symbol("administration operations");
 
 function administrationOperations({
   administration,
+  db,
+  auth,
+  access,
 }: {
   administration: AdministrationUseCases;
+  db: Database;
+  auth: Auth;
+  access: Access;
 }) {
   const { changeEntry } = administration;
   return {
     commands: [
+      operation(pluginCommand, pluginHandler({ db, auth, access })),
       operation(campusesCreateCommand, changeEntry),
       operation(campusesRenameCommand, changeEntry),
       operation(campusesArchiveCommand, changeEntry),
@@ -62,11 +71,20 @@ export const administrationProviders: Provider[] = [
   {
     provide: ADMINISTRATION_USE_CASES,
     inject: [Database, Auth, Access, AUDIT_READS],
-    useFactory: createAdministrationUseCases,
+    useFactory: (db: Database, auth: Auth, access: Access, audit: AuditReads) =>
+      createAdministrationUseCases(db, auth, access, {
+        audit,
+        check: settingsGuard(db),
+      }),
   },
   recordProvider(
     ADMINISTRATION_OPERATIONS,
-    { administration: ADMINISTRATION_USE_CASES },
+    {
+      administration: ADMINISTRATION_USE_CASES,
+      db: Database,
+      auth: Auth,
+      access: Access,
+    },
     administrationOperations,
   ),
 ];

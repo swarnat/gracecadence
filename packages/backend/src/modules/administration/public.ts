@@ -9,3 +9,4 @@ export {
   listRecentAudit,
   listVisibleDirectory,
 } from "./application/queries.js";
+export { executePlugin } from "./application/plugin.js";

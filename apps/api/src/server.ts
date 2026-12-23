@@ -8,8 +8,10 @@ import express from "express";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { z } from "zod";
+import { Database } from "./database";
+import { activate } from "./infrastructure/plugins/store";
 import { AppModule } from "./app";
-import { AppConfig, COOKIE } from "./config";
+import { AppConfig, COOKIE, features } from "./config";
 import { securityHeaders, strictTransportSecurity } from "./http-hardening";
 import { serveSpa } from "./spa";
 
@@ -71,6 +73,7 @@ export async function start() {
   const app = await createApp();
   const config = app.get(AppConfig);
   configureProxy(app, config);
+  await activate(app.get(Database), features.plugins);
   if (config.secureCookies) app.use(strictTransportSecurity);
   if (config.apiDocsEnabled)
     SwaggerModule.setup(

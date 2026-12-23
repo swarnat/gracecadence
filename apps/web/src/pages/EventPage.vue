@@ -66,6 +66,7 @@ const canReadCalendar = computed(
 const canOpenAgenda = computed(() => {
   const group = event.value?.eventGroup;
   return (
+    session.modules?.agenda &&
     group &&
     (session.can("settings.manage") ||
       session.canAny(agendaPermissions, {
@@ -96,9 +97,11 @@ const accepted = computed(
 async function load() {
   event.value = await result(api.GET("/api/events/{id}", { params }));
   const { startsAt, endsAt } = event.value.appointment;
-  const canReadResources = session.can("resource.read", {
-    campusId: event.value.eventGroup.campusId,
-  });
+  const canReadResources =
+    session.modules?.resources &&
+    session.can("resource.read", {
+      campusId: event.value.eventGroup.campusId,
+    });
   [bookings.value, swaps.value] = await Promise.all([
     canReadResources
       ? result(
