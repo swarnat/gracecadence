@@ -30,6 +30,10 @@ const transitions = {
     "security",
   ],
   announcements: ["access", "auth", "database", "mail", "primitives"],
+  // The adapter turns the session actor into a principal, re-checks it inside
+  // the write transaction and converts calendar days. These helpers still live
+  // in the API root. Remove the entry once the composition root passes them in
+  // as ports, as it does for resources.
   registrations: ["access", "auth", "database", "primitives"],
   messaging: ["access", "auth", "database", "mail", "people-query", "security"],
   administration: ["audit-reads", "access", "auth", "database", "security"],
