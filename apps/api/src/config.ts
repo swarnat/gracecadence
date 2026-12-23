@@ -1,3 +1,4 @@
+import { configure } from "./features";
 import { passwordMinimum } from "@gemeinde/contracts/accounts";
 import { email } from "@gemeinde/contracts/scalars";
 import { Injectable } from "@nestjs/common";
@@ -123,4 +124,12 @@ const seedEnvironment = z.object({
 
 export function readSeedEnvironment(source: NodeJS.ProcessEnv = process.env) {
   return seedEnvironment.parse(source);
+}
+
+export const features = configure(process.env.GEMEINDE_FEATURES);
+export function available<T>(
+  key: keyof typeof features.modules,
+  entries: T[],
+): T[] {
+  return features.modules[key] ? entries : [];
 }

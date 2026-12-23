@@ -1,3 +1,4 @@
+import { features } from "../config";
 import {
   agendaArrangementQueries,
   agendaGetLinkedSongQuery,
@@ -58,7 +59,8 @@ export const agendaProviders: Provider[] = [
   {
     provide: AGENDA_CHANGE_TASKS,
     inject: [Database],
-    useFactory: createAgendaChangeTasks,
+    useFactory: (db: Database) =>
+      createAgendaChangeTasks(db, features.modules.agenda),
   },
   {
     provide: AGENDA_COMMANDS,

@@ -34,6 +34,11 @@ import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { eventDataWrite } from "./write";
 
+import { UseCaseError } from "@gemeinde/foundation";
+function visibleType(row: unknown, enabled: boolean) {
+  const type = eventType.parse(row);
+  return enabled ? type : { ...type, agendaTemplate: [], agendaBlocks: [] };
+}
 const capabilities = (actor: Actor) => eventDataActor(principal(actor));
 const byName = { name: "asc" } as const;
 
@@ -221,12 +226,13 @@ function port<Tx>(
 
 const reads = (db: Database) => db.readClient("event-data");
 
-async function listTypes(db: Database) {
+async function listTypes(db: Database, enabled: boolean) {
   const rows = await reads(db).eventType.findMany({ orderBy: byName });
-  return rows.map((row) => eventType.parse(row));
+  return rows.map((row) => visibleType(row, enabled));
 }
 
-function listAgendaTeams(db: Database) {
+function listAgendaTeams(db: Database, enabled: boolean) {
+  if (!enabled) throw UseCaseError.notFound();
   return reads(db).group.findMany({
     where: agendaTeamFilter,
     select: { id: true, name: true, campus: { select: { name: true } } },
@@ -285,11 +291,25 @@ export function createEventDataUseCases(
   db: Database,
   auth: Auth,
   access: Access,
+  enabled: boolean,
 ) {
   const deps: WriteDeps = { db, auth, access };
   return {
-    changeType: (actor: Actor, command: UseCaseInput<typeof changeEventType>) =>
-      changeEventType(command, capabilities(actor), port(deps, actor, types)),
+    changeType: (
+      actor: Actor,
+      command: UseCaseInput<typeof changeEventType>,
+    ) => {
+      if (
+        !enabled &&
+        (command.input.agendaTemplate || command.input.agendaBlocks)
+      )
+        throw UseCaseError.notFound();
+      return changeEventType(
+        command,
+        capabilities(actor),
+        port(deps, actor, types),
+      ).then((row) => visibleType(row, enabled));
+    },
     changeData: (actor: Actor, command: UseCaseInput<typeof changeEventData>) =>
       changeEventData(
         command,
@@ -310,10 +330,12 @@ export function createEventDataUseCases(
       query: UseCaseInput<typeof listEventTypeAgendaTeams>,
     ) =>
       listEventTypeAgendaTeams(query, capabilities(actor).canManage, () =>
-        listAgendaTeams(db),
+        listAgendaTeams(db, enabled),
       ),
     listTypes: (actor: Actor, query: UseCaseInput<typeof listEventTypes>) =>
-      listEventTypes(query, capabilities(actor).canManage, () => listTypes(db)),
+      listEventTypes(query, capabilities(actor).canManage, () =>
+        listTypes(db, enabled),
+      ),
     listOverview: (
       actor: Actor,
       query: UseCaseInput<typeof listEventOverview>,

@@ -19,7 +19,7 @@ import {
   type Actor,
   type Effective,
 } from "../../access";
-import type { AppConfig } from "../../config";
+import { features, type AppConfig } from "../../config";
 import type { Database } from "../../database";
 import { digest } from "../../primitives";
 
@@ -250,14 +250,20 @@ function personalEvents(db: Database, personId: string, now: Date) {
             some: { archivedAt: null, attempts: { some: assignments } },
           },
         },
-        {
-          agenda: { items: { array_contains: [{ tasks: [{ personId }] }] } },
-        },
+        ...(features.modules.agenda
+          ? [
+              {
+                agenda: {
+                  items: { array_contains: [{ tasks: [{ personId }] }] },
+                },
+              },
+            ]
+          : []),
       ],
     },
     include: {
       ...eventDetails,
-      agenda: { select: { items: true } },
+      agenda: features.modules.agenda && { select: { items: true } },
       positions: {
         where: { archivedAt: null, attempts: { some: assignments } },
         select: { service: { select: { name: true } } },

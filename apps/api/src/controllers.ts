@@ -1,3 +1,5 @@
+import { ExtensionsController } from "./extensions.controller";
+import { available } from "./config";
 import { AccountController, AuthController } from "./auth.controller";
 import { AdminController } from "./admin.controller";
 import { AgendaController } from "./agenda.controller";
@@ -19,16 +21,17 @@ export const apiControllers = [
   AuthController,
   AccountController,
   AdminController,
+  ExtensionsController,
   GroupsController,
   PeopleController,
   EventGroupsController,
   CalendarController,
   ServicePlanController,
-  DocumentsController,
+  ...available("documents", [DocumentsController]),
   EventDataController,
-  SongsController,
-  AgendaController,
-  ResourcesController,
+  ...available("songs", [SongsController]),
+  ...available("agenda", [AgendaController]),
+  ...available("resources", [ResourcesController]),
   AvailabilityController,
   SwapController,
   CalendarFeedsController,

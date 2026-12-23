@@ -3819,6 +3819,128 @@
         "tags": ["Administration"]
       }
     },
+    "/api/features": {
+      "get": {
+        "operationId": "ExtensionsController_modules",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "documents": {
+                      "type": "boolean"
+                    },
+                    "resources": {
+                      "type": "boolean"
+                    },
+                    "songs": {
+                      "type": "boolean"
+                    },
+                    "agenda": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["documents", "resources", "songs", "agenda"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Aktive Funktionsbereiche",
+        "tags": ["Extensions"]
+      }
+    },
+    "/api/plugins/{plugin}/{action}": {
+      "post": {
+        "operationId": "ExtensionsController_plugin",
+        "parameters": [
+          {
+            "name": "plugin",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,47}$"
+            }
+          },
+          {
+            "name": "action",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{0,47}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]{0,47}$"
+                },
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    {
+                      "type": "string",
+                      "maxLength": 4096
+                    },
+                    {
+                      "type": "boolean"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "saved": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["saved"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Lokale Plugin-Aktion ausführen",
+        "tags": ["Extensions"]
+      }
+    },
     "/api/group-types": {
       "get": {
         "operationId": "GroupsController_types",

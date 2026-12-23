@@ -46,6 +46,11 @@ export function isRetryable(
   attempt: number,
 ) {
   if (attempt + 1 >= transactionPolicy.maxAttempts) return false;
+  if (
+    owner === "plugins" &&
+    prismaErrorCode(error) === prismaErrorCodes.uniqueConstraint
+  )
+    return true;
   if (prismaErrorCode(error) === prismaErrorCodes.serializationFailure)
     return true;
   return (

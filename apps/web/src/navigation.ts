@@ -123,3 +123,14 @@ export const navLinks: readonly NavLink[] = [
     show: (session) => session.hasAny(["access.manage", "access.simulate"]),
   },
 ];
+
+const areas = new Map<string, keyof import("./types").EnabledModules>([
+  ["/dokumente", "documents"],
+  ["/lieder", "songs"],
+  ["/ressourcen", "resources"],
+  ["/events/:id/ablaufplan", "agenda"],
+]);
+export function enabled(session: Session, path: string) {
+  const key = areas.get(path);
+  return !key || session.modules?.[key] === true;
+}

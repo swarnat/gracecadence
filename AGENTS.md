@@ -26,6 +26,7 @@ Kanonische Bausteine:
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                   |
 | Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`      |
 | Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                   |
+| Optionale Bereiche und lokale Erweiterungen     | `features` aus `apps/api/src/config.ts`, `Plugin` aus `apps/api/src/plugin-api.ts`    |
 | Öffentliche Endpunkte begrenzen                 | `limited`, `rateLimits` aus `apps/api/src/rate-limits.ts`                             |
 | Datei-Upload im Controller                      | `singleFileUpload`, `@RequiredFile` aus `apps/api/src/upload.ts`                      |
 | Datum und Zeit im Web anzeigen                  | `apps/web/src/date.ts`                                                                |

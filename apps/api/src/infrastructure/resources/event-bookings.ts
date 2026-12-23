@@ -1,4 +1,5 @@
 import type { EventResourceBookings } from "@gemeinde/contracts/resources";
+import { UseCaseError } from "@gemeinde/foundation";
 import { bookingStatus } from "@gemeinde/backend/resources";
 import { activeBooking, overlaps, type Tx } from "./store";
 
@@ -80,6 +81,12 @@ async function standalone(
   });
 }
 
+function assertMovable(booked: boolean) {
+  if (booked)
+    throw UseCaseError.conflict(
+      "Zum Verschieben gebuchter Termine muss die Ressourcenverwaltung aktiv sein.",
+    );
+}
 async function preview(tx: Tx, eventId: string, schedule: Schedule) {
   const existing = await related(tx, eventId);
   const room = await venueRoom(tx, schedule.venueId);
@@ -224,23 +231,45 @@ async function create(
 
 export function createEventResourceBookings(
   db: EventBookingDatabase,
+  enabled: boolean,
 ): EventResourceBookings {
   const read = <T>(work: (tx: Tx) => Promise<T>) =>
     db.readOwned("resources", work);
   const write = <T>(work: (tx: Tx) => Promise<T>) =>
     db.joinOwnedWrite("resources", work);
+  const guard = (where: { eventId: string } | { appointmentId: string }) =>
+    write(async (tx) => {
+      assertMovable(
+        !!(await tx.booking.findFirst({
+          where: { ...where, status: activeBooking },
+          select: { id: true },
+        })),
+      );
+    });
   return {
     standalone: (appointmentId, schedule, requestedById) =>
-      write((tx) => standalone(tx, appointmentId, schedule, requestedById)),
+      !enabled && schedule
+        ? guard({ appointmentId })
+        : write((tx) => standalone(tx, appointmentId, schedule, requestedById)),
     preview: (eventId, schedule) =>
-      read((tx) => preview(tx, eventId, schedule)),
+      !enabled
+        ? Promise.resolve([])
+        : read((tx) => preview(tx, eventId, schedule)),
     move: (eventId, schedule, requestedById) =>
-      write((tx) => move(tx, eventId, schedule, requestedById)),
-    participants: (eventId) => read((tx) => participants(tx, eventId)),
+      !enabled
+        ? guard({ eventId })
+        : write((tx) => move(tx, eventId, schedule, requestedById)),
+    participants: (eventId) =>
+      !enabled ? Promise.resolve([]) : read((tx) => participants(tx, eventId)),
     create: (eventId, schedule, requestedById, templateResourceIds = []) =>
-      write((tx) =>
-        create(tx, eventId, schedule, { requestedById, templateResourceIds }),
-      ),
+      !enabled
+        ? Promise.resolve()
+        : write((tx) =>
+            create(tx, eventId, schedule, {
+              requestedById,
+              templateResourceIds,
+            }),
+          ),
     cancel: (eventId) =>
       write(async (tx) => {
         await tx.booking.updateMany({

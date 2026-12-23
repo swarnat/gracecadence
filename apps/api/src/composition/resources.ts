@@ -1,3 +1,4 @@
+import { features } from "../config";
 import { canEditEvent } from "@gemeinde/backend/events";
 import {
   resourceCommands,
@@ -44,7 +45,8 @@ export const resourceProviders: Provider[] = [
   {
     provide: EVENT_RESOURCE_BOOKINGS,
     inject: [Database],
-    useFactory: createEventResourceBookings,
+    useFactory: (db: Database) =>
+      createEventResourceBookings(db, features.modules.resources),
   },
   {
     provide: RESOURCES,

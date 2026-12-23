@@ -1,3 +1,11 @@
+import type { Campus, Prisma, Settings } from "@prisma/client";
+import { principal, scopesFor, type Access, type Actor } from "../../access";
+import type { AuditReads } from "../../audit-reads";
+import type { Auth } from "../../auth";
+import type { Database } from "../../database";
+import type { UseCaseInput } from "../use-case-input";
+import type { WriteDeps } from "../write-transaction";
+import { administrationWrite } from "./write";
 import {
   changeDirectoryEntry,
   listDirectoryForManagement,
@@ -7,15 +15,10 @@ import {
   type DirectoryTransaction,
   administrationActor,
 } from "@gemeinde/backend/administration";
-import type { Campus, Prisma, Settings } from "@prisma/client";
-import { principal, scopesFor, type Access, type Actor } from "../../access";
-import type { AuditReads } from "../../audit-reads";
-import type { Auth } from "../../auth";
-import type { Database } from "../../database";
-import type { UseCaseInput } from "../use-case-input";
-import type { WriteDeps } from "../write-transaction";
-import { administrationWrite } from "./write";
 
+type SettingsCheck = (
+  data: Pick<Settings, "name" | "reminderHours">,
+) => Promise<void>;
 const parish = "parish";
 /** The person permission level that includes the person status. */
 const statusLevel = 2;
@@ -60,14 +63,16 @@ function port<Tx>(
   };
 }
 
-function settingsStore(tx: Prisma.TransactionClient) {
+function settingsStore(tx: Prisma.TransactionClient, check: SettingsCheck) {
   return {
-    save: (data: Prisma.SettingsCreateInput) =>
-      tx.settings.upsert({
+    save: async (data: Pick<Settings, "name" | "reminderHours">) => {
+      await check(data);
+      return tx.settings.upsert({
         where: { id: parish },
         update: data,
         create: data,
-      }),
+      });
+    },
   };
 }
 
@@ -130,7 +135,7 @@ export function createAdministrationUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-  audit: AuditReads,
+  { audit, check }: { audit: AuditReads; check: SettingsCheck },
 ) {
   const deps: WriteDeps = { db, auth, access };
   return {
@@ -150,7 +155,7 @@ export function createAdministrationUseCases(
       updateParishSettings<Settings>(
         command,
         capabilities(actor),
-        port(deps, actor, settingsStore),
+        port(deps, actor, (tx) => settingsStore(tx, check)),
       ),
     directory: (
       actor: Actor,

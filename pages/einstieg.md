@@ -14,7 +14,7 @@ Für neue Passwörter sind mindestens acht Zeichen erforderlich. Deine Gemeinde 
 
 Wenn du dein Passwort vergessen hast, wähle auf der Anmeldeseite **Passwort vergessen?**. Gib deine E-Mail-Adresse ein und klicke auf **Link anfordern**. Über den Link in der E-Mail kannst du ein neues Passwort vergeben. Die Mindestlänge steht auch in diesem Formular und wird für deine Gemeinde eingestellt. Der Link ist eine Stunde lang gültig. Sobald du dein Passwort geändert hast, enden deine bisherigen Anmeldesitzungen. Wenn du die Zwei-Faktor-Anmeldung aktiviert hast, brauchst du sie auch bei der nächsten Anmeldung. Ein Passwort-Reset widerruft außerdem deine Kalenderabonnements. Lege sie danach unter **Meine Dienste → Kalenderabonnements** neu an. Forderst du innerhalb einer Stunde mehr als fünf Links für dieselbe Adresse an, verschickt die Anwendung keine weiteren E-Mails. Verwende dann den zuletzt erhaltenen Link.
 
-Erscheint bei einer vorübergehenden Verbindungsstörung **Erneut versuchen**, kannst du damit die bestehende Sitzung erneut prüfen. Ist die Sitzung abgelaufen, führt dich die Anwendung zur Anmeldung zurück.
+Erscheint bei einer vorübergehenden Verbindungsstörung **Sitzung oder Bereichseinstellungen konnten gerade nicht geladen werden. Bitte versuche es erneut.**, bleibt dein angefordertes Ziel einschließlich Suchparametern erhalten. Bis Sitzung und verfügbare Bereiche geprüft sind, werden keine geschützten Seiten oder Menüpunkte angezeigt. Wähle **Erneut versuchen**, um beide Voraussetzungen erneut zu laden. Währenddessen erscheint **Sitzung und Bereichseinstellungen werden geladen …**. Bei Erfolg öffnet sich dein ursprüngliches Ziel; nur tatsächlich abgeschaltete Bereiche führen zum Kalender. Ist die Sitzung abgelaufen, führt dich die Anwendung zur Anmeldung zurück und merkt sich dein Ziel.
 
 Erscheint bei der Anmeldung **Zu viele Versuche. Bitte warte einen Moment.**, warte bis zu 15 Minuten, bevor du es erneut versuchst. Auch erfolgreiche Anmeldungen zählen für dieses Limit.
 
@@ -54,3 +54,11 @@ Wird ein Event mit **Erneute Bestätigung anfordern** verlegt, gilt dies auch f�
 ## Kalender abonnieren
 
 Unter **Meine Dienste → Kalenderabonnements** enthält ein persönliches Abonnement deine Dienste und Ablaufaufgaben. Klicke **Abonnement erstellen** und kopiere den **Abonnement-Link** in die Abonnement-Funktion deiner Kalender-App. Der Link wird beim Erstellen angezeigt. Über **Widerrufen** deaktivierst du ihn. Ein Passwort-Reset oder der Entzug deines Zugangs widerruft alle Abonnements automatisch. Behandle den Link wie einen privaten Zugang. Terminänderungen werden übernommen, sobald deine Kalender-App den Feed erneut abruft.
+
+## Welche Bereiche sind verfügbar?
+
+Die Gemeinde kann **Dokumente**, **Ressourcen**, **Lieder** und den **Ablaufplan** für alle Konten abschalten. Die Betriebsverantwortlichen ändern die Serverkonfiguration und starten die Anwendung neu. Lade danach die Seite neu. Deine persönlichen Rechte gelten weiterhin. Auch mit Verwaltungsrechten kannst du einen abgeschalteten Bereich über ein Lesezeichen nicht öffnen. Du gelangst zum Kalender.
+
+Ohne **Lieder** entfällt auch der Ablaufplan. Aufgaben aus dem Ablaufplan fehlen dann unter **Meine Dienste** und im persönlichen Kalenderabo. Ohne **Dokumente** funktionieren öffentliche Dateilinks vorübergehend nicht. Ohne **Ressourcen** entstehen keine neuen Buchungen. Um einen Termin mit einer aktiven Buchung zu verschieben, lass die Ressourcenverwaltung vorher wieder einschalten. Eine Absage storniert weiterhin zugehörige Buchungen.
+
+Beim Wiedereinschalten sind gespeicherte Daten wieder verfügbar. Für zwischenzeitlich erstellte Termine werden keine Buchungen nachgetragen.

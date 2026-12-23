@@ -8,7 +8,11 @@ import { scheduleCanceledMail, scheduleMail } from "../../mail-kinds";
  * Cancellations reach agenda tasks and bookings only; service assignments end
  * with the event.
  */
-export function registerScheduleMailChecks(db: Database, mail: Mail) {
+export function registerScheduleMailChecks(
+  db: Database,
+  mail: Mail,
+  modules: { agenda: boolean; resources: boolean },
+) {
   for (const canceled of [false, true])
     mail.registerDeliveryCheck(
       canceled ? scheduleCanceledMail : scheduleMail,
@@ -51,17 +55,21 @@ export function registerScheduleMailChecks(db: Database, mail: Mail) {
                 },
                 select: { id: true },
               }),
-          client.eventAgenda.findFirst({
-            where: {
-              eventId,
-              items: { array_contains: [{ tasks: [{ personId }] }] },
-            },
-            select: { id: true },
-          }),
-          client.booking.findFirst({
-            where: { eventId, requestedById: personId },
-            select: { id: true },
-          }),
+          !modules.agenda
+            ? null
+            : client.eventAgenda.findFirst({
+                where: {
+                  eventId,
+                  items: { array_contains: [{ tasks: [{ personId }] }] },
+                },
+                select: { id: true },
+              }),
+          !modules.resources
+            ? null
+            : client.booking.findFirst({
+                where: { eventId, requestedById: personId },
+                select: { id: true },
+              }),
         ]);
         return !!(service || agenda || booking);
       },

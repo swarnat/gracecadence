@@ -1,3 +1,4 @@
+import { features } from "../config";
 import {
   eventDataAssignTypeCommand,
   eventDataGetQuery,
@@ -56,7 +57,8 @@ export const eventDataProviders: Provider[] = [
   {
     provide: EVENT_DATA_USE_CASES,
     inject: [Database, Auth, Access],
-    useFactory: createEventDataUseCases,
+    useFactory: (db: Database, auth: Auth, access: Access) =>
+      createEventDataUseCases(db, auth, access, features.modules.agenda),
   },
   recordProvider(
     EVENT_DATA_OPERATIONS,

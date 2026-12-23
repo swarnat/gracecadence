@@ -4,7 +4,7 @@ import { useRoute, useRouter } from "vue-router";
 import { api, result } from "./api";
 import { formatToday } from "./date";
 import { useLatest } from "./latest";
-import { navGroups, navLinks } from "./navigation";
+import { enabled, navGroups, navLinks } from "./navigation";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
 import { useSession } from "./session";
 import { useTask } from "./task";
@@ -16,14 +16,19 @@ const drawer = ref(false);
 const parish = computed(() => session.parishName);
 const { run, error } = useTask();
 const groups = computed(() =>
-  navGroups
-    .map((group) => ({
-      group,
-      links: navLinks.filter(
-        (link) => link.group === group && link.show(session),
-      ),
-    }))
-    .filter((entry) => entry.links.length > 0),
+  session.bootstrap !== "ready"
+    ? []
+    : navGroups
+        .map((group) => ({
+          group,
+          links: navLinks.filter(
+            (link) =>
+              enabled(session, link.to) &&
+              link.group === group &&
+              link.show(session),
+          ),
+        }))
+        .filter((entry) => entry.links.length > 0),
 );
 const initials = computed(() =>
   (session.actor?.name ?? "")
@@ -36,6 +41,9 @@ const initials = computed(() =>
 // Recomputed on navigation so a tab left open overnight shows the new day.
 const today = computed(() => route.path && formatToday());
 const publicPage = computed(() => route.meta.public === true);
+const permittedPage = computed(() =>
+  route.matched.every((record) => enabled(session, record.path)),
+);
 
 const parishName = useLatest((signal) =>
   result(api.GET("/api/directory", { signal }))
@@ -66,12 +74,20 @@ onMounted(() => session.checkHealth());
 
 function retrySession() {
   return run(async () => {
-    await session.load();
-    if (!session.actor)
+    if (!(await session.prepare())) return;
+    if (!session.actor) {
       await router.replace({
         path: "/anmelden",
         query: { weiter: route.fullPath },
       });
+      return;
+    }
+    await router.replace({
+      path: route.path,
+      query: route.query,
+      hash: route.hash,
+      force: true,
+    });
   });
 }
 
@@ -173,17 +189,26 @@ function stop() {
       </div>
       <main class="main">
         <p v-if="error" class="error" role="alert">{{ error }}</p>
-        <section v-if="!session.loaded" class="panel stack">
-          <p>{{ $t("shell.sessionUnchecked") }}</p>
+        <section v-if="session.bootstrap !== 'ready'" class="panel stack">
+          <p :role="session.bootstrap === 'error' ? 'alert' : 'status'">
+            {{
+              $t(
+                session.bootstrap === "loading"
+                  ? "shell.loading"
+                  : "shell.bootstrapFailed",
+              )
+            }}
+          </p>
           <q-btn
             outline
             no-caps
+            :loading="session.bootstrap === 'loading'"
             :label="$t('shell.retry')"
             @click="retrySession"
           />
         </section>
         <RouterView
-          v-else-if="session.actor"
+          v-else-if="session.actor && permittedPage"
           :key="
             route.path + ':' + session.actor?.personId + ':' + session.readOnly
           "

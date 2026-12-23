@@ -60,3 +60,7 @@ Sobald der fehlende Eintrag angelegt ist, verschwinden Symbol und Hinweis.
 Unter **Verwaltung → Allgemein** änderst du den Gemeindenamen und die Zeit bis zur Erinnerung an eine Dienstanfrage. Unter **Standorte** und **Personenstatus** kannst du Einträge anlegen, umbenennen, archivieren und reaktivieren. Archivierte Einträge verschwinden aus Auswahllisten. Ein Standort lässt sich archivieren, sobald seine aktiven Eventgruppen archiviert sind.
 
 Unter **Allgemein** siehst du die Zahl der E-Mails mit endgültigem Versandfehler in den letzten 24 Stunden.
+
+## Zusätzliche Regeln für den Gemeindenamen
+
+Wenn der Betrieb die Erweiterung `parish-note` aktiviert hat, muss der Gemeindename mindestens drei Zeichen lang sein. Eine von der Verwaltung reservierte Bezeichnung ist ebenfalls gesperrt. Wähle bei einer Ablehnung einen anderen Namen oder kläre die Reservierung mit der Verwaltung. Deine bisherigen Einstellungen bleiben bei einer Ablehnung erhalten.

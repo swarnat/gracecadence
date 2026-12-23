@@ -24,7 +24,9 @@ export const templateRow = (row: EventTemplate) => ({
   services: templateDemand.array().parse(row.services),
   archivedAt: row.archivedAt?.toISOString() ?? null,
 });
-function store(tx: Prisma.TransactionClient): TemplateStore {
+function store(tx: Prisma.TransactionClient, enabled: boolean): TemplateStore {
+  const visible = (row: EventTemplate) =>
+    templateRow(enabled ? row : { ...row, resourceIds: [] });
   const select = { id: true, name: true } as const;
   const orderBy = { name: "asc" } as const;
   return {
@@ -41,7 +43,7 @@ function store(tx: Prisma.TransactionClient): TemplateStore {
           where: { eventGroupId, archivedAt: null },
           orderBy,
         })
-      ).map(templateRow);
+      ).map(visible);
     },
     async options(campusId) {
       const [eventTypes, venues, services, resources] = await Promise.all([
@@ -60,11 +62,13 @@ function store(tx: Prisma.TransactionClient): TemplateStore {
           select,
           orderBy,
         }),
-        tx.resource.findMany({
-          where: { campusId, archivedAt: null },
-          select,
-          orderBy,
-        }),
+        !enabled
+          ? []
+          : tx.resource.findMany({
+              where: { campusId, archivedAt: null },
+              select,
+              orderBy,
+            }),
       ]);
       return { eventTypes, venues, services, resources };
     },
@@ -72,17 +76,20 @@ function store(tx: Prisma.TransactionClient): TemplateStore {
       const row = await tx.eventTemplate.findFirst({
         where: { id, eventGroupId, archivedAt: null },
       });
-      return row && templateRow(row);
+      return row && visible(row);
     },
     async save(eventGroupId, input, id) {
-      return templateRow(
+      return visible(
         id
-          ? await tx.eventTemplate.update({ where: { id }, data: input })
+          ? await tx.eventTemplate.update({
+              where: { id },
+              data: enabled ? input : { ...input, resourceIds: undefined },
+            })
           : await tx.eventTemplate.create({ data: { eventGroupId, ...input } }),
       );
     },
     async archive(id) {
-      return templateRow(
+      return visible(
         await tx.eventTemplate.update({
           where: { id },
           data: { archivedAt: new Date() },
@@ -104,20 +111,21 @@ export function createTemplateUseCases(
   db: Database,
   auth: Auth,
   access: Access,
+  enabled: boolean,
 ) {
   const deps: TemplateDeps = { db, auth, access };
   return {
     list: (actor: Actor, { eventGroupId }: Query<"list">) =>
       db.readOwned("events", (tx) =>
-        listTemplates(store(tx), editor(actor), eventGroupId),
+        listTemplates(store(tx, enabled), editor(actor), eventGroupId),
       ),
     options: (actor: Actor, { eventGroupId }: Query<"options">) =>
       db.readOwned("events", (tx) =>
-        templateOptions(store(tx), editor(actor), eventGroupId),
+        templateOptions(store(tx, enabled), editor(actor), eventGroupId),
       ),
     create: (actor: Actor, { eventGroupId, input }: Command<"create">) =>
       eventsWrite(deps, actor, (tx) =>
-        saveTemplate(store(tx), editor(actor), input, {
+        saveTemplate(store(tx, enabled), editor(actor), input, {
           groupId: eventGroupId,
         }),
       ),
@@ -126,14 +134,19 @@ export function createTemplateUseCases(
       { eventGroupId, templateId, input }: Command<"update">,
     ) =>
       eventsWrite(deps, actor, (tx) =>
-        saveTemplate(store(tx), editor(actor), input, {
+        saveTemplate(store(tx, enabled), editor(actor), input, {
           groupId: eventGroupId,
           id: templateId,
         }),
       ),
     archive: (actor: Actor, { eventGroupId, templateId }: Command<"archive">) =>
       eventsWrite(deps, actor, (tx) =>
-        archiveTemplate(store(tx), editor(actor), eventGroupId, templateId),
+        archiveTemplate(
+          store(tx, enabled),
+          editor(actor),
+          eventGroupId,
+          templateId,
+        ),
       ),
   };
 }

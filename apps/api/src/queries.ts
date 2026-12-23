@@ -1,3 +1,4 @@
+import { available } from "./config";
 import { createRegistry } from "./command-registry";
 import {
   moduleOperations,
@@ -17,16 +18,16 @@ export function createQueries(modules: ModuleOperations) {
       ...modules.access.queries,
       ...modules.accounts.queries,
       ...modules.administration.queries,
-      ...modules.agenda.queries,
-      ...modules.documents.queries,
+      ...available("agenda", modules.agenda.queries),
+      ...available("documents", modules.documents.queries),
       ...modules.eventData.queries,
       ...modules.events.queries,
       ...modules.groups.queries,
       ...modules.messaging.queries,
       ...modules.people.queries,
-      ...modules.resources.queries,
+      ...available("resources", modules.resources.queries),
       ...modules.servicePlanning.queries,
-      ...modules.songs.queries,
+      ...available("songs", modules.songs.queries),
     ],
     { unknownMessage },
   );
@@ -40,7 +41,7 @@ export function createPublicQueries(modules: ModuleOperations) {
   return createRegistry(
     [
       ...modules.accounts.publicQueries,
-      ...modules.documents.publicQueries,
+      ...available("documents", modules.documents.publicQueries),
       ...modules.servicePlanning.publicQueries,
     ],
     { unknownMessage },

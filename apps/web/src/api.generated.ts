@@ -484,6 +484,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/features": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Aktive Funktionsbereiche */
+    get: operations["ExtensionsController_modules"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/plugins/{plugin}/{action}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Lokale Plugin-Aktion ausführen */
+    post: operations["ExtensionsController_plugin"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/group-types": {
     parameters: {
       query?: never;
@@ -4486,6 +4520,60 @@ export interface operations {
         content: {
           "application/json": {
             count: number;
+          };
+        };
+      };
+    };
+  };
+  ExtensionsController_modules: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            documents: boolean;
+            resources: boolean;
+            songs: boolean;
+            agenda: boolean;
+          };
+        };
+      };
+    };
+  };
+  ExtensionsController_plugin: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        plugin: string;
+        action: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          [key: string]: number | string | boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            saved: boolean;
           };
         };
       };

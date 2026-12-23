@@ -1,3 +1,4 @@
+import { available } from "./config";
 import { assertWritable } from "@gemeinde/foundation";
 import { createRegistry } from "./command-registry";
 import {
@@ -16,16 +17,16 @@ export function createCommands(modules: ModuleOperations) {
       ...modules.access.commands,
       ...modules.accounts.commands,
       ...modules.administration.commands,
-      ...modules.agenda.commands,
-      ...modules.documents.commands,
+      ...available("agenda", modules.agenda.commands),
+      ...available("documents", modules.documents.commands),
       ...modules.eventData.commands,
       ...modules.events.commands,
       ...modules.groups.commands,
       ...modules.messaging.commands,
       ...modules.people.commands,
-      ...modules.resources.commands,
+      ...available("resources", modules.resources.commands),
       ...modules.servicePlanning.commands,
-      ...modules.songs.commands,
+      ...available("songs", modules.songs.commands),
     ],
     { authorize: assertWritable, unknownMessage: "Unbekannter Command." },
   );

@@ -45,7 +45,7 @@ async function load() {
     } else {
       [entries.value, tasks.value, swaps.value] = await Promise.all([
         result(api.GET("/api/my-services")),
-        result(api.GET("/api/my-agenda-tasks")),
+        session.modules?.agenda ? result(api.GET("/api/my-agenda-tasks")) : [],
         session.has("service.swap")
           ? result(api.GET("/api/my-services/swaps"))
           : [],
