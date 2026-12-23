@@ -5,6 +5,10 @@ import {
   type AdministrationOperations,
 } from "./administration";
 import { AGENDA_OPERATIONS, type AgendaOperations } from "./agenda";
+import {
+  ANNOUNCEMENT_OPERATIONS,
+  type AnnouncementOperations,
+} from "./announcements";
 import { DOCUMENT_OPERATIONS, type DocumentOperations } from "./documents";
 import { EVENT_DATA_OPERATIONS, type EventDataOperations } from "./event-data";
 import { EVENT_OPERATIONS, type EventOperations } from "./events";
@@ -24,6 +28,7 @@ export type ModuleOperations = {
   accounts: AccountOperations;
   administration: AdministrationOperations;
   agenda: AgendaOperations;
+  announcements: AnnouncementOperations;
   documents: DocumentOperations;
   eventData: EventDataOperations;
   events: EventOperations;
@@ -41,6 +46,7 @@ export const moduleOperations = {
   accounts: ACCOUNT_OPERATIONS,
   administration: ADMINISTRATION_OPERATIONS,
   agenda: AGENDA_OPERATIONS,
+  announcements: ANNOUNCEMENT_OPERATIONS,
   documents: DOCUMENT_OPERATIONS,
   eventData: EVENT_DATA_OPERATIONS,
   events: EVENT_OPERATIONS,

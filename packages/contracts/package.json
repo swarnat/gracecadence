@@ -55,6 +55,10 @@
       "types": "./dist/messaging.d.ts",
       "default": "./dist/messaging.js"
     },
+    "./announcements": {
+      "types": "./dist/announcements.d.ts",
+      "default": "./dist/announcements.js"
+    },
     "./documents": {
       "types": "./dist/documents.d.ts",
       "default": "./dist/documents.js"

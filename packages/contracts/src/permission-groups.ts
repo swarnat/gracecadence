@@ -60,3 +60,9 @@ export const documentPermissions = [
   "document.manage",
   "settings.manage",
 ] as const satisfies readonly Permission[];
+
+/** Rights that open the announcements; each allows only its own actions. */
+export const announcementPermissions = [
+  "announcement.manage",
+  "announcement.download",
+] as const satisfies readonly Permission[];

@@ -4,6 +4,7 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import { auditWrite, modelDelegate } from "./database-audit";
 import { isAudited } from "./database-audit-policy";
 import {
+  assertModelDelete,
   assertModelRead,
   assertModelWrite,
   modelDelegates,
@@ -122,7 +123,8 @@ export class Database implements OnApplicationShutdown {
   ) {
     switch (classifyOperation(operation)) {
       case "delete":
-        throw new Error("Use archival for database records");
+        assertModelDelete(model, operation);
+        return this.auditedWrite(model, operation, args, query);
       case "unaudited-write":
         throw new Error("Use audited write operations");
       case "read":

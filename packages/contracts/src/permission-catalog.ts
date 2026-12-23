@@ -90,6 +90,15 @@ export const permissions = {
     global,
     4,
   ),
+  "announcement.manage": entry(
+    "Abkündigungen hochladen und löschen",
+    global,
+    4,
+  ),
+  "announcement.download": entry(
+    "Abkündigungsvideo erstellen und herunterladen",
+    global,
+  ),
   "followup.read": entry("Begleitungsaufgaben sehen", people, 4),
   "followup.manage": entry("Begleitungsaufgaben verwalten", people, 4),
   "routine.manage": entry("Routinen konfigurieren", people, 4),

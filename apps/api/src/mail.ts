@@ -138,7 +138,11 @@ export class Mail
   }
 
   dailySeries(extend: () => Promise<void>) {
-    return this.jobs.dailySeries(extend);
+    return this.jobs.daily(queueNames.calendarSeries, extend);
+  }
+
+  dailyAnnouncementCleanup(clean: () => Promise<void>) {
+    return this.jobs.daily(queueNames.announcementCleanup, clean);
   }
 
   link(path: string, token: string) {

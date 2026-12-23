@@ -23,6 +23,7 @@ import { mail } from "./messages/mail";
 import { agenda } from "./messages/agenda";
 import { events } from "./messages/events";
 import { songs } from "./messages/songs";
+import { announcements } from "./messages/announcements";
 import { documents } from "./messages/documents";
 import { shell } from "./messages/shell";
 import { account } from "./messages/account";
@@ -52,6 +53,7 @@ const de = {
   agenda,
   events,
   songs,
+  announcements,
   documents,
   shell,
   account,

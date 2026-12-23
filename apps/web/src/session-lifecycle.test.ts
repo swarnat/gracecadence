@@ -14,7 +14,13 @@ const actor = {
   totpEnabled: false,
   rights: [],
 };
-const modules = { songs: true, agenda: true, documents: true, resources: true };
+const modules = {
+  songs: true,
+  agenda: true,
+  announcements: true,
+  documents: true,
+  resources: true,
+};
 function ok(data: unknown) {
   return { data, response: new Response(null, { status: 200 }) };
 }
@@ -53,6 +59,7 @@ describe("session prerequisite lifecycle", () => {
         songs: false,
         agenda: false,
         resources: false,
+        announcements: false,
         documents: false,
       };
       const newerActor = {

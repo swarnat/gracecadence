@@ -5,14 +5,14 @@
 `GEMEINDE_FEATURES` ist ein JSON-Objekt in der Prozessumgebung der API. Ohne Angabe bleiben alle bisherigen Funktionen aktiv und Plugin-Code erhält keine Aufträge. Beispiel für die Shell vor dem Start der API:
 
 ```sh
-export GEMEINDE_FEATURES='{"modules":{"documents":false,"resources":false,"songs":true,"agenda":false},"plugins":["parish-note"]}'
+export GEMEINDE_FEATURES='{"modules":{"announcements":false,"documents":false,"resources":false,"songs":true,"agenda":false},"plugins":["parish-note"]}'
 ```
 
-Die vier Schalter akzeptieren ausschließlich boolesche Werte. Ohne Lieder schaltet sich der Ablaufplan automatisch ab. Ein ausdrücklich aktivierter Ablaufplan ohne Lieder verhindert den Start. Unbekannte Schlüssel, fehlende oder doppelte Plugins und unvereinbare Abhängigkeiten verhindern ihn ebenfalls. Konten, Sitzungen, Rechte, Audit, Personen, Gruppen, Kalender, Dienstplanung, Nachrichten und Stammdaten bleiben Kernfunktionen. Der erste Ausbau unterstützt diese vier optionalen Bereiche. Es gibt keinen Schalter für Sicherheitsprüfungen.
+Die fünf Schalter akzeptieren ausschließlich boolesche Werte. Ohne Lieder schaltet sich der Ablaufplan automatisch ab. Ein ausdrücklich aktivierter Ablaufplan ohne Lieder verhindert den Start. Unbekannte Schlüssel, fehlende oder doppelte Plugins und unvereinbare Abhängigkeiten verhindern ihn ebenfalls. Konten, Sitzungen, Rechte, Audit, Personen, Gruppen, Kalender, Dienstplanung, Nachrichten und Stammdaten bleiben Kernfunktionen. Der erste Ausbau unterstützt diese fünf optionalen Bereiche. Es gibt keinen Schalter für Sicherheitsprüfungen.
 
 Alle Instanzen verwenden dieselbe Konfiguration. Vor einem Wechsel Schreibzugriffe anhalten, Sicherung erstellen, die Kernmigrationen wie gewohnt anwenden, alle API-Prozesse neu starten und Browser neu laden. Kein Mischbetrieb verschiedener Datenstände. Die Oberfläche lädt nach der Anmeldung `GET /api/features`. Rechte gelten zusätzlich. Konfiguration und installierte Erweiterungen bleiben serverseitig. Für die Erzeugung des vollständigen OpenAPI-Vertrags die Variable weglassen.
 
-Deaktivierung bewahrt die Daten. Personenpflege und Absagen sichern weiterhin bestehende Verknüpfungen. Aktive Buchungen blockieren Verschiebungen bei abgeschalteter Ressourcenverwaltung. Neue Termine erzeugen dann keine Buchungen. Aufgaben erscheinen bei abgeschalteten Ablaufplänen weder im persönlichen Kalenderabo noch als Grund für eine Terminbenachrichtigung.
+Deaktivierung bewahrt die Daten. Ausgenommen sind Abkündigungen: Ihre Bilder werden auch bei abgeschaltetem Bereich am Tag nach dem Löschdatum gelöscht. Personenpflege und Absagen sichern weiterhin bestehende Verknüpfungen. Aktive Buchungen blockieren Verschiebungen bei abgeschalteter Ressourcenverwaltung. Neue Termine erzeugen dann keine Buchungen. Aufgaben erscheinen bei abgeschalteten Ablaufplänen weder im persönlichen Kalenderabo noch als Grund für eine Terminbenachrichtigung.
 
 ## Eine Erweiterung entwickeln
 

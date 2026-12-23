@@ -13,6 +13,7 @@ export default defineConfig({
       { text: "Personen, Gruppen und Rechte", link: "/verwaltung" },
       { text: "Lieddatenbank", link: "/lieder" },
       { text: "Dokumente veröffentlichen", link: "/dokumente" },
+      { text: "Abkündigungen", link: "/abkuendigungen" },
     ],
     outline: { label: "Auf dieser Seite" },
     sidebarMenuLabel: "Menü",

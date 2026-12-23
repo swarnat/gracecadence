@@ -384,6 +384,8 @@
                               "wiki.read",
                               "wiki.edit",
                               "document.manage",
+                              "announcement.manage",
+                              "announcement.download",
                               "followup.read",
                               "followup.manage",
                               "routine.manage",
@@ -1312,6 +1314,8 @@
                                 "wiki.read",
                                 "wiki.edit",
                                 "document.manage",
+                                "announcement.manage",
+                                "announcement.download",
                                 "followup.read",
                                 "followup.manage",
                                 "routine.manage",
@@ -1449,6 +1453,8 @@
                             "wiki.read",
                             "wiki.edit",
                             "document.manage",
+                            "announcement.manage",
+                            "announcement.download",
                             "followup.read",
                             "followup.manage",
                             "routine.manage",
@@ -1555,6 +1561,8 @@
                               "wiki.read",
                               "wiki.edit",
                               "document.manage",
+                              "announcement.manage",
+                              "announcement.download",
                               "followup.read",
                               "followup.manage",
                               "routine.manage",
@@ -1704,6 +1712,8 @@
                             "wiki.read",
                             "wiki.edit",
                             "document.manage",
+                            "announcement.manage",
+                            "announcement.download",
                             "followup.read",
                             "followup.manage",
                             "routine.manage",
@@ -1810,6 +1820,8 @@
                               "wiki.read",
                               "wiki.edit",
                               "document.manage",
+                              "announcement.manage",
+                              "announcement.download",
                               "followup.read",
                               "followup.manage",
                               "routine.manage",
@@ -1976,6 +1988,8 @@
                               "wiki.read",
                               "wiki.edit",
                               "document.manage",
+                              "announcement.manage",
+                              "announcement.download",
                               "followup.read",
                               "followup.manage",
                               "routine.manage",
@@ -2136,6 +2150,8 @@
                               "wiki.read",
                               "wiki.edit",
                               "document.manage",
+                              "announcement.manage",
+                              "announcement.download",
                               "followup.read",
                               "followup.manage",
                               "routine.manage",
@@ -2315,6 +2331,8 @@
                           "wiki.read",
                           "wiki.edit",
                           "document.manage",
+                          "announcement.manage",
+                          "announcement.download",
                           "followup.read",
                           "followup.manage",
                           "routine.manage",
@@ -2464,6 +2482,8 @@
                             "wiki.read",
                             "wiki.edit",
                             "document.manage",
+                            "announcement.manage",
+                            "announcement.download",
                             "followup.read",
                             "followup.manage",
                             "routine.manage",
@@ -2655,6 +2675,8 @@
                           "wiki.read",
                           "wiki.edit",
                           "document.manage",
+                          "announcement.manage",
+                          "announcement.download",
                           "followup.read",
                           "followup.manage",
                           "routine.manage",
@@ -2804,6 +2826,8 @@
                             "wiki.read",
                             "wiki.edit",
                             "document.manage",
+                            "announcement.manage",
+                            "announcement.download",
                             "followup.read",
                             "followup.manage",
                             "routine.manage",
@@ -2996,6 +3020,8 @@
                             "wiki.read",
                             "wiki.edit",
                             "document.manage",
+                            "announcement.manage",
+                            "announcement.download",
                             "followup.read",
                             "followup.manage",
                             "routine.manage",
@@ -3150,6 +3176,8 @@
                       "wiki.read",
                       "wiki.edit",
                       "document.manage",
+                      "announcement.manage",
+                      "announcement.download",
                       "followup.read",
                       "followup.manage",
                       "routine.manage",
@@ -3304,6 +3332,8 @@
                               "wiki.read",
                               "wiki.edit",
                               "document.manage",
+                              "announcement.manage",
+                              "announcement.download",
                               "followup.read",
                               "followup.manage",
                               "routine.manage",
@@ -3834,6 +3864,9 @@
                     "documents": {
                       "type": "boolean"
                     },
+                    "announcements": {
+                      "type": "boolean"
+                    },
                     "resources": {
                       "type": "boolean"
                     },
@@ -3844,7 +3877,13 @@
                       "type": "boolean"
                     }
                   },
-                  "required": ["documents", "resources", "songs", "agenda"],
+                  "required": [
+                    "documents",
+                    "announcements",
+                    "resources",
+                    "songs",
+                    "agenda"
+                  ],
                   "additionalProperties": false
                 }
               }
@@ -16183,6 +16222,258 @@
         ],
         "summary": "Datei der aktuellsten veröffentlichten Ausgabe einer Serie",
         "tags": ["Dokumente"]
+      }
+    },
+    "/api/announcements": {
+      "get": {
+        "operationId": "AnnouncementsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "fileName": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 255
+                      },
+                      "deleteOn": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      }
+                    },
+                    "required": ["id", "fileName", "deleteOn"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Abkündigungen auflisten",
+        "tags": ["Abkündigungen"]
+      },
+      "post": {
+        "operationId": "AnnouncementsController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "deleteOn": {
+                    "type": "string",
+                    "format": "date",
+                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                  },
+                  "image": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": ["deleteOn", "image"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "fileName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 255
+                    },
+                    "deleteOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    }
+                  },
+                  "required": ["id", "fileName", "deleteOn"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Bild mit Löschdatum hochladen",
+        "tags": ["Abkündigungen"]
+      }
+    },
+    "/api/announcements/video": {
+      "post": {
+        "operationId": "AnnouncementsController_video",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "announcementIds": {
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  },
+                  "secondsPerSlide": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 120
+                  }
+                },
+                "required": ["announcementIds", "secondsPerSlide"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "video/mp4": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Abkündigungsvideo aus ausgewählten Bildern erzeugen",
+        "tags": ["Abkündigungen"]
+      }
+    },
+    "/api/announcements/{id}/image": {
+      "get": {
+        "operationId": "AnnouncementsController_image",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Bild einer Abkündigung ansehen",
+        "tags": ["Abkündigungen"]
+      }
+    },
+    "/api/announcements/{id}": {
+      "delete": {
+        "operationId": "AnnouncementsController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Abkündigung endgültig löschen",
+        "tags": ["Abkündigungen"]
       }
     },
     "/api/event-types": {

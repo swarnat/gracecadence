@@ -50,6 +50,7 @@ export const modelWriteOwners = {
   DocumentSeries: "documents",
   Document: "documents",
   DocumentFile: "documents",
+  Announcement: "announcements",
   AuditLog: "audit",
   Song: "songs",
   SongArrangement: "songs",
@@ -59,6 +60,21 @@ export const modelWriteOwners = {
   Resource: "resources",
   Booking: "resources",
 } as const satisfies Record<Prisma.ModelName, string>;
+
+/**
+ * Models whose records are deleted for good instead of archived. Announcements
+ * carry the day of their deletion; every other model stays protected.
+ */
+const deletableModels: ReadonlySet<Prisma.ModelName> = new Set([
+  "Announcement",
+]);
+
+export function assertModelDelete(model: Prisma.ModelName, operation: string) {
+  if (!deletableModels.has(model))
+    throw new Error("Use archival for database records");
+  // One record at a time, so that the audit log names each of them.
+  if (operation !== "delete") throw new Error("Use audited write operations");
+}
 
 export type DatabaseWriteOwner =
   Exclude<(typeof modelWriteOwners)[Prisma.ModelName], "audit"> | "seed";

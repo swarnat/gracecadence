@@ -29,6 +29,7 @@ const transitions = {
     "primitives",
     "security",
   ],
+  announcements: ["access", "auth", "database", "mail", "primitives"],
   messaging: ["access", "auth", "database", "mail", "people-query", "security"],
   administration: ["audit-reads", "access", "auth", "database", "security"],
   access: ["access", "auth", "database", "primitives", "security"],

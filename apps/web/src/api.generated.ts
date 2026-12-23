@@ -1572,6 +1572,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/announcements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Abkündigungen auflisten */
+    get: operations["AnnouncementsController_list"];
+    put?: never;
+    /** Bild mit Löschdatum hochladen */
+    post: operations["AnnouncementsController_upload"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/announcements/video": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Abkündigungsvideo aus ausgewählten Bildern erzeugen */
+    post: operations["AnnouncementsController_video"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/announcements/{id}/image": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Bild einer Abkündigung ansehen */
+    get: operations["AnnouncementsController_image"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/announcements/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Abkündigung endgültig löschen */
+    delete: operations["AnnouncementsController_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/event-types": {
     parameters: {
       query?: never;
@@ -2689,6 +2758,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -3116,6 +3187,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -3206,6 +3279,8 @@ export interface operations {
               | "wiki.read"
               | "wiki.edit"
               | "document.manage"
+              | "announcement.manage"
+              | "announcement.download"
               | "followup.read"
               | "followup.manage"
               | "routine.manage"
@@ -3288,6 +3363,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -3380,6 +3457,8 @@ export interface operations {
               | "wiki.read"
               | "wiki.edit"
               | "document.manage"
+              | "announcement.manage"
+              | "announcement.download"
               | "followup.read"
               | "followup.manage"
               | "routine.manage"
@@ -3462,6 +3541,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -3565,6 +3646,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -3662,6 +3745,8 @@ export interface operations {
                   | "wiki.read"
                   | "wiki.edit"
                   | "document.manage"
+                  | "announcement.manage"
+                  | "announcement.download"
                   | "followup.read"
                   | "followup.manage"
                   | "routine.manage"
@@ -3758,6 +3843,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -3846,6 +3933,8 @@ export interface operations {
                   | "wiki.read"
                   | "wiki.edit"
                   | "document.manage"
+                  | "announcement.manage"
+                  | "announcement.download"
                   | "followup.read"
                   | "followup.manage"
                   | "routine.manage"
@@ -3944,6 +4033,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -4032,6 +4123,8 @@ export interface operations {
                   | "wiki.read"
                   | "wiki.edit"
                   | "document.manage"
+                  | "announcement.manage"
+                  | "announcement.download"
                   | "followup.read"
                   | "followup.manage"
                   | "routine.manage"
@@ -4135,6 +4228,8 @@ export interface operations {
                   | "wiki.read"
                   | "wiki.edit"
                   | "document.manage"
+                  | "announcement.manage"
+                  | "announcement.download"
                   | "followup.read"
                   | "followup.manage"
                   | "routine.manage"
@@ -4229,6 +4324,8 @@ export interface operations {
             | "wiki.read"
             | "wiki.edit"
             | "document.manage"
+            | "announcement.manage"
+            | "announcement.download"
             | "followup.read"
             | "followup.manage"
             | "routine.manage"
@@ -4333,6 +4430,8 @@ export interface operations {
                 | "wiki.read"
                 | "wiki.edit"
                 | "document.manage"
+                | "announcement.manage"
+                | "announcement.download"
                 | "followup.read"
                 | "followup.manage"
                 | "routine.manage"
@@ -4541,6 +4640,7 @@ export interface operations {
         content: {
           "application/json": {
             documents: boolean;
+            announcements: boolean;
             resources: boolean;
             songs: boolean;
             agenda: boolean;
@@ -8509,6 +8609,137 @@ export interface operations {
           "application/pdf": string;
           "image/jpeg": string;
           "image/png": string;
+        };
+      };
+    };
+  };
+  AnnouncementsController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            fileName: string;
+            /** Format: date */
+            deleteOn: string;
+          }[];
+        };
+      };
+    };
+  };
+  AnnouncementsController_upload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": {
+          /** Format: date */
+          deleteOn: string;
+          /** Format: binary */
+          image: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            fileName: string;
+            /** Format: date */
+            deleteOn: string;
+          };
+        };
+      };
+    };
+  };
+  AnnouncementsController_video: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          announcementIds: string[];
+          secondsPerSlide: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "video/mp4": string;
+        };
+      };
+    };
+  };
+  AnnouncementsController_image: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": string;
+          "image/png": string;
+        };
+      };
+    };
+  };
+  AnnouncementsController_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
         };
       };
     };

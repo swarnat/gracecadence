@@ -83,6 +83,16 @@ export const auditPolicy = {
       checksum: true,
     },
   },
+  Announcement: {
+    select: {
+      id: true,
+      fileName: true,
+      deleteOn: true,
+      mediaType: true,
+      size: true,
+      createdAt: true,
+    },
+  },
   AuditLog: { audited: false },
   Song: {
     select: {

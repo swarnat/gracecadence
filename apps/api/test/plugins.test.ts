@@ -74,7 +74,12 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
   vi.stubEnv(
     "GEMEINDE_FEATURES",
     JSON.stringify({
-      modules: { documents: false, songs: false, resources: false },
+      modules: {
+        announcements: false,
+        documents: false,
+        songs: false,
+        resources: false,
+      },
       plugins: ["parish-note"],
     }),
   );
@@ -98,12 +103,14 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
       ADMIN,
     );
     expect(await office.json("/api/features")).toEqual({
+      announcements: false,
       documents: false,
       agenda: false,
       resources: false,
       songs: false,
     });
     for (const path of [
+      "announcements",
       "documents",
       "songs",
       "resources/options",

@@ -18,6 +18,7 @@ export function createCommands(modules: ModuleOperations) {
       ...modules.accounts.commands,
       ...modules.administration.commands,
       ...available("agenda", modules.agenda.commands),
+      ...available("announcements", modules.announcements.commands),
       ...available("documents", modules.documents.commands),
       ...modules.eventData.commands,
       ...modules.events.commands,

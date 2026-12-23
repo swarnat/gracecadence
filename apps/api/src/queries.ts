@@ -19,6 +19,7 @@ export function createQueries(modules: ModuleOperations) {
       ...modules.accounts.queries,
       ...modules.administration.queries,
       ...available("agenda", modules.agenda.queries),
+      ...available("announcements", modules.announcements.queries),
       ...available("documents", modules.documents.queries),
       ...modules.eventData.queries,
       ...modules.events.queries,

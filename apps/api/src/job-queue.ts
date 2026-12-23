@@ -10,6 +10,7 @@ export const queueNames = {
   serviceReminders: "gemeinde-service-reminder",
   swapExpirations: "gemeinde-service-swap-expiration",
   calendarSeries: "gemeinde-calendar-series",
+  announcementCleanup: "gemeinde-announcement-cleanup",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -25,7 +26,12 @@ const workerOptions = {
   perJobResults: true,
 } as const;
 const shutdownTimeout = 10 * second;
-const calendarSeriesSchedule = "15 2 * * *";
+/** Daily jobs as cron expressions in the parish time zone. */
+const dailySchedules = {
+  // One minute late, so that the new day has certainly begun.
+  [queueNames.announcementCleanup]: "1 0 * * *",
+  [queueNames.calendarSeries]: "15 2 * * *",
+} as const;
 
 export type ServiceJobTask = "expire" | "remind";
 
@@ -144,12 +150,12 @@ export class JobQueue {
     );
   }
 
-  async dailySeries(extend: () => Promise<void>) {
-    const name = queueNames.calendarSeries;
+  /** Runs `work` once a day at the time of its queue. */
+  async daily(name: keyof typeof dailySchedules, work: () => Promise<void>) {
     await this.queue.createQueue(name, retried);
-    await this.queue.schedule(name, calendarSeriesSchedule, undefined, {
+    await this.queue.schedule(name, dailySchedules[name], undefined, {
       tz: parishTimeZone,
     });
-    await this.workEach(name, extend);
+    await this.workEach(name, work);
   }
 }

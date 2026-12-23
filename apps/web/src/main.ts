@@ -90,6 +90,10 @@ const router = createRouter({
       path: "/dokumente",
       component: () => import("./pages/DocumentsPage.vue"),
     },
+    {
+      path: "/abkuendigungen",
+      component: () => import("./pages/AnnouncementsPage.vue"),
+    },
     { path: "/lieder", component: () => import("./pages/SongsPage.vue") },
     {
       path: "/eventgruppen",

@@ -4,6 +4,7 @@ import * as access from "@gemeinde/contracts/access";
 import * as accounts from "@gemeinde/contracts/accounts";
 import * as administration from "@gemeinde/contracts/administration";
 import * as agenda from "@gemeinde/contracts/agenda";
+import * as announcements from "@gemeinde/contracts/announcements";
 import * as documents from "@gemeinde/contracts/documents";
 import * as eventData from "@gemeinde/contracts/event-data";
 import * as events from "@gemeinde/contracts/events";
@@ -21,6 +22,7 @@ const contracts = [
   accounts,
   administration,
   agenda,
+  announcements,
   documents,
   eventData,
   events,

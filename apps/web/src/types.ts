@@ -26,6 +26,7 @@ import type {
   agendaResult,
   personalAgendaTask,
 } from "@gemeinde/contracts/agenda";
+import type { announcementItem } from "@gemeinde/contracts/announcements";
 import type {
   documentItem,
   documentSeries,
@@ -117,6 +118,7 @@ export type AccessExplanation = z.infer<typeof explanation>;
 export type Actor = z.infer<typeof actor>;
 export type AgendaItem = z.infer<typeof agendaItem>;
 export type AgendaResult = z.infer<typeof agendaResult>;
+export type AnnouncementItem = z.infer<typeof announcementItem>;
 export type Appointment = z.infer<typeof standalone>;
 export type ArrangementInput = z.infer<typeof arrangementInput>;
 export type ArrangementView = z.infer<typeof arrangementView>;

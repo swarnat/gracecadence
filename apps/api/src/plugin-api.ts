@@ -8,6 +8,7 @@ import {
 
 export const enabledModules = z.strictObject({
   documents: z.boolean(),
+  announcements: z.boolean(),
   resources: z.boolean(),
   songs: z.boolean(),
   agenda: z.boolean(),
