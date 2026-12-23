@@ -14,6 +14,7 @@ export default defineConfig({
       { text: "Lieddatenbank", link: "/lieder" },
       { text: "Dokumente veröffentlichen", link: "/dokumente" },
       { text: "Abkündigungen", link: "/abkuendigungen" },
+      { text: "Changelog", link: "/changelog" },
     ],
     outline: { label: "Auf dieser Seite" },
     sidebarMenuLabel: "Menü",

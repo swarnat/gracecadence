@@ -94,6 +94,7 @@ Neue Übergangskanten in `scripts/architecture/` brauchen einen Kommentar mit Be
 
 - Ergänze bei jeder für Nutzer sichtbaren Änderung im selben Änderungssatz die passende Seite der VitePress-Dokumentation unter `pages/`. Richte sie an Endnutzer aus. Beschreibe Abläufe, Menübezeichnungen, Berechtigungen und Voraussetzungen so, wie sie in der Oberfläche erscheinen.
 - Interne Umbauten ohne sichtbare Wirkung brauchen keine Änderung unter `pages/`.
+- Trage jede nennenswerte Änderung im selben Änderungssatz in `pages/changelog.md` ein. Neue Einträge stehen immer unter der Überschrift `## Unreleased`, getrennt nach `### Features`, `### Fehler`, `### Andere Themen` und `### Dependencies` in dieser Reihenfolge. Lass eine Rubrik ohne Einträge weg. Beschreibe die Wirkung aus Sicht der Nutzer oder des Betriebs. Unter `Dependencies` stehen neue, entfernte und aktualisierte Abhängigkeiten sowie geänderte Voraussetzungen für den Betrieb.
 - `docs/ARCHITEKTUR-UMSTELLUNG.md` beschreibt Prinzipien, Grenzen und Entscheidungen. Details einzelner Commands stehen am Vertragsschema.
 
 ## Branches und Pull Requests
