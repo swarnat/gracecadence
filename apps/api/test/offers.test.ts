@@ -167,4 +167,34 @@ describe("Anmeldeangebote", () => {
     const visible = await session.json<OfferGroup[]>(path);
     expect(visible.map(({ name }) => name)).toEqual(["Jugendfreizeit"]);
   });
+
+  it("legt am eigenen Standort das erste Angebot eines unbenutzten Gruppentyps an", async () => {
+    const type = await offerType("Unbenutzter Typ");
+    const campus = await office.add("/api/admin/directory/campuses", {
+      name: "Standort mit Freizeiten",
+    });
+    const email = "standortfreizeit@example.test";
+    const leader = await person("Standortfreizeit", email);
+    const users = await group("Standortfreizeiten", "USER");
+    await member(users.id, leader.id, requireFixture(users.roles[0]).id);
+    await invite(leader.id, email);
+    const session = await login(email);
+    expect((await session.call(path + "/types")).status).toBe(403);
+    for (const permission of ["registration.manage", "group.edit"])
+      await grant(users.id, permission, "CAMPUS", campus.id);
+
+    const types = await session.json<OfferType[]>(path + "/types");
+    expect(types.map(({ id }) => id)).toContain(type.id);
+    const camp = await session.add("/api/groups", {
+      name: "Erste Freizeit",
+      typeId: type.id,
+      campusId: campus.id,
+      state: "ACTIVE",
+    });
+    await session.add(path, {
+      ...terms,
+      groupId: camp.id,
+      occupyingRoleIds: [type.participant],
+    });
+  });
 });

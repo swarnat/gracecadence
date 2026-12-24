@@ -641,6 +641,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/offers/types": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gruppentypen für Angebote auflisten */
+    get: operations["OffersController_types"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/offers/{id}": {
     parameters: {
       query?: never;
@@ -5245,6 +5262,34 @@ export interface operations {
             id: string;
             revision: number;
           };
+        };
+      };
+    };
+  };
+  OffersController_types: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            roles: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+          }[];
         };
       };
     };

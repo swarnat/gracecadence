@@ -1,6 +1,7 @@
 export {
   createOffer,
   listOffers,
+  listOfferTypes,
   updateOffer,
   type OfferReads,
   type OfferTransaction,

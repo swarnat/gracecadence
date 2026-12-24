@@ -2,6 +2,7 @@ import {
   offer,
   offerCreateInput,
   offerGroup,
+  offerType,
   offerUpdateInput,
 } from "@gemeinde/contracts/registrations";
 import { idParam } from "@gemeinde/contracts/scalars";
@@ -28,6 +29,15 @@ export class OffersController {
   })
   list(@Current() actor: Actor) {
     return this.queries.execute(actor, { name: "offers.list.v1" });
+  }
+
+  @Get("types")
+  @Contract({
+    response: offerType.array(),
+    summary: "Gruppentypen für Angebote auflisten",
+  })
+  types(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "offer-types.list.v1" });
   }
 
   @Post()

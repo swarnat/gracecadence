@@ -7,14 +7,14 @@ import PageHeading from "../components/PageHeading.vue";
 import { formatDay, formatDayRange } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
-import type { Group, GroupType, NamedRecord, OfferGroup } from "../types";
+import type { NamedRecord, OfferGroup, OfferType } from "../types";
 
 const session = useSession();
 const { run, error, busy, notice } = useTask();
 const permitted = computed(() => session.has("registration.manage"));
 const groups = ref<OfferGroup[]>([]);
 const editing = ref<OfferGroup | "new">();
-const types = ref<GroupType[]>([]);
+const types = ref<OfferType[]>([]);
 const campuses = ref<NamedRecord[]>([]);
 
 /** A new offer needs the rights for the group and for its registration. */
@@ -28,17 +28,6 @@ const canCreate = computed(
   () => !session.readOnly && (mayCreate() || ownCampuses.value.length > 0),
 );
 
-/** Without the right to manage types, those of visible groups are known. */
-async function loadTypes(): Promise<GroupType[]> {
-  if (session.has("group.type.manage"))
-    return result(api.GET("/api/group-types"));
-  if (!session.has("group.read")) return [];
-  const visible: Group[] = await result(api.GET("/api/groups"));
-  return [
-    ...new Map(visible.map(({ type }) => [type.id, type] as const)).values(),
-  ];
-}
-
 async function load() {
   groups.value = await result(api.GET("/api/offers"));
 }
@@ -46,11 +35,11 @@ if (permitted.value)
   void run(async () => {
     const [directory, known] = await Promise.all([
       result(api.GET("/api/directory")),
-      loadTypes(),
+      result(api.GET("/api/offers/types")),
       load(),
     ]);
     campuses.value = directory.campuses;
-    types.value = known.filter(({ purpose }) => purpose === "OFFER");
+    types.value = known;
   });
 </script>
 

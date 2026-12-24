@@ -1,6 +1,7 @@
 import {
   createOffer,
   listOffers,
+  listOfferTypes,
   updateOffer,
   type OfferReads,
   type OfferTransaction,
@@ -10,9 +11,10 @@ import type {
   OffersCreateCommand,
   OffersListQuery,
   OffersUpdateCommand,
+  OfferTypesListQuery,
 } from "@gemeinde/contracts/registrations";
 import type { Prisma } from "@prisma/client";
-import { principal, type Access, type Actor } from "../../access";
+import { principal, scopesFor, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { dateLabel, dateObject } from "../../primitives";
@@ -39,6 +41,11 @@ const groupSelect = {
   type: { select: { purpose: true, roles: { select: { id: true } } } },
   offer: { select: { id: true, revision: true } },
 } satisfies Prisma.GroupSelect;
+
+const rolesByName = {
+  select: { id: true, name: true },
+  orderBy: { name: "asc" },
+} satisfies Prisma.GroupType$rolesArgs;
 
 function offerView({
   startsOn,
@@ -136,14 +143,7 @@ function reads(db: Database): OfferReads {
           name: true,
           campusId: true,
           state: true,
-          type: {
-            select: {
-              roles: {
-                select: { id: true, name: true },
-                orderBy: { name: "asc" },
-              },
-            },
-          },
+          type: { select: { roles: rolesByName } },
           offer: { select: offerSelect },
         },
         orderBy: [{ name: "asc" }, { id: "asc" }],
@@ -154,6 +154,12 @@ function reads(db: Database): OfferReads {
         offer: offer && offerView(offer),
       }));
     },
+    listTypes: () =>
+      db.readClient("registrations").groupType.findMany({
+        where: { purpose: "OFFER" },
+        select: { id: true, name: true, roles: rolesByName },
+        orderBy: { name: "asc" },
+      }),
   };
 }
 
@@ -171,6 +177,14 @@ export function createOfferUseCases(db: Database, auth: Auth, access: Access) {
       updateOffer(principal(actor), command, writes(actor)),
     list: (actor: Actor, query: OffersListQuery) =>
       listOffers(principal(actor), query, read),
+    listTypes: (actor: Actor, query: OfferTypesListQuery) =>
+      listOfferTypes(
+        {
+          managesAnyOffers: scopesFor(actor, "registration.manage").length > 0,
+        },
+        query,
+        read,
+      ),
   };
 }
 export type OfferUseCases = ReturnType<typeof createOfferUseCases>;

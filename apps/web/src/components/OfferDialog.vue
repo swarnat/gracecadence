@@ -10,7 +10,7 @@ import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { useTask } from "../task";
-import type { GroupType, NamedRecord, OfferGroup, OfferInput } from "../types";
+import type { NamedRecord, OfferGroup, OfferInput, OfferType } from "../types";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
 
@@ -25,7 +25,7 @@ const defaultCapacity = 20;
 const group = defineModel<OfferGroup | "new">();
 const props = defineProps<{
   /** Group types a new offer may have. */
-  types: GroupType[];
+  types: OfferType[];
   /** Campuses the actor may create offers for. */
   campuses: NamedRecord[];
   /** Whether a new offer may do without a campus. */
