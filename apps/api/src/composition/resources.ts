@@ -55,6 +55,7 @@ export const resourceProviders: Provider[] = [
       createResources(db, {
         verify: (actor) => verifyWriteActor(auth, access, actor),
         can: (actor, right, target) => allows(actor.rights, right, target),
+        lock: (key) => db.lockUntilCommit(key),
         canEditEvent: (actor, target) => canEditEvent(principal(actor), target),
         notify: (key, message) => mail.enqueue(key, message),
       }),
