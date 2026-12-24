@@ -143,14 +143,15 @@ function reads(db: Database): OfferReads {
           name: true,
           campusId: true,
           state: true,
-          type: { select: { roles: rolesByName } },
+          type: { select: { id: true, name: true, roles: rolesByName } },
           offer: { select: offerSelect },
         },
         orderBy: [{ name: "asc" }, { id: "asc" }],
       });
-      return groups.map(({ type, offer, ...group }) => ({
+      return groups.map(({ type: { roles, ...type }, offer, ...group }) => ({
         ...group,
-        roles: type.roles,
+        type,
+        roles,
         offer: offer && offerView(offer),
       }));
     },

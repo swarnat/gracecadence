@@ -5182,6 +5182,11 @@ export interface operations {
             name: string;
             /** @enum {string} */
             state: "DRAFT" | "ACTIVE" | "ENDED" | "ARCHIVED";
+            type: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
             roles: {
               /** Format: uuid */
               id: string;

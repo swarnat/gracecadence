@@ -56,6 +56,7 @@ export const offerGroup = z.object({
   id,
   name,
   state: groupState,
+  type: offerType.pick({ id: true, name: true }),
   roles: offerType.shape.roles,
   offer: offer.nullable(),
 });

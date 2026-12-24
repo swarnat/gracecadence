@@ -6,6 +6,17 @@ export const offers = {
   noType:
     "Zum Anlegen fehlt ein Gruppentyp der Kategorie Angebot. Du legst ihn unter Verwaltung → Gruppentypen und Rollen an.",
   add: "Angebot anlegen",
+  unavailable: "Dieses Angebot gibt es nicht oder du hast keinen Zugriff.",
+  overview: "Übersicht",
+  period: "Zeitraum",
+  taken: "Belegte Plätze",
+  takenOf: "{taken} von {capacity}",
+  overbooked: "Es sind mehr Plätze belegt als vorhanden.",
+  asOf: "Stand der Mitglieder: {day}",
+  noMembers: "Noch niemand eingetragen.",
+  addMember: "{role} hinzufügen",
+  membersForbidden:
+    "Zum Anzeigen der Mitglieder fehlt das Recht, diese Gruppe zu sehen.",
   notConfigured: "Die Anmeldung ist noch nicht eingerichtet.",
   setUp: "Anmeldung einrichten",
   setUpLabel: "Anmeldung für {name} einrichten",

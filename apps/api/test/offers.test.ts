@@ -81,6 +81,7 @@ describe("Anmeldeangebote", () => {
     const listed = await office.json<OfferGroup[]>(path);
     expect(listed.find(({ id }) => id === camp.id)).toMatchObject({
       name: "Kinderfreizeit 2027",
+      type: { id: type.id, name: "Kinderfreizeit" },
       roles: [{ name: "Mitarbeit" }, { name: "Teilnehmer" }],
       offer: { capacity: 25, deadline: "2027-05-31", revision: 2 },
     });

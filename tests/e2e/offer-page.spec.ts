@@ -1,0 +1,108 @@
+import { expect, test, url } from "./fixtures";
+import { fixtures, post, role, type Group } from "./support/api";
+
+/** An offer of a new type with one place; returns its group. */
+async function offerFixture(
+  api: Parameters<typeof post>[0],
+  typeName: string,
+  name: string,
+) {
+  const type = await post<Group>(api, "/api/group-types", {
+    name: typeName,
+    purpose: "OFFER",
+    roles: ["Mitarbeit", "Teilnehmer"],
+  });
+  const group = await post<Group>(api, "/api/groups", {
+    name,
+    typeId: type.id,
+    state: "ACTIVE",
+  });
+  await post(api, "/api/offers", {
+    groupId: group.id,
+    startsOn: "2027-07-10",
+    endsOn: "2027-07-17",
+    deadline: "2027-05-31",
+    capacity: 1,
+    occupyingRoleIds: [role(type, "Teilnehmer")],
+    approval: "AUTOMATIC",
+    strictOrder: false,
+    minAge: null,
+    maxAge: null,
+  });
+  return { id: group.id, type };
+}
+
+test("verwaltet Teilnehmer und Mitarbeitende eines Angebots", async ({
+  adminPage: page,
+  api,
+}) => {
+  const name = "Sommerfestival E2E";
+  const { id, type } = await offerFixture(api, "Festival E2E", name);
+  const { person, member } = fixtures(api);
+  await person("Tina", "Festivalgast");
+  await person("Mia", "Festivalteam");
+  const second = await person("Tom", "Festivalgast");
+
+  await page.goto(url() + "/angebote");
+  await page.getByRole("link", { name }).click();
+  await expect(page.getByRole("heading", { name, level: 1 })).toBeVisible();
+  const overview = page.getByRole("region", { name: "Übersicht" });
+  await expect(overview).toContainText("0 von 1");
+
+  const guests = page.getByRole("region", { name: "Teilnehmer" });
+  const staff = page.getByRole("region", { name: "Mitarbeit" });
+  const dialog = page.getByRole("dialog");
+  for (const [section, button, label] of [
+    [guests, "Teilnehmer hinzufügen", "Tina Festivalgast"],
+    [staff, "Mitarbeit hinzufügen", "Mia Festivalteam"],
+  ] as const) {
+    await section.getByRole("button", { name: button }).click();
+    await dialog.getByLabel("Person").selectOption({ label });
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(section).toContainText(label);
+  }
+  // Staff takes no place.
+  await expect(overview).toContainText("1 von 1");
+  await expect(overview.getByRole("alert")).toBeHidden();
+
+  await member(id, second.id, role(type, "Teilnehmer"));
+  await page.reload();
+  await expect(overview).toContainText("2 von 1");
+  await expect(overview.getByRole("alert")).toContainText("mehr Plätze");
+
+  await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+  await dialog.getByRole("spinbutton", { name: "Plätze" }).fill("5");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(overview).toContainText("2 von 5");
+});
+
+test("filtert Angebote und Gruppen nach Gruppentyp", async ({
+  adminPage: page,
+  api,
+}) => {
+  await offerFixture(api, "Lager E2E", "Zeltlager E2E");
+  await offerFixture(api, "Seminar E2E", "Glaubensseminar E2E");
+
+  await page.goto(url() + "/angebote");
+  const camp = page.getByRole("link", { name: "Zeltlager E2E" });
+  const seminar = page.getByRole("link", { name: "Glaubensseminar E2E" });
+  await expect(camp).toBeVisible();
+  await page.getByLabel("Gruppentyp").selectOption({ label: "Seminar E2E" });
+  await expect(seminar).toBeVisible();
+  await expect(camp).toBeHidden();
+
+  await page.goto(url() + "/gruppen");
+  await page.getByLabel("Gruppentyp").selectOption({ label: "Lager E2E" });
+  await expect(
+    page.getByRole("heading", { name: "Zeltlager E2E" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Gruppe wählen").getByRole("option")).toHaveText(
+    ["Bitte wählen", "Zeltlager E2E"],
+  );
+});
+
+test("meldet ein unbekanntes Angebot", async ({ adminPage: page }) => {
+  await page.goto(url() + "/angebote/00000000-0000-4000-8000-000000000000");
+  await expect(page.getByRole("alert")).toContainText("gibt es nicht");
+});

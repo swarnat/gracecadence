@@ -37,7 +37,7 @@ Gruppentypen verwaltest du unter **Verwaltung → Gruppentypen und Rollen**. Leg
 
 ### Gruppen und Mitglieder
 
-Lege unter **Gruppen** eine Gruppe an und wähle ihren Gruppentyp. Angebote legst du einfacher direkt unter [Angebote](./angebote.md) an.
+Lege unter **Gruppen** eine Gruppe an und wähle ihren Gruppentyp. Angebote legst du einfacher direkt unter [Angebote](./angebote.md) an. Über **Gruppentyp** schränkst du die Auswahl der Gruppen auf eine Art ein.
 
 Öffne die Gruppe und wähle **Mitglied hinzufügen**. Wähle die Person, die Rolle und den Beginn der Mitgliedschaft. Mit **Stichtag** prüfst du, wer an einem bestimmten Tag zur Gruppe gehört. Über **Austritt erfassen** beendest du eine Mitgliedschaft ab dem angegebenen Datum. Wenn du einen früheren Zeitraum ergänzt, reicht er höchstens bis zum Beginn einer bereits erfassten späteren Änderung. Das Enddatum muss nach dem Beginn liegen. Nach einem befristeten Abschnitt gilt eine zuvor länger laufende Rolle und Mitgliedschaft weiter. Beim Hinzufügen müssen dir die Person und die über diese Gruppe zugänglichen Personendaten bereits freigegeben sein. Die Mitgliedschaftshistorie zeigt archivierte Personen nur mit dem Recht zum Archivieren von Personen.
 

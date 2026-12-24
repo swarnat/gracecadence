@@ -116,10 +116,11 @@ export async function listOffers(
   parseInput(offersListQuery, query);
   return (await port.listGroups())
     .filter((group) => actor.allows(manage, target(group)))
-    .map(({ id, name, state, roles, offer }) => ({
+    .map(({ id, name, state, type, roles, offer }) => ({
       id,
       name,
       state,
+      type,
       roles,
       offer,
     }));

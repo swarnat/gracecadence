@@ -34,12 +34,13 @@ function keptEnd(item: Member | undefined, leave: boolean) {
   if (leave || !item?.validTo || item.validTo <= berlinDay()) return null;
   return item.validTo;
 }
-function edit(item?: Member, leave = false) {
+/** Opens the dialog; `roleId` presets the role of a new member. */
+function edit(item?: Member, leave = false, roleId?: string) {
   leaving.value = leave;
   fixedMember.value = !!item;
   form.value = {
     personId: item?.personId ?? "",
-    roleId: item?.roleId ?? props.group.type.roles[0]?.id ?? "",
+    roleId: item?.roleId ?? roleId ?? props.group.type.roles[0]?.id ?? "",
     state: leave ? "LEFT" : (item?.state ?? "ACTIVE"),
     validFrom: berlinDay(),
     validTo: keptEnd(item, leave),

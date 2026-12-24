@@ -1,0 +1,193 @@
+<script setup lang="ts">
+import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
+import { useRoute } from "vue-router";
+import { api, result } from "../api";
+import Feedback from "../components/Feedback.vue";
+import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
+import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
+import OfferDialog from "../components/OfferDialog.vue";
+import PageHeading from "../components/PageHeading.vue";
+import { berlinDay, formatDay, formatDayRange } from "../date";
+import { useLatest } from "../latest";
+import { offerDay, takenPlaces } from "../offer-occupancy";
+import { useSession } from "../session";
+import { useTask } from "../task";
+import type { Group, Member, OfferGroup } from "../types";
+
+const route = useRoute();
+const { t } = useI18n();
+const session = useSession();
+const { run, error, busy, notice } = useTask();
+const id = computed(() => String(route.params.id));
+const offerGroup = ref<OfferGroup>();
+/** The group with the rights for its members, if the person may see it. */
+const group = ref<Group>();
+const members = ref<Member[]>([]);
+const day = ref(berlinDay());
+const editing = ref<OfferGroup | "new">();
+const editingMember = ref(false);
+const memberDialog = ref<InstanceType<typeof GroupMemberDialog>>();
+
+const offer = computed(() => offerGroup.value?.offer);
+const taken = computed(() =>
+  offer.value ? takenPlaces(members.value, offer.value) : 0,
+);
+const manageable = computed(
+  () => !session.readOnly && !!group.value?.canManageMembers,
+);
+const canAdd = computed(() => manageable.value && session.has("person.read"));
+/** Members by role; roles that take a place come first. */
+const sections = computed(() => {
+  const occupying = offer.value?.occupyingRoleIds ?? [];
+  const rank = (roleId: string) => (occupying.includes(roleId) ? 0 : 1);
+  return (offerGroup.value?.roles ?? [])
+    .map((role) => ({
+      ...role,
+      members: members.value.filter(({ roleId }) => roleId === role.id),
+    }))
+    .sort((a, b) => rank(a.id) - rank(b.id));
+});
+
+const latest = useLatest(async (signal, groupId: string) => {
+  const [offers, groups] = await Promise.all([
+    result(api.GET("/api/offers", { signal })),
+    session.has("group.read")
+      ? result(api.GET("/api/groups", { signal }))
+      : Promise.resolve([]),
+  ]);
+  const selected = offers.find((item) => item.id === groupId);
+  if (!selected) throw new Error(t("offers.unavailable"));
+  const visible = groups.find((item) => item.id === groupId);
+  const today = berlinDay();
+  const at = selected.offer ? offerDay(selected.offer, today) : today;
+  const listed = visible
+    ? await result(
+        api.GET("/api/groups/{id}/members", {
+          params: { path: { id: groupId }, query: { at } },
+          signal,
+        }),
+      )
+    : [];
+  return { selected, visible, at, listed };
+});
+async function load() {
+  const loaded = await latest.run(id.value);
+  if (!loaded) return;
+  offerGroup.value = loaded.selected;
+  group.value = loaded.visible;
+  day.value = loaded.at;
+  members.value = loaded.listed;
+}
+watch(
+  id,
+  () => {
+    offerGroup.value = undefined;
+    group.value = undefined;
+    members.value = [];
+    void run(load);
+  },
+  { immediate: true },
+);
+</script>
+
+<template>
+  <Feedback
+    v-if="!editingMember"
+    :error="error"
+    :busy="busy"
+    :notice="notice"
+  />
+  <template v-if="offerGroup">
+    <PageHeading
+      :title="offerGroup.name"
+      :summary="offerGroup.type.name"
+      detail
+    >
+      <template #breadcrumb>
+        <RouterLink to="/angebote">{{ $t("offers.title") }}</RouterLink>
+      </template>
+      <q-btn
+        v-if="!session.readOnly"
+        outline
+        no-caps
+        color="primary"
+        :label="$t(offer ? 'common.edit' : 'offers.setUp')"
+        @click="editing = offerGroup"
+      />
+    </PageHeading>
+    <div class="stack">
+      <section class="panel" :aria-label="$t('offers.overview')">
+        <p v-if="!offer" class="muted">{{ $t("offers.notConfigured") }}</p>
+        <dl v-else class="gp-dl">
+          <div>
+            <dt>{{ $t("offers.period") }}</dt>
+            <dd>{{ formatDayRange(offer.startsOn, offer.endsOn) }}</dd>
+          </div>
+          <div>
+            <dt>{{ $t("offers.deadline") }}</dt>
+            <dd>{{ formatDay(offer.deadline) }}</dd>
+          </div>
+          <div>
+            <dt>{{ $t(group ? "offers.taken" : "offers.capacity") }}</dt>
+            <dd>
+              {{
+                group
+                  ? $t("offers.takenOf", { taken, capacity: offer.capacity })
+                  : offer.capacity
+              }}
+            </dd>
+          </div>
+        </dl>
+        <p v-if="offer && taken > offer.capacity" class="error" role="alert">
+          {{ $t("offers.overbooked") }}
+        </p>
+      </section>
+      <p v-if="!group" class="panel muted">
+        {{ $t("offers.membersForbidden") }}
+      </p>
+      <template v-else>
+        <p class="muted">{{ $t("offers.asOf", { day: formatDay(day) }) }}</p>
+        <section
+          v-for="role in sections"
+          :key="role.id"
+          class="panel stack"
+          :aria-label="role.name"
+        >
+          <div class="toolbar">
+            <h2>{{ role.name }} ({{ role.members.length }})</h2>
+            <q-btn
+              v-if="canAdd"
+              color="primary"
+              outline
+              no-caps
+              :label="$t('offers.addMember', { role: role.name })"
+              @click="memberDialog?.edit(undefined, false, role.id)"
+            />
+          </div>
+          <p v-if="!role.members.length" class="muted">
+            {{ $t("offers.noMembers") }}
+          </p>
+          <div v-else class="table-scroll">
+            <GroupMemberTable
+              :members="role.members"
+              :manageable="manageable"
+              @edit="(member, leave) => memberDialog?.edit(member, leave)"
+            />
+          </div>
+        </section>
+      </template>
+    </div>
+  </template>
+  <OfferDialog v-model="editing" @saved="run(load, 'common.saved')" />
+  <GroupMemberDialog
+    v-if="group"
+    ref="memberDialog"
+    v-model:open="editingMember"
+    :group="group"
+    :error="error"
+    :busy="busy"
+    :run="run"
+    @saved="run(load, 'common.saved')"
+  />
+</template>
