@@ -155,3 +155,33 @@ test("zeigt das neue Angebot auch bei einer verspäteten älteren Liste", async 
   await page.evaluate(() => fetch("/health").then((answer) => answer.text()));
   await expect(row).toContainText("Plätze: 20");
 });
+
+test("lässt sich während des Speicherns nicht schließen", async ({
+  adminPage: page,
+}) => {
+  await page.goto(url() + "/angebote");
+  await page.getByRole("button", { name: "Angebot anlegen" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name").fill("Herbstfreizeit E2E");
+  await dialog.getByRole("checkbox", { name: "Teilnehmer" }).check();
+  await dialog.getByLabel("Beginn").fill("2027-10-10");
+  await dialog.getByLabel("Ende").fill("2027-10-15");
+  await dialog.getByLabel("Anmeldung bis").fill("2027-09-15");
+
+  const requested = signal();
+  const release = signal();
+  await page.route("**/api/groups", async (route) => {
+    requested.resolve();
+    await release.promise;
+    await route.continue();
+  });
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await requested.promise;
+  await expect(
+    dialog.getByRole("button", { name: "Abbrechen" }),
+  ).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeVisible();
+  release.resolve();
+  await expect(dialog).toBeHidden();
+});

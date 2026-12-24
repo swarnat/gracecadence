@@ -123,7 +123,12 @@ function save() {
 </script>
 
 <template>
-  <q-dialog :model-value="!!group" @update:model-value="group = undefined">
+  <!-- A late answer must not reopen a dialog closed while saving. -->
+  <q-dialog
+    :model-value="!!group"
+    :persistent="busy"
+    @update:model-value="group = undefined"
+  >
     <q-card v-if="group" class="dialog-panel">
       <form class="stack" @submit.prevent="save">
         <h2>{{ group === "new" ? $t("offers.add") : group.name }}</h2>
@@ -248,6 +253,7 @@ function save() {
           :label="$t('common.save')"
           :busy="busy"
           cancelable
+          :cancel-disabled="busy"
           @cancel="group = undefined"
         />
       </form>
