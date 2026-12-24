@@ -7,6 +7,16 @@ export const offerCapacityRange = { min: 1, max: 10_000 } as const;
 export const offerAgeRange = { min: 0, max: 120 } as const;
 const occupyingRoleLimit = 25;
 
+/**
+ * The group type for registrations that the seed creates. Its first role is
+ * the one that usually takes a place.
+ */
+export const defaultOfferType = {
+  name: "Freizeit",
+  purpose: "OFFER",
+  roles: ["Teilnehmer", "Mitarbeit"],
+} as const;
+
 export const offerApproval = z.enum(["AUTOMATIC", "MANUAL"]);
 const age = z.number().int().min(offerAgeRange.min).max(offerAgeRange.max);
 

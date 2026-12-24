@@ -36,8 +36,19 @@ const offerGroup = (name: string, typeId: string) =>
   office.add("/api/groups", { name, typeId, state: "ACTIVE" });
 
 describe("Anmeldeangebote", () => {
+  it("bringt den Gruppentyp Freizeit mit", async () => {
+    const types =
+      await office.json<
+        { name: string; purpose: string; roles: { name: string }[] }[]
+      >("/api/group-types");
+    expect(types.find(({ name }) => name === "Freizeit")).toMatchObject({
+      purpose: "OFFER",
+      roles: [{ name: "Mitarbeit" }, { name: "Teilnehmer" }],
+    });
+  });
+
   it("speichert die Kinderfreizeit mit 30 Plätzen und Frist und ändert sie", async () => {
-    const type = await offerType("Freizeit");
+    const type = await offerType("Kinderfreizeit");
     const camp = await offerGroup("Kinderfreizeit 2027", type.id);
     const input = { ...terms, occupyingRoleIds: [type.participant] };
     const created = await office.add<Offer>(path, {

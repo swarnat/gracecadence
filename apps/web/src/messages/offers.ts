@@ -2,8 +2,10 @@ export const offers = {
   title: "Angebote",
   summary: "Anmeldung für Freizeiten, Kurse und ähnliche Gruppen einrichten",
   forbidden: "Für die Angebote fehlt die Berechtigung.",
-  empty:
-    "Es gibt noch keine Angebotsgruppe. Lege unter Verwaltung einen Gruppentyp der Kategorie Angebot an und danach unter Gruppen eine Gruppe mit diesem Typ.",
+  empty: "Es gibt noch keine Angebote.",
+  noType:
+    "Zum Anlegen fehlt ein Gruppentyp der Kategorie Angebot. Du legst ihn unter Verwaltung → Gruppentypen und Rollen an.",
+  add: "Angebot anlegen",
   notConfigured: "Die Anmeldung ist noch nicht eingerichtet.",
   setUp: "Anmeldung einrichten",
   setUpLabel: "Anmeldung für {name} einrichten",

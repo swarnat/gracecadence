@@ -7,22 +7,63 @@ import PageHeading from "../components/PageHeading.vue";
 import { formatDay, formatDayRange } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
-import type { OfferGroup } from "../types";
+import type { Group, GroupType, NamedRecord, OfferGroup } from "../types";
 
 const session = useSession();
 const { run, error, busy, notice } = useTask();
 const permitted = computed(() => session.has("registration.manage"));
 const groups = ref<OfferGroup[]>([]);
-const editing = ref<OfferGroup>();
+const editing = ref<OfferGroup | "new">();
+const types = ref<GroupType[]>([]);
+const campuses = ref<NamedRecord[]>([]);
+
+/** A new offer needs the rights for the group and for its registration. */
+const mayCreate = (campusId?: string) =>
+  session.can("group.edit", { campusId }) &&
+  session.can("registration.manage", { campusId });
+const ownCampuses = computed(() =>
+  campuses.value.filter(({ id }) => mayCreate(id)),
+);
+const canCreate = computed(
+  () => !session.readOnly && (mayCreate() || ownCampuses.value.length > 0),
+);
+
+/** Without the right to manage types, those of visible groups are known. */
+async function loadTypes(): Promise<GroupType[]> {
+  if (session.has("group.type.manage"))
+    return result(api.GET("/api/group-types"));
+  if (!session.has("group.read")) return [];
+  const visible: Group[] = await result(api.GET("/api/groups"));
+  return [
+    ...new Map(visible.map(({ type }) => [type.id, type] as const)).values(),
+  ];
+}
 
 async function load() {
   groups.value = await result(api.GET("/api/offers"));
 }
-if (permitted.value) void run(load);
+if (permitted.value)
+  void run(async () => {
+    const [directory, known] = await Promise.all([
+      result(api.GET("/api/directory")),
+      loadTypes(),
+      load(),
+    ]);
+    campuses.value = directory.campuses;
+    types.value = known.filter(({ purpose }) => purpose === "OFFER");
+  });
 </script>
 
 <template>
-  <PageHeading :title="$t('offers.title')" :summary="$t('offers.summary')" />
+  <PageHeading :title="$t('offers.title')" :summary="$t('offers.summary')">
+    <q-btn
+      v-if="canCreate && types.length"
+      color="primary"
+      no-caps
+      :label="$t('offers.add')"
+      @click="editing = 'new'"
+    />
+  </PageHeading>
   <p v-if="!permitted" class="error" role="alert">
     {{ $t("offers.forbidden") }}
   </p>
@@ -30,6 +71,9 @@ if (permitted.value) void run(load);
     <Feedback :error="error" :busy="busy" :notice="notice" />
     <p v-if="!groups.length && !busy && !error" class="panel muted">
       {{ $t("offers.empty") }}
+      <template v-if="canCreate && !types.length">{{
+        $t("offers.noType")
+      }}</template>
     </p>
     <section
       v-for="group in groups"
@@ -61,5 +105,12 @@ if (permitted.value) void run(load);
       />
     </section>
   </div>
-  <OfferDialog v-model="editing" @saved="run(load, 'common.saved')" />
+  <OfferDialog
+    v-model="editing"
+    :types="types"
+    :campuses="ownCampuses"
+    :campus-optional="mayCreate()"
+    @created="run(load)"
+    @saved="run(load, 'common.saved')"
+  />
 </template>
