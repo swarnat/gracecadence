@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import {
+  defaultOfferType,
   offerAgeRange,
   offerApproval,
   offerCapacityRange,
   offerInput,
 } from "@gemeinde/contracts/registrations";
-import { ref, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { useTask } from "../task";
-import type { OfferGroup, OfferInput } from "../types";
+import type { NamedRecord, OfferGroup, OfferInput, OfferType } from "../types";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
 
@@ -20,20 +21,40 @@ type Draft = Omit<OfferInput, "minAge" | "maxAge"> & {
 };
 const defaultCapacity = 20;
 
-/** Group whose registration is edited; undefined closes the dialog. */
-const group = defineModel<OfferGroup>();
-const emit = defineEmits<{ saved: [] }>();
+/** Group whose registration is edited, or a new one; undefined closes. */
+const group = defineModel<OfferGroup | "new">();
+const props = defineProps<{
+  /** Group types a new offer may have. */
+  types: OfferType[];
+  /** Campuses the actor may create offers for. */
+  campuses: NamedRecord[];
+  /** Whether a new offer may do without a campus. */
+  campusOptional: boolean;
+}>();
+const emit = defineEmits<{ saved: []; created: [] }>();
 const { t } = useI18n();
 const { run, busy, error } = useTask();
 
-function draftOf(offer: OfferGroup["offer"] | undefined): Draft {
+const identity = ref({ name: "", typeId: "", campusId: null as string | null });
+const roles = computed(() =>
+  group.value === "new"
+    ? (props.types.find(({ id }) => id === identity.value.typeId)?.roles ?? [])
+    : (group.value?.roles ?? []),
+);
+/** The usual participants; other role names need a choice. */
+const suggestedRoleIds = () =>
+  roles.value
+    .filter(({ name }) => name === defaultOfferType.roles[0])
+    .map(({ id }) => id);
+
+function draftOf(offer: OfferGroup["offer"]): Draft {
   if (!offer)
     return {
       startsOn: "",
       endsOn: "",
       deadline: "",
       capacity: defaultCapacity,
-      occupyingRoleIds: [],
+      occupyingRoleIds: suggestedRoleIds(),
       approval: "AUTOMATIC",
       strictOrder: false,
       minAge: null,
@@ -42,10 +63,37 @@ function draftOf(offer: OfferGroup["offer"] | undefined): Draft {
   // Parsing copies the terms and drops the id and revision.
   return offerInput.parse(offer);
 }
-const draft = ref(draftOf(undefined));
-watch(group, (opened) => {
-  draft.value = draftOf(opened?.offer);
+const draft = ref(draftOf(null));
+watch(group, (opened, previous) => {
+  // A group created while saving keeps the terms already entered.
+  if (!opened || previous) return;
+  identity.value = {
+    name: "",
+    typeId: props.types[0]?.id ?? "",
+    campusId: props.campusOptional ? null : (props.campuses[0]?.id ?? null),
+  };
+  draft.value = draftOf(opened === "new" ? null : opened.offer);
 });
+function changeType() {
+  draft.value.occupyingRoleIds = suggestedRoleIds();
+}
+
+/** Creates the group; the dialog then configures it, also after an error. */
+async function createGroup() {
+  const { id, name, state, type } = await result(
+    api.POST("/api/groups", { body: { ...identity.value, state: "ACTIVE" } }),
+  );
+  const created: OfferGroup = {
+    id,
+    name,
+    state,
+    roles: type.roles,
+    offer: null,
+  };
+  group.value = created;
+  emit("created");
+  return created;
+}
 
 const age = (value: Draft["minAge"]) => (value === "" ? null : value);
 function save() {
@@ -58,7 +106,8 @@ function save() {
       minAge: age(draft.value.minAge),
       maxAge: age(draft.value.maxAge),
     };
-    const { id: groupId, offer } = group.value;
+    const { id: groupId, offer } =
+      group.value === "new" ? await createGroup() : group.value;
     if (offer)
       await result(
         api.PATCH("/api/offers/{id}", {
@@ -74,11 +123,47 @@ function save() {
 </script>
 
 <template>
-  <q-dialog :model-value="!!group" @update:model-value="group = undefined">
+  <!-- A late answer must not reopen a dialog closed while saving. -->
+  <q-dialog
+    :model-value="!!group"
+    :persistent="busy"
+    @update:model-value="group = undefined"
+  >
     <q-card v-if="group" class="dialog-panel">
       <form class="stack" @submit.prevent="save">
-        <h2>{{ group.name }}</h2>
+        <h2>{{ group === "new" ? $t("offers.add") : group.name }}</h2>
         <Feedback :busy="busy" :error="error" />
+        <template v-if="group === 'new'">
+          <label class="field"
+            >{{ $t("common.name") }}
+            <input v-model="identity.name" maxlength="150" required
+          /></label>
+          <div v-if="types.length > 1 || campuses.length" class="fields">
+            <label v-if="types.length > 1" class="field"
+              >{{ $t("group.type") }}
+              <select v-model="identity.typeId" required @change="changeType">
+                <option v-for="item in types" :key="item.id" :value="item.id">
+                  {{ item.name }}
+                </option>
+              </select></label
+            >
+            <label v-if="campuses.length" class="field"
+              >{{ $t("person.campusId") }}
+              <select v-model="identity.campusId">
+                <option v-if="campusOptional" :value="null">
+                  {{ $t("common.none") }}
+                </option>
+                <option
+                  v-for="item in campuses"
+                  :key="item.id"
+                  :value="item.id"
+                >
+                  {{ item.name }}
+                </option>
+              </select></label
+            >
+          </div>
+        </template>
         <div class="fields">
           <label class="field"
             >{{ $t("offers.startsOn") }}
@@ -112,7 +197,7 @@ function save() {
         </div>
         <fieldset class="stack">
           <legend>{{ $t("offers.occupyingRoles") }}</legend>
-          <label v-for="role in group.roles" :key="role.id" class="check"
+          <label v-for="role in roles" :key="role.id" class="check"
             ><input
               v-model="draft.occupyingRoleIds"
               type="checkbox"
@@ -168,6 +253,7 @@ function save() {
           :label="$t('common.save')"
           :busy="busy"
           cancelable
+          :cancel-disabled="busy"
           @cancel="group = undefined"
         />
       </form>

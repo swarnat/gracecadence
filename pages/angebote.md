@@ -4,20 +4,34 @@ Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnlich
 
 Zurzeit legst du hier die Bedingungen fest. Anmelden kann man sich darüber noch nicht.
 
-Bei einer frischen Installation enthält das Rollenbündel **Büro** das Recht. In einer bestehenden Installation ergänzt du es unter **Rollen und Rechte**.
+Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben dieses Recht automatisch. Bei einer frischen Installation enthält es auch das Rollenbündel **Büro**. In einer bestehenden Installation ergänzt du es dort unter **Rollen und Rechte**, wenn andere Konten Angebote verwalten sollen.
 
-## Angebotsgruppe anlegen
+## Angebot anlegen
 
-1. Öffne **Verwaltung → Gruppentypen und Rollen** und lege einen Gruppentyp mit der **Kategorie** **Angebot** an. Ergänze die Rollen, zum Beispiel „Teilnehmer“ und „Mitarbeit“.
-2. Lege unter **Gruppen** eine Gruppe mit diesem Gruppentyp an, zum Beispiel „Kinderfreizeit 2027“.
+1. Öffne **Angebote** und wähle **Angebot anlegen**.
+2. Gib den **Namen** ein, zum Beispiel „Kinderfreizeit 2027“. Gibt es mehrere passende Gruppentypen oder Standorte, wählst du sie ebenfalls aus.
+3. Fülle die Angaben zur Anmeldung aus, wie unter [Anmeldung einrichten](#anmeldung-einrichten) beschrieben, und klicke auf **Speichern**.
 
-Die Gruppe erscheint danach unter **Angebote**. Archivierte Gruppen werden dort nicht angezeigt.
+Dabei entsteht unter **Gruppen** eine Gruppe mit demselben Namen. Deshalb brauchst du zusätzlich das Recht **Gruppen verwalten** global oder für den Standort. Konnte nur die Anmeldung nicht gespeichert werden, bleibt die Gruppe unter **Angebote** stehen und du richtest die Anmeldung dort ein.
+
+## Eigene Arten von Angeboten
+
+Der Gruppentyp beschreibt die Art eines Angebots, nicht das einzelne Angebot. **Freizeit** mit den Rollen „Teilnehmer“ und „Mitarbeit“ ist schon vorhanden.
+
+Lege einen weiteren Gruppentyp an, wenn du andere Rollen oder eine eigene Bezeichnung brauchst. Ein Beispiel:
+
+- **Gruppentyp „Festival“** mit den Rollen „Teilnehmer“, „Mitarbeit“ und „Bühnentechnik“. Ihn legst du einmal an.
+- **Angebote „Sommerfestival 2027“ und „Sommerfestival 2028“** mit diesem Gruppentyp. Jedes hat eigene Mitglieder, Termine und Plätze.
+
+Du legst den Gruppentyp unter **Verwaltung → Gruppentypen und Rollen** mit der **Kategorie** **Angebot** an. Wie Gruppentyp, Gruppe und Rolle zusammenhängen, steht unter [Gruppentyp, Gruppe und Rolle](./verwaltung.md#gruppentyp-gruppe-und-rolle).
+
+Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, erscheinen unter **Angebote**. Archivierte Gruppen werden dort nicht angezeigt.
 
 ## Anmeldung einrichten
 
-1. Öffne **Angebote** und wähle bei der Gruppe **Anmeldung einrichten**.
+1. Lege ein Angebot an oder wähle unter **Angebote** bei einer vorhandenen Gruppe **Anmeldung einrichten**.
 2. Gib **Beginn**, **Ende** und **Anmeldung bis** ein. **Anmeldung bis** ist der letzte Tag, an dem man sich anmelden kann. Er darf nicht nach dem Ende liegen.
-3. Gib die Zahl der **Plätze** ein und wähle unter **Rollen, die einen Platz belegen** mindestens eine Rolle. Mitarbeitende belegen in der Regel keinen Platz.
+3. Gib die Zahl der **Plätze** ein und wähle unter **Rollen, die einen Platz belegen** mindestens eine Rolle. „Teilnehmer“ ist vorausgewählt. Mitarbeitende belegen in der Regel keinen Platz.
 4. Wähle die **Freigabe**: automatisch, solange Plätze frei sind, oder manuell durch die Leitung.
 5. Lege fest, ob auf der Warteliste die **strikte Reihenfolge** gilt. Geschwister rücken immer gemeinsam nach. Ohne strikte Reihenfolge dürfen einzelne Anmeldungen vorbeiziehen, solange für die Geschwister nicht genug Plätze frei sind.
 6. Gib bei Bedarf **Mindestalter** und **Höchstalter** ein. Es zählt das Alter am ersten Tag.

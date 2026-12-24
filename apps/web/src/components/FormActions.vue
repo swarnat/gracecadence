@@ -12,6 +12,8 @@ const props = withDefaults(
     /** Shows "Abbrechen" before the main action. */
     cancelable?: boolean;
     cancelLabel?: string;
+    /** Blocks "Abbrechen", for example while saving must not be interrupted. */
+    cancelDisabled?: boolean;
     /** Destructive main action. */
     danger?: boolean;
     /** Secondary styling for a main action that is not the page's primary one. */
@@ -35,6 +37,7 @@ function submit() {
       flat
       no-caps
       :label="cancelLabel ?? $t('common.cancel')"
+      :disable="cancelDisabled"
       @click="emit('cancel')"
     />
     <q-btn

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   createOffer,
   listOffers,
+  listOfferTypes,
   updateOffer,
   type OfferTransaction,
 } from "./offers.js";
@@ -129,6 +130,16 @@ describe("offer rights", () => {
     await expect(listOffers(campLeader, query, port)).resolves.toEqual([group]);
     await expect(listOffers(otherCampus, query, port)).resolves.toEqual([]);
   });
+});
+
+it("lists the offer types only with the right", async () => {
+  const types = [{ id: ids.team, name: "Freizeit", roles: [] }];
+  const port = { listTypes: () => Promise.resolve(types) };
+  const query = { name: "offer-types.list.v1" } as const;
+  const list = (managesAnyOffers: boolean) =>
+    listOfferTypes({ managesAnyOffers }, query, port);
+  await expect(list(true)).resolves.toEqual(types);
+  await expect(list(false)).rejects.toThrow(code("forbidden"));
 });
 
 describe("offer configuration", () => {

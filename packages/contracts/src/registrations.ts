@@ -7,6 +7,16 @@ export const offerCapacityRange = { min: 1, max: 10_000 } as const;
 export const offerAgeRange = { min: 0, max: 120 } as const;
 const occupyingRoleLimit = 25;
 
+/**
+ * The group type for registrations that the seed creates. Its first role is
+ * the one that usually takes a place.
+ */
+export const defaultOfferType = {
+  name: "Freizeit",
+  purpose: "OFFER",
+  roles: ["Teilnehmer", "Mitarbeit"],
+} as const;
+
 export const offerApproval = z.enum(["AUTOMATIC", "MANUAL"]);
 const age = z.number().int().min(offerAgeRange.min).max(offerAgeRange.max);
 
@@ -35,12 +45,18 @@ export const offerInput = z.object({
 export const offerCreateInput = offerInput.extend({ groupId: id });
 export const offerUpdateInput = offerInput.extend({ revision });
 export const offer = offerInput.extend({ id, revision });
+/** A group type that new offers can have, with its roles. */
+export const offerType = z.object({
+  id,
+  name,
+  roles: z.array(z.object({ id, name })),
+});
 /** A group for registrations; `offer` is null until it is configured. */
 export const offerGroup = z.object({
   id,
   name,
   state: groupState,
-  roles: z.array(z.object({ id, name })),
+  roles: offerType.shape.roles,
   offer: offer.nullable(),
 });
 
@@ -72,10 +88,20 @@ export const offersUpdateCommand = z.object({
  * groups. Right: `registration.manage`; only groups in its scope appear.
  */
 export const offersListQuery = z.object({ name: z.literal("offers.list.v1") });
+/**
+ * Lists the group types with the purpose OFFER, also unused ones.
+ *
+ * Right: `registration.manage` in any scope. Errors: `forbidden`.
+ */
+export const offerTypesListQuery = z.object({
+  name: z.literal("offer-types.list.v1"),
+});
 
 export type OfferInput = z.infer<typeof offerInput>;
 export type Offer = z.infer<typeof offer>;
+export type OfferType = z.infer<typeof offerType>;
 export type OfferGroup = z.infer<typeof offerGroup>;
 export type OffersCreateCommand = z.infer<typeof offersCreateCommand>;
 export type OffersUpdateCommand = z.infer<typeof offersUpdateCommand>;
 export type OffersListQuery = z.infer<typeof offersListQuery>;
+export type OfferTypesListQuery = z.infer<typeof offerTypesListQuery>;

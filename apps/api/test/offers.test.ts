@@ -36,8 +36,19 @@ const offerGroup = (name: string, typeId: string) =>
   office.add("/api/groups", { name, typeId, state: "ACTIVE" });
 
 describe("Anmeldeangebote", () => {
+  it("bringt den Gruppentyp Freizeit mit", async () => {
+    const types =
+      await office.json<
+        { name: string; purpose: string; roles: { name: string }[] }[]
+      >("/api/group-types");
+    expect(types.find(({ name }) => name === "Freizeit")).toMatchObject({
+      purpose: "OFFER",
+      roles: [{ name: "Mitarbeit" }, { name: "Teilnehmer" }],
+    });
+  });
+
   it("speichert die Kinderfreizeit mit 30 Plätzen und Frist und ändert sie", async () => {
-    const type = await offerType("Freizeit");
+    const type = await offerType("Kinderfreizeit");
     const camp = await offerGroup("Kinderfreizeit 2027", type.id);
     const input = { ...terms, occupyingRoleIds: [type.participant] };
     const created = await office.add<Offer>(path, {
@@ -155,5 +166,35 @@ describe("Anmeldeangebote", () => {
     expect(await create(own.id)).toBe(201);
     const visible = await session.json<OfferGroup[]>(path);
     expect(visible.map(({ name }) => name)).toEqual(["Jugendfreizeit"]);
+  });
+
+  it("legt am eigenen Standort das erste Angebot eines unbenutzten Gruppentyps an", async () => {
+    const type = await offerType("Unbenutzter Typ");
+    const campus = await office.add("/api/admin/directory/campuses", {
+      name: "Standort mit Freizeiten",
+    });
+    const email = "standortfreizeit@example.test";
+    const leader = await person("Standortfreizeit", email);
+    const users = await group("Standortfreizeiten", "USER");
+    await member(users.id, leader.id, requireFixture(users.roles[0]).id);
+    await invite(leader.id, email);
+    const session = await login(email);
+    expect((await session.call(path + "/types")).status).toBe(403);
+    for (const permission of ["registration.manage", "group.edit"])
+      await grant(users.id, permission, "CAMPUS", campus.id);
+
+    const types = await session.json<OfferType[]>(path + "/types");
+    expect(types.map(({ id }) => id)).toContain(type.id);
+    const camp = await session.add("/api/groups", {
+      name: "Erste Freizeit",
+      typeId: type.id,
+      campusId: campus.id,
+      state: "ACTIVE",
+    });
+    await session.add(path, {
+      ...terms,
+      groupId: camp.id,
+      occupyingRoleIds: [type.participant],
+    });
   });
 });

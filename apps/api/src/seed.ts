@@ -1,5 +1,6 @@
 import { defaultBundles } from "./default-bundles";
 import { password } from "@gemeinde/contracts/accounts";
+import { defaultOfferType } from "@gemeinde/contracts/registrations";
 import { hash } from "argon2";
 import { readSeedEnvironment } from "./config";
 import { Database } from "./database";
@@ -12,6 +13,7 @@ const userGroupType = "Benutzergruppe";
 const groupTypes = [
   { name: userGroupType, purpose: "USER", roles: ["Mitglied"] },
   { name: "Team", purpose: "TEAM", roles: ["Leitung", "Mitglied"] },
+  defaultOfferType,
 ] as const;
 const administratorPermissions = ["access.manage", "access.simulate"];
 

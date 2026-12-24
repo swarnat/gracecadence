@@ -3,17 +3,21 @@ import {
   offersCreateCommand,
   offersListQuery,
   offersUpdateCommand,
+  offerTypesListQuery,
   type Offer,
   type OfferGroup,
   type OfferInput,
   type OffersCreateCommand,
   type OffersListQuery,
   type OffersUpdateCommand,
+  type OfferType,
+  type OfferTypesListQuery,
 } from "@gemeinde/contracts/registrations";
 import {
   assertRevision,
   assertWritable,
   parseInput,
+  requireAllowed,
   requireFound,
   requirePermission,
   UseCaseError,
@@ -46,6 +50,8 @@ interface OfferWrites {
 export interface OfferReads {
   /** Groups for registrations that are not archived, by name. */
   listGroups(): Promise<(OfferGroup & ScopedGroup)[]>;
+  /** Group types with the purpose OFFER, by name. */
+  listTypes(): Promise<OfferType[]>;
 }
 
 const target = ({ id, campusId }: ScopedGroup) => ({
@@ -105,7 +111,7 @@ export async function updateOffer(
 export async function listOffers(
   actor: RegistrationActor,
   query: OffersListQuery,
-  port: OfferReads,
+  port: Pick<OfferReads, "listGroups">,
 ): Promise<OfferGroup[]> {
   parseInput(offersListQuery, query);
   return (await port.listGroups())
@@ -117,4 +123,15 @@ export async function listOffers(
       roles,
       offer,
     }));
+}
+
+/** Types have no scope, so holding the right in any scope is enough. */
+export async function listOfferTypes(
+  actor: { managesAnyOffers: boolean },
+  query: OfferTypesListQuery,
+  port: Pick<OfferReads, "listTypes">,
+) {
+  requireAllowed(actor.managesAnyOffers);
+  parseInput(offerTypesListQuery, query);
+  return port.listTypes();
 }

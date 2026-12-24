@@ -2,6 +2,7 @@ import {
   offersCreateCommand,
   offersListQuery,
   offersUpdateCommand,
+  offerTypesListQuery,
 } from "@gemeinde/contracts/registrations";
 import type { Provider } from "@nestjs/common";
 import { Access } from "../access";
@@ -22,7 +23,10 @@ function registrationOperations(offers: OfferUseCases) {
       operation(offersCreateCommand, offers.create),
       operation(offersUpdateCommand, offers.update),
     ],
-    queries: [operation(offersListQuery, offers.list)],
+    queries: [
+      operation(offersListQuery, offers.list),
+      operation(offerTypesListQuery, offers.listTypes),
+    ],
   };
 }
 export type RegistrationOperations = ReturnType<typeof registrationOperations>;
