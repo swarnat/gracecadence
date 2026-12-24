@@ -1,6 +1,15 @@
 import { expect, test, url } from "./fixtures";
 import { post, type Group } from "./support/api";
 
+/** A promise that the test settles itself. */
+function signal() {
+  let resolve = () => {};
+  const promise = new Promise<void>((settle) => {
+    resolve = settle;
+  });
+  return { promise, resolve };
+}
+
 test("richtet die Anmeldung für eine Freizeit ein und ändert sie", async ({
   adminPage: page,
   api,
@@ -102,5 +111,47 @@ test("legt ein Angebot samt Gruppe in einem Formular an", async ({
   await expect(dialog).toBeHidden();
   const row = page.getByRole("region", { name });
   await expect(row).toHaveCount(1);
+  await expect(row).toContainText("Plätze: 20");
+});
+
+test("zeigt das neue Angebot auch bei einer verspäteten älteren Liste", async ({
+  adminPage: page,
+}) => {
+  const name = "Winterfreizeit E2E";
+  await page.goto(url() + "/angebote");
+  await page.getByRole("button", { name: "Angebot anlegen" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Name").fill(name);
+  await dialog.getByRole("checkbox", { name: "Teilnehmer" }).check();
+  await dialog.getByLabel("Beginn").fill("2027-12-27");
+  await dialog.getByLabel("Ende").fill("2027-12-30");
+  await dialog.getByLabel("Anmeldung bis").fill("2027-11-30");
+
+  // The first reload reads the list before the offer exists and answers last.
+  const staleRead = signal();
+  const release = signal();
+  const staleAnswered = signal();
+  let reloads = 0;
+  await page.route("**/api/offers", async (route) => {
+    if (route.request().method() === "POST") {
+      await staleRead.promise;
+      return route.continue();
+    }
+    reloads += 1;
+    if (reloads > 1) return route.continue();
+    const response = await route.fetch();
+    staleRead.resolve();
+    await release.promise;
+    // The page may have aborted the superseded request.
+    await route.fulfill({ response }).catch(() => undefined);
+    staleAnswered.resolve();
+  });
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  const row = page.getByRole("region", { name });
+  await expect(row).toContainText("Plätze: 20");
+  release.resolve();
+  await staleAnswered.promise;
+  // Another round trip gives the page time to handle the late answer.
+  await page.evaluate(() => fetch("/health").then((answer) => answer.text()));
   await expect(row).toContainText("Plätze: 20");
 });

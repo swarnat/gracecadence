@@ -5,6 +5,7 @@ import Feedback from "../components/Feedback.vue";
 import OfferDialog from "../components/OfferDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { formatDay, formatDayRange } from "../date";
+import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { NamedRecord, OfferGroup, OfferType } from "../types";
@@ -28,8 +29,11 @@ const canCreate = computed(
   () => !session.readOnly && (mayCreate() || ownCampuses.value.length > 0),
 );
 
+const latestGroups = useLatest((signal) =>
+  result(api.GET("/api/offers", { signal })),
+);
 async function load() {
-  groups.value = await result(api.GET("/api/offers"));
+  groups.value = (await latestGroups.run()) ?? groups.value;
 }
 if (permitted.value)
   void run(async () => {
