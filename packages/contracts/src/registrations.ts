@@ -87,8 +87,13 @@ export const offersUpdateCommand = z.object({
 /**
  * Lists the groups for registrations with their offers, without archived
  * groups. Right: `registration.manage`; only groups in its scope appear.
+ * `groupId` narrows the list to that group.
  */
-export const offersListQuery = z.object({ name: z.literal("offers.list.v1") });
+export const offersFilter = z.object({ groupId: id.optional() });
+export const offersListQuery = z.object({
+  name: z.literal("offers.list.v1"),
+  ...offersFilter.shape,
+});
 /**
  * Lists the group types with the purpose OFFER, also unused ones.
  *

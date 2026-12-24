@@ -4849,7 +4849,9 @@ export interface operations {
   };
   GroupsController_list: {
     parameters: {
-      query?: never;
+      query?: {
+        id?: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -5164,7 +5166,9 @@ export interface operations {
   };
   OffersController_list: {
     parameters: {
-      query?: never;
+      query?: {
+        groupId?: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;

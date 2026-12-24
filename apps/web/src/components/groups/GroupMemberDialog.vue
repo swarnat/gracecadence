@@ -3,12 +3,15 @@ import { memberState } from "@gemeinde/contracts/groups";
 import { computed, ref } from "vue";
 import { api, result } from "../../api";
 import { berlinDay } from "../../date";
+import { effectiveDay } from "../../membership-date";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
 import type { Group, Member, MemberInput, PersonLabel } from "../../types";
 
 const props = defineProps<{
   group: Group;
+  /** The day whose members the page lists, if it is not today. */
+  shownOn?: string;
   error: string;
   busy: boolean;
   run: (callback: () => Promise<void>, message?: string) => Promise<void>;
@@ -30,20 +33,24 @@ const title = computed(() => {
   return fixedMember.value ? "group.change" : "group.addMember";
 });
 
-function keptEnd(item: Member | undefined, leave: boolean) {
-  if (leave || !item?.validTo || item.validTo <= berlinDay()) return null;
+function keptEnd(item: Member | undefined, leave: boolean, from: string) {
+  if (leave || !item?.validTo || item.validTo <= from) return null;
   return item.validTo;
 }
 /** Opens the dialog; `roleId` presets the role of a new member. */
 function edit(item?: Member, leave = false, roleId?: string) {
   leaving.value = leave;
   fixedMember.value = !!item;
+  const from = effectiveDay(berlinDay(), {
+    validFrom: item?.validFrom,
+    shownOn: props.shownOn,
+  });
   form.value = {
     personId: item?.personId ?? "",
     roleId: item?.roleId ?? roleId ?? props.group.type.roles[0]?.id ?? "",
     state: leave ? "LEFT" : (item?.state ?? "ACTIVE"),
-    validFrom: berlinDay(),
-    validTo: keptEnd(item, leave),
+    validFrom: from,
+    validTo: keptEnd(item, leave, from),
   };
   open.value = true;
   if (!item)

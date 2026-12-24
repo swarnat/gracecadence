@@ -91,9 +91,9 @@ function listGroups(
   actor: Actor,
   query: UseCaseInput<typeof listVisibleGroups>,
 ) {
-  return listVisibleGroups(query, principal(actor), () =>
+  return listVisibleGroups(query, principal(actor), (id) =>
     db.readClient("groups").group.findMany({
-      where: groupWhere(actor, "group.read"),
+      where: { AND: [groupWhere(actor, "group.read"), { id }] },
       include: includeType,
       orderBy: { name: "asc" },
     }),

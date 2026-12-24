@@ -135,9 +135,9 @@ function store(tx: Prisma.TransactionClient): OfferTransaction {
 
 function reads(db: Database): OfferReads {
   return {
-    async listGroups() {
+    async listGroups(id) {
       const groups = await db.readClient("registrations").group.findMany({
-        where: { type: { purpose: "OFFER" }, state: { not: "ARCHIVED" } },
+        where: { id, type: { purpose: "OFFER" }, state: { not: "ARCHIVED" } },
         select: {
           id: true,
           name: true,

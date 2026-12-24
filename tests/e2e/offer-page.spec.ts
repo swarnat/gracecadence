@@ -77,6 +77,30 @@ test("verwaltet Teilnehmer und Mitarbeitende eines Angebots", async ({
   await expect(overview).toContainText("2 von 5");
 });
 
+test("trägt jemanden aus, dessen Mitgliedschaft erst zum Angebot beginnt", async ({
+  adminPage: page,
+  api,
+}) => {
+  const { id, type } = await offerFixture(
+    api,
+    "Rüstzeit E2E",
+    "Familienrüstzeit E2E",
+  );
+  const { person, member } = fixtures(api);
+  const guest = await person("Rita", "Gastfamilie");
+  await member(id, guest.id, role(type, "Teilnehmer"), "2027-07-10");
+
+  await page.goto(url() + "/angebote/" + id);
+  const guests = page.getByRole("region", { name: "Teilnehmer" });
+  await expect(guests).toContainText("Rita Gastfamilie");
+  await guests.getByRole("button", { name: "Austritt erfassen" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Gültig ab")).toHaveValue("2027-07-10");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(guests).toContainText("Noch niemand eingetragen.");
+});
+
 test("filtert Angebote und Gruppen nach Gruppentyp", async ({
   adminPage: page,
   api,

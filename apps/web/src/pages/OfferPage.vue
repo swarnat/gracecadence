@@ -50,15 +50,18 @@ const sections = computed(() => {
 });
 
 const latest = useLatest(async (signal, groupId: string) => {
-  const [offers, groups] = await Promise.all([
-    result(api.GET("/api/offers", { signal })),
+  const [[selected], [visible]] = await Promise.all([
+    result(api.GET("/api/offers", { params: { query: { groupId } }, signal })),
     session.has("group.read")
-      ? result(api.GET("/api/groups", { signal }))
+      ? result(
+          api.GET("/api/groups", {
+            params: { query: { id: groupId } },
+            signal,
+          }),
+        )
       : Promise.resolve([]),
   ]);
-  const selected = offers.find((item) => item.id === groupId);
   if (!selected) throw new Error(t("offers.unavailable"));
-  const visible = groups.find((item) => item.id === groupId);
   const today = berlinDay();
   const at = selected.offer ? offerDay(selected.offer, today) : today;
   const listed = visible
@@ -185,6 +188,7 @@ watch(
     ref="memberDialog"
     v-model:open="editingMember"
     :group="group"
+    :shown-on="day"
     :error="error"
     :busy="busy"
     :run="run"
