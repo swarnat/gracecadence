@@ -6,6 +6,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Angebote:** Für Freizeiten, Kurse und ähnliche Gruppen legst du Zeitraum, Anmeldefrist, Plätze, Warteliste und Altersgrenzen fest. Die Anmeldung selbst folgt in einem späteren Schritt. Mehr dazu unter [Angebote](./angebote.md).
 - **Abkündigungen:** Bilder lassen sich mit Löschdatum hochladen und als Video für Beamer oder Bildschirm herunterladen. Mehr dazu unter [Abkündigungen](./abkuendigungen.md).
 - **Lieder:** Lieder haben Links zu YouTube, Spotify und SongSelect sowie Schlagworte, nach denen du die Liederliste filterst. Mehr dazu unter [Lieddatenbank](./lieder.md#links-und-schlagworte).
 - **Verwaltung:** Die Verwaltung ist in Bereiche mit eigenen Adressen gegliedert. Ein Warnsymbol zeigt, wo noch Angaben fehlen.

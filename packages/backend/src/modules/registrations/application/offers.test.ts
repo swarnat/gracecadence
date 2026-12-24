@@ -1,0 +1,177 @@
+import type {
+  Offer,
+  OfferGroup,
+  OfferInput,
+} from "@gemeinde/contracts/registrations";
+import { describe, expect, it } from "vitest";
+import {
+  createOffer,
+  listOffers,
+  updateOffer,
+  type OfferTransaction,
+} from "./offers.js";
+
+const uuid = (number: number) => `00000000-0000-4000-8000-00000000000${number}`;
+const ids = {
+  camp: uuid(1),
+  team: uuid(2),
+  campus: uuid(3),
+  otherCampus: uuid(4),
+  participant: uuid(5),
+  staff: uuid(6),
+  offer: uuid(7),
+};
+
+type Loaded = NonNullable<Awaited<ReturnType<OfferTransaction["loadGroup"]>>>;
+const camp: Loaded = {
+  id: ids.camp,
+  campusId: ids.campus,
+  state: "ACTIVE",
+  purpose: "OFFER",
+  roleIds: [ids.participant, ids.staff],
+  offer: null,
+};
+const input: OfferInput = {
+  startsOn: "2027-07-10",
+  endsOn: "2027-07-17",
+  deadline: "2027-05-31",
+  capacity: 30,
+  occupyingRoleIds: [ids.participant],
+  approval: "AUTOMATIC",
+  strictOrder: false,
+  minAge: 8,
+  maxAge: 12,
+};
+
+type Scope = { groupIds?: string[]; campusId?: string | null };
+const actor = (matches: (scope: Scope) => boolean, simulation = false) => ({
+  simulation,
+  allows: (permission: string, scope: Scope = {}) =>
+    permission === "registration.manage" && matches(scope),
+});
+const manager = actor(() => true);
+const campLeader = actor(({ groupIds }) => !!groupIds?.includes(ids.camp));
+const otherCampus = actor(({ campusId }) => campusId === ids.otherCampus);
+
+function memory(change: Partial<Loaded> = {}) {
+  let group: Loaded = { ...camp, ...change };
+  const saved: Offer[] = [];
+  function save(revision: number, terms: OfferInput) {
+    const offer = { ...terms, id: ids.offer, revision };
+    group = { ...group, offer };
+    saved.push(offer);
+    return Promise.resolve(offer);
+  }
+  const tx: OfferTransaction = {
+    loadGroup: (id) => Promise.resolve(id === group.id ? group : null),
+    loadGroupOfOffer: (id) =>
+      Promise.resolve(id === group.offer?.id ? group : null),
+    create: (_groupId, terms) => save(0, terms),
+    update: (_id, terms) => save((group.offer?.revision ?? 0) + 1, terms),
+  };
+  return {
+    saved,
+    inTransaction: <T>(work: (tx: OfferTransaction) => Promise<T>) => work(tx),
+  };
+}
+const create = (change: Partial<OfferInput & { groupId: string }> = {}) =>
+  ({
+    name: "offers.create.v1",
+    input: { ...input, groupId: ids.camp, ...change },
+  }) as const;
+const update = (revision: number, change: Partial<OfferInput> = {}) =>
+  ({
+    name: "offers.update.v1",
+    offerId: ids.offer,
+    input: { ...input, revision, ...change },
+  }) as const;
+const configured = { offer: { id: ids.offer, revision: 3 } };
+const code = (value: string) =>
+  expect.objectContaining({ code: value }) as Error;
+
+describe("offer rights", () => {
+  it("lets the leader of the group create and change its offer", async () => {
+    const port = memory();
+    await createOffer(campLeader, create(), port);
+    await updateOffer(campLeader, update(0, { capacity: 25 }), port);
+    expect(port.saved.map(({ capacity }) => capacity)).toEqual([30, 25]);
+  });
+
+  it("refuses other scopes and every change in a simulation", async () => {
+    for (const refused of [otherCampus, actor(() => true, true)]) {
+      const port = memory(configured);
+      await expect(createOffer(refused, create(), port)).rejects.toThrow(
+        code("forbidden"),
+      );
+      await expect(updateOffer(refused, update(3), port)).rejects.toThrow(
+        code("forbidden"),
+      );
+      expect(port.saved).toEqual([]);
+    }
+  });
+
+  it("lists only groups in the scope and leaves out the campus", async () => {
+    const group: OfferGroup = {
+      id: ids.camp,
+      name: "Kinderfreizeit 2027",
+      state: "ACTIVE",
+      roles: [],
+      offer: null,
+    };
+    const port = {
+      listGroups: () =>
+        Promise.resolve([
+          { ...group, campusId: ids.campus },
+          { ...group, id: ids.team, campusId: ids.campus },
+        ]),
+    };
+    const query = { name: "offers.list.v1" } as const;
+    await expect(listOffers(campLeader, query, port)).resolves.toEqual([group]);
+    await expect(listOffers(otherCampus, query, port)).resolves.toEqual([]);
+  });
+});
+
+describe("offer configuration", () => {
+  it("needs an unarchived group with the purpose OFFER", async () => {
+    await expect(
+      createOffer(manager, create(), memory({ purpose: "TEAM" })),
+    ).rejects.toThrow("Kategorie Angebot");
+    await expect(
+      createOffer(manager, create(), memory({ state: "ARCHIVED" })),
+    ).rejects.toThrow("archiviert");
+    await expect(
+      createOffer(manager, create({ groupId: ids.team }), memory()),
+    ).rejects.toThrow(code("not_found"));
+  });
+
+  it("allows one offer per group", async () => {
+    await expect(
+      createOffer(manager, create(), memory(configured)),
+    ).rejects.toThrow(code("conflict"));
+  });
+
+  it("rejects an outdated revision and an unknown offer", async () => {
+    const port = memory(configured);
+    await expect(updateOffer(manager, update(2), port)).rejects.toThrow(
+      code("conflict"),
+    );
+    await expect(updateOffer(manager, update(0), memory())).rejects.toThrow(
+      code("not_found"),
+    );
+    expect(port.saved).toEqual([]);
+  });
+
+  it("rejects impossible numbers and terms", async () => {
+    for (const change of [
+      { capacity: 0 },
+      { capacity: 1.5 },
+      { occupyingRoleIds: [] },
+      { occupyingRoleIds: [ids.campus] },
+      { minAge: 13 },
+      { deadline: "2027-07-18" },
+    ])
+      await expect(
+        createOffer(manager, create(change), memory()),
+      ).rejects.toThrow(code("invalid"));
+  });
+});

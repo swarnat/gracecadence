@@ -123,6 +123,8 @@ export const auditPolicy = {
   SongTag: {},
   SongTagAssignment: {},
   EventAgenda: { redact: ["items"] },
+  Offer: {},
+  OfferRole: {},
   Resource: {},
   Booking: {},
 } as const satisfies Record<Prisma.ModelName, ModelAuditPolicy>;

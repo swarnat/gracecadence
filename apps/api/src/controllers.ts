@@ -11,6 +11,7 @@ import { DocumentsController } from "./documents.controller";
 import { EventDataController } from "./event-data.controller";
 import { EventGroupsController } from "./event-groups.controller";
 import { GroupsController } from "./groups.controller";
+import { OffersController } from "./offers.controller";
 import { PeopleController } from "./people.controller";
 import { ResourcesController } from "./resources.controller";
 import { ServicePlanController } from "./service-plan.controller";
@@ -24,6 +25,7 @@ export const apiControllers = [
   AdminController,
   ExtensionsController,
   GroupsController,
+  OffersController,
   PeopleController,
   EventGroupsController,
   CalendarController,

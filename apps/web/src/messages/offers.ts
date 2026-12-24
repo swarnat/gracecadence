@@ -1,0 +1,27 @@
+export const offers = {
+  title: "Angebote",
+  summary: "Anmeldung für Freizeiten, Kurse und ähnliche Gruppen einrichten",
+  forbidden: "Für die Angebote fehlt die Berechtigung.",
+  empty:
+    "Es gibt noch keine Angebotsgruppe. Lege unter Verwaltung einen Gruppentyp der Kategorie Angebot an und danach unter Gruppen eine Gruppe mit diesem Typ.",
+  notConfigured: "Die Anmeldung ist noch nicht eingerichtet.",
+  setUp: "Anmeldung einrichten",
+  setUpLabel: "Anmeldung für {name} einrichten",
+  editLabel: "Anmeldung für {name} bearbeiten",
+  startsOn: "Beginn",
+  endsOn: "Ende",
+  deadline: "Anmeldung bis",
+  capacity: "Plätze",
+  occupyingRoles: "Rollen, die einen Platz belegen",
+  occupyingRolesHint: "Mitarbeitende belegen in der Regel keinen Platz.",
+  chooseRole: "Wähle mindestens eine Rolle, die einen Platz belegt.",
+  approval: "Freigabe",
+  AUTOMATIC: "Automatisch, solange Plätze frei sind",
+  MANUAL: "Manuell durch die Leitung",
+  strictOrder: "Strikte Reihenfolge auf der Warteliste",
+  strictOrderHint:
+    "Geschwister rücken immer gemeinsam nach. Ohne strikte Reihenfolge dürfen einzelne Anmeldungen vorbeiziehen, solange für die Geschwister nicht genug Plätze frei sind.",
+  minAge: "Mindestalter",
+  maxAge: "Höchstalter",
+  ageHint: "Es zählt das Alter am ersten Tag. Leer bedeutet ohne Grenze.",
+};

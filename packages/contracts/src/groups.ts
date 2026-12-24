@@ -4,7 +4,7 @@ import { date, id, name } from "./scalars.js";
 
 export const groupState = z.enum(["DRAFT", "ACTIVE", "ENDED", "ARCHIVED"]);
 export const memberState = z.enum(["ACTIVE", "PENDING", "LEFT"]);
-export const groupPurpose = z.enum(["TEAM", "USER", "OTHER"]);
+export const groupPurpose = z.enum(["TEAM", "USER", "OFFER", "OTHER"]);
 
 export const role = z.object({ id, name, typeId: id });
 export const groupTypeInput = z.object({

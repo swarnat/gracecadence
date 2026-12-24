@@ -55,6 +55,10 @@
       "types": "./dist/modules/songs/public.d.ts",
       "default": "./dist/modules/songs/public.js"
     },
+    "./registrations": {
+      "types": "./dist/modules/registrations/public.d.ts",
+      "default": "./dist/modules/registrations/public.js"
+    },
     "./resources": {
       "types": "./dist/modules/resources/public.d.ts",
       "default": "./dist/modules/resources/public.js"

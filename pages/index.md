@@ -6,6 +6,7 @@ Mit der Gemeindeplanung organisierst du Termine, besetzt Dienste und verwaltest 
 - [Kalender und Dienstplanung](./planung.md) – Veranstaltungen anlegen, Dienstbedarf festlegen und Personen anfragen.
 - [Ressourcen](./ressourcen.md) – Belegungen prüfen, Ressourcen buchen und Anfragen freigeben.
 - [Personen, Gruppen und Rechte](./verwaltung.md) – Gemeindekartei pflegen, Mitgliedschaften verwalten und Nachrichten verschicken.
+- [Angebote](./angebote.md) – Plätze, Frist und Warteliste für Freizeiten und Kurse festlegen.
 - [Lieddatenbank](./lieder.md) – SongBeamer-Dateien importieren, durchsuchen und herunterladen.
 - [Dokumente veröffentlichen](./dokumente.md) – PDFs hochladen und Ausgaben einer Serie teilen.
 - [Abkündigungen](./abkuendigungen.md) – Bilder mit Löschdatum hochladen und daraus ein Video erzeugen.
@@ -16,7 +17,7 @@ Welche Menüpunkte, Daten und Aktionen dir zur Verfügung stehen, hängt von den
 Auf kleinen Bildschirmen öffnest du die Navigation über **Menü** in der Kopfleiste. Auf größeren Bildschirmen findest du sie links neben dem Inhalt. Die Menüpunkte sind in drei Gruppen geordnet:
 
 - **Planen:** Kalender, Eventgruppen, Dienstplan, Meine Dienste und Ressourcen.
-- **Gemeinde:** Personen, Gruppen, Nachrichten, Dokumente, Abkündigungen und Lieddatenbank.
+- **Gemeinde:** Personen, Gruppen, Angebote, Nachrichten, Dokumente, Abkündigungen und Lieddatenbank.
 - **Administration:** Verwaltung sowie Rollen und Rechte.
 
 Eine Gruppe erscheint nur, wenn du mindestens einen ihrer Bereiche öffnen darfst. **Mein Konto** erreichst du unten in der Navigation über deinen Namen, darunter steht **Abmelden**.

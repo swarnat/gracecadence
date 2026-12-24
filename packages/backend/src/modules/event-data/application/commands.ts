@@ -10,6 +10,7 @@ import {
   type EventValuesInput,
 } from "@gemeinde/contracts/event-data";
 import {
+  assertRevision,
   assertWritable,
   parseInput,
   requireAllowed,
@@ -27,12 +28,6 @@ import type {
 import { canChangeType, presentData } from "./queries.js";
 const updateTypeCommand = "event-types.update.v1";
 
-function verifyRevision(previous: number, revision: number) {
-  if (previous !== revision)
-    throw UseCaseError.conflict(
-      "Die Daten wurden inzwischen geändert. Bitte lade sie neu.",
-    );
-}
 async function editableContext(
   tx: Pick<DataTransaction, "loadContext">,
   eventId: string,
@@ -46,7 +41,7 @@ function verifyType(type: EventTypeDetails | null, input: EventValuesInput) {
     throw UseCaseError.conflict(
       "Der Veranstaltungstyp wurde inzwischen geändert. Bitte lade die Veranstaltung neu.",
     );
-  verifyRevision(type.revision, input.typeRevision);
+  assertRevision(type.revision, input.typeRevision);
   return type;
 }
 function assertEntriesEnabled(type: EventTypeDetails | null) {
@@ -80,7 +75,7 @@ export async function changeEventType(
         ? requireFound(await tx.loadType(request.typeId))
         : null;
     if (previous && request.name === updateTypeCommand)
-      verifyRevision(previous.revision, request.input.revision);
+      assertRevision(previous.revision, request.input.revision);
     const { input } = request;
     const incomingEntryFields =
       input.entryFields ?? previous?.entryFields ?? [];
@@ -135,7 +130,7 @@ export async function changeEventData(
     const { data } = context;
     if (request.name === "event-data.assign-type.v1") {
       const { typeId, revision } = request.input;
-      verifyRevision(data?.revision ?? 0, revision);
+      assertRevision(data?.revision ?? 0, revision);
       if ((data?.typeId ?? null) === typeId) return presentData(tx, context);
       if (!canChangeType(context))
         throw UseCaseError.conflict(
@@ -147,7 +142,7 @@ export async function changeEventData(
     } else {
       const current = requireFound(data);
       const type = verifyType(current.type, request.input);
-      verifyRevision(current.revision, request.input.revision);
+      assertRevision(current.revision, request.input.revision);
       await tx.saveValues(
         current.id,
         validateValues(type.eventFields, request.input.values, current.values),
@@ -179,7 +174,7 @@ export async function changeEventEntry(
       const entry = requireFound(
         await tx.loadEntry(data.id, request.entryId, true),
       );
-      verifyRevision(entry.revision, request.revision);
+      assertRevision(entry.revision, request.revision);
       const archive = request.name === "event-entries.archive.v1";
       if (!!entry.archivedAt === archive) return entry;
       return tx.setArchivedAt(entry.id, archive ? port.now() : null);
@@ -191,7 +186,7 @@ export async function changeEventEntry(
         ? requireFound(await tx.loadEntry(data.id, request.entryId, false))
         : null;
     if (previous && request.name === "event-entries.update.v1")
-      verifyRevision(previous.revision, request.input.revision);
+      assertRevision(previous.revision, request.input.revision);
     const entry = {
       title: request.input.title,
       values: validateValues(

@@ -6,6 +6,7 @@ export const nav = {
   mine: "Meine Dienste",
   people: "Personen",
   groups: "Gruppen",
+  offers: "Angebote",
   admin: "Verwaltung",
   access: "Rollen und Rechte",
   mail: "Nachrichten",

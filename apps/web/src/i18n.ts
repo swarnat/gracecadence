@@ -24,6 +24,7 @@ import { agenda } from "./messages/agenda";
 import { events } from "./messages/events";
 import { songs } from "./messages/songs";
 import { announcements } from "./messages/announcements";
+import { offers } from "./messages/offers";
 import { documents } from "./messages/documents";
 import { shell } from "./messages/shell";
 import { account } from "./messages/account";
@@ -54,6 +55,7 @@ const de = {
   events,
   songs,
   announcements,
+  offers,
   documents,
   shell,
   account,

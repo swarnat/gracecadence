@@ -1,0 +1,65 @@
+import {
+  offer,
+  offerCreateInput,
+  offerGroup,
+  offerUpdateInput,
+} from "@gemeinde/contracts/registrations";
+import { idParam } from "@gemeinde/contracts/scalars";
+import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
+import type { Actor } from "./access";
+import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
+import { ApiSession, Contract, Current, Input } from "./http";
+import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
+
+@ApiTags("Anmeldeangebote")
+@ApiSession()
+@Controller("api/offers")
+export class OffersController {
+  constructor(
+    @Inject(COMMAND_REGISTRY) private readonly commands: CommandRegistry,
+    @Inject(QUERY_REGISTRY) private readonly queries: QueryRegistry,
+  ) {}
+
+  @Get()
+  @Contract({
+    response: offerGroup.array(),
+    summary: "Angebotsgruppen mit ihrer Anmeldung auflisten",
+  })
+  list(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "offers.list.v1" });
+  }
+
+  @Post()
+  @Contract({
+    body: offerCreateInput,
+    response: offer,
+    code: 201,
+    summary: "Anmeldung für eine Gruppe einrichten",
+  })
+  create(
+    @Current() actor: Actor,
+    @Input("body") input: Input<typeof offerCreateInput>,
+  ) {
+    return this.commands.execute(actor, { name: "offers.create.v1", input });
+  }
+
+  @Patch(":id")
+  @Contract({
+    params: idParam,
+    body: offerUpdateInput,
+    response: offer,
+    summary: "Anmeldung einer Gruppe ändern",
+  })
+  update(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("body") input: Input<typeof offerUpdateInput>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "offers.update.v1",
+      offerId: id,
+      input,
+    });
+  }
+}

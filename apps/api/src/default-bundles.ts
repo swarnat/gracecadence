@@ -49,6 +49,7 @@ const office = [
   "service.manage",
   "service.assign",
   ...resourceManagement,
+  "registration.manage",
   "absence.edit",
   "mail.send",
   "mail.template.manage",

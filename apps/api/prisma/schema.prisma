@@ -23,6 +23,7 @@ enum MembershipState {
 enum GroupPurpose {
   TEAM
   USER
+  OFFER
   OTHER
 }
 
@@ -204,6 +205,7 @@ model GroupRole {
   type        GroupType    @relation(fields: [typeId], references: [id])
   memberships Membership[]
   grants      Grant[]
+  offerRoles  OfferRole[]
 
   @@unique([typeId, name])
 }
@@ -225,6 +227,7 @@ model Group {
   services    Service[]
 
   approvingResources Resource[]
+  offer              Offer?
 
   @@index([campusId])
 }
@@ -883,4 +886,41 @@ model PluginState {
   revision  Int
   signature String
   data      Json
+}
+
+enum OfferApproval {
+  AUTOMATIC
+  MANUAL
+}
+
+/// How people register for a group whose type has the purpose OFFER.
+model Offer {
+  id          String        @id @default(uuid())
+  groupId     String        @unique
+  startsOn    DateTime      @db.Date
+  endsOn      DateTime      @db.Date
+  /// Last day of registration.
+  deadline    DateTime      @db.Date
+  capacity    Int
+  approval    OfferApproval
+  strictOrder Boolean
+  minAge      Int?
+  maxAge      Int?
+  revision    Int           @default(0)
+  group       Group         @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  roles       OfferRole[]
+}
+
+/// Whether members with a role take one of the places. The row stays when the
+/// role no longer does, because the database adapter allows no deletes.
+model OfferRole {
+  id       String    @id @default(uuid())
+  offerId  String
+  roleId   String
+  occupies Boolean
+  offer    Offer     @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  role     GroupRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([offerId, roleId])
+  @@index([roleId])
 }
