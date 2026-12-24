@@ -18,7 +18,26 @@ Unter **Verlauf → Anzeigen** siehst du die Änderungen an den Personendaten, f
 
 ## Gruppen und Mitgliedschaften pflegen
 
-Lege unter **Gruppen** ein **Team**, eine **Benutzergruppe** oder eine **Sonstige Gruppe** an. Teams stellen die Mitglieder für Dienstanfragen. Über Benutzergruppen vergibst du Berechtigungen.
+### Gruppentyp, Gruppe und Rolle
+
+- **Gruppentyp:** Die Art einer Gruppe, zum Beispiel „Team“ oder „Freizeit“. Er legt die Kategorie und die möglichen Rollen fest. Mitglieder, Termine und Plätze gehören nicht zum Gruppentyp.
+- **Gruppe:** Ein konkretes Team oder Angebot mit eigenen Mitgliedern, zum Beispiel „Kinderfreizeit 2027“. Jede Gruppe hat genau einen Gruppentyp.
+- **Rolle:** Die Aufgabe eines Mitglieds in der Gruppe, zum Beispiel „Teilnehmer“ oder „Mitarbeit“. Zur Auswahl stehen die Rollen des Gruppentyps.
+
+Die **Kategorie** des Gruppentyps bestimmt, wofür die Anwendung seine Gruppen verwendet:
+
+| Kategorie           | Verwendung                                                                  |
+| ------------------- | --------------------------------------------------------------------------- |
+| **Team**            | Stellt die Mitglieder für Dienstanfragen.                                   |
+| **Benutzergruppe**  | Erhält Berechtigungen für ihre Mitglieder.                                  |
+| **Angebot**         | Erscheint unter [Angebote](./angebote.md) und kann eine Anmeldung bekommen. |
+| **Sonstige Gruppe** | Verwaltet nur Mitglieder, zum Beispiel für einen Hauskreis.                 |
+
+Gruppentypen verwaltest du unter **Verwaltung → Gruppentypen und Rollen**. Lege einen neuen an, wenn eine Art von Gruppe andere Rollen braucht oder in der Gruppenliste eine eigene Bezeichnung haben soll. Für jede einzelne Veranstaltung oder jedes Jahr legst du dagegen eine neue Gruppe an. Solange Gruppen einen Typ verwenden, lässt sich seine Kategorie nicht ändern.
+
+### Gruppen und Mitglieder
+
+Lege unter **Gruppen** eine Gruppe an und wähle ihren Gruppentyp. Angebote legst du einfacher direkt unter [Angebote](./angebote.md) an.
 
 Öffne die Gruppe und wähle **Mitglied hinzufügen**. Wähle die Person, die Rolle und den Beginn der Mitgliedschaft. Mit **Stichtag** prüfst du, wer an einem bestimmten Tag zur Gruppe gehört. Über **Austritt erfassen** beendest du eine Mitgliedschaft ab dem angegebenen Datum. Wenn du einen früheren Zeitraum ergänzt, reicht er höchstens bis zum Beginn einer bereits erfassten späteren Änderung. Das Enddatum muss nach dem Beginn liegen. Nach einem befristeten Abschnitt gilt eine zuvor länger laufende Rolle und Mitgliedschaft weiter. Beim Hinzufügen müssen dir die Person und die über diese Gruppe zugänglichen Personendaten bereits freigegeben sein. Die Mitgliedschaftshistorie zeigt archivierte Personen nur mit dem Recht zum Archivieren von Personen.
 

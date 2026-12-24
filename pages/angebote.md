@@ -16,7 +16,14 @@ Dabei entsteht unter **Gruppen** eine Gruppe mit demselben Namen. Deshalb brauch
 
 ## Eigene Arten von Angeboten
 
-Der Gruppentyp **Freizeit** mit den Rollen „Teilnehmer“ und „Mitarbeit“ ist schon vorhanden. Einen weiteren Gruppentyp brauchst du nur für andere Rollen, zum Beispiel „Kurs“ mit „Kursleitung“. Lege ihn unter **Verwaltung → Gruppentypen und Rollen** mit der **Kategorie** **Angebot** an.
+Der Gruppentyp beschreibt die Art eines Angebots, nicht das einzelne Angebot. **Freizeit** mit den Rollen „Teilnehmer“ und „Mitarbeit“ ist schon vorhanden.
+
+Lege einen weiteren Gruppentyp an, wenn du andere Rollen oder eine eigene Bezeichnung brauchst. Ein Beispiel:
+
+- **Gruppentyp „Festival“** mit den Rollen „Teilnehmer“, „Mitarbeit“ und „Bühnentechnik“. Ihn legst du einmal an.
+- **Angebote „Sommerfestival 2027“ und „Sommerfestival 2028“** mit diesem Gruppentyp. Jedes hat eigene Mitglieder, Termine und Plätze.
+
+Du legst den Gruppentyp unter **Verwaltung → Gruppentypen und Rollen** mit der **Kategorie** **Angebot** an. Wie Gruppentyp, Gruppe und Rolle zusammenhängen, steht unter [Gruppentyp, Gruppe und Rolle](./verwaltung.md#gruppentyp-gruppe-und-rolle).
 
 Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, erscheinen unter **Angebote**. Archivierte Gruppen werden dort nicht angezeigt.
 
