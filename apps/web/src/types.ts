@@ -28,6 +28,8 @@ import type {
 } from "@gemeinde/contracts/agenda";
 import type { announcementItem } from "@gemeinde/contracts/announcements";
 import type {
+  offerField,
+  offerFields,
   offerGroup,
   offerInput,
   offerType,
@@ -44,6 +46,7 @@ import type {
   eventEntry,
   eventField,
   eventType,
+  formField,
 } from "@gemeinde/contracts/event-data";
 import type {
   eventChangePreview,
@@ -166,6 +169,9 @@ export type MailTemplateInput = z.infer<typeof mailTemplateInput>;
 export type Member = z.infer<typeof member>;
 export type MemberInput = z.infer<typeof memberInput>;
 export type NamedRecord = z.infer<typeof named>;
+export type FormField = z.infer<typeof formField>;
+export type OfferField = z.infer<typeof offerField>;
+export type OfferFields = z.infer<typeof offerFields>;
 export type OfferGroup = z.infer<typeof offerGroup>;
 export type OfferType = z.infer<typeof offerType>;
 export type OfferInput = z.infer<typeof offerInput>;

@@ -1,6 +1,7 @@
 import type {
   EventDataQuery,
   EventDataView,
+  EventField,
   EventOverview,
   EventType,
 } from "@gemeinde/contracts/event-data";
@@ -10,8 +11,8 @@ import {
   requireFound,
   slicePage,
   UseCaseError,
+  type FormValues,
 } from "@gemeinde/foundation";
-import type { Field, Values } from "../domain/fields.js";
 import type {
   DataContext,
   DataRepository,
@@ -32,7 +33,11 @@ export function canChangeType({ data, canEdit }: DataContext) {
   );
 }
 
-function visibleValues(fields: Field[], values: Values, canEdit: boolean) {
+function visibleValues(
+  fields: EventField[],
+  values: FormValues,
+  canEdit: boolean,
+) {
   if (canEdit) return values;
   return Object.fromEntries(
     fields.flatMap(({ id, archived }) => {
@@ -86,7 +91,7 @@ export async function listEventOverview(
   query: Query<"event-data.list-overview.v1">,
   list: (
     filter: typeof query.filter,
-  ) => Promise<{ eventId: string; fields: Field[]; values: Values }[]>,
+  ) => Promise<{ eventId: string; fields: EventField[]; values: FormValues }[]>,
 ): Promise<EventOverview[]> {
   return (await list(query.filter)).flatMap(({ eventId, fields, values }) => {
     const visible = fields.flatMap(({ id, label, kind, inList, archived }) => {

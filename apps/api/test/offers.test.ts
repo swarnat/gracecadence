@@ -1,4 +1,9 @@
-import type { Offer, OfferGroup } from "@gemeinde/contracts/registrations";
+import type {
+  Offer,
+  OfferField,
+  OfferFields,
+  OfferGroup,
+} from "@gemeinde/contracts/registrations";
 import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
 import { apiTest } from "./support/api";
@@ -178,6 +183,84 @@ describe("Anmeldeangebote", () => {
       session.json<{ id: string }[]>("/api/groups?id=" + id);
     expect((await groups(own.id)).map(({ id }) => id)).toEqual([own.id]);
     expect(await groups(foreign.id)).toEqual([]);
+  });
+
+  it("speichert Formularfelder mit Reihenfolge und Sicherheitsstufe", async () => {
+    const type = await offerType("Freizeit mit Formular");
+    const offerFor = async (name: string) => {
+      const { id: groupId } = await offerGroup(name, type.id);
+      const { id } = await office.add<Offer>(path, {
+        ...terms,
+        groupId,
+        occupyingRoleIds: [type.participant],
+      });
+      return { groupId, fields: `${path}/${id}/fields` };
+    };
+    const camp = await offerFor("Freizeit mit Essen");
+    const other = await offerFor("Freizeit ohne Essen");
+    const food: OfferField = {
+      id: crypto.randomUUID(),
+      label: "Essen",
+      kind: "CHOICE",
+      required: true,
+      level: 3,
+      options: ["normal", "vegetarisch"],
+      archived: false,
+    };
+    const allergies: OfferField = {
+      ...food,
+      id: crypto.randomUUID(),
+      label: "Allergien",
+      kind: "NOTE",
+      required: false,
+      level: 5,
+      options: [],
+    };
+    const put = (revision: number, fields: OfferField[]) =>
+      office.json<OfferFields>(camp.fields, "PUT", { revision, fields });
+    expect(await put(0, [allergies, food])).toEqual({
+      revision: 1,
+      fields: [allergies, food],
+    });
+    expect((await put(1, [food, allergies])).fields).toEqual([food, allergies]);
+    const hidden = {
+      revision: 3,
+      fields: [allergies, { ...food, archived: true }],
+    };
+    expect(await put(2, [allergies])).toEqual(hidden);
+    expect(await office.json(camp.fields)).toEqual(hidden);
+
+    const status = async (
+      url: string,
+      revision: number,
+      fields: OfferField[],
+    ) => (await office.call(url, "PUT", { revision, fields })).status;
+    expect(await status(camp.fields, 2, [food])).toBe(409);
+    // A field of another offer is neither moved nor changed.
+    expect(await status(other.fields, 0, [{ ...food, label: "Neu" }])).toBe(
+      409,
+    );
+    expect(await office.json(other.fields)).toEqual({
+      revision: 0,
+      fields: [],
+    });
+    expect(await office.json(camp.fields)).toEqual(hidden);
+
+    const email = "formularleitung@example.test";
+    const leader = await person("Formularleitung", email);
+    const users = await group("Formularleitungen", "USER");
+    await member(users.id, leader.id, requireFixture(users.roles[0]).id);
+    await invite(leader.id, email);
+    const session = await login(email);
+    expect((await session.call(camp.fields)).status).toBe(403);
+    await grant(users.id, "registration.manage", "GROUP", camp.groupId);
+    expect(await session.json(camp.fields)).toEqual(hidden);
+    expect((await session.call(other.fields)).status).toBe(403);
+    const lowered = await session.call(camp.fields, "PUT", {
+      revision: 3,
+      fields: [{ ...allergies, level: 4 }],
+    });
+    expect(lowered.status).toBe(403);
   });
 
   it("legt am eigenen Standort das erste Angebot eines unbenutzten Gruppentyps an", async () => {

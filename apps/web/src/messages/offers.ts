@@ -21,6 +21,16 @@ export const offers = {
   setUp: "Anmeldung einrichten",
   setUpLabel: "Anmeldung für {name} einrichten",
   editLabel: "Anmeldung für {name} bearbeiten",
+  fields: {
+    title: "Formularfelder",
+    summary: "Diese Angaben fragt die Anmeldung zusätzlich ab.",
+    empty: "Es werden keine zusätzlichen Angaben abgefragt.",
+    edit: "Felder bearbeiten",
+    editor: "Felder",
+    level: "Antworten sichtbar ab",
+    levelHint:
+      "Antworten sieht nur, wer Anmeldungen mindestens mit dieser Sicherheitsstufe sehen darf. Wähle für Allergien und andere Gesundheitsangaben Leiterdetails.",
+  },
   startsOn: "Beginn",
   endsOn: "Ende",
   deadline: "Anmeldung bis",

@@ -1,15 +1,15 @@
-import { UseCaseError } from "@gemeinde/foundation";
+import { UseCaseError } from "./errors.js";
 
-export type Field = {
+/** A field that people define themselves, for example for events or registrations. */
+export type FormField = {
   id: string;
   label: string;
   kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
   required: boolean;
-  inList: boolean;
   archived: boolean;
   options: string[];
 };
-export type Values = Record<string, string | number | boolean>;
+export type FormValues = Record<string, string | number | boolean>;
 
 function validDate(value: unknown): boolean {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value))
@@ -18,11 +18,16 @@ function validDate(value: unknown): boolean {
   return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value;
 }
 
-export function updateFields(
+/**
+ * Checks new definitions and returns them in their order, followed by the
+ * previous fields they leave out, which become archived. `otherScope` holds
+ * fields whose ids must not appear again.
+ */
+export function updateFields<Field extends FormField>(
   fields: Field[],
   previous: Field[],
-  otherScope: Field[],
-) {
+  otherScope: Field[] = [],
+): Field[] {
   const byId = new Map(previous.map((field) => [field.id, field]));
   const otherIds = new Set(otherScope.map((field) => field.id));
   const seen = new Set<string>();
@@ -63,11 +68,12 @@ export function updateFields(
   return result;
 }
 
+/** Checks entered values against the active fields and merges them into `previous`. */
 export function validateValues(
-  fields: Field[],
-  input: Record<string, Values[string] | null>,
-  previous: Values,
-): Values {
+  fields: FormField[],
+  input: Record<string, FormValues[string] | null>,
+  previous: FormValues,
+): FormValues {
   const active = fields.filter((field) => !field.archived);
   const known = new Map(fields.map((field) => [field.id, field]));
   if (

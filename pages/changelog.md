@@ -8,6 +8,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 - **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Die Anmeldung selbst folgt in einem späteren Schritt. Mehr dazu unter [Angebote](./angebote.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
+- **Formularfelder:** Auf der Seite eines Angebots legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel Essen oder Allergien, und ab welcher Sicherheitsstufe die Antworten sichtbar sind. Mehr dazu unter [Formularfelder festlegen](./angebote.md#formularfelder-festlegen).
 - **Abkündigungen:** Bilder lassen sich mit Löschdatum hochladen und als Video für Beamer oder Bildschirm herunterladen. Mehr dazu unter [Abkündigungen](./abkuendigungen.md).
 - **Lieder:** Lieder haben Links zu YouTube, Spotify und SongSelect sowie Schlagworte, nach denen du die Liederliste filterst. Mehr dazu unter [Lieddatenbank](./lieder.md#links-und-schlagworte).
 - **Verwaltung:** Die Verwaltung ist in Bereiche mit eigenen Adressen gegliedert. Ein Warnsymbol zeigt, wo noch Angaben fehlen.
