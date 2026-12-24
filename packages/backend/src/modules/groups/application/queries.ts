@@ -19,12 +19,12 @@ export function listGroupTypes<Type>(
 export async function listVisibleGroups<
   Group extends GroupState & { type: { purpose: GroupTypeInput["purpose"] } },
 >(
-  _query: Query<"groups.list-visible.v1">,
+  query: Query<"groups.list-visible.v1">,
   actor: GroupsActor,
-  list: () => Promise<Group[]>,
+  list: (id?: string) => Promise<Group[]>,
 ) {
   const canManageAccess = actor.allows("access.manage");
-  return (await list())
+  return (await list(query.id))
     .filter((group) => group.type.purpose !== "USER" || canManageAccess)
     .map((group) => {
       const canManage = group.type.purpose !== "USER" || canManageAccess;

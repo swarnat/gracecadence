@@ -135,22 +135,23 @@ function store(tx: Prisma.TransactionClient): OfferTransaction {
 
 function reads(db: Database): OfferReads {
   return {
-    async listGroups() {
+    async listGroups(id) {
       const groups = await db.readClient("registrations").group.findMany({
-        where: { type: { purpose: "OFFER" }, state: { not: "ARCHIVED" } },
+        where: { id, type: { purpose: "OFFER" }, state: { not: "ARCHIVED" } },
         select: {
           id: true,
           name: true,
           campusId: true,
           state: true,
-          type: { select: { roles: rolesByName } },
+          type: { select: { id: true, name: true, roles: rolesByName } },
           offer: { select: offerSelect },
         },
         orderBy: [{ name: "asc" }, { id: "asc" }],
       });
-      return groups.map(({ type, offer, ...group }) => ({
+      return groups.map(({ type: { roles, ...type }, offer, ...group }) => ({
         ...group,
-        roles: type.roles,
+        type,
+        roles,
         offer: offer && offerView(offer),
       }));
     },

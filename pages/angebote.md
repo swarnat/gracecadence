@@ -2,7 +2,7 @@
 
 Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Du siehst nur Angebote, für die du dieses Recht hast.
 
-Zurzeit legst du hier die Bedingungen fest. Anmelden kann man sich darüber noch nicht.
+Zurzeit legst du hier die Bedingungen fest und trägst Teilnehmer von Hand ein. Selbst anmelden kann man sich darüber noch nicht.
 
 Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben dieses Recht automatisch. Bei einer frischen Installation enthält es auch das Rollenbündel **Büro**. In einer bestehenden Installation ergänzt du es dort unter **Rollen und Rechte**, wenn andere Konten Angebote verwalten sollen.
 
@@ -13,6 +13,19 @@ Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben die
 3. Fülle die Angaben zur Anmeldung aus, wie unter [Anmeldung einrichten](#anmeldung-einrichten) beschrieben, und klicke auf **Speichern**.
 
 Dabei entsteht unter **Gruppen** eine Gruppe mit demselben Namen. Deshalb brauchst du zusätzlich das Recht **Gruppen verwalten** global oder für den Standort. Konnte nur die Anmeldung nicht gespeichert werden, bleibt die Gruppe unter **Angebote** stehen und du richtest die Anmeldung dort ein.
+
+## Teilnehmer und Mitarbeitende verwalten
+
+Klicke unter **Angebote** auf den Namen eines Angebots. Die Seite zeigt den Zeitraum, **Anmeldung bis** und die belegten Plätze. Darunter stehen die Mitglieder nach Rollen getrennt, zuerst die Rollen, die einen Platz belegen.
+
+1. Wähle bei der passenden Rolle **Teilnehmer hinzufügen** oder **Mitarbeit hinzufügen**.
+2. Wähle die Person und den Beginn der Mitgliedschaft und klicke auf **Speichern**.
+
+Über **Austritt erfassen** trägst du jemanden wieder aus. **Bearbeiten** ändert die Angaben zur Anmeldung.
+
+Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis.
+
+Um die Mitglieder zu sehen, brauchst du das Recht, die Gruppe zu sehen. Zum Hinzufügen brauchst du außerdem Rechte für Mitgliedschaften und Personen. Die Mitglieder sind dieselben wie unter **Gruppen**.
 
 ## Eigene Arten von Angeboten
 
@@ -25,7 +38,7 @@ Lege einen weiteren Gruppentyp an, wenn du andere Rollen oder eine eigene Bezeic
 
 Du legst den Gruppentyp unter **Verwaltung → Gruppentypen und Rollen** mit der **Kategorie** **Angebot** an. Wie Gruppentyp, Gruppe und Rolle zusammenhängen, steht unter [Gruppentyp, Gruppe und Rolle](./verwaltung.md#gruppentyp-gruppe-und-rolle).
 
-Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, erscheinen unter **Angebote**. Archivierte Gruppen werden dort nicht angezeigt.
+Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, erscheinen unter **Angebote**. Archivierte Gruppen werden dort nicht angezeigt. Gibt es Angebote mit verschiedenen Gruppentypen, filterst du die Liste über **Gruppentyp**, zum Beispiel nach allen Festivals.
 
 ## Anmeldung einrichten
 

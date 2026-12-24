@@ -116,6 +116,7 @@ describe("offer rights", () => {
       id: ids.camp,
       name: "Kinderfreizeit 2027",
       state: "ACTIVE",
+      type: { id: ids.offer, name: "Freizeit" },
       roles: [],
       offer: null,
     };

@@ -48,8 +48,8 @@ interface OfferWrites {
   inTransaction<T>(work: (tx: OfferTransaction) => Promise<T>): Promise<T>;
 }
 export interface OfferReads {
-  /** Groups for registrations that are not archived, by name. */
-  listGroups(): Promise<(OfferGroup & ScopedGroup)[]>;
+  /** Groups for registrations that are not archived, by name; one with an id. */
+  listGroups(id?: string): Promise<(OfferGroup & ScopedGroup)[]>;
   /** Group types with the purpose OFFER, by name. */
   listTypes(): Promise<OfferType[]>;
 }
@@ -113,13 +113,14 @@ export async function listOffers(
   query: OffersListQuery,
   port: Pick<OfferReads, "listGroups">,
 ): Promise<OfferGroup[]> {
-  parseInput(offersListQuery, query);
-  return (await port.listGroups())
+  const { groupId } = parseInput(offersListQuery, query);
+  return (await port.listGroups(groupId))
     .filter((group) => actor.allows(manage, target(group)))
-    .map(({ id, name, state, roles, offer }) => ({
+    .map(({ id, name, state, type, roles, offer }) => ({
       id,
       name,
       state,
+      type,
       roles,
       offer,
     }));

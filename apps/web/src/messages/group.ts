@@ -4,6 +4,7 @@ export const group = {
   new: "Gruppe anlegen",
   type: "Gruppentyp",
   types: "Gruppentypen und Rollen",
+  allTypes: "Alle Gruppentypen",
   purpose: "Kategorie",
   TEAM: "Team",
   USER: "Benutzergruppe",

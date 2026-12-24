@@ -78,6 +78,10 @@ const router = createRouter({
     { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
     { path: "/angebote", component: () => import("./pages/OffersPage.vue") },
     {
+      path: "/angebote/:id",
+      component: () => import("./pages/OfferPage.vue"),
+    },
+    {
       path: "/verwaltung/:area(" + adminAreaKeys.join("|") + ")?",
       component: () => import("./pages/AdminPage.vue"),
     },

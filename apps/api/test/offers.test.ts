@@ -81,6 +81,7 @@ describe("Anmeldeangebote", () => {
     const listed = await office.json<OfferGroup[]>(path);
     expect(listed.find(({ id }) => id === camp.id)).toMatchObject({
       name: "Kinderfreizeit 2027",
+      type: { id: type.id, name: "Kinderfreizeit" },
       roles: [{ name: "Mitarbeit" }, { name: "Teilnehmer" }],
       offer: { capacity: 25, deadline: "2027-05-31", revision: 2 },
     });
@@ -166,6 +167,17 @@ describe("Anmeldeangebote", () => {
     expect(await create(own.id)).toBe(201);
     const visible = await session.json<OfferGroup[]>(path);
     expect(visible.map(({ name }) => name)).toEqual(["Jugendfreizeit"]);
+
+    // A filter narrows the list and never widens the scope.
+    const filtered = (id: string) =>
+      session.json<OfferGroup[]>(`${path}?groupId=${id}`);
+    expect((await filtered(own.id)).map(({ id }) => id)).toEqual([own.id]);
+    expect(await filtered(foreign.id)).toEqual([]);
+    await grant(users.id, "group.read", "GROUP", own.id);
+    const groups = (id: string) =>
+      session.json<{ id: string }[]>("/api/groups?id=" + id);
+    expect((await groups(own.id)).map(({ id }) => id)).toEqual([own.id]);
+    expect(await groups(foreign.id)).toEqual([]);
   });
 
   it("legt am eigenen Standort das erste Angebot eines unbenutzten Gruppentyps an", async () => {
