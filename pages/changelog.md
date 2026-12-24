@@ -15,6 +15,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.
 - Während der Sperre nach zu vielen Anmeldeversuchen mit zweitem Faktor erscheint die gewöhnliche Meldung für eine fehlgeschlagene Anmeldung.
 - Die Weboberfläche wird auch dann ausgeliefert, wenn die Anwendung in einem Verzeichnis liegt, dessen Pfad einen Ordner mit führendem Punkt enthält.

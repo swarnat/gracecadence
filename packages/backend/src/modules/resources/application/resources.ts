@@ -45,6 +45,12 @@ export interface ResourceStore {
   archive(id: string, time: Date): Promise<Resource>;
   validate(input: ResourceInput): Promise<boolean>;
   hasActiveBookings(id: string, at: Date): Promise<boolean>;
+  /**
+   * Waits until no other transaction confirms bookings of the resource and
+   * keeps others out until this one ends. Without it, overlapping
+   * confirmations block each other until the database detects a deadlock.
+   */
+  lockBookings(resourceId: string): Promise<void>;
   conflicts(
     resourceId: string,
     period: BookingPeriod,
@@ -210,6 +216,7 @@ async function available(
   )
     throw UseCaseError.notFound(resourceMissing);
   const period = bookingPeriod(input);
+  if (write) await store.lockBookings(resource.id);
   return {
     resource,
     period,
@@ -258,10 +265,11 @@ export async function decideBooking(
 ) {
   const booking = requireFound(await store.loadBooking(id), resourceMissing);
   writable(actor, resourceApprove, booking.resource);
-  const overlaps =
-    decision.status === "CONFIRMED"
-      ? await store.conflicts(booking.resourceId, booking, id)
-      : [];
+  const confirms = decision.status === "CONFIRMED";
+  if (confirms) await store.lockBookings(booking.resourceId);
+  const overlaps = confirms
+    ? await store.conflicts(booking.resourceId, booking, id)
+    : [];
   if (
     !bookingDecision(
       booking.status,
