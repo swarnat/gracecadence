@@ -25,13 +25,13 @@ import {
 } from "@gemeinde/foundation";
 import { assertOfferTerms } from "../domain/offer.js";
 
-const manage = "registration.manage";
-type RegistrationActor = Principal<
+export const manage = "registration.manage";
+export type RegistrationActor = Principal<
   typeof manage,
   { groupIds: string[]; campusId: string | null }
 >;
 type ScopedGroup = { id: string; campusId: string | null };
-type OfferableGroup = ScopedGroup & {
+export type OfferableGroup = ScopedGroup & {
   state: GroupInput["state"];
   purpose: GroupTypeInput["purpose"];
   roleIds: string[];
@@ -54,15 +54,15 @@ export interface OfferReads {
   listTypes(): Promise<OfferType[]>;
 }
 
-const target = ({ id, campusId }: ScopedGroup) => ({
+export const target = ({ id, campusId }: ScopedGroup) => ({
   groupIds: [id],
   campusId,
 });
 
-function assertOfferable(
+/** Raises an error unless the actor may set up registrations for the group. */
+export function assertOfferable(
   actor: RegistrationActor,
   group: OfferableGroup,
-  input: OfferInput,
 ) {
   requirePermission(actor, manage, target(group));
   if (group.purpose !== "OFFER")
@@ -71,7 +71,6 @@ function assertOfferable(
     );
   if (group.state === "ARCHIVED")
     throw UseCaseError.invalid("Die Gruppe ist archiviert.");
-  assertOfferTerms(input, group.roleIds);
 }
 
 export async function createOffer(
@@ -83,7 +82,8 @@ export async function createOffer(
   const { groupId, ...input } = parseInput(offersCreateCommand, command).input;
   return port.inTransaction(async (tx) => {
     const group = requireFound(await tx.loadGroup(groupId));
-    assertOfferable(actor, group, input);
+    assertOfferable(actor, group);
+    assertOfferTerms(input, group.roleIds);
     if (group.offer)
       throw UseCaseError.conflict(
         "Für diese Gruppe ist die Anmeldung bereits eingerichtet.",
@@ -102,7 +102,8 @@ export async function updateOffer(
   const { revision, ...terms } = input;
   return port.inTransaction(async (tx) => {
     const group = requireFound(await tx.loadGroupOfOffer(offerId));
-    assertOfferable(actor, group, terms);
+    assertOfferable(actor, group);
+    assertOfferTerms(terms, group.roleIds);
     assertRevision(requireFound(group.offer).revision, revision);
     return tx.update(offerId, terms);
   });

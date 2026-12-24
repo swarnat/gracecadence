@@ -8,6 +8,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 - **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Die Anmeldung selbst folgt in einem späteren Schritt. Mehr dazu unter [Angebote](./angebote.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
+- **Formularfelder:** Auf der Seite eines Angebots legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel Essen oder Allergien, und ab welcher Sicherheitsstufe die Antworten sichtbar sind. Mehr dazu unter [Formularfelder festlegen](./angebote.md#formularfelder-festlegen).
 - **Abkündigungen:** Bilder lassen sich mit Löschdatum hochladen und als Video für Beamer oder Bildschirm herunterladen. Mehr dazu unter [Abkündigungen](./abkuendigungen.md).
 - **Lieder:** Lieder haben Links zu YouTube, Spotify und SongSelect sowie Schlagworte, nach denen du die Liederliste filterst. Mehr dazu unter [Lieddatenbank](./lieder.md#links-und-schlagworte).
 - **Verwaltung:** Die Verwaltung ist in Bereiche mit eigenen Adressen gegliedert. Ein Warnsymbol zeigt, wo noch Angaben fehlen.
@@ -16,6 +17,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.
 - Während der Sperre nach zu vielen Anmeldeversuchen mit zweitem Faktor erscheint die gewöhnliche Meldung für eine fehlgeschlagene Anmeldung.
 - Die Weboberfläche wird auch dann ausgeliefert, wenn die Anwendung in einem Verzeichnis liegt, dessen Pfad einen Ordner mit führendem Punkt enthält.

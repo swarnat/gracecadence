@@ -253,6 +253,17 @@ export class Database implements OnApplicationShutdown {
     });
   }
 
+  /** Waits for an exclusive lock on the key and holds it until the commit. */
+  async lockUntilCommit(key: string) {
+    if (!this.context.getStore()) throw new Error("No active transaction");
+    await this.namedRead.run(
+      true,
+      async () =>
+        this.client
+          .$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${key}, 0))::text`,
+    );
+  }
+
   /** Runs the effect after the current transaction commits, or now. */
   afterCommit(effect: () => void) {
     const active = this.context.getStore();
