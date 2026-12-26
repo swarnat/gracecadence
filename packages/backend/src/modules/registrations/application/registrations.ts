@@ -22,7 +22,9 @@ import {
   type Principal,
 } from "@gemeinde/foundation";
 import { assertAge } from "../domain/applicant.js";
+import { activeMembers, freePlaces, isOpen } from "../domain/occupancy.js";
 import { placeBundles } from "../domain/placement.js";
+import { sameEntries } from "../domain/submission.js";
 import { target } from "./offers.js";
 
 export const apply = "registration.apply";
@@ -104,35 +106,6 @@ export interface RegistrationTransaction extends RegistrationReads {
     validFrom: string;
   }): Promise<void>;
 }
-export const isOpen = (offer: RegistrableOffer, today: string) =>
-  offer.group.state === "ACTIVE" && today <= offer.deadline;
-
-export const freePlaces = (offer: RegistrableOffer, members: OfferMember[]) =>
-  offer.capacity -
-  takenPlaces(
-    members.filter(({ state }) => state === "ACTIVE"),
-    offer,
-  );
-
-/** Entries as comparable text; blank answers count as missing. */
-const fingerprint = (entries: RegistrationInput["entries"]) =>
-  entries
-    .map(({ personId, roleId, values }) =>
-      JSON.stringify([
-        personId,
-        roleId,
-        ...Object.entries(values)
-          .map(([field, value]): [string, FormValues[string]] => [
-            field,
-            typeof value === "string" ? value.trim() : value,
-          ])
-          .filter(([, value]) => value !== "")
-          .sort(([a], [b]) => (a < b ? -1 : 1)),
-      ]),
-    )
-    .sort()
-    .join();
-
 /** The answer to a repeated submission; raises `conflict` for another one. */
 function repeated(
   previous: Submission,
@@ -142,7 +115,7 @@ function repeated(
   if (
     previous.offerId !== offerId ||
     previous.submittedById !== personId ||
-    fingerprint(previous.entries) !== fingerprint(entries)
+    !sameEntries(previous.entries, entries)
   )
     throw UseCaseError.conflict(
       "Diese Anmeldung ist bereits mit anderen Angaben eingegangen. Lade die Seite neu und wende dich für Änderungen an die Leitung.",
@@ -182,11 +155,8 @@ async function assignPlaces(
   members: OfferMember[],
   today: string,
 ) {
-  const active = new Set(
-    members
-      .filter(({ state }) => state === "ACTIVE")
-      .map(({ personId }) => personId),
-  );
+  const present = activeMembers(members);
+  const active = new Set(present.map(({ personId }) => personId));
   const waiting = await tx.loadWaiting(offer.id);
   const placed = placeBundles(
     waiting.map(({ id, registrations }) => ({
@@ -194,7 +164,7 @@ async function assignPlaces(
       size: registrations.filter(({ personId }) => !active.has(personId))
         .length,
     })),
-    freePlaces(offer, members),
+    freePlaces(offer.capacity, takenPlaces(present, offer)),
     offer.strictOrder,
   );
   for (const { id, registrations } of waiting) {

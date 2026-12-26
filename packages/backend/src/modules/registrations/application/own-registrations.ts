@@ -1,6 +1,7 @@
 import {
   offerDay,
   registrationsListOwnQuery,
+  takenPlaces,
   type OpenOffer,
   type OwnRegistrations,
   type Registration,
@@ -8,11 +9,10 @@ import {
   type RegistrationState,
 } from "@gemeinde/contracts/registrations";
 import { parseInput } from "@gemeinde/foundation";
+import { activeMembers, freePlaces, isOpen } from "../domain/occupancy.js";
 import { target } from "./offers.js";
 import {
   apply,
-  freePlaces,
-  isOpen,
   type Applicant,
   type OfferMember,
   type RegistrableOffer,
@@ -50,7 +50,10 @@ function openOffer(
     name: offer.group.name,
     type: offer.group.type.name,
     open,
-    freePlaces: Math.max(0, freePlaces(offer, members)),
+    freePlaces: freePlaces(
+      offer.capacity,
+      takenPlaces(activeMembers(members), offer),
+    ),
     roles: offer.group.type.roles.filter((role) =>
       offer.occupyingRoleIds.includes(role.id),
     ),
