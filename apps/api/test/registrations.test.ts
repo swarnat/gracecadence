@@ -273,6 +273,27 @@ describe("Anmeldungen", () => {
     });
   });
 
+  it("gibt archivierten Personen keinen Platz", async () => {
+    const offer = await camp("Archiviert", 1);
+    const [parent] = await parents(1, "Archiv");
+    const { id, session } = requireFixture(parent);
+    const [placed, waiting, next] = [
+      await child(id, "Archivkind"),
+      await child(id, "Wartekind"),
+      await child(id, "Nachrückkind", { email: "nachrueckkind@example.test" }),
+    ];
+    await submit(session, body(offer, [placed.id]));
+    await submit(session, body(offer, [waiting.id]));
+    for (const person of [placed, waiting])
+      await office.json(`/api/people/${person.id}/archive`, "PATCH", {
+        archived: true,
+      });
+    expect(await own(session, offer)).toMatchObject({ freePlaces: 1 });
+    expect(await submit(session, body(offer, [next.id]))).toMatchObject([
+      { state: "CONFIRMED" },
+    ]);
+  });
+
   it("belegt den Platz auch nach einer befristeten Mitgliedschaft", async () => {
     const offer = await camp("Befristet", 1);
     const [parent] = await parents(1, "Befristet");

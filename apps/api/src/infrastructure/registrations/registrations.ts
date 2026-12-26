@@ -105,6 +105,8 @@ function reads(db: DatabaseReadClient): OwnRegistrationReads {
           ...activeMemberships(day),
           state: { in: ["ACTIVE", "PENDING"] },
           groupId,
+          // Archiving a person keeps the membership but frees the place.
+          person: { archivedAt: null },
         },
         select: { personId: true, roleId: true, state: true },
       });
@@ -149,6 +151,12 @@ export async function saveState(
 ) {
   await tx.registration.update({ where: { id }, data: { state } });
 }
+
+/** Archived people keep their registration but get no place. */
+const waiting = {
+  state: "WAITLISTED",
+  person: { archivedAt: null },
+} satisfies Prisma.RegistrationWhereInput;
 
 async function loadSubmission(tx: Prisma.TransactionClient, id: string) {
   const bundle = await tx.registrationBundle.findUnique({
@@ -231,11 +239,11 @@ function store(
       }),
     loadWaiting: (offerId) =>
       tx.registrationBundle.findMany({
-        where: { offerId, registrations: { some: { state: "WAITLISTED" } } },
+        where: { offerId, registrations: { some: waiting } },
         select: {
           id: true,
           registrations: {
-            where: { state: "WAITLISTED" },
+            where: waiting,
             select: { id: true, personId: true, roleId: true },
           },
         },

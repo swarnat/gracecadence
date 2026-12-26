@@ -76,7 +76,7 @@ type NewEntry = {
 export interface RegistrationReads {
   /** The person themselves first, then their children; nobody archived. */
   loadApplicants(personId: string): Promise<ApplicantPerson[]>;
-  /** Everybody with an active or requested membership on the day. */
+  /** People with an active or requested membership on the day, not archived. */
   loadMembers(groupId: string, day: string): Promise<OfferMember[]>;
 }
 export interface RegistrationTransaction extends RegistrationReads {
@@ -87,7 +87,7 @@ export interface RegistrationTransaction extends RegistrationReads {
     offerId: string,
     personIds: string[],
   ): Promise<{ id: string; personId: string; state: RegistrationState }[]>;
-  /** Waiting registrations by submission, the oldest submission first. */
+  /** Waiting registrations of people who are not archived, oldest first. */
   loadWaiting(offerId: string): Promise<Waiting[]>;
   /** Stores the submission behind all others of the offer. */
   create(
