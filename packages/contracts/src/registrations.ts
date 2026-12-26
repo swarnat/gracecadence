@@ -1,8 +1,9 @@
 import { z } from "zod";
-import { formField } from "./event-data.js";
+import { customValues, formField } from "./event-data.js";
 import { groupState } from "./groups.js";
+import { personLabel } from "./people.js";
 import { permissions } from "./permission-catalog.js";
-import { date, id, name, revision } from "./scalars.js";
+import { date, id, instant, name, revision } from "./scalars.js";
 
 /** Bounds of the numbers an offer accepts. */
 export const offerCapacityRange = { min: 1, max: 10_000 } as const;
@@ -148,6 +149,121 @@ export const offerTypesListQuery = z.object({
   name: z.literal("offer-types.list.v1"),
 });
 
+/**
+ * REQUESTED waits for a decision of the staff, WAITLISTED for a free place.
+ * Only a CONFIRMED registration makes the person a member of the group.
+ */
+export const registrationState = z.enum([
+  "REQUESTED",
+  "WAITLISTED",
+  "CONFIRMED",
+  "REJECTED",
+  "CANCELLED",
+]);
+const registrationEntryLimit = 10;
+
+/** `id` names the submission, so that repeating it registers nobody twice. */
+export const registrationInput = z.object({
+  id,
+  offerId: id,
+  entries: z
+    .array(z.object({ personId: id, roleId: id, values: customValues }))
+    .min(1)
+    .max(registrationEntryLimit),
+});
+export const registration = z.object({
+  id,
+  person: personLabel,
+  state: registrationState,
+  submittedAt: instant,
+});
+/** An offer as people see it who may register for it. */
+export const openOffer = offerInput
+  .pick({
+    startsOn: true,
+    endsOn: true,
+    deadline: true,
+    approval: true,
+    minAge: true,
+    maxAge: true,
+  })
+  .extend({
+    id,
+    name,
+    type: name,
+    /** Whether the actor may register somebody today. */
+    open: z.boolean(),
+    freePlaces: z.number().int().min(0),
+    /** The roles a registration can have. */
+    roles: offerType.shape.roles,
+    fields: formField.array(),
+    /** Registrations of the actor and their children, without ended ones. */
+    registrations: registration.array(),
+  });
+export const ownRegistrations = z.object({
+  /** Whom the actor may register: themselves first, then their children. */
+  people: personLabel.array(),
+  offers: openOffer.array(),
+});
+
+/**
+ * Registers the actor or their children for an offer. The entries of one call
+ * stay together: they get places at the same time or wait together. With
+ * automatic approval the free places go to the waiting registrations in their
+ * order; a confirmed one starts a membership in the group today.
+ *
+ * Right: `registration.apply` for the group. Errors: `not_found` for an
+ * unknown offer, `forbidden` for other people, `invalid` after the deadline,
+ * for a group that is not active, an age outside the limits, a role that takes
+ * no place or invalid answers, `conflict` for people who already take part and
+ * for an `id` used for another submission. Repeating a submission returns its
+ * registrations. One write transaction, one submission per offer at a time.
+ */
+export const registrationsSubmitCommand = z.object({
+  name: z.literal("registrations.submit.v1"),
+  input: registrationInput,
+});
+/**
+ * Lists the offers that have not ended and that the actor may register for,
+ * with the registrations of the actor and their children. Offers with such a
+ * registration appear without the right, too.
+ *
+ * Right: `registration.apply`; without it nothing can be registered.
+ */
+export const registrationsListOwnQuery = z.object({
+  name: z.literal("registrations.list-own.v1"),
+});
+/** Moves the registrations of a merged person; part of the merge. */
+export const transferRegistrationsCommand = z.object({
+  name: z.literal("registrations.transfer-person.v1"),
+  fromPersonId: id,
+  toPersonId: id,
+});
+
+/**
+ * The day whose members matter: the first day before the offer starts, today
+ * while it runs and the last day afterwards.
+ */
+export function offerDay(
+  { startsOn, endsOn }: Pick<OfferInput, "startsOn" | "endsOn">,
+  today: string,
+) {
+  if (today < startsOn) return startsOn;
+  return today > endsOn ? endsOn : today;
+}
+
+/** Number of people whose role takes a place. */
+export function takenPlaces(
+  members: readonly { personId: string; roleId: string }[],
+  { occupyingRoleIds }: Pick<OfferInput, "occupyingRoleIds">,
+) {
+  return new Set(
+    members
+      .filter(({ roleId }) => occupyingRoleIds.includes(roleId))
+      .map(({ personId }) => personId),
+  ).size;
+}
+
 export type OfferInput = z.infer<typeof offerInput>;
 export type Offer = z.infer<typeof offer>;
 export type OfferType = z.infer<typeof offerType>;
@@ -162,3 +278,17 @@ export type OffersCreateCommand = z.infer<typeof offersCreateCommand>;
 export type OffersUpdateCommand = z.infer<typeof offersUpdateCommand>;
 export type OffersListQuery = z.infer<typeof offersListQuery>;
 export type OfferTypesListQuery = z.infer<typeof offerTypesListQuery>;
+export type Registration = z.infer<typeof registration>;
+export type RegistrationInput = z.infer<typeof registrationInput>;
+export type RegistrationState = z.infer<typeof registrationState>;
+export type OpenOffer = z.infer<typeof openOffer>;
+export type OwnRegistrations = z.infer<typeof ownRegistrations>;
+export type RegistrationsSubmitCommand = z.infer<
+  typeof registrationsSubmitCommand
+>;
+export type RegistrationsListOwnQuery = z.infer<
+  typeof registrationsListOwnQuery
+>;
+export type TransferRegistrationsCommand = z.infer<
+  typeof transferRegistrationsCommand
+>;

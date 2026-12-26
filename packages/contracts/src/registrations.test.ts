@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { offerDay, takenPlaces } from "./offer-occupancy";
+import { offerDay, takenPlaces } from "./registrations.js";
 
 it("uses the first day before, today during and the last day after an offer", () => {
   const offer = { startsOn: "2027-07-10", endsOn: "2027-07-17" };

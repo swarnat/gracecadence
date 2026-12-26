@@ -693,6 +693,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/registrations/own": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Offene Angebote und eigene Anmeldungen auflisten */
+    get: operations["RegistrationsController_own"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/registrations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Sich selbst oder eigene Kinder anmelden */
+    post: operations["RegistrationsController_submit"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/people": {
     parameters: {
       query?: never;
@@ -5459,6 +5493,139 @@ export interface operations {
               level: number;
             }[];
           };
+        };
+      };
+    };
+  };
+  RegistrationsController_own: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            people: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            }[];
+            offers: {
+              /** Format: date */
+              startsOn: string;
+              /** Format: date */
+              endsOn: string;
+              /** Format: date */
+              deadline: string;
+              /** @enum {string} */
+              approval: "AUTOMATIC" | "MANUAL";
+              minAge: number | null;
+              maxAge: number | null;
+              /** Format: uuid */
+              id: string;
+              name: string;
+              type: string;
+              open: boolean;
+              freePlaces: number;
+              roles: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              }[];
+              fields: {
+                /** Format: uuid */
+                id: string;
+                label: string;
+                /** @enum {string} */
+                kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+                required: boolean;
+                archived: boolean;
+                options: string[];
+              }[];
+              registrations: {
+                /** Format: uuid */
+                id: string;
+                person: {
+                  /** Format: uuid */
+                  id: string;
+                  firstName: string;
+                  lastName: string;
+                };
+                /** @enum {string} */
+                state:
+                  | "REQUESTED"
+                  | "WAITLISTED"
+                  | "CONFIRMED"
+                  | "REJECTED"
+                  | "CANCELLED";
+                /** Format: date-time */
+                submittedAt: string;
+              }[];
+            }[];
+          };
+        };
+      };
+    };
+  };
+  RegistrationsController_submit: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: uuid */
+          id: string;
+          /** Format: uuid */
+          offerId: string;
+          entries: {
+            /** Format: uuid */
+            personId: string;
+            /** Format: uuid */
+            roleId: string;
+            values: {
+              [key: string]: string | number | boolean;
+            };
+          }[];
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** @enum {string} */
+            state:
+              | "REQUESTED"
+              | "WAITLISTED"
+              | "CONFIRMED"
+              | "REJECTED"
+              | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string;
+          }[];
         };
       };
     };

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { offerDay, takenPlaces } from "@gemeinde/contracts/registrations";
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRoute } from "vue-router";
@@ -11,7 +12,6 @@ import OfferDialog from "../components/OfferDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { berlinDay, formatDay, formatDayRange } from "../date";
 import { useLatest } from "../latest";
-import { offerDay, takenPlaces } from "../offer-occupancy";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { Group, Member, OfferGroup } from "../types";

@@ -12,3 +12,13 @@ export {
   type OfferReads,
   type OfferTransaction,
 } from "./application/offers.js";
+export {
+  listOwnRegistrations,
+  type OwnRegistrationReads,
+} from "./application/own-registrations.js";
+export {
+  submitRegistration,
+  type RegistrableOffer,
+  type RegistrationTransaction,
+} from "./application/registrations.js";
+export { transferRegistrations } from "./application/transfer-registrations.js";

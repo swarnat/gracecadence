@@ -15,7 +15,11 @@ import { AUDIT_READS } from "../audit-reads";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
-import { GROUP_MEMBERSHIP_TRANSFERS } from "../groups-use-cases";
+import {
+  GROUP_ENROLLMENT,
+  GROUP_MEMBERSHIP_TRANSFERS,
+} from "../groups-use-cases";
+import { createGroupEnrollment } from "../infrastructure/groups/enrollment";
 import { createGroupMembershipTransfers } from "../infrastructure/groups/membership-transfers";
 import {
   createGroupsUseCases,
@@ -55,6 +59,11 @@ export const groupProviders: Provider[] = [
     provide: GROUP_MEMBERSHIP_TRANSFERS,
     inject: [Database],
     useFactory: createGroupMembershipTransfers,
+  },
+  {
+    provide: GROUP_ENROLLMENT,
+    inject: [Database],
+    useFactory: createGroupEnrollment,
   },
   recordProvider(
     GROUP_OPERATIONS,

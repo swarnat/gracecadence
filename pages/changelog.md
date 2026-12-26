@@ -6,7 +6,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
-- **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Die Anmeldung selbst folgt in einem späteren Schritt. Mehr dazu unter [Angebote](./angebote.md).
+- **Anmeldungen:** Mitglieder melden sich und ihre Kinder unter **Anmeldungen** selbst für Freizeiten und Kurse an. Freie Plätze werden sofort vergeben, danach gilt die Warteliste. Geschwister aus einem Vorgang bleiben zusammen. Mehr dazu unter [Anmeldungen](./anmeldung.md).
+- **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Mehr dazu unter [Angebote](./angebote.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
 - **Formularfelder:** Auf der Seite eines Angebots legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel Essen oder Allergien, und ab welcher Sicherheitsstufe die Antworten sichtbar sind. Mehr dazu unter [Formularfelder festlegen](./angebote.md#formularfelder-festlegen).
 - **Abkündigungen:** Bilder lassen sich mit Löschdatum hochladen und als Video für Beamer oder Bildschirm herunterladen. Mehr dazu unter [Abkündigungen](./abkuendigungen.md).
@@ -24,6 +25,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Andere Themen
 
+- Neue Installationen geben dem Rollenbündel **Mitglied** das Recht **Anmeldungen abgeben**. In bestehenden Installationen ergänzt du es unter **Rollen und Rechte**.
 - In bestehenden Installationen legt `pnpm db:seed` den Gruppentyp **Freizeit** nachträglich an. Gibt es ihn schon, werden nur fehlende Rollen ergänzt.
 - Das Archivieren von Personen und Rollenbündeln sowie das Veröffentlichen und Zurückziehen von Dokumenten verlangen eine Bestätigung.
 - Die Menüpunkte sind in die Gruppen **Planen**, **Gemeinde** und **Administration** geordnet.

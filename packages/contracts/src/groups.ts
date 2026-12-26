@@ -118,3 +118,16 @@ export const transferMembershipsCommand = z.object({
 export type TransferMembershipsCommand = z.infer<
   typeof transferMembershipsCommand
 >;
+
+/**
+ * Starts an open-ended membership for somebody whose registration was
+ * confirmed. The caller has checked the rights; part of its transaction.
+ */
+export const enrollMemberCommand = z.object({
+  name: z.literal("memberships.enroll.v1"),
+  groupId: id,
+  personId: id,
+  roleId: id,
+  validFrom: date,
+});
+export type EnrollMemberCommand = z.infer<typeof enrollMemberCommand>;

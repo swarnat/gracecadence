@@ -16,7 +16,7 @@ import type { WriteDeps } from "../write-transaction";
 import { loadOfferableGroup } from "./offers";
 import { registrationsWrite } from "./write";
 
-const fieldSelect = {
+export const fieldSelect = {
   id: true,
   label: true,
   kind: true,

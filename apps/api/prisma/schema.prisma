@@ -114,6 +114,9 @@ model Person {
   acceptedSwaps   SwapRequest[] @relation("SwapReplacement")
   swapInvitations SwapOffer[]
 
+  registrations          Registration[]
+  submittedRegistrations RegistrationBundle[]
+
   @@index([lastName, firstName])
   @@index([email])
   @@index([campusId, archivedAt])
@@ -206,6 +209,8 @@ model GroupRole {
   memberships Membership[]
   grants      Grant[]
   offerRoles  OfferRole[]
+
+  registrations Registration[]
 
   @@unique([typeId, name])
 }
@@ -895,21 +900,22 @@ enum OfferApproval {
 
 /// How people register for a group whose type has the purpose OFFER.
 model Offer {
-  id          String        @id @default(uuid())
-  groupId     String        @unique
-  startsOn    DateTime      @db.Date
-  endsOn      DateTime      @db.Date
+  id          String               @id @default(uuid())
+  groupId     String               @unique
+  startsOn    DateTime             @db.Date
+  endsOn      DateTime             @db.Date
   /// Last day of registration.
-  deadline    DateTime      @db.Date
+  deadline    DateTime             @db.Date
   capacity    Int
   approval    OfferApproval
   strictOrder Boolean
   minAge      Int?
   maxAge      Int?
-  revision    Int           @default(0)
-  group       Group         @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  revision    Int                  @default(0)
+  group       Group                @relation(fields: [groupId], references: [id], onDelete: Restrict)
   roles       OfferRole[]
   fields      OfferField[]
+  bundles     RegistrationBundle[]
 }
 
 enum FormFieldKind {
@@ -949,5 +955,48 @@ model OfferRole {
   role     GroupRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
 
   @@unique([offerId, roleId])
+  @@index([roleId])
+}
+
+enum RegistrationState {
+  REQUESTED
+  WAITLISTED
+  CONFIRMED
+  REJECTED
+  CANCELLED
+}
+
+/// Registrations submitted together; they get places together or wait together.
+model RegistrationBundle {
+  /// Chosen by the client, so that a repeated submission is recognised.
+  id            String         @id
+  offerId       String
+  submittedById String
+  /// Order on the waiting list of the offer.
+  position      Int
+  submittedAt   DateTime       @default(now())
+  offer         Offer          @relation(fields: [offerId], references: [id], onDelete: Restrict)
+  submittedBy   Person         @relation(fields: [submittedById], references: [id], onDelete: Restrict)
+  registrations Registration[]
+
+  @@unique([offerId, position])
+  @@index([submittedById])
+}
+
+model Registration {
+  id       String             @id @default(uuid())
+  bundleId String
+  personId String
+  /// Role of the membership that a confirmed registration starts.
+  roleId   String
+  state    RegistrationState
+  /// Answers by the id of the form field.
+  values   Json
+  bundle   RegistrationBundle @relation(fields: [bundleId], references: [id], onDelete: Restrict)
+  person   Person             @relation(fields: [personId], references: [id], onDelete: Restrict)
+  role     GroupRole          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([bundleId, personId])
+  @@index([personId])
   @@index([roleId])
 }

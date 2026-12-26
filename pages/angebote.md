@@ -2,7 +2,9 @@
 
 Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Du siehst nur Angebote, für die du dieses Recht hast.
 
-Zurzeit legst du hier die Bedingungen fest und trägst Teilnehmer von Hand ein. Selbst anmelden kann man sich darüber noch nicht.
+Hier legst du die Bedingungen fest und siehst, wer teilnimmt. Mitglieder mit dem Recht **Anmeldungen abgeben** melden sich und ihre Kinder unter [Anmeldungen](./anmeldung.md) selbst an. Bei einer frischen Installation enthält das Rollenbündel **Mitglied** dieses Recht. In einer bestehenden Installation ergänzt du es unter **Rollen und Rechte**.
+
+Bestätigte Anmeldungen erscheinen auf der Seite des Angebots als Teilnehmer. Die Warteliste, Anmeldungen mit manueller Freigabe und die Antworten auf die Formularfelder werden dort noch nicht angezeigt.
 
 Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben dieses Recht automatisch. Bei einer frischen Installation enthält es auch das Rollenbündel **Büro**. In einer bestehenden Installation ergänzt du es dort unter **Rollen und Rechte**, wenn andere Konten Angebote verwalten sollen.
 
@@ -23,7 +25,7 @@ Klicke unter **Angebote** auf den Namen eines Angebots. Die Seite zeigt den Zeit
 
 Über **Austritt erfassen** trägst du jemanden wieder aus. **Bearbeiten** ändert die Angaben zur Anmeldung.
 
-Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis.
+Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis. Von Hand Eingetragene zählen auch bei der Anmeldung mit.
 
 Um die Mitglieder zu sehen, brauchst du das Recht, die Gruppe zu sehen. Zum Hinzufügen brauchst du außerdem Rechte für Mitgliedschaften und Personen. Die Mitglieder sind dieselben wie unter **Gruppen**.
 
@@ -45,7 +47,7 @@ Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, ers
 1. Lege ein Angebot an oder wähle unter **Angebote** bei einer vorhandenen Gruppe **Anmeldung einrichten**.
 2. Gib **Beginn**, **Ende** und **Anmeldung bis** ein. **Anmeldung bis** ist der letzte Tag, an dem man sich anmelden kann. Er darf nicht nach dem Ende liegen.
 3. Gib die Zahl der **Plätze** ein und wähle unter **Rollen, die einen Platz belegen** mindestens eine Rolle. „Teilnehmer“ ist vorausgewählt. Mitarbeitende belegen in der Regel keinen Platz.
-4. Wähle die **Freigabe**: automatisch, solange Plätze frei sind, oder manuell durch die Leitung.
+4. Wähle die **Freigabe**: automatisch, solange Plätze frei sind, oder manuell durch die Leitung. Freigeben lassen sich Anmeldungen noch nicht. Wähle deshalb vorerst **Automatisch**, wenn sich Mitglieder selbst anmelden sollen.
 5. Lege fest, ob auf der Warteliste die **strikte Reihenfolge** gilt. Geschwister rücken immer gemeinsam nach. Ohne strikte Reihenfolge dürfen einzelne Anmeldungen vorbeiziehen, solange für die Geschwister nicht genug Plätze frei sind.
 6. Gib bei Bedarf **Mindestalter** und **Höchstalter** ein. Es zählt das Alter am ersten Tag.
 7. Klicke auf **Speichern**.
@@ -54,7 +56,7 @@ Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, ers
 
 ## Formularfelder festlegen
 
-Mit Formularfeldern legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel „Essen“ mit der Auswahl „normal“ oder „vegetarisch“. Die Anmeldung selbst und damit auch die Antworten folgen in einem späteren Schritt.
+Mit Formularfeldern legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel „Essen“ mit der Auswahl „normal“ oder „vegetarisch“.
 
 1. Klicke unter **Angebote** auf den Namen des Angebots. Die Anmeldung muss schon eingerichtet sein.
 2. Wähle unter **Formularfelder** die Schaltfläche **Felder bearbeiten** und dann **Feld hinzufügen**.

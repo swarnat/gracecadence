@@ -76,9 +76,9 @@ export function displayFields(
 }
 
 export function activeValues(
-  fields: EventField[],
+  fields: FormField[],
   values: FieldValues,
-  clear: string[],
+  clear: string[] = [],
 ): Record<string, FieldValue | null> {
   const result: Record<string, FieldValue | null> = {};
   for (const { id, archived } of fields) {

@@ -7,6 +7,7 @@ export const nav = {
   people: "Personen",
   groups: "Gruppen",
   offers: "Angebote",
+  registrations: "Anmeldungen",
   admin: "Verwaltung",
   access: "Rollen und Rechte",
   mail: "Nachrichten",

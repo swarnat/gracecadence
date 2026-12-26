@@ -2,6 +2,7 @@ import {
   rightsGainedThroughGroup,
   type GroupTransaction,
   type GroupTypeTransaction,
+  type MembershipPeriods,
   type MembershipTransaction,
 } from "@gemeinde/backend/groups";
 import type { Prisma } from "@prisma/client";
@@ -122,12 +123,43 @@ async function canAddPerson(
   }));
 }
 
+export function membershipPeriods(
+  tx: Prisma.TransactionClient,
+): MembershipPeriods<Member> {
+  return {
+    periods: (groupId, personId) =>
+      tx.membership.findMany({
+        where: { groupId, personId, archivedAt: null },
+        orderBy: { validFrom: "asc" },
+        select: {
+          id: true,
+          validFrom: true,
+          validTo: true,
+          roleId: true,
+          state: true,
+        },
+      }),
+    async archivePeriod(id, archivedAt) {
+      await tx.membership.update({ where: { id }, data: { archivedAt } });
+    },
+    async endPeriod(id, validTo) {
+      await tx.membership.update({ where: { id }, data: { validTo } });
+    },
+    create: (groupId, data) =>
+      tx.membership.create({
+        data: { groupId, ...data },
+        include: { person: true, role: true },
+      }),
+  };
+}
+
 export function memberships(
   tx: Prisma.TransactionClient,
   actor: Actor,
   auth: Auth,
 ): MembershipTransaction<Member> {
   return {
+    ...membershipPeriods(tx),
     async loadGroup(id) {
       const group = await tx.group.findUnique({
         where: { id },
@@ -159,24 +191,6 @@ export function memberships(
         select: idOnly,
       }));
     },
-    periods: (groupId, personId) =>
-      tx.membership.findMany({
-        where: { groupId, personId, archivedAt: null },
-        orderBy: { validFrom: "asc" },
-        select: {
-          id: true,
-          validFrom: true,
-          validTo: true,
-          roleId: true,
-          state: true,
-        },
-      }),
-    async archivePeriod(id, archivedAt) {
-      await tx.membership.update({ where: { id }, data: { archivedAt } });
-    },
-    async endPeriod(id, validTo) {
-      await tx.membership.update({ where: { id }, data: { validTo } });
-    },
     requiresAccessVerification: (personId) =>
       auth.requiresAccessVerification(personId),
     revokeDelegatedInvitations: (personId) =>
@@ -184,11 +198,6 @@ export function memberships(
         name: "accounts.revoke-invitations.v1",
         personId,
         delegatedOnly: true,
-      }),
-    create: (groupId, data) =>
-      tx.membership.create({
-        data: { groupId, ...data },
-        include: { person: true, role: true },
       }),
   };
 }

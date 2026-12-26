@@ -5,6 +5,7 @@ export {
   saveGroupType,
   type GroupTransaction,
   type GroupTypeTransaction,
+  type MembershipPeriods,
   type MembershipTransaction,
 } from "./application/commands.js";
 export {
@@ -12,5 +13,6 @@ export {
   listMemberships,
   listVisibleGroups,
 } from "./application/queries.js";
+export { enrollMember } from "./application/enroll-member.js";
 export { rightsGainedThroughGroup } from "./application/membership-rights.js";
 export { transferMemberships } from "./application/transfer-memberships.js";

@@ -64,19 +64,11 @@ export interface GroupTransaction<Group extends GroupState> {
   update(id: string, data: GroupInput): Promise<Group>;
   recordState(id: string, state: GroupInput["state"], now: Date): Promise<void>;
 }
-export interface MembershipTransaction<Member> {
-  loadGroup(
-    id: string,
-  ): Promise<(GroupState & { purpose: GroupTypeInput["purpose"] }) | null>;
-  personExists(id: string): Promise<boolean>;
-  hasCurrentMembership(groupId: string, personId: string): Promise<boolean>;
-  canAddPerson(id: string, groupId: string): Promise<boolean>;
-  roleBelongsToType(roleId: string, typeId: string): Promise<boolean>;
+/** The periods of memberships and the changes that keep them apart. */
+export interface MembershipPeriods<Member> {
   periods(groupId: string, personId: string): Promise<MemberPeriod[]>;
   archivePeriod(id: string, now: Date): Promise<void>;
   endPeriod(id: string, at: Date): Promise<void>;
-  revokeDelegatedInvitations(id: string): Promise<void>;
-  requiresAccessVerification(id: string): Promise<boolean>;
   create(
     groupId: string,
     input: Pick<MemberInput, "personId" | "roleId" | "state"> & {
@@ -84,6 +76,19 @@ export interface MembershipTransaction<Member> {
       validTo: Date | null;
     },
   ): Promise<Member>;
+}
+export interface MembershipTransaction<
+  Member,
+> extends MembershipPeriods<Member> {
+  loadGroup(
+    id: string,
+  ): Promise<(GroupState & { purpose: GroupTypeInput["purpose"] }) | null>;
+  personExists(id: string): Promise<boolean>;
+  hasCurrentMembership(groupId: string, personId: string): Promise<boolean>;
+  canAddPerson(id: string, groupId: string): Promise<boolean>;
+  roleBelongsToType(roleId: string, typeId: string): Promise<boolean>;
+  revokeDelegatedInvitations(id: string): Promise<void>;
+  requiresAccessVerification(id: string): Promise<boolean>;
 }
 
 export function groupTarget(
@@ -188,8 +193,8 @@ export async function saveGroup<Group extends GroupState>(
  * Ends or archives the current period where the new one starts, and keeps
  * its remainder after the new period ends.
  */
-async function replaceCurrentPeriod<Member>(
-  tx: MembershipTransaction<Member>,
+export async function replaceCurrentPeriod<Member>(
+  tx: MembershipPeriods<Member>,
   current: MemberPeriod,
   next: {
     groupId: string;

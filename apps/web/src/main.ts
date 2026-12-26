@@ -76,6 +76,10 @@ const router = createRouter({
       component: () => import("./pages/PersonPage.vue"),
     },
     { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
+    {
+      path: "/anmeldungen",
+      component: () => import("./pages/RegistrationsPage.vue"),
+    },
     { path: "/angebote", component: () => import("./pages/OffersPage.vue") },
     {
       path: "/angebote/:id",

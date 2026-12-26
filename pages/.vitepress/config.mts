@@ -12,6 +12,7 @@ export default defineConfig({
       { text: "Ressourcen", link: "/ressourcen" },
       { text: "Personen, Gruppen und Rechte", link: "/verwaltung" },
       { text: "Angebote", link: "/angebote" },
+      { text: "Anmeldungen", link: "/anmeldung" },
       { text: "Lieddatenbank", link: "/lieder" },
       { text: "Dokumente veröffentlichen", link: "/dokumente" },
       { text: "Abkündigungen", link: "/abkuendigungen" },
