@@ -3,48 +3,39 @@ import {
   type EnrollMemberCommand,
 } from "@gemeinde/contracts/groups";
 import { parseInput } from "@gemeinde/foundation";
-import { membershipDates, planMembershipPeriod } from "../domain/membership.js";
-import { replaceCurrentPeriod, type MembershipPeriods } from "./commands.js";
+import { membershipDates, unoccupied } from "../domain/membership.js";
+import type { MembershipPeriods } from "./commands.js";
 
 /**
- * Adds an open-ended active membership. Later periods in which the person had
- * left or was only requested give way; a later active one stays.
+ * Makes somebody an active member from a day on without an end. Active periods
+ * stay and the new membership fills the gaps around them; periods in which the
+ * person had left or was only requested give way.
  */
 export async function enrollMember<Member>(
   command: EnrollMemberCommand,
   tx: MembershipPeriods<Member>,
   now: Date,
 ) {
-  const {
-    groupId,
-    personId,
-    roleId,
-    validFrom: day,
-  } = parseInput(enrollMemberCommand, command);
-  const { validFrom } = membershipDates(day);
+  const input = parseInput(enrollMemberCommand, command);
+  const { groupId, personId, roleId } = input;
+  const { validFrom } = membershipDates(input.validFrom);
   const periods = await tx.periods(groupId, personId);
-  const outdated = periods.filter(
-    (period) => period.validFrom > validFrom && period.state !== "ACTIVE",
+  for (const period of periods) {
+    if (period.state === "ACTIVE") continue;
+    if (period.validTo && period.validTo <= validFrom) continue;
+    if (period.validFrom < validFrom) await tx.endPeriod(period.id, validFrom);
+    else await tx.archivePeriod(period.id, now);
+  }
+  const gaps = unoccupied(
+    periods.filter(({ state }) => state === "ACTIVE"),
+    { validFrom, validTo: null },
   );
-  for (const { id } of outdated) await tx.archivePeriod(id, now);
-  const { current, validTo, replace } = planMembershipPeriod(
-    periods.filter((period) => !outdated.includes(period)),
-    validFrom,
-    null,
-  );
-  if (current)
-    await replaceCurrentPeriod(tx, current, {
-      groupId,
+  for (const { from, to } of gaps)
+    await tx.create(groupId, {
       personId,
-      validFrom,
-      validTo,
-      archiveAt: replace ? now : null,
+      roleId,
+      state: "ACTIVE",
+      validFrom: from,
+      validTo: to,
     });
-  await tx.create(groupId, {
-    personId,
-    roleId,
-    state: "ACTIVE",
-    validFrom,
-    validTo,
-  });
 }

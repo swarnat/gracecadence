@@ -1,3 +1,4 @@
+import { customValues } from "@gemeinde/contracts/event-data";
 import {
   listOwnRegistrations,
   submitRegistration,
@@ -149,6 +150,36 @@ export async function saveState(
   await tx.registration.update({ where: { id }, data: { state } });
 }
 
+async function loadSubmission(tx: Prisma.TransactionClient, id: string) {
+  const bundle = await tx.registrationBundle.findUnique({
+    where: { id },
+    select: {
+      offerId: true,
+      submittedById: true,
+      registrations: {
+        select: { ...registrationSelect, roleId: true, values: true },
+        orderBy: { person: { firstName: "asc" } },
+      },
+    },
+  });
+  if (!bundle) return null;
+  const { registrations, ...submission } = bundle;
+  return {
+    ...submission,
+    registrations: registrations.map(({ id, person, state, bundle }) => ({
+      id,
+      person,
+      state,
+      submittedAt: bundle.submittedAt.toISOString(),
+    })),
+    entries: registrations.map(({ person, roleId, values }) => ({
+      personId: person.id,
+      roleId,
+      values: customValues.parse(values),
+    })),
+  };
+}
+
 /** Puts the submission behind all others of the offer. */
 async function createSubmission(
   tx: Prisma.TransactionClient,
@@ -188,29 +219,7 @@ function store(
       });
       return offer && registrable(offer);
     },
-    async loadSubmission(id) {
-      const bundle = await tx.registrationBundle.findUnique({
-        where: { id },
-        select: {
-          offerId: true,
-          submittedById: true,
-          registrations: {
-            select: registrationSelect,
-            orderBy: { person: { firstName: "asc" } },
-          },
-        },
-      });
-      return (
-        bundle && {
-          ...bundle,
-          registrations: bundle.registrations.map((registration) => {
-            const { id, person, state, submittedAt } =
-              registrationView(registration);
-            return { id, person, state, submittedAt };
-          }),
-        }
-      );
-    },
+    loadSubmission: (id) => loadSubmission(tx, id),
     loadCurrent: (offerId, personIds) =>
       tx.registration.findMany({
         where: {

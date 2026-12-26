@@ -88,3 +88,16 @@ it("ends an earlier period and stops before a later active one", async () => {
     { ...enrolled, validTo: date("2028-01-01") },
   ]);
 });
+
+it("covers the time after a later active period that ends", async () => {
+  expect(await enroll([["2027-06-01", "2027-07-01", "ACTIVE"]])).toEqual([
+    {
+      roleId: "old",
+      state: "ACTIVE",
+      validFrom: date("2027-06-01"),
+      validTo: date("2027-07-01"),
+    },
+    { ...enrolled, validTo: date("2027-06-01") },
+    { ...enrolled, validFrom: date("2027-07-01") },
+  ]);
+});

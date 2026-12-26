@@ -16,6 +16,7 @@ export function createRegistrationTransfers(
               id: true,
               personId: true,
               state: true,
+              bundleId: true,
               bundle: { select: { offerId: true } },
             },
           });
@@ -27,7 +28,7 @@ export function createRegistrationTransfers(
         async moveRegistration(id, personId) {
           await tx.registration.update({ where: { id }, data: { personId } });
         },
-        cancel: (id) => saveState(tx, id, "CANCELLED"),
+        saveState: (id, state) => saveState(tx, id, state),
         async moveSubmissions(submittedById, toPersonId) {
           await tx.registrationBundle.updateMany({
             where: { submittedById },

@@ -193,7 +193,7 @@ export async function saveGroup<Group extends GroupState>(
  * Ends or archives the current period where the new one starts, and keeps
  * its remainder after the new period ends.
  */
-export async function replaceCurrentPeriod<Member>(
+async function replaceCurrentPeriod<Member>(
   tx: MembershipPeriods<Member>,
   current: MemberPeriod,
   next: {

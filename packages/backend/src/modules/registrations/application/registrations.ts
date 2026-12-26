@@ -59,6 +59,8 @@ type Submission = {
   offerId: string;
   submittedById: string;
   registrations: Registration[];
+  /** What was sent, as stored. */
+  entries: RegistrationInput["entries"];
 };
 type Waiting = {
   id: string;
@@ -112,23 +114,38 @@ export const freePlaces = (offer: RegistrableOffer, members: OfferMember[]) =>
     offer,
   );
 
+/** Entries as comparable text; blank answers count as missing. */
+const fingerprint = (entries: RegistrationInput["entries"]) =>
+  entries
+    .map(({ personId, roleId, values }) =>
+      JSON.stringify([
+        personId,
+        roleId,
+        ...Object.entries(values)
+          .map(([field, value]): [string, FormValues[string]] => [
+            field,
+            typeof value === "string" ? value.trim() : value,
+          ])
+          .filter(([, value]) => value !== "")
+          .sort(([a], [b]) => (a < b ? -1 : 1)),
+      ]),
+    )
+    .sort()
+    .join();
+
 /** The answer to a repeated submission; raises `conflict` for another one. */
 function repeated(
   previous: Submission,
   { offerId, entries }: RegistrationInput,
   personId: string,
 ) {
-  const registered = new Set(
-    previous.registrations.map(({ person }) => person.id),
-  );
   if (
     previous.offerId !== offerId ||
     previous.submittedById !== personId ||
-    registered.size !== entries.length ||
-    !entries.every((entry) => registered.has(entry.personId))
+    fingerprint(previous.entries) !== fingerprint(entries)
   )
     throw UseCaseError.conflict(
-      "Diese Anmeldung wurde bereits mit anderen Angaben abgeschickt. Bitte lade die Seite neu.",
+      "Diese Anmeldung ist bereits mit anderen Angaben eingegangen. Lade die Seite neu und wende dich für Änderungen an die Leitung.",
     );
   return previous.registrations;
 }

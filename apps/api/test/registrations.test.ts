@@ -256,6 +256,41 @@ describe("Anmeldungen", () => {
     expect(await members(offer)).toEqual([]);
   });
 
+  it("führt Dubletten aus demselben Vorgang zusammen", async () => {
+    const offer = await camp("Doppelt im Vorgang", 2);
+    const [parent] = await parents(1, "Vorgang");
+    const { id, session } = requireFixture(parent);
+    const kept = await child(id, "Pia");
+    const twin = await child(id, "Piia");
+    await submit(session, body(offer, [kept.id, twin.id]));
+    await office.json(`/api/people/${kept.id}/merge`, "POST", {
+      sourceId: twin.id,
+      takeFromSource: [],
+    });
+    expect(await own(session, offer)).toMatchObject({
+      freePlaces: 1,
+      registrations: [{ state: "CONFIRMED", person: { id: kept.id } }],
+    });
+  });
+
+  it("belegt den Platz auch nach einer befristeten Mitgliedschaft", async () => {
+    const offer = await camp("Befristet", 1);
+    const [parent] = await parents(1, "Befristet");
+    const { id, session } = requireFixture(parent);
+    await office.add(`/api/groups/${offer.groupId}/members`, {
+      personId: id,
+      roleId: offer.staff,
+      state: "ACTIVE",
+      validFrom: "2036-02-01",
+      validTo: "2036-03-01",
+    });
+    await submit(session, body(offer, [id]));
+    expect(await own(session, offer)).toMatchObject({
+      freePlaces: 0,
+      registrations: [{ state: "CONFIRMED" }],
+    });
+  });
+
   it("übernimmt Anmeldungen beim Zusammenführen von Personen", async () => {
     const offer = await camp("Dublette", 1);
     const [parent] = await parents(1, "Dublette");

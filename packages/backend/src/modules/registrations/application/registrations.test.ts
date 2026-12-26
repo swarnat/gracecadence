@@ -82,7 +82,7 @@ function memory(change: Partial<RegistrableOffer> = {}) {
       personId: string;
       roleId: string;
       state: RegistrationState;
-      values: object;
+      values: Record<string, string | number | boolean>;
     }[];
   }[] = [];
   const view = (bundle: (typeof bundles)[number]) =>
@@ -109,6 +109,7 @@ function memory(change: Partial<RegistrableOffer> = {}) {
               offerId: offer.id,
               submittedById: bundle.submittedById,
               registrations: view(bundle),
+              entries: bundle.entries,
             }
           : null,
       );
@@ -257,6 +258,22 @@ describe("submitRegistration", () => {
         store.port,
       ),
     ).rejects.toMatchObject({ code: "conflict" });
+  });
+
+  it("rejects a repeated submission with changed answers", async () => {
+    const store = memory({ fields: [field] });
+    const first = command([ada], { [field.id]: "normal" });
+    const { id } = first.input;
+    await submitRegistration(actor(), first, store.port);
+    const again = (values: object) =>
+      submitRegistration(actor(), command([ada], values, id), store.port);
+    await expect(again({ [field.id]: " normal " })).resolves.toHaveLength(1);
+    await expect(again({ [field.id]: "vegetarisch" })).rejects.toMatchObject({
+      code: "conflict",
+    });
+    expect(store.bundles[0]?.entries[0]?.values).toEqual({
+      [field.id]: "normal",
+    });
   });
 
   it("checks the answers", async () => {

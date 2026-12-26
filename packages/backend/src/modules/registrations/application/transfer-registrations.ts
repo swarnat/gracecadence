@@ -7,6 +7,7 @@ import { parseInput } from "@gemeinde/foundation";
 
 type PersonRegistration = {
   id: string;
+  bundleId: string;
   offerId: string;
   personId: string;
   state: RegistrationState;
@@ -14,7 +15,7 @@ type PersonRegistration = {
 interface TransferRegistrationsTransaction {
   loadRegistrations(personIds: string[]): Promise<PersonRegistration[]>;
   moveRegistration(id: string, toPersonId: string): Promise<void>;
-  cancel(id: string): Promise<void>;
+  saveState(id: string, state: RegistrationState): Promise<void>;
   /** Moves the submissions the person sent for others or themselves. */
   moveSubmissions(fromPersonId: string, toPersonId: string): Promise<void>;
 }
@@ -24,7 +25,10 @@ const precedence: readonly RegistrationState[] = [
   "CONFIRMED",
   "REQUESTED",
   "WAITLISTED",
+  "REJECTED",
+  "CANCELLED",
 ];
+const ended: readonly RegistrationState[] = ["REJECTED", "CANCELLED"];
 
 export async function transferRegistrations(
   command: TransferRegistrationsCommand,
@@ -35,17 +39,31 @@ export async function transferRegistrations(
     command,
   );
   const all = await tx.loadRegistrations([fromPersonId, toPersonId]);
-  const rank = ({ state, personId }: PersonRegistration) =>
-    precedence.indexOf(state) * 2 + (personId === toPersonId ? 0 : 1);
-  const current = all
-    .filter(({ state }) => precedence.includes(state))
-    .sort((a, b) => rank(a) - rank(b));
+  const rank = ({ state }: PersonRegistration) => precedence.indexOf(state);
+  const remaining = all.filter(({ personId }) => personId === toPersonId);
+  for (const moved of all) {
+    if (moved.personId !== fromPersonId) continue;
+    const twin = remaining.find(({ bundleId }) => bundleId === moved.bundleId);
+    if (!twin) {
+      await tx.moveRegistration(moved.id, toPersonId);
+      remaining.push(moved);
+      continue;
+    }
+    // A submission holds each person once. The other registration takes over
+    // the better state and this one stays with the archived person.
+    if (rank(moved) < rank(twin)) {
+      await tx.saveState(twin.id, moved.state);
+      twin.state = moved.state;
+    }
+    if (!ended.includes(moved.state)) await tx.saveState(moved.id, "CANCELLED");
+  }
   const kept = new Set<string>();
-  for (const { id, offerId } of current) {
-    if (kept.has(offerId)) await tx.cancel(id);
+  const byPrecedence = remaining
+    .filter(({ state }) => !ended.includes(state))
+    .sort((a, b) => rank(a) - rank(b));
+  for (const { id, offerId } of byPrecedence) {
+    if (kept.has(offerId)) await tx.saveState(id, "CANCELLED");
     kept.add(offerId);
   }
-  for (const { id, personId } of all)
-    if (personId === fromPersonId) await tx.moveRegistration(id, toPersonId);
   await tx.moveSubmissions(fromPersonId, toPersonId);
 }
