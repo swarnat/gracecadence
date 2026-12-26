@@ -909,6 +909,33 @@ model Offer {
   revision    Int           @default(0)
   group       Group         @relation(fields: [groupId], references: [id], onDelete: Restrict)
   roles       OfferRole[]
+  fields      OfferField[]
+}
+
+enum FormFieldKind {
+  TEXT
+  NOTE
+  NUMBER
+  DATE
+  YES_NO
+  CHOICE
+}
+
+/// A question of the registration form. Archived fields keep given answers
+/// readable. `level` is the security level needed to see the answers.
+model OfferField {
+  id       String        @id
+  offerId  String
+  label    String
+  kind     FormFieldKind
+  required Boolean
+  level    Int
+  options  String[]
+  archived Boolean
+  position Int
+  offer    Offer         @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  @@index([offerId, position])
 }
 
 /// Whether members with a role take one of the places. The row stays when the

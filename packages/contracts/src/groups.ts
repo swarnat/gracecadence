@@ -79,8 +79,11 @@ export const recordMembershipCommand = z.object({
 export const groupTypesListQuery = z.object({
   name: z.literal("group-types.list.v1"),
 });
+/** `id` narrows the visible groups to that group. */
+export const groupsFilter = z.object({ id: id.optional() });
 export const groupsListVisibleQuery = z.object({
   name: z.literal("groups.list-visible.v1"),
+  ...groupsFilter.shape,
 });
 export const membershipsListAtDateQuery = z.object({
   name: z.literal("memberships.list-at-date.v1"),

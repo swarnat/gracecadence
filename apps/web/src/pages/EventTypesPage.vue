@@ -7,7 +7,7 @@ import EventFieldEditor from "../components/EventFieldEditor.vue";
 import Feedback from "../components/Feedback.vue";
 import FormActions from "../components/FormActions.vue";
 import PageHeading from "../components/PageHeading.vue";
-import type { FieldDraft } from "../event-fields";
+import { fieldDefinition, fieldDraft, type FieldDraft } from "../event-fields";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { EventField, EventType } from "../types";
@@ -32,8 +32,8 @@ const selected = ref<EventType>();
 const name = ref("");
 const entriesEnabled = ref(false);
 const entryLabel = ref(t("admin.eventType.entries"));
-const eventFields = ref<FieldDraft[]>([]);
-const entryFields = ref<FieldDraft[]>([]);
+const eventFields = ref<FieldDraft<EventField>[]>([]);
+const entryFields = ref<FieldDraft<EventField>[]>([]);
 const savedIds = computed(() =>
   [
     ...(selected.value?.eventFields ?? []),
@@ -44,10 +44,6 @@ const writable = computed(
   () => permitted.value && !session.readOnly && !busy.value,
 );
 
-function draft({ options, ...field }: EventField): FieldDraft {
-  return { ...field, optionText: options.join("\n") };
-}
-
 function select(type?: EventType) {
   selected.value = type;
   name.value = type?.name ?? "";
@@ -55,8 +51,8 @@ function select(type?: EventType) {
   entryLabel.value = type?.entryLabel ?? t("admin.eventType.entries");
   agendaPoints.value = presetDraft(type?.agendaTemplate);
   agendaBlocks.value = presetDraft(type?.agendaBlocks);
-  eventFields.value = type?.eventFields.map(draft) ?? [];
-  entryFields.value = type?.entryFields.map(draft) ?? [];
+  eventFields.value = type?.eventFields.map(fieldDraft) ?? [];
+  entryFields.value = type?.entryFields.map(fieldDraft) ?? [];
 }
 
 const selectedId = computed({
@@ -65,19 +61,6 @@ const selectedId = computed({
     select(types.value.find((item) => item.id === id));
   },
 });
-
-function definition({ optionText, ...field }: FieldDraft): EventField {
-  return {
-    ...field,
-    options:
-      field.kind === "CHOICE"
-        ? optionText
-            .split(/\r?\n/)
-            .map((option) => option.trim())
-            .filter(Boolean)
-        : [],
-  };
-}
 
 function refresh() {
   return run(async () => {
@@ -110,11 +93,11 @@ function save() {
           }
         : {}),
       entriesEnabled: entriesEnabled.value,
-      eventFields: eventFields.value.map(definition),
+      eventFields: eventFields.value.map(fieldDefinition),
       ...(entriesEnabled.value
         ? {
             entryLabel: entryLabel.value,
-            entryFields: entryFields.value.map(definition),
+            entryFields: entryFields.value.map(fieldDefinition),
           }
         : {}),
     };

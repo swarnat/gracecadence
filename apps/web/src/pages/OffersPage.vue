@@ -2,12 +2,14 @@
 import { computed, ref } from "vue";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
+import GroupTypeFilter from "../components/groups/GroupTypeFilter.vue";
 import OfferDialog from "../components/OfferDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { formatDay, formatDayRange } from "../date";
 import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
+import { useTypeFilter } from "../type-filter";
 import type { NamedRecord, OfferGroup, OfferType } from "../types";
 
 const session = useSession();
@@ -17,6 +19,11 @@ const groups = ref<OfferGroup[]>([]);
 const editing = ref<OfferGroup | "new">();
 const types = ref<OfferType[]>([]);
 const campuses = ref<NamedRecord[]>([]);
+const {
+  typeId,
+  types: usedTypes,
+  shown: shownGroups,
+} = useTypeFilter(() => groups.value);
 
 /** A new offer needs the rights for the group and for its registration. */
 const mayCreate = (campusId?: string) =>
@@ -68,14 +75,22 @@ if (permitted.value)
         $t("offers.noType")
       }}</template>
     </p>
+    <div v-if="usedTypes.length > 1" class="panel">
+      <GroupTypeFilter v-model="typeId" :types="usedTypes" />
+    </div>
     <section
-      v-for="group in groups"
+      v-for="group in shownGroups"
       :key="group.id"
       class="panel toolbar"
       :aria-label="group.name"
     >
       <div>
-        <h2>{{ group.name }}</h2>
+        <h2>
+          <RouterLink :to="'/angebote/' + group.id">{{
+            group.name
+          }}</RouterLink>
+        </h2>
+        <p class="muted">{{ group.type.name }}</p>
         <p v-if="group.offer" class="muted">
           {{ formatDayRange(group.offer.startsOn, group.offer.endsOn) }} ·
           {{ $t("offers.deadline") }}: {{ formatDay(group.offer.deadline) }} ·

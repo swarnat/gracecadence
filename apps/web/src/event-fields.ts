@@ -2,9 +2,13 @@ import { keysOf } from "@gemeinde/foundation";
 import { formatDay, formatNumber } from "./date";
 import { i18n } from "./i18n";
 import { events } from "./messages/events";
-import type { EventField, FieldValue, FieldValues } from "./types";
+import type { EventField, FieldValue, FieldValues, FormField } from "./types";
 
-export type FieldDraft = Omit<EventField, "options"> & { optionText: string };
+/** A field in the editor, where the options are lines of a text. */
+export type FieldDraft<Field extends FormField = FormField> = Omit<
+  Field,
+  "options"
+> & { optionText: string };
 export type DisplayField = Pick<EventField, "id" | "label" | "kind"> & {
   value: FieldValue;
   archived?: boolean;
@@ -12,6 +16,41 @@ export type DisplayField = Pick<EventField, "id" | "label" | "kind"> & {
 
 /** Field kinds in the order of the type editor; labels live in messages/events.ts. */
 export const fieldKinds = keysOf(events.kinds);
+
+export function fieldDraft<Field extends FormField>({
+  options,
+  ...field
+}: Field): FieldDraft<Field> {
+  return { ...field, optionText: options.join("\n") };
+}
+
+export function fieldDefinition<Draft extends FieldDraft>({
+  optionText,
+  ...field
+}: Draft) {
+  return {
+    ...field,
+    options:
+      field.kind === "CHOICE"
+        ? optionText
+            .split(/\r?\n/)
+            .map((option) => option.trim())
+            .filter(Boolean)
+        : [],
+  };
+}
+
+/** What every new field starts with. */
+export function blankField(): FieldDraft {
+  return {
+    id: crypto.randomUUID(),
+    label: "",
+    kind: "TEXT",
+    required: false,
+    archived: false,
+    optionText: "",
+  };
+}
 
 export function displayValue(
   kind: EventField["kind"],

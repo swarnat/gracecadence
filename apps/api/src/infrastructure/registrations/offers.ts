@@ -16,7 +16,7 @@ import type {
 import type { Prisma } from "@prisma/client";
 import { principal, scopesFor, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
-import type { Database } from "../../database";
+import type { Database, DatabaseReadClient } from "../../database";
 import { dateLabel, dateObject } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { registrationsWrite } from "./write";
@@ -94,17 +94,22 @@ async function saveRoles(
     });
 }
 
+/** Loads what the use cases check before they change an offer. */
+export async function loadOfferableGroup(
+  db: DatabaseReadClient,
+  where: Prisma.GroupWhereInput,
+) {
+  const group = await db.group.findFirst({ where, select: groupSelect });
+  if (!group) return null;
+  const { type, ...rest } = group;
+  return {
+    ...rest,
+    purpose: type.purpose,
+    roleIds: type.roles.map(({ id }) => id),
+  };
+}
+
 function store(tx: Prisma.TransactionClient): OfferTransaction {
-  async function loadGroup(where: Prisma.GroupWhereInput) {
-    const group = await tx.group.findFirst({ where, select: groupSelect });
-    if (!group) return null;
-    const { type, ...rest } = group;
-    return {
-      ...rest,
-      purpose: type.purpose,
-      roleIds: type.roles.map(({ id }) => id),
-    };
-  }
   async function saved(id: string, roleIds: readonly string[]) {
     await saveRoles(tx, id, roleIds);
     return offerView(
@@ -115,8 +120,8 @@ function store(tx: Prisma.TransactionClient): OfferTransaction {
     );
   }
   return {
-    loadGroup: (id) => loadGroup({ id }),
-    loadGroupOfOffer: (id) => loadGroup({ offer: { id } }),
+    loadGroup: (id) => loadOfferableGroup(tx, { id }),
+    loadGroupOfOffer: (id) => loadOfferableGroup(tx, { offer: { id } }),
     async create(groupId, input) {
       const { id } = await tx.offer.create({
         data: { ...offerData(input), groupId },
@@ -135,22 +140,23 @@ function store(tx: Prisma.TransactionClient): OfferTransaction {
 
 function reads(db: Database): OfferReads {
   return {
-    async listGroups() {
+    async listGroups(id) {
       const groups = await db.readClient("registrations").group.findMany({
-        where: { type: { purpose: "OFFER" }, state: { not: "ARCHIVED" } },
+        where: { id, type: { purpose: "OFFER" }, state: { not: "ARCHIVED" } },
         select: {
           id: true,
           name: true,
           campusId: true,
           state: true,
-          type: { select: { roles: rolesByName } },
+          type: { select: { id: true, name: true, roles: rolesByName } },
           offer: { select: offerSelect },
         },
         orderBy: [{ name: "asc" }, { id: "asc" }],
       });
-      return groups.map(({ type, offer, ...group }) => ({
+      return groups.map(({ type: { roles, ...type }, offer, ...group }) => ({
         ...group,
-        roles: type.roles,
+        type,
+        roles,
         offer: offer && offerView(offer),
       }));
     },

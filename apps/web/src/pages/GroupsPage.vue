@@ -5,12 +5,14 @@ import { berlinDay } from "../date";
 import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
+import { useTypeFilter } from "../type-filter";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import GroupFormDialog from "../components/groups/GroupFormDialog.vue";
 import GroupHistory from "../components/groups/GroupHistory.vue";
 import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
 import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
+import GroupTypeFilter from "../components/groups/GroupTypeFilter.vue";
 import type { Group, GroupType, Member, NamedRecord } from "../types";
 const session = useSession();
 const { run, error, busy, notice } = useTask();
@@ -54,6 +56,11 @@ const availableTypes = computed(() =>
     ).values(),
   ].filter((type) => type.purpose !== "USER" || session.has("access.manage")),
 );
+const {
+  typeId,
+  types: usedTypes,
+  shown: shownGroups,
+} = useTypeFilter(() => groups.value);
 const nameOf = (id: string | null | undefined) =>
   groups.value.find((item) => item.id === id)?.name;
 
@@ -90,6 +97,10 @@ void run(async () => {
   types.value = groupTypes;
   await loadGroups();
 });
+watch(typeId, () => {
+  if (!shownGroups.value.some(({ id }) => id === groupId.value))
+    groupId.value = shownGroups.value[0]?.id ?? "";
+});
 watch([groupId, at], () => {
   members.value = [];
   void run(loadMembers);
@@ -97,6 +108,7 @@ watch([groupId, at], () => {
 
 async function groupSaved(id: string) {
   await run(loadGroups);
+  typeId.value = "";
   groupId.value = id;
 }
 function memberSaved() {
@@ -125,12 +137,17 @@ function print() {
       :busy="busy"
       :notice="notice"
     />
-    <div class="panel">
+    <div class="panel fields">
+      <GroupTypeFilter
+        v-if="usedTypes.length > 1"
+        v-model="typeId"
+        :types="usedTypes"
+      />
       <label class="field"
         >{{ $t("group.select") }}
         <select v-model="groupId">
           <option value="">{{ $t("common.choose") }}</option>
-          <option v-for="item in groups" :key="item.id" :value="item.id">
+          <option v-for="item in shownGroups" :key="item.id" :value="item.id">
             {{
               item.parentId && nameOf(item.parentId)
                 ? nameOf(item.parentId) + " › "

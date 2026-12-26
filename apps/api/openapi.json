@@ -4263,7 +4263,18 @@
     "/api/groups": {
       "get": {
         "operationId": "GroupsController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -5215,7 +5226,18 @@
     "/api/offers": {
       "get": {
         "operationId": "OffersController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "groupId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -5239,6 +5261,23 @@
                       "state": {
                         "type": "string",
                         "enum": ["DRAFT", "ACTIVE", "ENDED", "ARCHIVED"]
+                      },
+                      "type": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "name": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
                       },
                       "roles": {
                         "type": "array",
@@ -5358,7 +5397,14 @@
                         ]
                       }
                     },
-                    "required": ["id", "name", "state", "roles", "offer"],
+                    "required": [
+                      "id",
+                      "name",
+                      "state",
+                      "type",
+                      "roles",
+                      "offer"
+                    ],
                     "additionalProperties": false
                   }
                 }
@@ -5847,6 +5893,288 @@
           }
         ],
         "summary": "Anmeldung einer Gruppe ändern",
+        "tags": ["Anmeldeangebote"]
+      }
+    },
+    "/api/offers/{id}/fields": {
+      "get": {
+        "operationId": "OffersController_fields",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483646
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "TEXT",
+                              "NOTE",
+                              "NUMBER",
+                              "DATE",
+                              "YES_NO",
+                              "CHOICE"
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          },
+                          "options": {
+                            "maxItems": 30,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "level": {
+                            "type": "integer",
+                            "minimum": 3,
+                            "maximum": 5
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "kind",
+                          "required",
+                          "archived",
+                          "options",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["revision", "fields"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Formularfelder einer Anmeldung auflisten",
+        "tags": ["Anmeldeangebote"]
+      },
+      "put": {
+        "operationId": "OffersController_replaceFields",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483646
+                  },
+                  "fields": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 150
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "TEXT",
+                            "NOTE",
+                            "NUMBER",
+                            "DATE",
+                            "YES_NO",
+                            "CHOICE"
+                          ]
+                        },
+                        "required": {
+                          "type": "boolean"
+                        },
+                        "archived": {
+                          "type": "boolean"
+                        },
+                        "options": {
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          }
+                        },
+                        "level": {
+                          "type": "integer",
+                          "minimum": 3,
+                          "maximum": 5
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "label",
+                        "kind",
+                        "required",
+                        "archived",
+                        "options",
+                        "level"
+                      ]
+                    }
+                  }
+                },
+                "required": ["revision", "fields"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483646
+                    },
+                    "fields": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "label": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "TEXT",
+                              "NOTE",
+                              "NUMBER",
+                              "DATE",
+                              "YES_NO",
+                              "CHOICE"
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          },
+                          "archived": {
+                            "type": "boolean"
+                          },
+                          "options": {
+                            "maxItems": 30,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 100
+                            }
+                          },
+                          "level": {
+                            "type": "integer",
+                            "minimum": 3,
+                            "maximum": 5
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "label",
+                          "kind",
+                          "required",
+                          "archived",
+                          "options",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["revision", "fields"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Formularfelder einer Anmeldung festlegen",
         "tags": ["Anmeldeangebote"]
       }
     },
@@ -17244,9 +17572,6 @@
                             "required": {
                               "type": "boolean"
                             },
-                            "inList": {
-                              "type": "boolean"
-                            },
                             "archived": {
                               "type": "boolean"
                             },
@@ -17258,6 +17583,9 @@
                                 "minLength": 1,
                                 "maxLength": 100
                               }
+                            },
+                            "inList": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -17265,9 +17593,9 @@
                             "label",
                             "kind",
                             "required",
-                            "inList",
                             "archived",
-                            "options"
+                            "options",
+                            "inList"
                           ],
                           "additionalProperties": false
                         }
@@ -17301,9 +17629,6 @@
                             "required": {
                               "type": "boolean"
                             },
-                            "inList": {
-                              "type": "boolean"
-                            },
                             "archived": {
                               "type": "boolean"
                             },
@@ -17315,6 +17640,9 @@
                                 "minLength": 1,
                                 "maxLength": 100
                               }
+                            },
+                            "inList": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
@@ -17322,9 +17650,9 @@
                             "label",
                             "kind",
                             "required",
-                            "inList",
                             "archived",
-                            "options"
+                            "options",
+                            "inList"
                           ],
                           "additionalProperties": false
                         }
@@ -17490,9 +17818,6 @@
                         "required": {
                           "type": "boolean"
                         },
-                        "inList": {
-                          "type": "boolean"
-                        },
                         "archived": {
                           "type": "boolean"
                         },
@@ -17504,6 +17829,9 @@
                             "minLength": 1,
                             "maxLength": 100
                           }
+                        },
+                        "inList": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -17511,9 +17839,9 @@
                         "label",
                         "kind",
                         "required",
-                        "inList",
                         "archived",
-                        "options"
+                        "options",
+                        "inList"
                       ]
                     }
                   },
@@ -17546,9 +17874,6 @@
                         "required": {
                           "type": "boolean"
                         },
-                        "inList": {
-                          "type": "boolean"
-                        },
                         "archived": {
                           "type": "boolean"
                         },
@@ -17560,6 +17885,9 @@
                             "minLength": 1,
                             "maxLength": 100
                           }
+                        },
+                        "inList": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -17567,9 +17895,9 @@
                         "label",
                         "kind",
                         "required",
-                        "inList",
                         "archived",
-                        "options"
+                        "options",
+                        "inList"
                       ]
                     }
                   }
@@ -17703,9 +18031,6 @@
                           "required": {
                             "type": "boolean"
                           },
-                          "inList": {
-                            "type": "boolean"
-                          },
                           "archived": {
                             "type": "boolean"
                           },
@@ -17717,6 +18042,9 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "inList": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -17724,9 +18052,9 @@
                           "label",
                           "kind",
                           "required",
-                          "inList",
                           "archived",
-                          "options"
+                          "options",
+                          "inList"
                         ],
                         "additionalProperties": false
                       }
@@ -17760,9 +18088,6 @@
                           "required": {
                             "type": "boolean"
                           },
-                          "inList": {
-                            "type": "boolean"
-                          },
                           "archived": {
                             "type": "boolean"
                           },
@@ -17774,6 +18099,9 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "inList": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -17781,9 +18109,9 @@
                           "label",
                           "kind",
                           "required",
-                          "inList",
                           "archived",
-                          "options"
+                          "options",
+                          "inList"
                         ],
                         "additionalProperties": false
                       }
@@ -18022,9 +18350,6 @@
                         "required": {
                           "type": "boolean"
                         },
-                        "inList": {
-                          "type": "boolean"
-                        },
                         "archived": {
                           "type": "boolean"
                         },
@@ -18036,6 +18361,9 @@
                             "minLength": 1,
                             "maxLength": 100
                           }
+                        },
+                        "inList": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -18043,9 +18371,9 @@
                         "label",
                         "kind",
                         "required",
-                        "inList",
                         "archived",
-                        "options"
+                        "options",
+                        "inList"
                       ]
                     }
                   },
@@ -18078,9 +18406,6 @@
                         "required": {
                           "type": "boolean"
                         },
-                        "inList": {
-                          "type": "boolean"
-                        },
                         "archived": {
                           "type": "boolean"
                         },
@@ -18092,6 +18417,9 @@
                             "minLength": 1,
                             "maxLength": 100
                           }
+                        },
+                        "inList": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -18099,9 +18427,9 @@
                         "label",
                         "kind",
                         "required",
-                        "inList",
                         "archived",
-                        "options"
+                        "options",
+                        "inList"
                       ]
                     }
                   },
@@ -18240,9 +18568,6 @@
                           "required": {
                             "type": "boolean"
                           },
-                          "inList": {
-                            "type": "boolean"
-                          },
                           "archived": {
                             "type": "boolean"
                           },
@@ -18254,6 +18579,9 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "inList": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -18261,9 +18589,9 @@
                           "label",
                           "kind",
                           "required",
-                          "inList",
                           "archived",
-                          "options"
+                          "options",
+                          "inList"
                         ],
                         "additionalProperties": false
                       }
@@ -18297,9 +18625,6 @@
                           "required": {
                             "type": "boolean"
                           },
-                          "inList": {
-                            "type": "boolean"
-                          },
                           "archived": {
                             "type": "boolean"
                           },
@@ -18311,6 +18636,9 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "inList": {
+                            "type": "boolean"
                           }
                         },
                         "required": [
@@ -18318,9 +18646,9 @@
                           "label",
                           "kind",
                           "required",
-                          "inList",
                           "archived",
-                          "options"
+                          "options",
+                          "inList"
                         ],
                         "additionalProperties": false
                       }
@@ -18545,9 +18873,6 @@
                                   "required": {
                                     "type": "boolean"
                                   },
-                                  "inList": {
-                                    "type": "boolean"
-                                  },
                                   "archived": {
                                     "type": "boolean"
                                   },
@@ -18559,6 +18884,9 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "inList": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -18566,9 +18894,9 @@
                                   "label",
                                   "kind",
                                   "required",
-                                  "inList",
                                   "archived",
-                                  "options"
+                                  "options",
+                                  "inList"
                                 ],
                                 "additionalProperties": false
                               }
@@ -18602,9 +18930,6 @@
                                   "required": {
                                     "type": "boolean"
                                   },
-                                  "inList": {
-                                    "type": "boolean"
-                                  },
                                   "archived": {
                                     "type": "boolean"
                                   },
@@ -18616,6 +18941,9 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "inList": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -18623,9 +18951,9 @@
                                   "label",
                                   "kind",
                                   "required",
-                                  "inList",
                                   "archived",
-                                  "options"
+                                  "options",
+                                  "inList"
                                 ],
                                 "additionalProperties": false
                               }
@@ -18859,9 +19187,6 @@
                                   "required": {
                                     "type": "boolean"
                                   },
-                                  "inList": {
-                                    "type": "boolean"
-                                  },
                                   "archived": {
                                     "type": "boolean"
                                   },
@@ -18873,6 +19198,9 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "inList": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -18880,9 +19208,9 @@
                                   "label",
                                   "kind",
                                   "required",
-                                  "inList",
                                   "archived",
-                                  "options"
+                                  "options",
+                                  "inList"
                                 ],
                                 "additionalProperties": false
                               }
@@ -18916,9 +19244,6 @@
                                   "required": {
                                     "type": "boolean"
                                   },
-                                  "inList": {
-                                    "type": "boolean"
-                                  },
                                   "archived": {
                                     "type": "boolean"
                                   },
@@ -18930,6 +19255,9 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "inList": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -18937,9 +19265,9 @@
                                   "label",
                                   "kind",
                                   "required",
-                                  "inList",
                                   "archived",
-                                  "options"
+                                  "options",
+                                  "inList"
                                 ],
                                 "additionalProperties": false
                               }
@@ -19148,9 +19476,6 @@
                                   "required": {
                                     "type": "boolean"
                                   },
-                                  "inList": {
-                                    "type": "boolean"
-                                  },
                                   "archived": {
                                     "type": "boolean"
                                   },
@@ -19162,6 +19487,9 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "inList": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -19169,9 +19497,9 @@
                                   "label",
                                   "kind",
                                   "required",
-                                  "inList",
                                   "archived",
-                                  "options"
+                                  "options",
+                                  "inList"
                                 ],
                                 "additionalProperties": false
                               }
@@ -19205,9 +19533,6 @@
                                   "required": {
                                     "type": "boolean"
                                   },
-                                  "inList": {
-                                    "type": "boolean"
-                                  },
                                   "archived": {
                                     "type": "boolean"
                                   },
@@ -19219,6 +19544,9 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "inList": {
+                                    "type": "boolean"
                                   }
                                 },
                                 "required": [
@@ -19226,9 +19554,9 @@
                                   "label",
                                   "kind",
                                   "required",
-                                  "inList",
                                   "archived",
-                                  "options"
+                                  "options",
+                                  "inList"
                                 ],
                                 "additionalProperties": false
                               }

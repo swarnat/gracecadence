@@ -3,6 +3,7 @@ import {
   group,
   groupInput,
   groupType,
+  groupsFilter,
   groupTypeInput,
   member,
   memberInput,
@@ -76,9 +77,19 @@ export class GroupsController {
   }
 
   @Get("groups")
-  @Contract({ response: group.array(), summary: "Sichtbare Gruppen" })
-  list(@Current() actor: Actor) {
-    return this.queries.execute(actor, { name: "groups.list-visible.v1" });
+  @Contract({
+    query: groupsFilter,
+    response: group.array(),
+    summary: "Sichtbare Gruppen",
+  })
+  list(
+    @Current() actor: Actor,
+    @Input("query") filter: Input<typeof groupsFilter>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "groups.list-visible.v1",
+      ...filter,
+    });
   }
 
   @Post("groups")

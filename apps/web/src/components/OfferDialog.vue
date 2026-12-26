@@ -23,14 +23,17 @@ const defaultCapacity = 20;
 
 /** Group whose registration is edited, or a new one; undefined closes. */
 const group = defineModel<OfferGroup | "new">();
-const props = defineProps<{
-  /** Group types a new offer may have. */
-  types: OfferType[];
-  /** Campuses the actor may create offers for. */
-  campuses: NamedRecord[];
-  /** Whether a new offer may do without a campus. */
-  campusOptional: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    /** Group types a new offer may have. */
+    types?: OfferType[];
+    /** Campuses the actor may create offers for. */
+    campuses?: NamedRecord[];
+    /** Whether a new offer may do without a campus. */
+    campusOptional?: boolean;
+  }>(),
+  { types: () => [], campuses: () => [] },
+);
 const emit = defineEmits<{ saved: []; created: [] }>();
 const { t } = useI18n();
 const { run, busy, error } = useTask();
@@ -87,6 +90,7 @@ async function createGroup() {
     id,
     name,
     state,
+    type: { id: type.id, name: type.name },
     roles: type.roles,
     offer: null,
   };
