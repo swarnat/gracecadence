@@ -1,4 +1,10 @@
 export {
+  listOfferFields,
+  replaceOfferFields,
+  type OfferFieldReads,
+  type OfferFieldTransaction,
+} from "./application/offer-fields.js";
+export {
   createOffer,
   listOffers,
   listOfferTypes,

@@ -9,6 +9,8 @@ type Period = { startsAt: Date; endsAt: Date };
 export type Ports = {
   verify(actor: AccountActor): () => Promise<void>;
   can(actor: AccountActor, ...args: Parameters<ResourceActor["can"]>): boolean;
+  /** Holds an exclusive lock on the key until the transaction ends. */
+  lock(key: string): Promise<void>;
   canEditEvent(
     actor: AccountActor,
     target: { campusId: string; eventGroupId: string },
@@ -212,6 +214,7 @@ export function store(
   return {
     ...resourceRecords(tx),
     ...bookingRecords(tx),
+    lockBookings: (resourceId) => ports.lock("bookings:" + resourceId),
     validate: (resource) => validateResource(tx, resource),
     validateEvent: (eventId, campusId) =>
       validateEvent(tx, { actor, ports }, eventId, campusId),

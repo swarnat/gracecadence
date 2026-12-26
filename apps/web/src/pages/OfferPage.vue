@@ -6,6 +6,7 @@ import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
 import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
+import OfferFieldsPanel from "../components/OfferFieldsPanel.vue";
 import OfferDialog from "../components/OfferDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { berlinDay, formatDay, formatDayRange } from "../date";
@@ -146,6 +147,12 @@ watch(
           {{ $t("offers.overbooked") }}
         </p>
       </section>
+      <OfferFieldsPanel
+        v-if="offer"
+        :offer-id="offer.id"
+        :revision="offer.revision"
+        @saved="run(load, 'common.saved')"
+      />
       <p v-if="!group" class="panel muted">
         {{ $t("offers.membersForbidden") }}
       </p>

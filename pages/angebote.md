@@ -51,3 +51,16 @@ Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, ers
 7. Klicke auf **Speichern**.
 
 Über **Bearbeiten** änderst du die Angaben später. Hat inzwischen jemand anderes gespeichert, erscheint ein Hinweis. Lade die Seite dann neu und wiederhole deine Änderung. Den Gruppentyp einer Gruppe kannst du nicht mehr wechseln, sobald ihre Anmeldung eingerichtet ist.
+
+## Formularfelder festlegen
+
+Mit Formularfeldern legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel „Essen“ mit der Auswahl „normal“ oder „vegetarisch“. Die Anmeldung selbst und damit auch die Antworten folgen in einem späteren Schritt.
+
+1. Klicke unter **Angebote** auf den Namen des Angebots. Die Anmeldung muss schon eingerichtet sein.
+2. Wähle unter **Formularfelder** die Schaltfläche **Felder bearbeiten** und dann **Feld hinzufügen**.
+3. Gib den **Feldnamen** ein und wähle den **Feldtyp**: kurzer oder langer Text, Zahl, Datum, Ja / Nein oder Auswahlliste. Bei einer Auswahlliste gibst du jede Auswahloption in einer eigenen Zeile an.
+4. Setze bei Bedarf **Pflichtfeld**.
+5. Wähle unter **Antworten sichtbar ab** die Sicherheitsstufe. Für Allergien und andere Gesundheitsangaben passt **Leiterdetails**. Antworten sieht dann nur, wer Anmeldungen mindestens mit dieser Stufe sehen darf.
+6. Ordne die Felder mit **Nach oben** und **Nach unten** und klicke auf **Speichern**.
+
+Es sind bis zu 30 Felder möglich. Den Feldtyp eines gespeicherten Feldes kannst du nicht mehr ändern. Ein nicht mehr benötigtes Feld blendest du über **Ausblenden** aus und später bei Bedarf **Wieder einblenden**. Die Sicherheitsstufe senken kann nur, wessen Recht **Anmeldungen und Warteliste bearbeiten** die bisherige Stufe umfasst.

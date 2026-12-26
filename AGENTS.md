@@ -24,6 +24,7 @@ Kanonische Bausteine:
 | Veraltete Revision ablehnen                     | `assertRevision` aus `@gemeinde/foundation`                                           |
 | Zeiträume, Dauer, Kalendertag der Gemeinde, Uhr | `assertPeriod`, `minutes/hours/days`, `parishDay`, `Clock` aus `@gemeinde/foundation` |
 | Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`                                  |
+| Selbst definierte Formularfelder und ihre Werte | `updateFields`, `validateValues` aus `@gemeinde/foundation`, `FormFieldEditor.vue`    |
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                   |
 | Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`      |
 | Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                   |

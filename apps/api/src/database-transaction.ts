@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import { Logger } from "@nestjs/common";
 import { second } from "@gemeinde/foundation";
 import { Prisma } from "@prisma/client";
@@ -9,6 +10,7 @@ export const prismaErrorCodes = {
   foreignKeyConstraint: "P2003",
   recordNotFound: "P2025",
   serializationFailure: "P2034",
+  rawQueryFailed: "P2010",
 } as const;
 
 /** The Prisma error code of a known request error, if it is one. */
@@ -18,13 +20,45 @@ export function prismaErrorCode(error: unknown) {
     : undefined;
 }
 
+/** SQLSTATEs of a serialization failure and a deadlock. */
+const abortStates = ["40001", "40P01"];
+
+/**
+ * Whether PostgreSQL aborted the transaction because of a concurrent one.
+ * Nothing was stored then, so running it again is safe.
+ */
+export function isTransactionAbort(error: unknown) {
+  if (error instanceof Prisma.PrismaClientKnownRequestError)
+    return (
+      error.code === prismaErrorCodes.serializationFailure ||
+      // Raw queries, such as those of pg-boss, keep the SQLSTATE in metadata.
+      (error.code === prismaErrorCodes.rawQueryFailed &&
+        abortStates.includes(String(error.meta?.code)))
+    );
+  // Prisma 6 exposes other SQLSTATEs only in the connector message.
+  return (
+    error instanceof Prisma.PrismaClientUnknownRequestError &&
+    abortStates.some((state) =>
+      error.message.includes(`QueryError(PostgresError { code: "${state}",`),
+    )
+  );
+}
+
+/** Upper bounds of the first and of any wait, in milliseconds. */
+const firstBackoff = 30;
+const longestBackoff = 240;
+
 /** Retry and timeout rules for audited write transactions. */
 export const transactionPolicy = {
   isolationLevel: Prisma.TransactionIsolationLevel.Serializable,
-  maxAttempts: 5,
+  maxAttempts: 8,
   timeout: 30 * second,
-  /** Wait before the next attempt, in milliseconds. */
-  backoff: (attempt: number) => 15 * (attempt + 1),
+  /**
+   * Wait before the next attempt, in milliseconds. The random part keeps
+   * transactions that aborted each other from colliding again in step.
+   */
+  backoff: (attempt: number) =>
+    randomInt(1, Math.min(firstBackoff * 2 ** attempt, longestBackoff) + 1),
 } as const;
 
 /**
@@ -51,8 +85,7 @@ export function isRetryable(
     prismaErrorCode(error) === prismaErrorCodes.uniqueConstraint
   )
     return true;
-  if (prismaErrorCode(error) === prismaErrorCodes.serializationFailure)
-    return true;
+  if (isTransactionAbort(error)) return true;
   return (
     error instanceof Error &&
     (retryableConflicts[owner] ?? []).some((name) =>

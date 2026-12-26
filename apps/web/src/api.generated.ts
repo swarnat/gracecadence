@@ -675,6 +675,24 @@ export interface paths {
     patch: operations["OffersController_update"];
     trace?: never;
   };
+  "/api/offers/{id}/fields": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Formularfelder einer Anmeldung auflisten */
+    get: operations["OffersController_fields"];
+    /** Formularfelder einer Anmeldung festlegen */
+    put: operations["OffersController_replaceFields"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/people": {
     parameters: {
       query?: never;
@@ -5360,6 +5378,91 @@ export interface operations {
       };
     };
   };
+  OffersController_fields: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            revision: number;
+            fields: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              /** @enum {string} */
+              kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+              required: boolean;
+              archived: boolean;
+              options: string[];
+              level: number;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  OffersController_replaceFields: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+          fields: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+            /** @enum {string} */
+            kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+            required: boolean;
+            archived: boolean;
+            options: string[];
+            level: number;
+          }[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            revision: number;
+            fields: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              /** @enum {string} */
+              kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+              required: boolean;
+              archived: boolean;
+              options: string[];
+              level: number;
+            }[];
+          };
+        };
+      };
+    };
+  };
   PeopleController_list: {
     parameters: {
       query?: {
@@ -9031,9 +9134,9 @@ export interface operations {
               /** @enum {string} */
               kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
               required: boolean;
-              inList: boolean;
               archived: boolean;
               options: string[];
+              inList: boolean;
             }[];
             entryFields: {
               /** Format: uuid */
@@ -9042,9 +9145,9 @@ export interface operations {
               /** @enum {string} */
               kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
               required: boolean;
-              inList: boolean;
               archived: boolean;
               options: string[];
+              inList: boolean;
             }[];
             /** Format: uuid */
             id: string;
@@ -9086,9 +9189,9 @@ export interface operations {
             /** @enum {string} */
             kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
             required: boolean;
-            inList: boolean;
             archived: boolean;
             options: string[];
+            inList: boolean;
           }[];
           entryFields?: {
             /** Format: uuid */
@@ -9097,9 +9200,9 @@ export interface operations {
             /** @enum {string} */
             kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
             required: boolean;
-            inList: boolean;
             archived: boolean;
             options: string[];
+            inList: boolean;
           }[];
         };
       };
@@ -9133,9 +9236,9 @@ export interface operations {
               /** @enum {string} */
               kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
               required: boolean;
-              inList: boolean;
               archived: boolean;
               options: string[];
+              inList: boolean;
             }[];
             entryFields: {
               /** Format: uuid */
@@ -9144,9 +9247,9 @@ export interface operations {
               /** @enum {string} */
               kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
               required: boolean;
-              inList: boolean;
               archived: boolean;
               options: string[];
+              inList: boolean;
             }[];
             /** Format: uuid */
             id: string;
@@ -9216,9 +9319,9 @@ export interface operations {
             /** @enum {string} */
             kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
             required: boolean;
-            inList: boolean;
             archived: boolean;
             options: string[];
+            inList: boolean;
           }[];
           entryFields?: {
             /** Format: uuid */
@@ -9227,9 +9330,9 @@ export interface operations {
             /** @enum {string} */
             kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
             required: boolean;
-            inList: boolean;
             archived: boolean;
             options: string[];
+            inList: boolean;
           }[];
           revision: number;
         };
@@ -9264,9 +9367,9 @@ export interface operations {
               /** @enum {string} */
               kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
               required: boolean;
-              inList: boolean;
               archived: boolean;
               options: string[];
+              inList: boolean;
             }[];
             entryFields: {
               /** Format: uuid */
@@ -9275,9 +9378,9 @@ export interface operations {
               /** @enum {string} */
               kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
               required: boolean;
-              inList: boolean;
               archived: boolean;
               options: string[];
+              inList: boolean;
             }[];
             /** Format: uuid */
             id: string;
@@ -9349,9 +9452,9 @@ export interface operations {
                 /** @enum {string} */
                 kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
                 required: boolean;
-                inList: boolean;
                 archived: boolean;
                 options: string[];
+                inList: boolean;
               }[];
               entryFields: {
                 /** Format: uuid */
@@ -9360,9 +9463,9 @@ export interface operations {
                 /** @enum {string} */
                 kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
                 required: boolean;
-                inList: boolean;
                 archived: boolean;
                 options: string[];
+                inList: boolean;
               }[];
               /** Format: uuid */
               id: string;
@@ -9424,9 +9527,9 @@ export interface operations {
                 /** @enum {string} */
                 kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
                 required: boolean;
-                inList: boolean;
                 archived: boolean;
                 options: string[];
+                inList: boolean;
               }[];
               entryFields: {
                 /** Format: uuid */
@@ -9435,9 +9538,9 @@ export interface operations {
                 /** @enum {string} */
                 kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
                 required: boolean;
-                inList: boolean;
                 archived: boolean;
                 options: string[];
+                inList: boolean;
               }[];
               /** Format: uuid */
               id: string;
@@ -9494,9 +9597,9 @@ export interface operations {
                 /** @enum {string} */
                 kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
                 required: boolean;
-                inList: boolean;
                 archived: boolean;
                 options: string[];
+                inList: boolean;
               }[];
               entryFields: {
                 /** Format: uuid */
@@ -9505,9 +9608,9 @@ export interface operations {
                 /** @enum {string} */
                 kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
                 required: boolean;
-                inList: boolean;
                 archived: boolean;
                 options: string[];
+                inList: boolean;
               }[];
               /** Format: uuid */
               id: string;

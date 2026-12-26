@@ -14,15 +14,16 @@ export const eventFieldKind = z.enum([
   "YES_NO",
   "CHOICE",
 ]);
-export const eventField = z.object({
+/** A field that people define themselves; its `id` and `kind` stay fixed. */
+export const formField = z.object({
   id,
   label: name,
   kind: eventFieldKind,
   required: z.boolean(),
-  inList: z.boolean(),
   archived: z.boolean(),
   options: z.string().trim().min(1).max(100).array().max(30),
 });
+export const eventField = formField.extend({ inList: z.boolean() });
 export const eventTypeInput = z.object({
   name,
   entriesEnabled: z.boolean().optional(),
@@ -200,6 +201,7 @@ export type EventTypeCommand = z.infer<typeof eventTypeCommand>;
 export type EventDataCommand = z.infer<typeof eventDataCommand>;
 export type EventEntryCommand = z.infer<typeof eventEntryCommand>;
 export type EventDataQuery = z.infer<typeof eventDataQueries>;
+export type EventField = z.infer<typeof eventField>;
 export type EventType = z.infer<typeof eventType>;
 export type EventValuesInput = z.infer<typeof eventValuesInput>;
 export type EventDataView = z.infer<typeof eventData>;

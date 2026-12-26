@@ -15,9 +15,10 @@ import {
   parseInput,
   requireAllowed,
   requireFound,
+  updateFields,
   UseCaseError,
+  validateValues,
 } from "@gemeinde/foundation";
-import { updateFields, validateValues } from "../domain/fields.js";
 import type {
   DataContext,
   DataTransaction,

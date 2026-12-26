@@ -1,5 +1,7 @@
 import { z } from "zod";
+import { formField } from "./event-data.js";
 import { groupState } from "./groups.js";
+import { permissions } from "./permission-catalog.js";
 import { date, id, name, revision } from "./scalars.js";
 
 /** Bounds of the numbers an offer accepts. */
@@ -45,6 +47,25 @@ export const offerInput = z.object({
 export const offerCreateInput = offerInput.extend({ groupId: id });
 export const offerUpdateInput = offerInput.extend({ revision });
 export const offer = offerInput.extend({ id, revision });
+/**
+ * Security levels a form field can have. Nobody sees answers below the level
+ * of `registration.read`, so lower levels would promise too much.
+ */
+export const offerFieldLevelRange = {
+  min: permissions["registration.read"].level,
+  max: 5,
+} as const;
+/** A question of the registration form; `level` is needed to see its answers. */
+export const offerField = formField.extend({
+  level: z
+    .number()
+    .int()
+    .min(offerFieldLevelRange.min)
+    .max(offerFieldLevelRange.max),
+});
+/** The fields in their order; `revision` is the one of the offer. */
+export const offerFields = z.object({ revision, fields: offerField.array() });
+
 /** A group type that new offers can have, with its roles. */
 export const offerType = z.object({
   id,
@@ -95,6 +116,30 @@ export const offersListQuery = z.object({
   ...offersFilter.shape,
 });
 /**
+ * Replaces the fields of the registration form, in the given order. Fields
+ * that are left out become archived and keep the answers given before.
+ *
+ * Right: `registration.manage` for the group; to lower the level of a field
+ * the right must have the previous level. Errors: `not_found` for an unknown
+ * offer, `invalid` for an archived group, repeated fields, missing or repeated
+ * options, a changed kind or more than 30 active fields, `conflict` for an
+ * outdated revision or a field of another offer. One write transaction.
+ */
+export const offerFieldsReplaceCommand = z.object({
+  name: z.literal("offer-fields.replace.v1"),
+  offerId: id,
+  input: offerFields,
+});
+/**
+ * Lists the fields of the registration form, also archived ones.
+ *
+ * Right: `registration.manage` for the group. Errors: `not_found`, `forbidden`.
+ */
+export const offerFieldsListQuery = z.object({
+  name: z.literal("offer-fields.list.v1"),
+  offerId: id,
+});
+/**
  * Lists the group types with the purpose OFFER, also unused ones.
  *
  * Right: `registration.manage` in any scope. Errors: `forbidden`.
@@ -107,6 +152,12 @@ export type OfferInput = z.infer<typeof offerInput>;
 export type Offer = z.infer<typeof offer>;
 export type OfferType = z.infer<typeof offerType>;
 export type OfferGroup = z.infer<typeof offerGroup>;
+export type OfferField = z.infer<typeof offerField>;
+export type OfferFields = z.infer<typeof offerFields>;
+export type OfferFieldsReplaceCommand = z.infer<
+  typeof offerFieldsReplaceCommand
+>;
+export type OfferFieldsListQuery = z.infer<typeof offerFieldsListQuery>;
 export type OffersCreateCommand = z.infer<typeof offersCreateCommand>;
 export type OffersUpdateCommand = z.infer<typeof offersUpdateCommand>;
 export type OffersListQuery = z.infer<typeof offersListQuery>;

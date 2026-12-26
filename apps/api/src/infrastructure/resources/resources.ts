@@ -1,4 +1,3 @@
-import { Prisma } from "@prisma/client";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import { UseCaseError } from "@gemeinde/foundation";
 import {
@@ -49,17 +48,6 @@ function translateBookingConflict(error: unknown): never {
       "Die Ressource ist in diesem Zeitraum bereits belegt.",
     );
   throw error;
-}
-
-function isRetryableApprovalAbort(error: unknown): boolean {
-  // Prisma keeps the SQLSTATE in metadata for the transactional pg-boss query.
-  if (error instanceof Prisma.PrismaClientKnownRequestError)
-    return error.code === "P2010" && error.meta?.code === "40001";
-  // Prisma 6 exposes the GiST deadlock code in the connector message.
-  return (
-    error instanceof Prisma.PrismaClientUnknownRequestError &&
-    error.message.includes('QueryError(PostgresError { code: "40P01",')
-  );
 }
 
 function resourceActor({ ports }: Deps, actor: AccountActor): ResourceActor {
@@ -113,23 +101,6 @@ async function options({ ports }: Deps, tx: Tx, actor: AccountActor) {
   return { campuses, venues, groups };
 }
 
-async function decide(
-  deps: Deps,
-  actor: AccountActor,
-  { bookingId: id, input }: Command<"decide">,
-) {
-  const writeDecision = () =>
-    write(deps, actor, (repo, who) => decideBooking(repo, who, id, input));
-  try {
-    return await writeDecision();
-  } catch (error) {
-    if (input.status !== "CONFIRMED" || !isRetryableApprovalAbort(error))
-      throw error;
-    // Re-run authorization and the overlap check in a fresh transaction.
-    return writeDecision();
-  }
-}
-
 export function createResources(db: Database, ports: Ports) {
   const deps: Deps = { db, ports };
   return {
@@ -155,8 +126,10 @@ export function createResources(db: Database, ports: Ports) {
       read(deps, actor, (repo, who) => checkAvailability(repo, who, input)),
     book: (actor: AccountActor, { input }: Command<"book">) =>
       write(deps, actor, (repo, who) => bookResource(repo, who, input)),
-    decide: (actor: AccountActor, command: Command<"decide">) =>
-      decide(deps, actor, command),
+    decide: (actor: AccountActor, { bookingId, input }: Command<"decide">) =>
+      write(deps, actor, (repo, who) =>
+        decideBooking(repo, who, bookingId, input),
+      ),
   };
 }
 export type ResourceUseCases = ReturnType<typeof createResources>;

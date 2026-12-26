@@ -194,6 +194,7 @@ test("keeps packages/foundation free of domain concepts", async () => {
     .sort();
   assert.deepEqual(files, [
     "errors.ts",
+    "form-fields.ts",
     "image.ts",
     "index.ts",
     "input.ts",

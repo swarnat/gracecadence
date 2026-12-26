@@ -2,13 +2,13 @@ import type {
   EventType,
   EventTypeDetails,
 } from "@gemeinde/contracts/event-data";
-import type { Values } from "../domain/fields.js";
+import type { FormValues } from "@gemeinde/foundation";
 
 export type CustomData = {
   id: string;
   typeId: string | null;
   type: EventTypeDetails | null;
-  values: Values;
+  values: FormValues;
   revision: number;
   entryCount: number;
 };
@@ -16,7 +16,7 @@ export type DataContext = { data: CustomData | null; canEdit: boolean };
 export type Entry = {
   id: string;
   title: string;
-  values: Values;
+  values: FormValues;
   revision: number;
   createdAt: Date;
   archivedAt: Date | null;
@@ -38,7 +38,7 @@ export interface TypeTransaction {
 export interface DataTransaction extends DataRepository {
   typeExists(id: string): Promise<boolean>;
   assignType(eventId: string, typeId: string | null): Promise<void>;
-  saveValues(dataId: string, values: Values): Promise<void>;
+  saveValues(dataId: string, values: FormValues): Promise<void>;
 }
 export interface EntryTransaction {
   loadContext(eventId: string): Promise<DataContext | null>;

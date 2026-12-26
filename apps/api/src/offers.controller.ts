@@ -1,13 +1,14 @@
 import {
   offer,
   offerCreateInput,
+  offerFields,
   offerGroup,
   offerType,
   offersFilter,
   offerUpdateInput,
 } from "@gemeinde/contracts/registrations";
 import { idParam } from "@gemeinde/contracts/scalars";
-import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
+import { Controller, Get, Inject, Patch, Post, Put } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -73,6 +74,41 @@ export class OffersController {
   ) {
     return this.commands.execute(actor, {
       name: "offers.update.v1",
+      offerId: id,
+      input,
+    });
+  }
+
+  @Get(":id/fields")
+  @Contract({
+    params: idParam,
+    response: offerFields,
+    summary: "Formularfelder einer Anmeldung auflisten",
+  })
+  fields(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "offer-fields.list.v1",
+      offerId: id,
+    });
+  }
+
+  @Put(":id/fields")
+  @Contract({
+    params: idParam,
+    body: offerFields,
+    response: offerFields,
+    summary: "Formularfelder einer Anmeldung festlegen",
+  })
+  replaceFields(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("body") input: Input<typeof offerFields>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "offer-fields.replace.v1",
       offerId: id,
       input,
     });

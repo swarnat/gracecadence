@@ -269,66 +269,69 @@ describe("Ressourcen und Raumbuchungen", () => {
     ).toEqual({ conflicts: [] });
   });
 
-  it("meldet bei parallelen Freigaben überlappender Anfragen einen Buchungskonflikt", async () => {
-    const campus = await office.add("/api/admin/directory/campuses", {
-      name: "Parallele Freigaben",
-    });
-    const approvers = await group("Freigabetest", "TEAM", {
-      campusId: campus.id,
-    });
-    const resource = await office.add("/api/resources", {
-      name: "Testfahrzeug",
-      campusId: campus.id,
-      kind: "VEHICLE",
-      mode: "APPROVAL",
-      approvalGroupId: approvers.id,
-      venueId: null,
-    });
-    const notices: string[] = [];
-    for (let iteration = 0; iteration < 100; iteration++) {
-      const startsAt = new Date(+new Date(futureStart) + iteration * 3600000);
-      const endsAt = new Date(+startsAt + 3600000);
-      const { id: first } = await office.add("/api/resources/bookings", {
-        resourceId: resource.id,
-        startsAt,
-        endsAt,
+  it.each([
+    { requests: 2, rounds: 100 },
+    { requests: 4, rounds: 12 },
+  ])(
+    "bestätigt von $requests parallelen Freigaben desselben Zeitraums genau eine",
+    async ({ requests, rounds }) => {
+      const campus = await office.add("/api/admin/directory/campuses", {
+        name: `Parallele Freigaben ${requests}`,
       });
-      const { id: second } = await office.add("/api/resources/bookings", {
-        resourceId: resource.id,
-        startsAt,
-        endsAt,
+      const approvers = await group(`Freigabetest ${requests}`, "TEAM", {
+        campusId: campus.id,
       });
-      const decisions = await Promise.all(
-        [first, second].map((id) =>
-          office.call("/api/resources/bookings/" + id, "PATCH", {
-            status: "CONFIRMED",
-          }),
-        ),
-      );
-      expect(
-        decisions.map(({ status }) => status).sort(),
-        `Freigaberunde ${iteration + 1}`,
-      ).toEqual([200, 409]);
-      const rejected = requireFixture(
-        decisions.find(({ status }) => status === 409),
-      );
-      expect(await rejected.json()).toMatchObject({
-        error: {
-          code: "conflict",
-          message: "Die Ressource ist in diesem Zeitraum bereits belegt.",
-        },
+      const resource = await office.add("/api/resources", {
+        name: `Testfahrzeug ${requests}`,
+        campusId: campus.id,
+        kind: "VEHICLE",
+        mode: "APPROVAL",
+        approvalGroupId: approvers.id,
+        venueId: null,
       });
-      const persisted = await env.db.booking.findMany({
-        where: { id: { in: [first, second] } },
-        select: { status: true },
-      });
-      expect(persisted.map(({ status }) => status).sort()).toEqual([
-        "CONFIRMED",
-        "REQUESTED",
-      ]);
-      notices.push("booking:" + first + ":CONFIRMED");
-      notices.push("booking:" + second + ":CONFIRMED");
-    }
-    await discardQueuedMail(env.db, notices);
-  });
+      const notices: string[] = [];
+      const rejections = Array.from({ length: requests - 1 });
+      for (let iteration = 0; iteration < rounds; iteration++) {
+        const startsAt = new Date(+new Date(futureStart) + iteration * 3600000);
+        const endsAt = new Date(+startsAt + 3600000);
+        const ids: string[] = [];
+        for (let request = 0; request < requests; request++) {
+          const { id } = await office.add("/api/resources/bookings", {
+            resourceId: resource.id,
+            startsAt,
+            endsAt,
+          });
+          ids.push(id);
+          notices.push("booking:" + id + ":CONFIRMED");
+        }
+        const decisions = await Promise.all(
+          ids.map((id) =>
+            office.call("/api/resources/bookings/" + id, "PATCH", {
+              status: "CONFIRMED",
+            }),
+          ),
+        );
+        expect(
+          decisions.map(({ status }) => status).sort(),
+          `Freigaberunde ${iteration + 1}`,
+        ).toEqual([200, ...rejections.map(() => 409)]);
+        for (const rejected of decisions.filter(({ status }) => status === 409))
+          expect(await rejected.json()).toMatchObject({
+            error: {
+              code: "conflict",
+              message: "Die Ressource ist in diesem Zeitraum bereits belegt.",
+            },
+          });
+        const persisted = await env.db.booking.findMany({
+          where: { id: { in: ids } },
+          select: { status: true },
+        });
+        expect(persisted.map(({ status }) => status).sort()).toEqual([
+          "CONFIRMED",
+          ...rejections.map(() => "REQUESTED"),
+        ]);
+      }
+      await discardQueuedMail(env.db, notices);
+    },
+  );
 });

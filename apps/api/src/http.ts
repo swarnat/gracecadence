@@ -38,7 +38,11 @@ import { isIPv6 } from "node:net";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { COOKIE } from "./config";
-import { prismaErrorCode, prismaErrorCodes } from "./database-transaction";
+import {
+  isTransactionAbort,
+  prismaErrorCode,
+  prismaErrorCodes,
+} from "./database-transaction";
 
 type Contract = {
   body?: z.ZodType;
@@ -300,7 +304,6 @@ function useCaseErrorResponse(error: UseCaseError): ErrorResponse {
 const prismaErrors: Partial<Record<string, ErrorResponse>> = {
   [prismaErrorCodes.uniqueConstraint]: conflictResponse(),
   [prismaErrorCodes.foreignKeyConstraint]: conflictResponse(),
-  [prismaErrorCodes.serializationFailure]: conflictResponse(),
   [prismaErrorCodes.recordNotFound]: {
     status: 404,
     body: { message: errorMessages.notFound },
@@ -347,6 +350,7 @@ export function errorResponse(error: unknown): ErrorResponse {
     };
   }
   if (error instanceof UseCaseError) return useCaseErrorResponse(error);
+  if (isTransactionAbort(error)) return conflictResponse();
   const prismaCode = prismaErrorCode(error);
   if (prismaCode) return prismaErrors[prismaCode] ?? internalError;
   return clientErrorResponse(error) ?? internalError;

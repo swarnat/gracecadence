@@ -126,6 +126,56 @@ test("filtert Angebote und Gruppen nach Gruppentyp", async ({
   );
 });
 
+test("legt Formularfelder an und blendet eines wieder aus", async ({
+  adminPage: page,
+  api,
+}) => {
+  const { id } = await offerFixture(api, "Kinderlager E2E", "Kinderlager 2027");
+  await page.goto(url() + "/angebote/" + id);
+  const fields = page.getByRole("region", { name: "Formularfelder" });
+  await expect(fields).toContainText("keine zusätzlichen Angaben");
+  const dialog = page.getByRole("dialog");
+  const save = async () => {
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(dialog).toBeHidden();
+  };
+
+  await fields.getByRole("button", { name: "Felder bearbeiten" }).click();
+  await dialog.getByRole("button", { name: "Feld hinzufügen" }).click();
+  await dialog.getByLabel("Feldname").fill("Essen");
+  await dialog.getByLabel("Feldtyp").selectOption({ label: "Auswahlliste" });
+  await dialog
+    .getByLabel("Auswahloptionen (eine pro Zeile)")
+    .fill("normal\nvegetarisch");
+  await dialog.getByLabel("Pflichtfeld").check();
+  await dialog.getByRole("button", { name: "Feld hinzufügen" }).click();
+  await dialog.getByLabel("Feldname").nth(1).fill("Allergien");
+  await dialog
+    .getByLabel("Antworten sichtbar ab")
+    .nth(1)
+    .selectOption({ label: "Leiterdetails" });
+  await save();
+
+  const rows = fields.getByRole("row");
+  await expect(rows.nth(1)).toContainText("Essen");
+  await expect(rows.nth(1)).toContainText("normal, vegetarisch");
+  await expect(rows.nth(2)).toContainText("Allergien");
+  await expect(rows.nth(2)).toContainText("Leiterdetails");
+
+  // Changing the terms raises the revision the fields are saved with.
+  await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+  await dialog.getByRole("spinbutton", { name: "Plätze" }).fill("7");
+  await save();
+  await expect(page.getByRole("region", { name: "Übersicht" })).toContainText(
+    "0 von 7",
+  );
+  await fields.getByRole("button", { name: "Felder bearbeiten" }).click();
+  await dialog.getByRole("button", { name: "Ausblenden" }).first().click();
+  await save();
+  await expect(fields).not.toContainText("Essen");
+  await expect(fields).toContainText("Allergien");
+});
+
 test("meldet ein unbekanntes Angebot", async ({ adminPage: page }) => {
   await page.goto(url() + "/angebote/00000000-0000-4000-8000-000000000000");
   await expect(page.getByRole("alert")).toContainText("gibt es nicht");
