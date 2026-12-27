@@ -10,7 +10,12 @@ import { formatDay, formatDayRange } from "../date";
 import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
-import type { OpenOffer, OwnRegistrations, Registration } from "../types";
+import type {
+  OpenOffer,
+  OwnRegistrations,
+  Registration,
+  RegistrationInput,
+} from "../types";
 
 const { t } = useI18n();
 const session = useSession();
@@ -42,6 +47,8 @@ function canRegister(offer: OpenOffer) {
     !!own.value?.people.some(({ id }) => !registered.includes(id))
   );
 }
+const send = (body: RegistrationInput) =>
+  result(api.POST("/api/registrations", { body }));
 async function cancel(offer: OpenOffer, { id, person, state }: Registration) {
   const names = {
     person: `${person.firstName} ${person.lastName}`,
@@ -163,6 +170,7 @@ async function cancel(offer: OpenOffer, { id, person, state }: Registration) {
   <RegistrationDialog
     v-model="registering"
     :people="own?.people ?? []"
+    :send="send"
     @saved="run(load, 'registrations.submitted')"
   />
 </template>

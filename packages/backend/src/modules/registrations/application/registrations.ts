@@ -54,6 +54,7 @@ type Submission = {
   /** What was sent, as stored. */
   entries: RegistrationInput["entries"];
 };
+type NewSubmission = RegistrationInput & { submittedById: string };
 type NewEntry = {
   personId: string;
   roleId: string;
@@ -84,12 +85,11 @@ export interface RegistrationTransaction
 /** The answer to a repeated submission; raises `conflict` for another one. */
 function repeated(
   previous: Submission,
-  { offerId, entries }: RegistrationInput,
-  personId: string,
+  { offerId, submittedById, entries }: NewSubmission,
 ) {
   if (
     previous.offerId !== offerId ||
-    previous.submittedById !== personId ||
+    previous.submittedById !== submittedById ||
     !sameEntries(previous.entries, entries)
   )
     throw UseCaseError.conflict(
@@ -98,26 +98,31 @@ function repeated(
   return previous.registrations;
 }
 
+type Terms = {
+  /** Who may be registered. */
+  people: ApplicantPerson[];
+  /** Whether the registration is accepted already. */
+  state: "REQUESTED" | "WAITLISTED";
+  /** The message for anybody else. */
+  outsider: string;
+};
 function checkEntries(
   offer: RegistrableOffer,
   entries: RegistrationInput["entries"],
-  people: ApplicantPerson[],
+  { people, state, outsider }: Terms,
 ): NewEntry[] {
   if (new Set(entries.map(({ personId }) => personId)).size !== entries.length)
     throw UseCaseError.invalid("Jede Person lässt sich nur einmal anmelden.");
   return entries.map(({ personId, roleId, values }) => {
     const person = people.find(({ id }) => id === personId);
-    if (!person)
-      throw UseCaseError.forbidden(
-        "Du kannst nur dich selbst und deine Kinder anmelden.",
-      );
+    if (!person) throw UseCaseError.forbidden(outsider);
     if (!offer.occupyingRoleIds.includes(roleId))
       throw UseCaseError.invalid("Wähle eine Rolle dieses Angebots.");
     assertAge(person, offer);
     return {
       personId,
       roleId,
-      state: offer.approval === "AUTOMATIC" ? "WAITLISTED" : "REQUESTED",
+      state,
       values: validateValues(offer.fields, values, {}),
     };
   });
@@ -149,6 +154,64 @@ async function assertNew(
   for (const { id } of current) await tx.cancel(id);
 }
 
+/**
+ * Stores a submission and gives away places. The caller has checked the right
+ * and whether the offer takes registrations.
+ */
+export async function enterSubmission(
+  tx: RegistrationTransaction,
+  offer: RegistrableOffer,
+  {
+    submission,
+    today,
+    ...terms
+  }: Terms & {
+    submission: NewSubmission;
+    today: string;
+  },
+) {
+  const { id, offerId, submittedById } = submission;
+  const entries = checkEntries(offer, submission.entries, terms);
+  const members = await tx.loadMembers(offer.group.id, offerDay(offer, today));
+  await assertNew(
+    tx,
+    offerId,
+    terms.people.filter((person) =>
+      entries.some(({ personId }) => personId === person.id),
+    ),
+    members,
+  );
+  await tx.create({ id, offerId, submittedById }, entries);
+  await assignPlaces(tx, offer, today, id);
+  return requireFound(await tx.loadSubmission(id)).registrations;
+}
+
+/** The registrations of a submission that arrived before, if any. */
+export async function findRepeated(
+  tx: RegistrationTransaction,
+  submission: NewSubmission,
+) {
+  const previous = await tx.loadSubmission(submission.id);
+  return previous && repeated(previous, submission);
+}
+
+/** The roles a registration can have. */
+export const bookableRoles = (offer: RegistrableOffer) =>
+  offer.group.type.roles.filter(({ id }) =>
+    offer.occupyingRoleIds.includes(id),
+  );
+
+/** The fields without the level, which only matters to the staff. */
+export const formFields = ({ fields }: RegistrableOffer) =>
+  fields.map(({ id, label, kind, required, archived, options }) => ({
+    id,
+    label,
+    kind,
+    required,
+    archived,
+    options,
+  }));
+
 export async function submitRegistration(
   actor: Applicant,
   command: RegistrationsSubmitCommand,
@@ -163,33 +226,23 @@ export async function submitRegistration(
 ): Promise<Registration[]> {
   assertWritable(actor);
   const { input } = parseInput(registrationsSubmitCommand, command);
-  const { id, offerId } = input;
-  return port.inTransaction(offerId, async (tx) => {
-    const previous = await tx.loadSubmission(id);
-    if (previous) return repeated(previous, input, actor.personId);
-    const offer = requireFound(await tx.loadOffer(offerId));
+  const submission = { ...input, submittedById: actor.personId };
+  return port.inTransaction(input.offerId, async (tx) => {
+    const previous = await findRepeated(tx, submission);
+    if (previous) return previous;
+    const offer = requireFound(await tx.loadOffer(input.offerId));
     requirePermission(actor, apply, target(offer.group));
     const today = port.today();
     if (!isOpen(offer, today))
       throw UseCaseError.invalid(
         "Für dieses Angebot ist keine Anmeldung mehr möglich.",
       );
-    const people = await tx.loadApplicants(actor.personId);
-    const entries = checkEntries(offer, input.entries, people);
-    const members = await tx.loadMembers(
-      offer.group.id,
-      offerDay(offer, today),
-    );
-    await assertNew(
-      tx,
-      offerId,
-      people.filter((person) =>
-        entries.some(({ personId }) => personId === person.id),
-      ),
-      members,
-    );
-    await tx.create({ id, offerId, submittedById: actor.personId }, entries);
-    await assignPlaces(tx, offer, today, id);
-    return requireFound(await tx.loadSubmission(id)).registrations;
+    return enterSubmission(tx, offer, {
+      submission,
+      today,
+      people: await tx.loadApplicants(actor.personId),
+      state: offer.approval === "AUTOMATIC" ? "WAITLISTED" : "REQUESTED",
+      outsider: "Du kannst nur dich selbst und deine Kinder anmelden.",
+    });
   });
 }

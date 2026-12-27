@@ -32,6 +32,19 @@ Gemeinsam Angemeldete stehen in einem Kasten. Das kannst du tun:
 
 Zum Bearbeiten brauchst du das Recht **Anmeldungen und Warteliste bearbeiten**.
 
+### Jemanden anmelden
+
+Meldet sich jemand telefonisch oder auf Papier, trägst du die Anmeldung selbst ein. Die Angemeldeten brauchen kein Konto, müssen aber unter **Personen** erfasst sein. Kinder müssen dort unter **Familie und Beziehungen** mit dem Elternteil verknüpft sein.
+
+1. Klicke unter **Anmeldungen** auf **Person anmelden**.
+2. Wähle die **Kontaktperson**, bei Kindern also ein Elternteil. Sie bekommt später die E-Mails zur Anmeldung und kann sie mit einem eigenen Konto selbst zurückziehen.
+3. Wähle, wer angemeldet wird: die Kontaktperson, ihre Kinder oder beide.
+4. Beantworte die Fragen des Angebots und klicke auf **Verbindlich anmelden**.
+
+Eine solche Anmeldung gilt als freigegeben, auch bei manueller Freigabe. Sind nicht genug Plätze frei, kommt sie auf die Warteliste. Du kannst sie auch nach dem letzten Anmeldetag eintragen, bis das Angebot endet. Altersgrenzen gelten weiterhin. Beim Eintragen wird keine E-Mail verschickt. Rückt die Anmeldung später nach, bekommt die Kontaktperson eine Nachricht.
+
+Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten** und das Recht, die Personen zu sehen. Damit Kinder zur Auswahl stehen, musst du auch die Beziehungen der Kontaktperson sehen dürfen.
+
 ### Antworten sehen und exportieren
 
 Die Antworten auf die Formularfelder siehst du nur mit dem Recht **Anmeldungen sehen** und nur bis zu dessen Sicherheitsstufe. Felder mit einer höheren Stufe erscheinen für dich nicht.
@@ -51,7 +64,7 @@ Klicke unter **Angebote** auf den Namen eines Angebots. Die Seite zeigt den Zeit
 
 Über **Austritt erfassen** trägst du jemanden wieder aus. Der Platz geht dann an die Warteliste. **Bearbeiten** ändert die Angaben zur Anmeldung.
 
-Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis. Von Hand Eingetragene zählen auch bei der Anmeldung mit.
+Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis. Von Hand Eingetragene zählen auch bei der Anmeldung mit. Für sie gibt es aber keine Antworten auf die Formularfelder und keinen Eintrag unter **Anmeldungen**. Teilnehmende trägst du deshalb besser über [Person anmelden](#jemanden-anmelden) ein.
 
 Um die Mitglieder zu sehen, brauchst du das Recht, die Gruppe zu sehen. Zum Hinzufügen brauchst du außerdem Rechte für Mitgliedschaften und Personen. Die Mitglieder sind dieselben wie unter **Gruppen**.
 

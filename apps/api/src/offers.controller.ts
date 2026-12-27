@@ -1,4 +1,5 @@
 import {
+  contactRegistrationInput,
   offer,
   offerCreateInput,
   offerFields,
@@ -7,6 +8,9 @@ import {
   offerType,
   offersFilter,
   offerUpdateInput,
+  registration,
+  registrationForm,
+  registrationFormFilter,
 } from "@gemeinde/contracts/registrations";
 import { idParam } from "@gemeinde/contracts/scalars";
 import {
@@ -154,6 +158,45 @@ export class OffersController {
     return this.queries.execute(actor, {
       name: "registrations.export-csv.v1",
       offerId: id,
+    });
+  }
+
+  @Get(":id/registrations/form")
+  @Contract({
+    params: idParam,
+    query: registrationFormFilter,
+    response: registrationForm,
+    summary: "Formular zum Anmelden einer Kontaktperson und ihrer Kinder laden",
+  })
+  registrationForm(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("query") { contactId }: Input<typeof registrationFormFilter>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "registrations.get-form.v1",
+      offerId: id,
+      contactId,
+    });
+  }
+
+  @Post(":id/registrations")
+  @Contract({
+    params: idParam,
+    body: contactRegistrationInput,
+    response: registration.array(),
+    code: 201,
+    summary: "Eine Kontaktperson oder ihre Kinder anmelden",
+  })
+  register(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("body") input: Input<typeof contactRegistrationInput>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "registrations.register.v1",
+      offerId: id,
+      input,
     });
   }
 }

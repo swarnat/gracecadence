@@ -8,6 +8,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 - **Anmeldungen:** Mitglieder melden sich und ihre Kinder unter **Anmeldungen** selbst für Freizeiten und Kurse an. Freie Plätze werden sofort vergeben, danach gilt die Warteliste. Geschwister aus einem Vorgang bleiben zusammen. Mehr dazu unter [Anmeldungen](./anmeldung.md).
 - **Anmeldungen verwalten:** Auf der Seite eines Angebots siehst du alle Anmeldungen mit Warteliste und Antworten. Du gibst sie frei, lehnst sie ab, ziehst sie auf der Warteliste vor, exportierst sie als CSV und schreibst den Anmeldenden. Antworten erscheinen nur bis zur eigenen Sicherheitsstufe. Mehr dazu unter [Anmeldungen bearbeiten](./angebote.md#anmeldungen-bearbeiten).
+- **Anmeldung durch das Büro:** Über **Person anmelden** trägst du telefonische Anmeldungen und Papierformulare samt Antworten ein. Die Angemeldeten brauchen kein Konto. Mehr dazu unter [Jemanden anmelden](./angebote.md#jemanden-anmelden).
 - **Abmelden und Nachrücken:** Unter **Anmeldungen** ziehst du eine Anmeldung bis zum letzten Anmeldetag selbst zurück. Wird ein Platz frei, rückt die Warteliste sofort nach und die Anmeldenden bekommen eine E-Mail. Das gilt auch bei mehr Plätzen, nach einem erfassten Austritt und beim Archivieren einer Person. Mehr dazu unter [Anmeldung zurückziehen](./anmeldung.md#anmeldung-zuruckziehen).
 - **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Mehr dazu unter [Angebote](./angebote.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
@@ -20,6 +21,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.

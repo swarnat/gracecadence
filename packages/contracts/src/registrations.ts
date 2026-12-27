@@ -255,6 +255,48 @@ export const registrationsCancelCommand = z.object({
   name: z.literal("registrations.cancel.v1"),
   registrationId: id,
 });
+/** `contactId` is the person who hears about the registration later. */
+export const contactRegistrationInput = registrationInput
+  .omit({ offerId: true })
+  .extend({ contactId: id });
+/** What the staff needs to register a contact person or their children. */
+export const registrationForm = z.object({
+  /** The contact person first, then their children, as far as visible. */
+  people: personLabel.array(),
+  ...openOffer.pick({ roles: true, fields: true }).shape,
+});
+export const registrationFormFilter = z.object({ contactId: id });
+/**
+ * Loads the form with which the staff registers a contact person or their
+ * children.
+ *
+ * Rights: `registration.manage` for the group and `person.read` for the
+ * contact person; children appear from level 2 for the contact person and with
+ * `person.read` for the child. Errors: `not_found` for an unknown offer or a
+ * contact person who is not visible, `forbidden`.
+ */
+export const registrationsGetFormQuery = z.object({
+  name: z.literal("registrations.get-form.v1"),
+  offerId: id,
+  contactId: id,
+});
+/**
+ * Registers a contact person or their children on their behalf, for example
+ * after a call. The submission belongs to the contact person, who gets later
+ * mails and may cancel it. It counts as accepted, also with manual approval,
+ * and gets places or waits like any other. Possible after the deadline until
+ * the offer ends.
+ *
+ * Rights: as for the form. Errors: `not_found` as for the form, `forbidden` for
+ * other people, `invalid` after the offer has ended and otherwise as for
+ * `registrations.submit.v1`, also `conflict`. Repeating a submission returns
+ * its registrations. One write transaction, one submission per offer at a time.
+ */
+export const registrationsRegisterCommand = z.object({
+  name: z.literal("registrations.register.v1"),
+  offerId: id,
+  input: contactRegistrationInput,
+});
 /** A registration as the staff sees it. */
 export const offerRegistration = registration.extend({
   /** Registrations of one submission stay together. */
@@ -394,6 +436,13 @@ export type OpenOffer = z.infer<typeof openOffer>;
 export type OwnRegistrations = z.infer<typeof ownRegistrations>;
 export type RegistrationsSubmitCommand = z.infer<
   typeof registrationsSubmitCommand
+>;
+export type RegistrationForm = z.infer<typeof registrationForm>;
+export type RegistrationsGetFormQuery = z.infer<
+  typeof registrationsGetFormQuery
+>;
+export type RegistrationsRegisterCommand = z.infer<
+  typeof registrationsRegisterCommand
 >;
 export type OfferRegistration = z.infer<typeof offerRegistration>;
 export type OfferRegistrations = z.infer<typeof offerRegistrations>;
