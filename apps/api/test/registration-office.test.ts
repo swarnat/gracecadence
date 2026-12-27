@@ -135,6 +135,10 @@ describe("Anmeldung durch das Büro", () => {
       { state: "CONFIRMED", person: { firstName: "Gregor" } },
     ]);
     expect(await leader.json(url, "POST", first)).toEqual(saved);
+    const corrected = { ...first.contact, phone: "0123" };
+    expect(
+      (await leader.call(url, "POST", { ...first, contact: corrected })).status,
+    ).toBe(409);
     expect(await members(offer)).toHaveLength(1);
     const { status } = await env.db.person.findUniqueOrThrow({
       where: { id: requireFixture(saved[0]).person.id },

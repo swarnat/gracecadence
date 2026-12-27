@@ -1,7 +1,4 @@
-import type {
-  GuestDetails,
-  StaffGuestInput,
-} from "@gemeinde/contracts/guest-registrations";
+import type { EnteredDetails } from "@gemeinde/contracts/guest-registrations";
 import type { CreateGuestsCommand } from "@gemeinde/contracts/people";
 import {
   offerDay,
@@ -18,9 +15,6 @@ import {
 } from "./registrations.js";
 
 type NewGuests = CreateGuestsCommand["people"];
-/** Entered by the guest or by the staff, who may not know the address. */
-type EnteredDetails = Pick<StaffGuestInput, "contact"> &
-  Pick<GuestDetails, "entries">;
 
 export interface GuestEntryTransaction extends RegistrationTransaction {
   /** Creates people and returns their ids in the same order. */
@@ -129,11 +123,21 @@ export async function enterGuests(
   tx: GuestEntryTransaction,
   offer: RegistrableOffer,
   details: EnteredDetails,
-  { today, state }: { today: string; state: "REQUESTED" | "WAITLISTED" },
+  {
+    today,
+    state,
+    created,
+  }: {
+    today: string;
+    state: "REQUESTED" | "WAITLISTED";
+    /** Learns the contact before anything is written on their behalf. */
+    created?: (contactId: string) => void;
+  },
 ) {
   assertDetails(offer, details);
   await assertUnregistered(tx, offer, details, today);
   const { contactId, personIds } = await createPeople(tx, details);
+  created?.(contactId);
   const submissionId = tx.newId();
   const registrations = await enterSubmission(tx, offer, {
     submission: {
@@ -154,5 +158,5 @@ export async function enterGuests(
     state,
     outsider: "",
   });
-  return { contactId, submissionId, registrations };
+  return { submissionId, registrations };
 }

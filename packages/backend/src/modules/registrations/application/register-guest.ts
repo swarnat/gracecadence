@@ -1,20 +1,26 @@
 import {
   registrationsRegisterGuestCommand,
+  type EnteredDetails,
   type RegistrationsRegisterGuestCommand,
   type StaffGuestInput,
 } from "@gemeinde/contracts/guest-registrations";
 import type { Registration } from "@gemeinde/contracts/registrations";
-import { assertWritable, parseInput, UseCaseError } from "@gemeinde/foundation";
-import { givesPlaces } from "../domain/occupancy.js";
-import { sameEntries } from "../domain/submission.js";
 import {
-  enterGuests,
-  named,
-  type GuestEntryTransaction,
-} from "./enter-guests.js";
+  assertWritable,
+  days,
+  parseInput,
+  UseCaseError,
+  type Clock,
+} from "@gemeinde/foundation";
+import { givesPlaces } from "../domain/occupancy.js";
+import { sameContent } from "../domain/submission.js";
+import { enterGuests, type GuestEntryTransaction } from "./enter-guests.js";
 import type { GuestRequest } from "./guest-registrations.js";
 import type { RegistrationActor } from "./offers.js";
 import { loadManaged } from "./register-contact.js";
+
+/** How long a repeated call is recognised. */
+const repeatTime = days(1);
 
 export interface StaffGuestTransaction extends GuestEntryTransaction {
   loadRequest(id: string): Promise<GuestRequest | null>;
@@ -23,6 +29,9 @@ export interface StaffGuestTransaction extends GuestEntryTransaction {
     id: string;
     offerId: string;
     submissionId: string;
+    /** Kept until then, to tell a repeated call from a changed one. */
+    details: EnteredDetails;
+    expiresAt: Date;
   }): Promise<void>;
 }
 
@@ -30,33 +39,16 @@ export interface StaffGuestTransaction extends GuestEntryTransaction {
 async function repeated(
   tx: StaffGuestTransaction,
   offerId: string,
-  input: StaffGuestInput,
+  { id, ...details }: StaffGuestInput,
 ) {
-  const request = await tx.loadRequest(input.id);
+  const request = await tx.loadRequest(id);
   if (!request) return null;
   const submission =
     request.submissionId && (await tx.loadSubmission(request.submissionId));
-  const key = (person: { firstName: string; lastName: string } | undefined) =>
-    `${person?.firstName ?? ""} ${person?.lastName ?? ""}`;
-  const people = named(input);
   if (
     !submission ||
     request.offerId !== offerId ||
-    !sameEntries(
-      submission.entries.map((entry) => ({
-        ...entry,
-        personId: key(
-          submission.registrations.find(
-            ({ person }) => person.id === entry.personId,
-          )?.person,
-        ),
-      })),
-      input.entries.map(({ roleId, values }, index) => ({
-        personId: key(people[index]),
-        roleId,
-        values,
-      })),
-    )
+    !sameContent(request.details, details)
   )
     throw UseCaseError.conflict(
       "Diese Anmeldung ist bereits mit anderen Angaben eingegangen. Lade die Seite neu.",
@@ -67,7 +59,7 @@ async function repeated(
 export async function registerGuest(
   actor: RegistrationActor,
   command: RegistrationsRegisterGuestCommand,
-  port: {
+  port: Clock & {
     today(): string;
     /** Runs the changes to one offer one after another. */
     inTransaction<T>(
@@ -97,7 +89,15 @@ export async function registerGuest(
       input,
       { today, state: "WAITLISTED" },
     );
-    await tx.recordConfirmed({ id: input.id, offerId, submissionId });
+    const { id, ...details } = input;
+    const expiresAt = new Date(port.now().getTime() + repeatTime);
+    await tx.recordConfirmed({
+      id,
+      offerId,
+      submissionId,
+      details,
+      expiresAt,
+    });
     return registrations;
   });
 }

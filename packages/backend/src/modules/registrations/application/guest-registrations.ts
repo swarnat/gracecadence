@@ -3,6 +3,7 @@ import {
   registrationsConfirmGuestCommand,
   registrationsPreviewGuestQuery,
   registrationsRequestGuestCommand,
+  type EnteredDetails,
   type GuestDetails,
   type GuestRegistration,
   type RegistrationsCancelGuestCommand,
@@ -43,7 +44,7 @@ export type GuestRequest = {
   id: string;
   offerId: string;
   /** Null once confirmed or expired. */
-  details: GuestDetails | null;
+  details: EnteredDetails | null;
   expiresAt: Date;
   submissionId: string | null;
 };
@@ -160,12 +161,13 @@ async function guestView(
       deadline,
     },
     confirmed: !!submissionId,
-    people: details
-      ? named(details).map(({ firstName, lastName }) => ({
-          firstName,
-          lastName,
-        }))
-      : [],
+    people:
+      details && !submissionId
+        ? named(details).map(({ firstName, lastName }) => ({
+            firstName,
+            lastName,
+          }))
+        : [],
     registrations: [],
     cancellable: withinDeadline(offer, today),
   };
@@ -205,11 +207,13 @@ export async function confirmGuestRegistration(
     if (guest.submissionId || !details) return guestView(tx, link, today);
     // The deadline applied to the request; the link stays valid beyond it.
     if (!isPublic(offer, today)) throw UseCaseError.invalid(closed);
-    const { contactId, submissionId } = await enterGuests(tx, offer, details, {
+    const { submissionId } = await enterGuests(tx, offer, details, {
       today,
       state: offer.approval === "AUTOMATIC" ? "WAITLISTED" : "REQUESTED",
+      created: (contactId) => {
+        tx.attribute(contactId);
+      },
     });
-    tx.attribute(contactId);
     await tx.markConfirmed(guest.id, submissionId);
     return guestView(
       tx,

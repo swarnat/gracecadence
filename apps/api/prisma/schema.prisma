@@ -1015,7 +1015,7 @@ model GuestRegistration {
   id           String              @id
   offerId      String
   digest       String              @unique
-  /// Contact and entries as sent; empty once confirmed or expired.
+  /// Contact and entries as sent; empty once a guest confirmed or it expired.
   details      Json?
   createdAt    DateTime            @default(now())
   expiresAt    DateTime

@@ -10,7 +10,7 @@ import {
   type StaffGuestTransaction,
 } from "@gemeinde/backend/registrations";
 import {
-  guestDetails,
+  enteredDetails,
   type RegistrationsCancelGuestCommand,
   type RegistrationsConfirmGuestCommand,
   type RegistrationsPreviewGuestQuery,
@@ -55,7 +55,7 @@ const requestView = ({
   ...request
 }: Prisma.GuestRegistrationGetPayload<{ select: typeof requestSelect }>) => ({
   ...request,
-  details: details === null ? null : guestDetails.parse(details),
+  details: details === null ? null : enteredDetails.parse(details),
 });
 
 function guestReads(db: DatabaseReadClient, token: string): GuestReads {
@@ -146,7 +146,6 @@ function staffStore(tx: Tx, deps: GuestDeps): StaffGuestTransaction {
         data: {
           ...request,
           digest: digest(deps.mail.guestToken(request.id)),
-          expiresAt: systemClock.now(),
         },
       });
     },
@@ -181,7 +180,7 @@ function registerGuestMailCheck(db: Database, mail: Mail) {
   );
 }
 
-/** Clears what guests entered and did not confirm in time. */
+/** Clears what was entered and is no longer needed to confirm or repeat. */
 async function clearExpired(db: Database) {
   await db.writeOwned("registrations", null, async (tx) => {
     await tx.guestRegistration.updateMany({
@@ -228,7 +227,7 @@ export function createGuestRegistrations(deps: GuestDeps) {
       }),
     register: (actor: Actor, command: RegistrationsRegisterGuestCommand) =>
       registerGuest(principal(actor), command, {
-        today: clock.today,
+        ...clock,
         inTransaction: (offerId, work) =>
           inOfferTurn(offerId, () =>
             registrationsWrite(deps, actor, (tx) => work(staffStore(tx, deps))),

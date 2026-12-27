@@ -1,3 +1,4 @@
+import { requireFixture } from "../../../tests/fixture";
 import type { GuestRegistration } from "@gemeinde/contracts/guest-registrations";
 import type { OfferRegistrations } from "@gemeinde/contracts/registrations";
 import { describe, expect, it } from "vitest";
@@ -77,6 +78,16 @@ describe("Anmeldung ohne Konto", () => {
       include: { status: true },
     });
     expect(contact.status?.name).toBe("Gast");
+    const audited = await env.db.auditLog.findMany({
+      where: {
+        model: "Registration",
+        recordId: requireFixture(confirmed.registrations[0]).id,
+      },
+    });
+    expect(audited.length).toBeGreaterThan(0);
+    expect(new Set(audited.map(({ actorId }) => actorId))).toEqual(
+      new Set([contact.id]),
+    );
     expect(await listed(offer)).toMatchObject([
       { guest: true, submittedBy: { id: contact.id }, possibleDuplicates: [] },
     ]);

@@ -1,4 +1,5 @@
 import type {
+  EnteredDetails,
   GuestDetails,
   StaffGuestInput,
 } from "@gemeinde/contracts/guest-registrations";
@@ -82,11 +83,14 @@ function memory(change: Partial<RegistrableOffer> = {}) {
   const members: OfferMember[] = [];
   const mails: string[] = [];
   const actors: string[] = [];
-  const submissions = new Map<string, { contact: string; rows: Row[] }>();
+  const submissions = new Map<
+    string,
+    { contact: string; actor: string | undefined; rows: Row[] }
+  >();
   type Request = Parameters<GuestRequestTransaction["create"]>[0];
   let request:
     | (Omit<Request, "details"> & {
-        details: GuestDetails | null;
+        details: EnteredDetails | null;
         submissionId: string | null;
       })
     | null = null;
@@ -141,6 +145,7 @@ function memory(change: Partial<RegistrableOffer> = {}) {
     create({ id, submittedById }, entries) {
       submissions.set(id, {
         contact: submittedById,
+        actor: actors.at(-1),
         rows: entries.map((item) => ({ ...item, id: crypto.randomUUID() })),
       });
       return Promise.resolve();
@@ -215,6 +220,7 @@ function memory(change: Partial<RegistrableOffer> = {}) {
     members,
     mails,
     actors,
+    submissions,
     submit: (input: GuestDetails = details(), website = "") =>
       requestGuestRegistration(
         {
@@ -257,7 +263,7 @@ function memory(change: Partial<RegistrableOffer> = {}) {
               ...tx,
               loadRequest: (id) => requests.loadRequest(id),
               recordConfirmed(recorded) {
-                request = { ...recorded, details: null, expiresAt: start };
+                request = recorded;
                 return Promise.resolve();
               },
             }),
@@ -404,6 +410,14 @@ describe("cancelGuestRegistration", () => {
   });
 });
 
+it("attributes the submission to the guest who confirms it", async () => {
+  const store = memory();
+  await store.submit();
+  await store.confirm();
+  const [submission] = store.submissions.values();
+  expect(submission?.actor).toBe(store.people[0]?.id);
+});
+
 describe("registerGuest", () => {
   const paper = (entries?: GuestDetails["entries"]): StaffGuestInput => {
     const { contact, ...rest } = details(entries);
@@ -437,5 +451,23 @@ describe("registerGuest", () => {
       code: "invalid",
     });
     expect(ended.people).toEqual([]);
+  });
+
+  it("rejects a repeated call with a corrected contact or birth date", async () => {
+    const store = memory();
+    const input = paper([entry("Ada")]);
+    await store.register(input);
+    const { contact, entries } = input;
+    for (const changed of [
+      { contact: { ...contact, email: "neu@example.test" } },
+      { contact: { ...contact, phone: "0123" } },
+      { contact: { ...contact, firstName: "Eve" } },
+      { entries: entries.map((e) => ({ ...e, birthDate: "2020-02-02" })) },
+    ])
+      await expect(
+        store.register({ ...input, ...changed }),
+      ).rejects.toMatchObject({ code: "conflict" });
+    expect(store.people).toHaveLength(2);
+    await expect(store.preview()).resolves.toMatchObject({ people: [] });
   });
 });

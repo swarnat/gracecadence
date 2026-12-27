@@ -101,11 +101,11 @@ export const registrationsCancelGuestCommand = z.object({
   ...guestCancellation.shape,
 });
 
-/** What the staff enters for a guest; the mail address is optional. */
-export const staffGuestInput = guestDetails.extend({
-  id,
+/** What a guest or the staff entered; the staff may not know the address. */
+export const enteredDetails = guestDetails.extend({
   contact: guestDetails.shape.contact.extend({ email: email.nullable() }),
 });
+export const staffGuestInput = enteredDetails.extend({ id });
 /**
  * Registers people who are not known yet on their behalf, for example from a
  * paper form. Creates them with the status for guests; known people are never
@@ -118,8 +118,9 @@ export const staffGuestInput = guestDetails.extend({
  * `invalid` after the offer has ended, for a group that is not active, repeated
  * people, a wrong age, role or answer, `conflict` if the same name already
  * takes part with this mail address and for an `id` used with other details.
- * Repeating a submission returns its registrations. One write transaction with
- * the people, memberships and outbox events.
+ * Repeating a submission within a day returns its registrations; later the
+ * details are cleared and it raises `conflict`. One write transaction with the
+ * people, memberships and outbox events.
  */
 export const registrationsRegisterGuestCommand = z.object({
   name: z.literal("registrations.register-guest.v1"),
@@ -127,6 +128,7 @@ export const registrationsRegisterGuestCommand = z.object({
   input: staffGuestInput,
 });
 
+export type EnteredDetails = z.infer<typeof enteredDetails>;
 export type StaffGuestInput = z.infer<typeof staffGuestInput>;
 export type RegistrationsRegisterGuestCommand = z.infer<
   typeof registrationsRegisterGuestCommand
