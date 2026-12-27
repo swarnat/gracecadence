@@ -39,4 +39,9 @@ export const scheduleCanceledMail = mailKind("schedule-canceled", [
   "version",
   "personId",
 ]);
+/** `registrationId` is one of the promoted submission. */
+export const registrationPromotedMail = mailKind("registration-promoted", [
+  "registrationId",
+  "personId",
+]);
 export const swapOfferMail = mailKind("swap:offer", ["offerId"]);

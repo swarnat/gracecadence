@@ -1,7 +1,7 @@
 import { expect, signIn, test, url } from "./fixtures";
 import { fixtures, get, invite, post, role, type Group } from "./support/api";
 
-test("meldet Geschwister gemeinsam an und zeigt Warteliste und Bestätigung", async ({
+test("meldet Geschwister gemeinsam an und lässt sie nach einer Abmeldung nachrücken", async ({
   api,
   page,
 }) => {
@@ -94,11 +94,37 @@ test("meldet Geschwister gemeinsam an und zeigt Warteliste und Bestätigung", as
   await expect(dialog).toBeHidden();
   await expect(section).toContainText(/Paula Anmeldung\s*Bestätigt/);
   await expect(section).toContainText("Keine freien Plätze");
-  await expect(section.getByRole("button")).toBeHidden();
+  await expect(
+    section.getByRole("button", { name: `Für ${name} anmelden` }),
+  ).toBeHidden();
 
   const members = await get<{ personId: string }[]>(
     api,
     `/api/groups/${camp.id}/members`,
   );
   expect(members.map(({ personId }) => personId)).toEqual([parent.id]);
+
+  // The siblings still need two places, so only one of them can move up.
+  const withdraw = async (firstName: string) => {
+    await section
+      .getByRole("button", {
+        name: `Anmeldung von ${firstName} für ${name} zurückziehen`,
+      })
+      .click();
+    const question = page.getByRole("alertdialog");
+    await question.getByRole("button", { name: "Zurückziehen" }).click();
+    await expect(question).toBeHidden();
+    await expect(
+      section.getByRole("listitem").filter({ hasText: firstName }),
+    ).toHaveCount(0);
+  };
+  await withdraw("Paula");
+  await expect(section.getByRole("listitem")).toHaveText([
+    /Finn Anmeldung\s*Warteliste/,
+    /Greta Anmeldung\s*Warteliste/,
+  ]);
+  await withdraw("Finn");
+  await expect(section.getByRole("listitem")).toHaveText([
+    /Greta Anmeldung\s*Bestätigt/,
+  ]);
 });

@@ -10,6 +10,7 @@ import type { Prisma, SavedView } from "@prisma/client";
 import { hasUserMembership, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { DatabaseReadClient } from "../../database";
+import type { PlaceAssignment } from "../../registrations-use-cases";
 import type { PersonAssignmentChanges } from "../../service-planning-command";
 import {
   loadPerson,
@@ -78,12 +79,17 @@ export function identity(db: DatabaseReadClient) {
   };
 }
 
+/** The other modules a change to a person reaches. */
+interface PersonEffects {
+  readonly auth: Auth;
+  readonly assignments: PersonAssignmentChanges;
+  readonly assignPlaces: PlaceAssignment;
+}
 export type PersonView = ReturnType<typeof filterPerson> | { id: string };
 export function people(
   tx: Prisma.TransactionClient,
   actor: Actor,
-  auth: Auth,
-  assignments: PersonAssignmentChanges,
+  { auth, assignments, assignPlaces }: PersonEffects,
 ): PersonTransaction<PersonView> {
   const include = {
     memberships: { ...membershipSelect, where: activeMemberships() },
@@ -146,6 +152,7 @@ export function people(
         personId,
         positions,
       }),
+    assignPlaces: (personId) => assignPlaces({ personId }),
   };
 }
 

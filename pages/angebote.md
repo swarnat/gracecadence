@@ -23,11 +23,24 @@ Klicke unter **Angebote** auf den Namen eines Angebots. Die Seite zeigt den Zeit
 1. Wähle bei der passenden Rolle **Teilnehmer hinzufügen** oder **Mitarbeit hinzufügen**.
 2. Wähle die Person und den Beginn der Mitgliedschaft und klicke auf **Speichern**.
 
-Über **Austritt erfassen** trägst du jemanden wieder aus. **Bearbeiten** ändert die Angaben zur Anmeldung.
+Über **Austritt erfassen** trägst du jemanden wieder aus. Der Platz geht dann an die Warteliste. **Bearbeiten** ändert die Angaben zur Anmeldung.
 
 Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis. Von Hand Eingetragene zählen auch bei der Anmeldung mit.
 
 Um die Mitglieder zu sehen, brauchst du das Recht, die Gruppe zu sehen. Zum Hinzufügen brauchst du außerdem Rechte für Mitgliedschaften und Personen. Die Mitglieder sind dieselben wie unter **Gruppen**.
+
+## Warteliste und Nachrücken
+
+Bei automatischer Freigabe vergibt die Anwendung freie Plätze sofort an die Warteliste, wenn
+
+- sich jemand abmeldet,
+- du einen Austritt erfasst, der am maßgeblichen Tag schon gilt,
+- du die Zahl der **Plätze** erhöhst oder andere Bedingungen des Angebots änderst,
+- eine teilnehmende Person archiviert oder mit einer anderen zusammengeführt wird.
+
+Wer nachrückt, wird Mitglied der Gruppe. Die Person, die die Anmeldung abgegeben hat, bekommt eine E-Mail, sofern ihre Adresse hinterlegt ist. Auch nach dem letzten Anmeldetag rückt die Warteliste nach, bis das Angebot endet. Bei manueller Freigabe und bei Gruppen, die nicht aktiv sind, rückt niemand automatisch nach.
+
+Mitglieder ziehen ihre Anmeldung bis zum letzten Anmeldetag selbst zurück. Danach erfasst du für sie einen Austritt.
 
 ## Eigene Arten von Angeboten
 

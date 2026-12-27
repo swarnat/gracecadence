@@ -7,6 +7,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 ### Features
 
 - **Anmeldungen:** Mitglieder melden sich und ihre Kinder unter **Anmeldungen** selbst für Freizeiten und Kurse an. Freie Plätze werden sofort vergeben, danach gilt die Warteliste. Geschwister aus einem Vorgang bleiben zusammen. Mehr dazu unter [Anmeldungen](./anmeldung.md).
+- **Abmelden und Nachrücken:** Unter **Anmeldungen** ziehst du eine Anmeldung bis zum letzten Anmeldetag selbst zurück. Wird ein Platz frei, rückt die Warteliste sofort nach und die Anmeldenden bekommen eine E-Mail. Das gilt auch bei mehr Plätzen, nach einem erfassten Austritt und beim Archivieren einer Person. Mehr dazu unter [Anmeldung zurückziehen](./anmeldung.md#anmeldung-zuruckziehen).
 - **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Mehr dazu unter [Angebote](./angebote.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
 - **Formularfelder:** Auf der Seite eines Angebots legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel Essen oder Allergien, und ab welcher Sicherheitsstufe die Antworten sichtbar sind. Mehr dazu unter [Formularfelder festlegen](./angebote.md#formularfelder-festlegen).

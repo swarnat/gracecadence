@@ -131,3 +131,17 @@ export const enrollMemberCommand = z.object({
   validFrom: date,
 });
 export type EnrollMemberCommand = z.infer<typeof enrollMemberCommand>;
+
+/**
+ * Ends the memberships of somebody whose registration was cancelled. `endsOn`
+ * is the first day without them. Memberships with other roles, such as staff,
+ * stay. The caller has checked the rights; part of its transaction.
+ */
+export const withdrawMemberCommand = z.object({
+  name: z.literal("memberships.withdraw.v1"),
+  groupId: id,
+  personId: id,
+  roleIds: z.array(id).min(1),
+  endsOn: date,
+});
+export type WithdrawMemberCommand = z.infer<typeof withdrawMemberCommand>;

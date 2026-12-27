@@ -18,6 +18,7 @@ import { principal, scopesFor, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
 import { dateLabel, dateObject } from "../../primitives";
+import type { PlaceAssignment } from "../../registrations-use-cases";
 import type { WriteDeps } from "../write-transaction";
 import { registrationsWrite } from "./write";
 
@@ -109,7 +110,10 @@ export async function loadOfferableGroup(
   };
 }
 
-function store(tx: Prisma.TransactionClient): OfferTransaction {
+function store(
+  tx: Prisma.TransactionClient,
+  assignPlaces: PlaceAssignment,
+): OfferTransaction {
   async function saved(id: string, roleIds: readonly string[]) {
     await saveRoles(tx, id, roleIds);
     return offerView(
@@ -135,6 +139,7 @@ function store(tx: Prisma.TransactionClient): OfferTransaction {
       });
       return saved(id, input.occupyingRoleIds);
     },
+    assignPlaces: (groupId) => assignPlaces({ groupId }),
   };
 }
 
@@ -169,12 +174,17 @@ function reads(db: Database): OfferReads {
   };
 }
 
-export function createOfferUseCases(db: Database, auth: Auth, access: Access) {
+export function createOfferUseCases(
+  db: Database,
+  auth: Auth,
+  access: Access,
+  assignPlaces: PlaceAssignment,
+) {
   const deps: WriteDeps = { db, auth, access };
   const read = reads(db);
   const writes = (actor: Actor) => ({
     inTransaction: <T>(work: (tx: OfferTransaction) => Promise<T>) =>
-      registrationsWrite(deps, actor, (tx) => work(store(tx))),
+      registrationsWrite(deps, actor, (tx) => work(store(tx, assignPlaces))),
   });
   return {
     create: (actor: Actor, command: OffersCreateCommand) =>

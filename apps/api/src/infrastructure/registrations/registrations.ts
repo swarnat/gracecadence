@@ -1,30 +1,32 @@
 import { customValues } from "@gemeinde/contracts/event-data";
 import {
+  cancelRegistration,
   listOwnRegistrations,
   submitRegistration,
+  type CancellationTransaction,
   type OwnRegistrationReads,
   type RegistrableOffer,
   type RegistrationTransaction,
 } from "@gemeinde/backend/registrations";
 import type {
+  RegistrationsCancelCommand,
   RegistrationsListOwnQuery,
   RegistrationsSubmitCommand,
-  RegistrationState,
 } from "@gemeinde/contracts/registrations";
 import type { Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
-import type { GroupEnrollment } from "../../groups-use-cases";
-import {
-  activeMemberships,
-  dateLabel,
-  dateObject,
-  dayOf,
-} from "../../primitives";
+import { dateLabel, dateObject, dayOf } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { fieldSelect } from "./offer-fields";
 import { offerSelect, offerView, rolesByName } from "./offers";
+import {
+  loadMembers,
+  placement,
+  saveState,
+  type PlacementEffects,
+} from "./placement";
 import { createTurns } from "./turns";
 import { registrationsWrite } from "./write";
 
@@ -99,21 +101,7 @@ function reads(db: DatabaseReadClient): OwnRegistrationReads {
         }))
         .sort((a, b) => Number(b.id === personId) - Number(a.id === personId));
     },
-    loadMembers: async (groupId, day) => {
-      const members = await db.membership.findMany({
-        where: {
-          ...activeMemberships(day),
-          state: { in: ["ACTIVE", "PENDING"] },
-          groupId,
-          // Archiving a person keeps the membership but frees the place.
-          person: { archivedAt: null },
-        },
-        select: { personId: true, roleId: true, state: true },
-      });
-      return members.flatMap(({ state, ...member }) =>
-        state === "LEFT" ? [] : [{ ...member, state }],
-      );
-    },
+    loadMembers: (groupId, day) => loadMembers(db, groupId, day),
     async listOffers(today) {
       const offers = await db.offer.findMany({
         where: {
@@ -143,20 +131,6 @@ function reads(db: DatabaseReadClient): OwnRegistrationReads {
     },
   };
 }
-
-export async function saveState(
-  tx: Prisma.TransactionClient,
-  id: string,
-  state: RegistrationState,
-) {
-  await tx.registration.update({ where: { id }, data: { state } });
-}
-
-/** Archived people keep their registration but get no place. */
-const waiting = {
-  state: "WAITLISTED",
-  person: { archivedAt: null },
-} satisfies Prisma.RegistrationWhereInput;
 
 async function loadSubmission(tx: Prisma.TransactionClient, id: string) {
   const bundle = await tx.registrationBundle.findUnique({
@@ -214,12 +188,11 @@ async function createSubmission(
 
 function store(
   tx: Prisma.TransactionClient,
-  enroll: GroupEnrollment,
-): RegistrationTransaction {
-  const read = reads(tx);
+  effects: PlacementEffects,
+): RegistrationTransaction & CancellationTransaction {
   return {
-    loadApplicants: (personId) => read.loadApplicants(personId),
-    loadMembers: (groupId, day) => read.loadMembers(groupId, day),
+    ...placement(tx, effects),
+    loadApplicants: (personId) => reads(tx).loadApplicants(personId),
     async loadOffer(id) {
       const offer = await tx.offer.findUnique({
         where: { id },
@@ -237,22 +210,43 @@ function store(
         },
         select: { id: true, personId: true, state: true },
       }),
-    loadWaiting: (offerId) =>
-      tx.registrationBundle.findMany({
-        where: { offerId, registrations: { some: waiting } },
+    create: (...submission) => createSubmission(tx, ...submission),
+    cancel: (id) => saveState(tx, id, "CANCELLED"),
+    async loadRegistration(id) {
+      const found = await tx.registration.findUnique({
+        where: { id },
         select: {
-          id: true,
-          registrations: {
-            where: waiting,
-            select: { id: true, personId: true, roleId: true },
+          ...registrationSelect,
+          roleId: true,
+          bundle: {
+            select: {
+              offerId: true,
+              submittedAt: true,
+              submittedById: true,
+              offer: { select: registrableSelect },
+            },
           },
         },
-        orderBy: { position: "asc" },
+      });
+      if (!found) return null;
+      const { bundle, roleId, person, state } = found;
+      return {
+        registration: {
+          id,
+          person,
+          state,
+          submittedAt: bundle.submittedAt.toISOString(),
+        },
+        roleId,
+        submittedById: bundle.submittedById,
+        offer: registrable(bundle.offer),
+      };
+    },
+    withdraw: (member) =>
+      effects.enrollment.withdraw({
+        name: "memberships.withdraw.v1",
+        ...member,
       }),
-    create: (...submission) => createSubmission(tx, ...submission),
-    confirm: (id) => saveState(tx, id, "CONFIRMED"),
-    cancel: (id) => saveState(tx, id, "CANCELLED"),
-    enroll: (member) => enroll({ name: "memberships.enroll.v1", ...member }),
   };
 }
 
@@ -260,7 +254,7 @@ export function createRegistrationUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-  enroll: GroupEnrollment,
+  effects: PlacementEffects,
 ) {
   const deps: WriteDeps = { db, auth, access };
   const inTurn = createTurns();
@@ -269,14 +263,34 @@ export function createRegistrationUseCases(
     ...principal(actor),
     personId: actor.personId,
   });
+  type Store = ReturnType<typeof store>;
+  const change = <T>(
+    actor: Actor,
+    offerId: string,
+    work: (tx: Store) => Promise<T>,
+  ) =>
+    inTurn(offerId, () =>
+      registrationsWrite(deps, actor, (tx) => work(store(tx, effects))),
+    );
   return {
     submit: (actor: Actor, command: RegistrationsSubmitCommand) =>
       submitRegistration(applicant(actor), command, {
         today,
-        inTransaction: (offerId, work) =>
-          inTurn(offerId, () =>
-            registrationsWrite(deps, actor, (tx) => work(store(tx, enroll))),
-          ),
+        inTransaction: (offerId, work) => change(actor, offerId, work),
+      }),
+    cancel: (actor: Actor, command: RegistrationsCancelCommand) =>
+      cancelRegistration(applicant(actor), command, {
+        today,
+        async inTransaction(registrationId, work) {
+          const found = await db
+            .readClient("registrations")
+            .registration.findUnique({
+              where: { id: registrationId },
+              select: { bundle: { select: { offerId: true } } },
+            });
+          const offerId = found?.bundle.offerId ?? registrationId;
+          return change(actor, offerId, work);
+        },
       }),
     listOwn: (actor: Actor, query: RegistrationsListOwnQuery) =>
       listOwnRegistrations(applicant(actor), query, {

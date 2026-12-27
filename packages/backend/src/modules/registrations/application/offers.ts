@@ -43,6 +43,8 @@ export interface OfferTransaction {
   loadGroupOfOffer(offerId: string): Promise<OfferableGroup | null>;
   create(groupId: string, input: OfferInput): Promise<Offer>;
   update(id: string, input: OfferInput): Promise<Offer>;
+  /** Gives free places in the group to waiting registrations. */
+  assignPlaces(groupId: string): Promise<void>;
 }
 interface OfferWrites {
   inTransaction<T>(work: (tx: OfferTransaction) => Promise<T>): Promise<T>;
@@ -105,7 +107,9 @@ export async function updateOffer(
     assertOfferable(actor, group);
     assertOfferTerms(terms, group.roleIds);
     assertRevision(requireFound(group.offer).revision, revision);
-    return tx.update(offerId, terms);
+    const offer = await tx.update(offerId, terms);
+    await tx.assignPlaces(group.id);
+    return offer;
   });
 }
 

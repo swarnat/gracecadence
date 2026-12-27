@@ -17,7 +17,10 @@ import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
 import { peopleActor } from "../../people-store";
-import type { RegistrationTransfers } from "../../registrations-use-cases";
+import type {
+  PlaceAssignment,
+  RegistrationTransfers,
+} from "../../registrations-use-cases";
 import type { PersonAssignmentChanges } from "../../service-planning-command";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
@@ -42,9 +45,11 @@ type PeopleCommandProviders = [
   assignments: PersonAssignmentChanges,
   accounts: AccountReads,
   transferRegistrations: RegistrationTransfers,
+  assignPlaces: PlaceAssignment,
 ];
 interface PeopleDeps extends WriteDeps {
   readonly assignments: PersonAssignmentChanges;
+  readonly assignPlaces: PlaceAssignment;
   readonly merge: MergeDeps;
 }
 
@@ -72,7 +77,7 @@ function port<Tx>(
 
 const personPort =
   (deps: PeopleDeps, actor: Actor) => (tx: Prisma.TransactionClient) =>
-    people(tx, actor, deps.auth, deps.assignments);
+    people(tx, actor, deps);
 
 function invitationStatus({ auth }: PeopleDeps) {
   return (personId: string) =>
@@ -178,6 +183,7 @@ export function createPeopleCommands(
     assignments,
     accounts,
     transferRegistrations,
+    assignPlaces,
   ]: PeopleCommandProviders
 ) {
   const deps: PeopleDeps = {
@@ -185,6 +191,7 @@ export function createPeopleCommands(
     auth,
     access,
     assignments,
+    assignPlaces,
     merge: {
       reassignAgendaPerson,
       memberships,

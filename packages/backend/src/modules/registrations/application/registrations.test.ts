@@ -3,10 +3,14 @@ import type {
   RegistrationState,
 } from "@gemeinde/contracts/registrations";
 import { describe, expect, it } from "vitest";
+import { assignChangedPlaces, type OfferMember } from "./assign-places.js";
+import {
+  cancelRegistration,
+  type CancellationTransaction,
+} from "./cancel-registration.js";
 import { listOwnRegistrations } from "./own-registrations.js";
 import {
   submitRegistration,
-  type OfferMember,
   type RegistrableOffer,
   type RegistrationTransaction,
 } from "./registrations.js";
@@ -69,11 +73,18 @@ const actor = (allowed = true, simulation = false) => ({
   allows: (permission: string) =>
     allowed && permission === "registration.apply",
 });
+const manager = {
+  personId: uuid(20),
+  simulation: false,
+  allows: (permission: string) => permission === "registration.manage",
+};
 
 function memory(change: Partial<RegistrableOffer> = {}) {
   const offer = { ...camp, ...change };
   const people = [person(parent, "Eva"), ada, ben, cem];
   const members: OfferMember[] = [];
+  /** First names per announced promotion. */
+  const promoted: string[][] = [];
   const bundles: {
     id: string;
     submittedById: string;
@@ -97,8 +108,8 @@ function memory(change: Partial<RegistrableOffer> = {}) {
       if (entry.id === id) entry.state = state;
     return Promise.resolve();
   };
-  const tx: RegistrationTransaction = {
-    loadApplicants: () => Promise.resolve(people),
+  const tx: RegistrationTransaction & CancellationTransaction = {
+    loadApplicants: (id) => Promise.resolve(id === parent ? people : []),
     loadMembers: () => Promise.resolve([...members]),
     loadOffer: (id) => Promise.resolve(id === offer.id ? offer : null),
     loadSubmission(id) {
@@ -126,8 +137,9 @@ function memory(change: Partial<RegistrableOffer> = {}) {
     loadWaiting: () =>
       Promise.resolve(
         bundles
-          .map(({ id, entries }) => ({
+          .map(({ id, submittedById, entries }) => ({
             id,
+            submittedById,
             registrations: entries.filter(
               ({ state }) => state === "WAITLISTED",
             ),
@@ -151,11 +163,46 @@ function memory(change: Partial<RegistrableOffer> = {}) {
       members.push({ personId, roleId, state: "ACTIVE" });
       return Promise.resolve();
     },
+    withdraw({ personId, roleIds }) {
+      const kept = members.filter(
+        (member) =>
+          member.personId !== personId || !roleIds.includes(member.roleId),
+      );
+      members.splice(0, members.length, ...kept);
+      return Promise.resolve();
+    },
+    announcePromotion(_offer, { registrations }) {
+      promoted.push(
+        registrations.map(
+          ({ personId }) =>
+            people.find(({ id }) => id === personId)?.firstName ?? "",
+        ),
+      );
+      return Promise.resolve();
+    },
+    loadRegistration(id) {
+      const bundle = bundles.find(({ entries }) =>
+        entries.some((entry) => entry.id === id),
+      );
+      const registration =
+        bundle && view(bundle).find((item) => item.id === id);
+      return Promise.resolve(
+        registration
+          ? {
+              registration,
+              roleId: guest,
+              submittedById: bundle.submittedById,
+              offer,
+            }
+          : null,
+      );
+    },
   };
   return {
     offer,
     members,
     bundles,
+    promoted,
     tx,
     port: {
       today: () => today,
@@ -328,6 +375,136 @@ describe("submitRegistration", () => {
   });
 });
 
+describe("cancelRegistration", () => {
+  type Store = ReturnType<typeof memory>;
+  const register = async (store: Store, people: { id: string }[]) => {
+    await submitRegistration(actor(), command(people), store.port);
+  };
+  const cancel = (
+    store: Store,
+    { id }: { id: string },
+    {
+      by = actor(),
+      day = today,
+    }: { by?: ReturnType<typeof actor>; day?: string } = {},
+  ) =>
+    cancelRegistration(
+      by,
+      {
+        name: "registrations.cancel.v1",
+        registrationId:
+          store.bundles
+            .flatMap(({ entries }) => entries)
+            .find(({ personId }) => personId === id)?.id ?? uuid(98),
+      },
+      {
+        today: () => day,
+        inTransaction: (_id, work) => work(store.tx),
+      },
+    );
+
+  it("ends the membership and moves the next one up exactly once", async () => {
+    const store = memory();
+    for (const child of [ada, ben, cem]) await register(store, [child]);
+    expect(store.promoted).toEqual([]);
+    for (let call = 0; call < 2; call += 1)
+      await expect(cancel(store, ada)).resolves.toMatchObject({
+        state: "CANCELLED",
+      });
+    expect(store.states()).toEqual({
+      Ada: "CANCELLED",
+      Ben: "CONFIRMED",
+      Cem: "WAITLISTED",
+    });
+    expect(store.members).toEqual([
+      { personId: ben.id, roleId: guest, state: "ACTIVE" },
+    ]);
+    expect(store.promoted).toEqual([["Ben"]]);
+  });
+
+  it("lets a sibling move up alone after the other one withdrew", async () => {
+    const store = memory();
+    await register(store, [ada, ben]);
+    await cancel(store, ada);
+    expect(store.states()).toEqual({ Ada: "CANCELLED", Ben: "CONFIRMED" });
+    expect(store.promoted).toEqual([["Ben"]]);
+  });
+
+  it("keeps a membership as staff", async () => {
+    const store = memory();
+    await register(store, [ada]);
+    store.members.push({ personId: ada.id, roleId: staff, state: "ACTIVE" });
+    await cancel(store, ada);
+    expect(store.members).toEqual([
+      { personId: ada.id, roleId: staff, state: "ACTIVE" },
+    ]);
+  });
+
+  it("leaves cancelling after the deadline to the staff", async () => {
+    const store = memory();
+    await register(store, [ada]);
+    const day = "2027-06-01";
+    await expect(cancel(store, ada, { day })).rejects.toThrow("Leitung");
+    expect(store.states()).toEqual({ Ada: "CONFIRMED" });
+    await cancel(store, ada, { day, by: manager });
+    expect(store.states()).toEqual({ Ada: "CANCELLED" });
+  });
+
+  it("refuses strangers, simulations, rejected and unknown ones", async () => {
+    const store = memory();
+    await register(store, [ada]);
+    const stranger = { ...actor(), personId: uuid(21) };
+    const refused = (by: ReturnType<typeof actor>) =>
+      cancel(store, ada, { by });
+    const forbidden = { code: "forbidden" };
+    await expect(refused(stranger)).rejects.toMatchObject(forbidden);
+    await expect(refused(actor(true, true))).rejects.toMatchObject(forbidden);
+    await expect(cancel(store, ben)).rejects.toMatchObject({
+      code: "not_found",
+    });
+    for (const entry of store.bundles[0]?.entries ?? [])
+      entry.state = "REJECTED";
+    await expect(cancel(store, ada)).rejects.toMatchObject({
+      code: "conflict",
+    });
+    expect(store.members).toHaveLength(1);
+  });
+});
+
+describe("assignChangedPlaces", () => {
+  async function freed(change: Partial<RegistrableOffer>, day = today) {
+    const store = memory();
+    await submitRegistration(actor(), command([ada]), store.port);
+    await submitRegistration(actor(), command([ben]), store.port);
+    await assignChangedPlaces(
+      {
+        name: "registrations.assign-places.v1",
+        changed: { groupId: camp.group.id },
+      },
+      {
+        ...store.tx,
+        today: () => day,
+        listChangedOffers: () => Promise.resolve([{ ...camp, ...change }]),
+      },
+    );
+    return store.promoted;
+  }
+
+  it("moves up after more places, also when registration is over", async () => {
+    expect(await freed({ capacity: 2 })).toEqual([["Ben"]]);
+    expect(await freed({ capacity: 2 }, camp.endsOn)).toEqual([["Ben"]]);
+  });
+
+  it("moves nobody up without a place, by hand, inactive or too late", async () => {
+    expect(await freed({})).toEqual([]);
+    expect(await freed({ capacity: 2, approval: "MANUAL" })).toEqual([]);
+    expect(
+      await freed({ capacity: 2, group: { ...camp.group, state: "ENDED" } }),
+    ).toEqual([]);
+    expect(await freed({ capacity: 2 }, "2027-07-18")).toEqual([]);
+  });
+});
+
 describe("listOwnRegistrations", () => {
   const list = (store: ReturnType<typeof memory>, by = actor()) =>
     listOwnRegistrations(
@@ -354,7 +531,13 @@ describe("listOwnRegistrations", () => {
   it("shows free places and only roles that take one", async () => {
     const { offers, people } = await list(memory());
     expect(offers).toMatchObject([
-      { open: true, freePlaces: 1, roles: [{ id: guest }], registrations: [] },
+      {
+        open: true,
+        cancellable: true,
+        freePlaces: 1,
+        roles: [{ id: guest }],
+        registrations: [],
+      },
     ]);
     expect(people[0]).toEqual({
       id: parent,

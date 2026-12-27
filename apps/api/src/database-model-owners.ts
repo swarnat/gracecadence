@@ -62,6 +62,7 @@ export const modelWriteOwners = {
   OfferField: "registrations",
   RegistrationBundle: "registrations",
   Registration: "registrations",
+  RegistrationOutbox: "registrations",
   Resource: "resources",
   Booking: "resources",
 } as const satisfies Record<Prisma.ModelName, string>;

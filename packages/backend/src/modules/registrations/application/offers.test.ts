@@ -57,6 +57,7 @@ const otherCampus = actor(({ campusId }) => campusId === ids.otherCampus);
 function memory(change: Partial<Loaded> = {}) {
   let group: Loaded = { ...camp, ...change };
   const saved: Offer[] = [];
+  const assigned: string[] = [];
   function save(revision: number, terms: OfferInput) {
     const offer = { ...terms, id: ids.offer, revision };
     group = { ...group, offer };
@@ -69,9 +70,14 @@ function memory(change: Partial<Loaded> = {}) {
       Promise.resolve(id === group.offer?.id ? group : null),
     create: (_groupId, terms) => save(0, terms),
     update: (_id, terms) => save((group.offer?.revision ?? 0) + 1, terms),
+    assignPlaces(groupId) {
+      assigned.push(groupId);
+      return Promise.resolve();
+    },
   };
   return {
     saved,
+    assigned,
     inTransaction: <T>(work: (tx: OfferTransaction) => Promise<T>) => work(tx),
   };
 }
@@ -96,6 +102,8 @@ describe("offer rights", () => {
     await createOffer(campLeader, create(), port);
     await updateOffer(campLeader, update(0, { capacity: 25 }), port);
     expect(port.saved.map(({ capacity }) => capacity)).toEqual([30, 25]);
+    // Other terms may leave more places for the waiting list.
+    expect(port.assigned).toEqual([ids.camp]);
   });
 
   it("refuses other scopes and every change in a simulation", async () => {

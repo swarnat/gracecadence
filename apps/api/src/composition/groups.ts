@@ -25,6 +25,7 @@ import {
   createGroupsUseCases,
   type GroupsUseCases,
 } from "../infrastructure/groups/use-cases";
+import { PLACE_ASSIGNMENT } from "../registrations-use-cases";
 import { recordProvider } from "./record-provider";
 
 const GROUPS_USE_CASES = Symbol("groups use cases");
@@ -52,7 +53,7 @@ export type GroupOperations = ReturnType<typeof groupOperations>;
 export const groupProviders: Provider[] = [
   {
     provide: GROUPS_USE_CASES,
-    inject: [Database, Auth, Access, AUDIT_READS],
+    inject: [Database, Auth, Access, AUDIT_READS, PLACE_ASSIGNMENT],
     useFactory: createGroupsUseCases,
   },
   {

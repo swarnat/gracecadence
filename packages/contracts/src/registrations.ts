@@ -193,6 +193,8 @@ export const openOffer = offerInput
     type: name,
     /** Whether the actor may register somebody today. */
     open: z.boolean(),
+    /** Whether the actor may still cancel the registrations below. */
+    cancellable: z.boolean(),
     freePlaces: z.number().int().min(0),
     /** The roles a registration can have. */
     roles: offerType.shape.roles,
@@ -233,6 +235,39 @@ export const registrationsSubmitCommand = z.object({
 export const registrationsListOwnQuery = z.object({
   name: z.literal("registrations.list-own.v1"),
 });
+/**
+ * Cancels one registration. A confirmed one also ends the membership today,
+ * and the free places go to the waiting registrations. Other people of the
+ * same submission stay registered.
+ *
+ * Right: none for the actor's own registration, their children's and those
+ * they submitted, up to the deadline; `registration.manage` for the group at
+ * any time. Errors: `not_found` for an unknown registration, `forbidden` for
+ * other people's, `invalid` after the deadline, `conflict` for a rejected one.
+ * Repeating the call changes nothing. One write transaction with the
+ * membership, the places given away, their outbox events and mails.
+ */
+export const registrationsCancelCommand = z.object({
+  name: z.literal("registrations.cancel.v1"),
+  registrationId: id,
+});
+/**
+ * Gives free places to waiting registrations after another module changed who
+ * takes part: in the offer of a group, or in all offers of a person. The
+ * caller has checked the rights; part of its transaction.
+ */
+export const assignPlacesCommand = z.object({
+  name: z.literal("registrations.assign-places.v1"),
+  changed: z.union([
+    z.object({ groupId: id }).strict(),
+    z.object({ personId: id }).strict(),
+  ]),
+});
+/** Names of the domain events that the registration outbox records. */
+export const registrationOutboxEvents = {
+  /** A waiting registration got a place. */
+  promoted: "registration.promoted.v1",
+} as const;
 /** Moves the registrations of a merged person; part of the merge. */
 export const transferRegistrationsCommand = z.object({
   name: z.literal("registrations.transfer-person.v1"),
@@ -286,6 +321,10 @@ export type OwnRegistrations = z.infer<typeof ownRegistrations>;
 export type RegistrationsSubmitCommand = z.infer<
   typeof registrationsSubmitCommand
 >;
+export type RegistrationsCancelCommand = z.infer<
+  typeof registrationsCancelCommand
+>;
+export type AssignPlacesCommand = z.infer<typeof assignPlacesCommand>;
 export type RegistrationsListOwnQuery = z.infer<
   typeof registrationsListOwnQuery
 >;

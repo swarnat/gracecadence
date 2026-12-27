@@ -727,6 +727,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/registrations/{id}/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Eine Anmeldung zurückziehen */
+    post: operations["RegistrationsController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/people": {
     parameters: {
       query?: never;
@@ -5534,6 +5551,7 @@ export interface operations {
               name: string;
               type: string;
               open: boolean;
+              cancellable: boolean;
               freePlaces: number;
               roles: {
                 /** Format: uuid */
@@ -5626,6 +5644,45 @@ export interface operations {
             /** Format: date-time */
             submittedAt: string;
           }[];
+        };
+      };
+    };
+  };
+  RegistrationsController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** @enum {string} */
+            state:
+              | "REQUESTED"
+              | "WAITLISTED"
+              | "CONFIRMED"
+              | "REJECTED"
+              | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string;
+          };
         };
       };
     };

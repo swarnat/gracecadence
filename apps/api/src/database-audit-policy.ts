@@ -128,6 +128,7 @@ export const auditPolicy = {
   OfferField: {},
   RegistrationBundle: {},
   Registration: { redact: ["values"] },
+  RegistrationOutbox: { visible: ["payload"] },
   Resource: {},
   Booking: {},
 } as const satisfies Record<Prisma.ModelName, ModelAuditPolicy>;

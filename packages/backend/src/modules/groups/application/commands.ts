@@ -63,6 +63,8 @@ export interface GroupTransaction<Group extends GroupState> {
   create(data: GroupInput): Promise<Group>;
   update(id: string, data: GroupInput): Promise<Group>;
   recordState(id: string, state: GroupInput["state"], now: Date): Promise<void>;
+  /** Gives free places in the group's offer to waiting registrations. */
+  assignPlaces(groupId: string): Promise<void>;
 }
 /** The periods of memberships and the changes that keep them apart. */
 export interface MembershipPeriods<Member> {
@@ -89,6 +91,8 @@ export interface MembershipTransaction<
   roleBelongsToType(roleId: string, typeId: string): Promise<boolean>;
   revokeDelegatedInvitations(id: string): Promise<void>;
   requiresAccessVerification(id: string): Promise<boolean>;
+  /** Gives free places in the group's offer to waiting registrations. */
+  assignPlaces(groupId: string): Promise<void>;
 }
 
 export function groupTarget(
@@ -179,8 +183,10 @@ export async function saveGroup<Group extends GroupState>(
     const group = previous
       ? await tx.update(previous.id, input)
       : await tx.create(input);
-    if (group.state !== previous?.state)
+    if (group.state !== previous?.state) {
       await tx.recordState(group.id, group.state, port.now());
+      await tx.assignPlaces(group.id);
+    }
     return {
       ...group,
       canEdit: true,
@@ -276,6 +282,14 @@ export async function recordMembership<Member>(
       (!validTo || validTo > port.today())
     )
       await prepareAccessMembership(tx, personId);
-    return tx.create(groupId, { personId, roleId, state, validFrom, validTo });
+    const member = await tx.create(groupId, {
+      personId,
+      roleId,
+      state,
+      validFrom,
+      validTo,
+    });
+    await tx.assignPlaces(groupId);
+    return member;
   });
 }
