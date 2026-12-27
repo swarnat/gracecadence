@@ -1,5 +1,5 @@
-import { expect, test, url } from "./fixtures";
-import { fixtures, post, role, type Group } from "./support/api";
+import { expect, test, url, signIn } from "./fixtures";
+import { fixtures, post, role, type Group, invite } from "./support/api";
 
 /** An offer of a new type with one place; returns its group. */
 async function offerFixture(
@@ -179,4 +179,28 @@ test("legt Formularfelder an und blendet eines wieder aus", async ({
 test("meldet ein unbekanntes Angebot", async ({ adminPage: page }) => {
   await page.goto(url() + "/angebote/00000000-0000-4000-8000-000000000000");
   await expect(page.getByRole("alert")).toContainText("gibt es nicht");
+});
+
+test("zeigt mit reinem Leserecht keine Schaltflächen zum Bearbeiten", async ({
+  api,
+  page,
+}) => {
+  const name = "Leselager E2E";
+  const { id } = await offerFixture(api, "Lesetyp E2E", name);
+  const { person, group, member, grant } = fixtures(api);
+  const reader = await person("Lena", "Leserecht");
+  const users = await group("Leserechte E2E", "USER");
+  await member(users.id, reader.id, role(users, users.roles[0]?.name));
+  await grant(users.id, "registration.read");
+  await invite(api, page, reader);
+  await signIn(page, reader.email, "/angebote");
+  await expect(page.getByRole("region", { name })).toBeVisible();
+  await expect(page.getByRole("button", { name: /bearbeiten/i })).toHaveCount(
+    0,
+  );
+  await page.goto(url() + "/angebote/" + id);
+  await expect(page.getByRole("region", { name: "Anmeldungen" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /bearbeiten/i })).toHaveCount(
+    0,
+  );
 });
