@@ -608,4 +608,27 @@ CsvFehlstandort,Import,${randomUUID()}`;
       ]),
     );
   });
+
+  it("verrät über Suche und Filter keine Angaben oberhalb der eigenen Stufe", async () => {
+    const team = await group("Suchkreis");
+    const users = await group("Suchrechte", "USER");
+    const email = "geheime-adresse@example.test";
+    const hidden = await person("Greta", email);
+    await member(team.id, hidden.id, requireFixture(team.roles[0]).id);
+    const reader = await person("Sucher", "sucher@example.test");
+    await member(users.id, reader.id, requireFixture(users.roles[0]).id);
+    await grant(users.id, "person.read", "GROUP", team.id, 1);
+    await invite(reader.id, "sucher@example.test");
+    const viewer = await login("sucher@example.test");
+    const { id: statusId } = await office.add(
+      "/api/admin/directory/person-statuses",
+      { name: "Suchstatus" },
+    );
+    await office.json("/api/people/" + hidden.id, "PATCH", { statusId });
+    expect(await viewer.json("/api/people?q=Greta")).toMatchObject([
+      { id: hidden.id },
+    ]);
+    expect(await viewer.json("/api/people?q=geheime-adresse")).toEqual([]);
+    expect(await viewer.json("/api/people?statusId=" + statusId)).toEqual([]);
+  });
 });
