@@ -1,4 +1,7 @@
-import type { GuestDetails } from "@gemeinde/contracts/guest-registrations";
+import type {
+  GuestDetails,
+  StaffGuestInput,
+} from "@gemeinde/contracts/guest-registrations";
 import type { RegistrationState } from "@gemeinde/contracts/registrations";
 import { hours } from "@gemeinde/foundation";
 import { describe, expect, it } from "vitest";
@@ -11,6 +14,7 @@ import {
   type GuestRequestTransaction,
   type GuestTransaction,
 } from "./guest-registrations.js";
+import { registerGuest } from "./register-guest.js";
 import type { RegistrableOffer } from "./registrations.js";
 
 const uuid = (number: number) =>
@@ -239,6 +243,26 @@ function memory(change: Partial<RegistrableOffer> = {}) {
         { name: "registrations.cancel-guest.v1", token, registrationId },
         port,
       ),
+    register: (input: StaffGuestInput, right = "registration.manage") =>
+      registerGuest(
+        {
+          simulation: false,
+          allows: (permission) => permission === right,
+        },
+        { name: "registrations.register-guest.v1", offerId, input },
+        {
+          ...time,
+          inTransaction: (_offerId, work) =>
+            work({
+              ...tx,
+              loadRequest: (id) => requests.loadRequest(id),
+              recordConfirmed(recorded) {
+                request = { ...recorded, details: null, expiresAt: start };
+                return Promise.resolve();
+              },
+            }),
+        },
+      ),
     /** Forgets the request, as if somebody registered again. */
     reset: () => {
       request = null;
@@ -377,5 +401,41 @@ describe("cancelGuestRegistration", () => {
     await expect(store.cancel(second ?? "")).rejects.toMatchObject({
       code: "invalid",
     });
+  });
+});
+
+describe("registerGuest", () => {
+  const paper = (entries?: GuestDetails["entries"]): StaffGuestInput => {
+    const { contact, ...rest } = details(entries);
+    return { ...rest, id: requestId, contact: { ...contact, email: null } };
+  };
+
+  it("registers unknown people without a mail and gives them a link", async () => {
+    const store = memory({
+      published: false,
+      approval: "MANUAL",
+      deadline: "2027-05-01",
+    });
+    const saved = await store.register(paper());
+    expect(saved.map(({ state }) => state)).toEqual(["CONFIRMED", "CONFIRMED"]);
+    await expect(store.register(paper())).resolves.toEqual(saved);
+    expect(store.people).toHaveLength(2);
+    expect(store.mails).toEqual([]);
+    await expect(store.preview()).resolves.toMatchObject({ confirmed: true });
+    await expect(store.register(paper([entry("Ben")]))).rejects.toMatchObject({
+      code: "conflict",
+    });
+  });
+
+  it("needs the right to manage and an offer that has not ended", async () => {
+    await expect(
+      memory().register(paper(), "registration.read"),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    const ended = memory();
+    ended.clock.now = new Date("2027-07-18T10:00:00.000Z");
+    await expect(ended.register(paper())).rejects.toMatchObject({
+      code: "invalid",
+    });
+    expect(ended.people).toEqual([]);
   });
 });

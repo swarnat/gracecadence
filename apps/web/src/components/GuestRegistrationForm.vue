@@ -2,10 +2,13 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { guestEntryLimit } from "@gemeinde/contracts/guest-registrations";
-import { api, result } from "../api";
 import { activeValues } from "../event-fields";
 import { useTask } from "../task";
-import type { FieldValues, PublicOfferDetails } from "../types";
+import type {
+  FieldValues,
+  PublicOfferDetails,
+  StaffGuestInput,
+} from "../types";
 import EventFieldInputs from "./EventFieldInputs.vue";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
@@ -21,12 +24,21 @@ type Entry = {
   values: FieldValues;
 };
 
-const props = defineProps<{ offer: PublicOfferDetails }>();
-const emit = defineEmits<{ sent: [email: string]; cancel: [] }>();
+const props = defineProps<{
+  offer: Pick<PublicOfferDetails, "roles" | "fields" | "minAge" | "maxAge">;
+  /** Whether the staff fills in the form for somebody else. */
+  staff?: boolean;
+  /** Stores the registration; `website` traps programs. */
+  send: (input: StaffGuestInput, website: string) => Promise<void>;
+}>();
+const emit = defineEmits<{ cancel: [] }>();
+/** Labels that address either the guest or the staff. */
+const label = (key: string) =>
+  t((props.staff ? "guest.staff." : "guest.") + key);
 const { t } = useI18n();
 const { run, busy, error } = useTask();
 
-/** Stays the same while the form is open, so a retry sends one mail only. */
+/** Stays the same while the form is open, so a retry registers only once. */
 const requestId = crypto.randomUUID();
 const contact = ref({ firstName: "", lastName: "", email: "", phone: "" });
 const website = ref("");
@@ -61,49 +73,42 @@ function remove({ key }: Entry) {
 function submit() {
   return run(async () => {
     if (!entries.value.length) throw new Error(t("guest.choose"));
-    const { fields, id } = props.offer;
-    const { phone, ...person } = contact.value;
-    await result(
-      api.POST("/api/public/offers/{id}/registrations", {
-        params: { path: { id } },
-        body: {
-          id: requestId,
-          website: website.value,
-          contact: { ...person, phone: phone || null },
-          entries: entries.value.map((entry) => ({
-            person: entry.self
-              ? null
-              : { firstName: entry.firstName, lastName: entry.lastName },
-            birthDate: entry.birthDate || null,
-            roleId: entry.roleId,
-            values: Object.fromEntries(
-              Object.entries(activeValues(fields, entry.values)).flatMap(
-                ([field, value]) => (value === null ? [] : [[field, value]]),
-              ),
+    const { email, phone, ...person } = contact.value;
+    await props.send(
+      {
+        id: requestId,
+        contact: { ...person, email: email || null, phone: phone || null },
+        entries: entries.value.map((entry) => ({
+          person: entry.self
+            ? null
+            : { firstName: entry.firstName, lastName: entry.lastName },
+          birthDate: entry.birthDate || null,
+          roleId: entry.roleId,
+          values: Object.fromEntries(
+            Object.entries(
+              activeValues(props.offer.fields, entry.values),
+            ).flatMap(([field, value]) =>
+              value === null ? [] : [[field, value]],
             ),
-          })),
-        },
-      }),
+          ),
+        })),
+      },
+      website.value,
     );
-    emit("sent", person.email);
   });
 }
 </script>
 
 <template>
-  <form
-    class="panel stack"
-    :aria-label="$t('guest.title')"
-    @submit.prevent="submit"
-  >
-    <h2>{{ $t("guest.title") }}</h2>
+  <form class="stack" :aria-label="label('title')" @submit.prevent="submit">
+    <h2>{{ label("title") }}</h2>
     <fieldset class="stack">
-      <legend>{{ $t("guest.contact") }}</legend>
+      <legend>{{ label("contact") }}</legend>
       <label class="field"
         >{{ $t("guest.firstName") }}
         <input
           v-model="contact.firstName"
-          autocomplete="given-name"
+          :autocomplete="staff ? 'off' : 'given-name'"
           maxlength="150"
           required
         />
@@ -112,33 +117,33 @@ function submit() {
         >{{ $t("guest.lastName") }}
         <input
           v-model="contact.lastName"
-          autocomplete="family-name"
+          :autocomplete="staff ? 'off' : 'family-name'"
           maxlength="150"
           required
         />
       </label>
       <label class="field"
-        >{{ $t("guest.email") }}
+        >{{ label("email") }}
         <input
           v-model="contact.email"
           type="email"
-          autocomplete="email"
+          :autocomplete="staff ? 'off' : 'email'"
           maxlength="254"
-          required
+          :required="!staff"
         />
       </label>
-      <p class="muted">{{ $t("guest.contactHint") }}</p>
+      <p class="muted">{{ label("contactHint") }}</p>
       <label class="field"
         >{{ $t("guest.phone") }}
         <input
           v-model="contact.phone"
           type="tel"
-          autocomplete="tel"
+          :autocomplete="staff ? 'off' : 'tel'"
           maxlength="300"
         />
       </label>
       <!-- Only programs that fill in every field find this one. -->
-      <div class="trap" aria-hidden="true">
+      <div v-if="!staff" class="trap" aria-hidden="true">
         <label
           >{{ $t("guest.website") }}
           <input
@@ -150,7 +155,7 @@ function submit() {
         </label>
       </div>
       <label class="check"
-        ><input v-model="self" type="checkbox" /> {{ $t("guest.self") }}</label
+        ><input v-model="self" type="checkbox" /> {{ label("self") }}</label
       >
     </fieldset>
     <template v-for="entry in entries" :key="entry.key">
@@ -163,7 +168,7 @@ function submit() {
         <legend>
           {{
             entry.self
-              ? $t("guest.you")
+              ? label("you")
               : $t("guest.person", { number: numberOf(entry) })
           }}
         </legend>
@@ -216,10 +221,10 @@ function submit() {
     <p v-if="entries.length > 1" class="muted">
       {{ $t("registrations.together") }}
     </p>
-    <p class="muted">{{ $t("guest.privacy") }}</p>
+    <p class="muted">{{ label("privacy") }}</p>
     <Feedback :busy="busy" :error="error" />
     <FormActions
-      :label="$t('guest.submit')"
+      :label="label('submit')"
       :busy="busy"
       cancelable
       :cancel-disabled="busy"

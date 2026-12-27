@@ -31,6 +31,19 @@ export const guest = {
   manageHint:
     "Bewahre die E-Mail mit dem Link auf. Damit kommst du jederzeit wieder auf diese Seite.",
   none: "Zu diesem Link gibt es keine Anmeldung mehr.",
+  staff: {
+    open: "Gast anmelden",
+    title: "Gast anmelden",
+    contact: "Kontaktperson",
+    contactHint:
+      "Mit E-Mail-Adresse bekommt die Person spätere Nachrichten zur Anmeldung, zum Beispiel beim Nachrücken.",
+    email: "E-Mail (freiwillig)",
+    self: "Nimmt selbst teil",
+    you: "Kontaktperson",
+    privacy:
+      "Alle eingetragenen Personen werden neu mit dem Status Gast angelegt. Ist jemand schon erfasst, nutze „Person anmelden“.",
+    submit: "Verbindlich anmelden",
+  },
   notice: "Ohne Konto angemeldet",
   duplicates: "Vielleicht schon erfasst:",
 };

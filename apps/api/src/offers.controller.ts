@@ -13,6 +13,7 @@ import {
   registrationForm,
   registrationFormFilter,
 } from "@gemeinde/contracts/registrations";
+import { staffGuestInput } from "@gemeinde/contracts/guest-registrations";
 import { idParam } from "@gemeinde/contracts/scalars";
 import {
   Controller,
@@ -167,7 +168,7 @@ export class OffersController {
     params: idParam,
     query: registrationFormFilter,
     response: registrationForm,
-    summary: "Formular zum Anmelden einer Kontaktperson und ihrer Kinder laden",
+    summary: "Formular zum Anmelden durch das Büro laden",
   })
   registrationForm(
     @Current() actor: Actor,
@@ -196,6 +197,26 @@ export class OffersController {
   ) {
     return this.commands.execute(actor, {
       name: "registrations.register.v1",
+      offerId: id,
+      input,
+    });
+  }
+
+  @Post(":id/registrations/guests")
+  @Contract({
+    params: idParam,
+    body: staffGuestInput,
+    response: registration.array(),
+    code: 201,
+    summary: "Gäste anlegen und anmelden",
+  })
+  registerGuest(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("body") input: Input<typeof staffGuestInput>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "registrations.register-guest.v1",
       offerId: id,
       input,
     });

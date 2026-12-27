@@ -23,6 +23,7 @@ import {
   registrationsCancelGuestCommand,
   registrationsConfirmGuestCommand,
   registrationsPreviewGuestQuery,
+  registrationsRegisterGuestCommand,
   registrationsRequestGuestCommand,
 } from "@gemeinde/contracts/guest-registrations";
 import type { Provider } from "@nestjs/common";
@@ -136,6 +137,7 @@ function registrationOperations({
       operation(offerFieldsReplaceCommand, fields.replace),
       operation(registrationsSubmitCommand, registrations.submit),
       operation(registrationsRegisterCommand, registrations.register),
+      operation(registrationsRegisterGuestCommand, guests.register),
       operation(registrationsCancelCommand, registrations.cancel),
       operation(registrationsApproveCommand, registrations.approve),
       operation(registrationsPrioritizeCommand, registrations.prioritize),
@@ -207,19 +209,15 @@ export const registrationProviders: Provider[] = [
     {
       db: Database,
       auth: Auth,
+      access: Access,
       mail: Mail,
       effects: PLACEMENT_EFFECTS,
       createGuests: GUEST_CREATION,
     },
-    ({
-      auth,
-      ...deps
-    }: Omit<Parameters<typeof createGuestRegistrations>[0], "limitMail"> & {
-      auth: Auth;
-    }) =>
+    (deps: Omit<Parameters<typeof createGuestRegistrations>[0], "limitMail">) =>
       createGuestRegistrations({
         ...deps,
-        limitMail: (email) => limitMails(auth.rateLimit, email),
+        limitMail: (email) => limitMails(deps.auth.rateLimit, email),
       }),
   ),
   recordProvider(

@@ -34,7 +34,7 @@ Zum Bearbeiten brauchst du das Recht **Anmeldungen und Warteliste bearbeiten**.
 
 ### Jemanden anmelden
 
-Meldet sich jemand telefonisch oder auf Papier, trägst du die Anmeldung selbst ein. Die Angemeldeten brauchen kein Konto, müssen aber unter **Personen** erfasst sein. Kinder müssen dort unter **Familie und Beziehungen** mit dem Elternteil verknüpft sein.
+Meldet sich jemand telefonisch oder auf Papier, trägst du die Anmeldung selbst ein. Die Angemeldeten brauchen kein Konto, müssen aber unter **Personen** erfasst sein. Für alle anderen gibt es [Gast anmelden](#gaste-anmelden). Kinder müssen dort unter **Familie und Beziehungen** mit dem Elternteil verknüpft sein.
 
 1. Klicke unter **Anmeldungen** auf **Person anmelden**.
 2. Wähle die **Kontaktperson**, bei Kindern also ein Elternteil. Sie bekommt später die E-Mails zur Anmeldung und kann sie mit einem eigenen Konto selbst zurückziehen.
@@ -45,9 +45,21 @@ Eine solche Anmeldung gilt als freigegeben, auch bei manueller Freigabe. Sind ni
 
 Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten** und das Recht, die Personen zu sehen. Damit Kinder zur Auswahl stehen, musst du auch die Beziehungen der Kontaktperson sehen dürfen.
 
+### Gäste anmelden
+
+Ist jemand noch nicht unter **Personen** erfasst, trägst du die Anmeldung über **Gast anmelden** ein. Die Schaltfläche steht unter **Anmeldungen** und bei den Rollen, die einen Platz belegen, zum Beispiel **Teilnehmer**.
+
+1. Klicke auf **Gast anmelden** und trage die **Kontaktperson** ein. Vor- und Nachname genügen, E-Mail-Adresse und Telefon sind freiwillig.
+2. Lass **Nimmt selbst teil** nur angehakt, wenn die Kontaktperson mitkommt. Über **Weitere Person anmelden** ergänzt du zum Beispiel ihre Kinder.
+3. Beantworte die Fragen des Angebots und klicke auf **Verbindlich anmelden**.
+
+Alle eingetragenen Personen werden mit dem Status **Gast** angelegt. Die Anmeldung gilt sofort, eine Bestätigung per E-Mail ist nicht nötig. Sonst gelten dieselben Regeln wie bei **Person anmelden**. Mit E-Mail-Adresse bekommt die Kontaktperson beim Nachrücken eine Nachricht. Darin steht ein Link, über den sie den Stand sieht und die Anmeldung zurückziehen kann.
+
+Du brauchst dafür nur das Recht **Anmeldungen und Warteliste bearbeiten**.
+
 ### Anmeldungen ohne Konto
 
-Bei Anmeldungen von Gästen steht **Ohne Konto angemeldet**. Sie erscheinen erst, wenn die E-Mail-Adresse bestätigt ist. Dabei legt das System die Kontaktperson und alle Angemeldeten als neue Personen mit dem Status **Gast** an. Mit vorhandenen Personen führt es sie nie zusammen. Verwandtschaft trägt es nicht ein.
+Bei Anmeldungen von Gästen steht **Ohne Konto angemeldet**. Melden sie sich über die öffentliche Seite an, erscheinen sie erst, wenn die E-Mail-Adresse bestätigt ist. Dabei legt das System die Kontaktperson und alle Angemeldeten als neue Personen mit dem Status **Gast** an. Mit vorhandenen Personen führt es sie nie zusammen. Verwandtschaft trägt es nicht ein.
 
 Steht dort **Vielleicht schon erfasst**, gibt es eine andere Person mit demselben Namen oder derselben E-Mail-Adresse. Öffne die genannte Person und prüfe das. Ist es dieselbe, führe die beiden Datensätze zusammen. Ist es jemand anderes, ändere den Status **Gast**. Danach verschwindet der Hinweis.
 

@@ -10,6 +10,7 @@ import { useLatest } from "../latest";
 import { requestMailTo } from "../mail-recipients";
 import {
   groupRegistrations,
+  outcomeOf,
   type RegistrationGroup,
 } from "../registration-sections";
 import { useSession } from "../session";
@@ -34,7 +35,7 @@ const props = defineProps<{
   /** Whether the offer still takes registrations by the staff. */
   registrable: boolean;
 }>();
-const emit = defineEmits<{ changed: [] }>();
+const emit = defineEmits<{ changed: []; guest: [] }>();
 const { t } = useI18n();
 const router = useRouter();
 const session = useSession();
@@ -56,8 +57,6 @@ const current = computed(() =>
     key === "ended" ? [] : groups.flatMap(({ registrations }) => registrations),
   ),
 );
-const outcome = (changed: Registration[]) =>
-  changed.some(({ state }) => state === "WAITLISTED") ? "waiting" : "confirmed";
 
 const latest = useLatest((signal, id: string) =>
   result(
@@ -105,7 +104,7 @@ const approve = ({ id }: RegistrationGroup) =>
         submissionPath(id),
       ),
     );
-    return "offers.registrations." + outcome(changed);
+    return "offers.registrations." + outcomeOf(changed);
   });
 const prioritize = ({ id }: RegistrationGroup) =>
   decide(async () => {
@@ -141,7 +140,7 @@ async function end({ id, person }: OfferRegistration, reject: boolean) {
 }
 
 function registered(saved: Registration[]) {
-  notice.value = t("offers.registrations.registered." + outcome(saved));
+  notice.value = t("offers.registrations.registered." + outcomeOf(saved));
   emit("changed");
 }
 
@@ -179,6 +178,15 @@ async function write(groups: RegistrationGroup[]) {
           :label="$t('offers.registrations.register')"
           :disable="busy || !loaded"
           @click="registering = true"
+        />
+        <q-btn
+          v-if="manageable && registrable"
+          outline
+          no-caps
+          color="primary"
+          :label="$t('guest.staff.open')"
+          :disable="busy || !loaded"
+          @click="emit('guest')"
         />
         <q-btn
           v-if="sections.length"

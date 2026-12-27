@@ -84,3 +84,44 @@ test("meldet ein Kind ohne Konto für die Eltern an", async ({
     "Bernd Telefonat",
   );
 });
+
+test("meldet einen Gast an, der noch nicht erfasst ist", async ({
+  adminPage: page,
+  api,
+}) => {
+  const type = await post<Group>(api, "/api/group-types", {
+    name: "Gästelager E2E",
+    purpose: "OFFER",
+    roles: ["Mitarbeit", "Teilnehmer"],
+  });
+  const camp = await post(api, "/api/groups", {
+    name: "Gästelager 2037",
+    typeId: type.id,
+    state: "ACTIVE",
+  });
+  await post(api, "/api/offers", {
+    groupId: camp.id,
+    startsOn: "2037-07-10",
+    endsOn: "2037-07-17",
+    deadline: "2037-05-31",
+    capacity: 5,
+    occupyingRoleIds: [role(type, "Teilnehmer")],
+    approval: "AUTOMATIC",
+    strictOrder: false,
+    minAge: null,
+    maxAge: null,
+  });
+  await page.goto(url() + "/angebote/" + camp.id);
+  const members = page.getByRole("region", { name: "Teilnehmer" });
+  await members.getByRole("button", { name: "Gast anmelden" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Vorname").fill("Gunther");
+  await dialog.getByLabel("Nachname").fill("Neuling");
+  await dialog.getByRole("button", { name: "Verbindlich anmelden" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Der Platz ist bestätigt.")).toBeVisible();
+  await expect(members).toContainText("Gunther Neuling");
+  await expect(
+    page.getByRole("region", { name: "Anmeldungen", exact: true }),
+  ).toContainText("Gunther Neuling");
+});

@@ -735,10 +735,27 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    /** Formular zum Anmelden einer Kontaktperson und ihrer Kinder laden */
+    /** Formular zum Anmelden durch das Büro laden */
     get: operations["OffersController_registrationForm"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/offers/{id}/registrations/guests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Gäste anlegen und anmelden */
+    post: operations["OffersController_registerGuest"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5905,8 +5922,8 @@ export interface operations {
   };
   OffersController_registrationForm: {
     parameters: {
-      query: {
-        contactId: string;
+      query?: {
+        contactId?: string;
       };
       header?: never;
       path: {
@@ -5943,7 +5960,73 @@ export interface operations {
               archived: boolean;
               options: string[];
             }[];
+            minAge: number | null;
+            maxAge: number | null;
           };
+        };
+      };
+    };
+  };
+  OffersController_registerGuest: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          contact: {
+            firstName: string;
+            lastName: string;
+            email: string | null;
+            phone: string | null;
+          };
+          entries: {
+            person: {
+              firstName: string;
+              lastName: string;
+            } | null;
+            birthDate: string | null;
+            /** Format: uuid */
+            roleId: string;
+            values: {
+              [key: string]: string | number | boolean;
+            };
+          }[];
+          /** Format: uuid */
+          id: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** @enum {string} */
+            state:
+              | "REQUESTED"
+              | "WAITLISTED"
+              | "CONFIRMED"
+              | "REJECTED"
+              | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string;
+          }[];
         };
       };
     };
