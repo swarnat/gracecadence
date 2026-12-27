@@ -13,6 +13,7 @@ import type { AuditReads } from "../../audit-reads";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { dateObject, dayOf } from "../../primitives";
+import type { PlaceAssignment } from "../../registrations-use-cases";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { member, membershipReader } from "./members";
@@ -29,6 +30,7 @@ import { groupsWrite } from "./write";
 
 interface GroupsDeps extends WriteDeps {
   readonly audit: AuditReads;
+  readonly assignPlaces: PlaceAssignment;
 }
 
 /**
@@ -68,7 +70,7 @@ async function recordMember(
     await recordMembership<Member>(
       command,
       principal(actor),
-      port(deps, actor, (tx) => memberships(tx, actor, deps.auth), days),
+      port(deps, actor, (tx) => memberships(tx, actor, deps), days),
     ),
   );
 }
@@ -107,9 +109,9 @@ export function createGroupsUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-  audit: AuditReads,
+  ...[audit, assignPlaces]: [audit: AuditReads, assignPlaces: PlaceAssignment]
 ) {
-  const deps: GroupsDeps = { db, auth, access, audit };
+  const deps: GroupsDeps = { db, auth, access, audit, assignPlaces };
   return {
     saveType: (actor: Actor, command: UseCaseInput<typeof saveGroupType>) =>
       saveGroupType<GroupType>(
@@ -121,7 +123,7 @@ export function createGroupsUseCases(
       saveGroup<Group>(
         command,
         principal(actor),
-        port(deps, actor, groups, []),
+        port(deps, actor, (tx) => groups(tx, assignPlaces), []),
       ),
     recordMembership: (actor: Actor, command: RecordMembershipCommand) =>
       recordMember(deps, actor, command),

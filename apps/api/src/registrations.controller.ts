@@ -3,7 +3,8 @@ import {
   registration,
   registrationInput,
 } from "@gemeinde/contracts/registrations";
-import { Controller, Get, Inject, Post } from "@nestjs/common";
+import { idParam } from "@gemeinde/contracts/scalars";
+import { Controller, Get, HttpCode, Inject, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -42,6 +43,23 @@ export class RegistrationsController {
     return this.commands.execute(actor, {
       name: "registrations.submit.v1",
       input,
+    });
+  }
+
+  @Post(":id/cancel")
+  @HttpCode(200)
+  @Contract({
+    params: idParam,
+    response: registration,
+    summary: "Eine Anmeldung zurückziehen",
+  })
+  cancel(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "registrations.cancel.v1",
+      registrationId: id,
     });
   }
 }

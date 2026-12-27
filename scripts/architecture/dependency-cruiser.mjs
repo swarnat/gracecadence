@@ -36,12 +36,17 @@ const transitions = {
   // as ports, as it does for resources. The two `-use-cases` files hold only
   // the types of the ports between modules: confirming a registration starts a
   // membership, and merging people moves registrations. They go away with the
-  // ports of the other modules in the API root.
+  // ports of the other modules in the API root. `config`, `mail` and
+  // `mail-kinds` serve the mail about a place on the waiting list. Remove them
+  // once the composition root passes in a mail port.
   registrations: [
     "access",
     "auth",
+    "config",
     "database",
     "groups-use-cases",
+    "mail",
+    "mail-kinds",
     "primitives",
     "registrations-use-cases",
   ],
@@ -77,6 +82,9 @@ const transitions = {
     "database",
     "groups-use-cases",
     "primitives",
+    // Port type for giving away places after a leave. Remove it together with
+    // "groups-use-cases", once ports between modules leave the API root.
+    "registrations-use-cases",
     "security",
   ],
   people: [
@@ -91,7 +99,7 @@ const transitions = {
     "people-query",
     "people-store",
     "primitives",
-    // Port type for moving registrations in a merge. Remove it together with
+    // Port types for registrations of merged and archived people. Remove it with
     // "groups-use-cases", once ports between modules leave the API root.
     "registrations-use-cases",
     "security",

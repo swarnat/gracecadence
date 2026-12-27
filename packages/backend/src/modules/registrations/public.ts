@@ -5,6 +5,15 @@ export {
   type OfferFieldTransaction,
 } from "./application/offer-fields.js";
 export {
+  assignChangedPlaces,
+  type PlacedOffer,
+  type PlacementTransaction,
+} from "./application/assign-places.js";
+export {
+  cancelRegistration,
+  type CancellationTransaction,
+} from "./application/cancel-registration.js";
+export {
   createOffer,
   listOffers,
   listOfferTypes,

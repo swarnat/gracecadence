@@ -20,6 +20,14 @@ export const registrations = {
   choose: "Wähle mindestens eine Person.",
   role: "Teilnahme als",
   submit: "Verbindlich anmelden",
+  cancel: "Zurückziehen",
+  cancelLabel: "Anmeldung von {person} für {name} zurückziehen",
+  confirmCancel: "Anmeldung zurückziehen?",
+  cancelConfirmed:
+    "{person} verliert den Platz bei {name}. Er geht an die Warteliste, falls dort jemand wartet.",
+  cancelWaiting: "{person} wartet dann nicht mehr auf einen Platz bei {name}.",
+  cancelClosed: "Zum Zurückziehen wende dich jetzt an die Leitung.",
+  cancelled: "Die Anmeldung ist zurückgezogen.",
   submitted: "Die Anmeldung ist eingegangen. Den Stand siehst du beim Angebot.",
   states: {
     REQUESTED: "Wartet auf Freigabe",

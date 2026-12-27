@@ -984,7 +984,7 @@ model RegistrationBundle {
 }
 
 model Registration {
-  id       String             @id @default(uuid())
+  id       String               @id @default(uuid())
   bundleId String
   personId String
   /// Role of the membership that a confirmed registration starts.
@@ -992,11 +992,24 @@ model Registration {
   state    RegistrationState
   /// Answers by the id of the form field.
   values   Json
-  bundle   RegistrationBundle @relation(fields: [bundleId], references: [id], onDelete: Restrict)
-  person   Person             @relation(fields: [personId], references: [id], onDelete: Restrict)
-  role     GroupRole          @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  bundle   RegistrationBundle   @relation(fields: [bundleId], references: [id], onDelete: Restrict)
+  person   Person               @relation(fields: [personId], references: [id], onDelete: Restrict)
+  role     GroupRole            @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  outbox   RegistrationOutbox[]
 
   @@unique([bundleId, personId])
   @@index([personId])
   @@index([roleId])
+}
+
+/// Domain events of registrations. Each happens once per registration.
+model RegistrationOutbox {
+  id             String       @id @default(uuid())
+  registrationId String
+  name           String
+  payload        Json
+  createdAt      DateTime     @default(now())
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
+
+  @@unique([registrationId, name])
 }

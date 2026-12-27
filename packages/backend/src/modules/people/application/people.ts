@@ -71,6 +71,8 @@ export interface PersonTransaction<View> extends IdentityLookup {
     id: string,
     positions: "requested" | "active",
   ): Promise<void>;
+  /** Gives free places in the person's offers to waiting registrations. */
+  assignPlaces(id: string): Promise<void>;
 }
 
 export interface RelationshipTransaction extends PersonLookup {
@@ -169,6 +171,8 @@ async function setArchived<View>(
     await tx.revokeAccess(personId, now);
     await tx.releasePositions(personId, "active");
   }
+  // Archived people take no place, neither as members nor while they wait.
+  await tx.assignPlaces(personId);
   return { archived };
 }
 

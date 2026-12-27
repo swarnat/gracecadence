@@ -1,10 +1,7 @@
-import type { GroupInput } from "@gemeinde/contracts/groups";
 import {
   offerDay,
   registrationsSubmitCommand,
-  takenPlaces,
   type OfferField,
-  type OfferInput,
   type OfferType,
   type Registration,
   type RegistrationInput,
@@ -22,9 +19,14 @@ import {
   type Principal,
 } from "@gemeinde/foundation";
 import { assertAge } from "../domain/applicant.js";
-import { activeMembers, freePlaces, isOpen } from "../domain/occupancy.js";
-import { placeBundles } from "../domain/placement.js";
+import { isOpen } from "../domain/occupancy.js";
 import { sameEntries } from "../domain/submission.js";
+import {
+  assignPlaces,
+  type OfferMember,
+  type PlacedOffer,
+  type PlacementTransaction,
+} from "./assign-places.js";
 import { target } from "./offers.js";
 
 export const apply = "registration.apply";
@@ -40,22 +42,10 @@ type ApplicantPerson = {
   lastName: string;
   birthDate: string | null;
 };
-export type RegistrableOffer = OfferInput & {
-  id: string;
-  group: {
-    id: string;
-    name: string;
-    campusId: string | null;
-    state: GroupInput["state"];
-    type: OfferType;
-  };
+export type RegistrableOffer = PlacedOffer & {
+  group: { campusId: string | null; type: OfferType };
   /** The active fields of the form in their order. */
   fields: OfferField[];
-};
-export type OfferMember = {
-  personId: string;
-  roleId: string;
-  state: "ACTIVE" | "PENDING";
 };
 type Submission = {
   offerId: string;
@@ -64,10 +54,6 @@ type Submission = {
   /** What was sent, as stored. */
   entries: RegistrationInput["entries"];
 };
-type Waiting = {
-  id: string;
-  registrations: { id: string; personId: string; roleId: string }[];
-};
 type NewEntry = {
   personId: string;
   roleId: string;
@@ -75,13 +61,12 @@ type NewEntry = {
   values: FormValues;
 };
 
-export interface RegistrationReads {
+export interface ApplicantReads {
   /** The person themselves first, then their children; nobody archived. */
   loadApplicants(personId: string): Promise<ApplicantPerson[]>;
-  /** People with an active or requested membership on the day, not archived. */
-  loadMembers(groupId: string, day: string): Promise<OfferMember[]>;
 }
-export interface RegistrationTransaction extends RegistrationReads {
+export interface RegistrationTransaction
+  extends ApplicantReads, PlacementTransaction {
   loadOffer(id: string): Promise<RegistrableOffer | null>;
   loadSubmission(id: string): Promise<Submission | null>;
   /** Registrations of the people that are neither rejected nor cancelled. */
@@ -89,22 +74,12 @@ export interface RegistrationTransaction extends RegistrationReads {
     offerId: string,
     personIds: string[],
   ): Promise<{ id: string; personId: string; state: RegistrationState }[]>;
-  /** Waiting registrations of people who are not archived, oldest first. */
-  loadWaiting(offerId: string): Promise<Waiting[]>;
   /** Stores the submission behind all others of the offer. */
   create(
     submission: { id: string; offerId: string; submittedById: string },
     entries: NewEntry[],
   ): Promise<void>;
-  confirm(registrationId: string): Promise<void>;
   cancel(registrationId: string): Promise<void>;
-  /** Starts a membership in the group. */
-  enroll(member: {
-    groupId: string;
-    personId: string;
-    roleId: string;
-    validFrom: string;
-  }): Promise<void>;
 }
 /** The answer to a repeated submission; raises `conflict` for another one. */
 function repeated(
@@ -146,41 +121,6 @@ function checkEntries(
       values: validateValues(offer.fields, values, {}),
     };
   });
-}
-
-/** Gives the free places to the waiting registrations. */
-async function assignPlaces(
-  tx: RegistrationTransaction,
-  offer: RegistrableOffer,
-  members: OfferMember[],
-  today: string,
-) {
-  const present = activeMembers(members);
-  const active = new Set(present.map(({ personId }) => personId));
-  const waiting = await tx.loadWaiting(offer.id);
-  const placed = placeBundles(
-    waiting.map(({ id, registrations }) => ({
-      id,
-      size: registrations.filter(({ personId }) => !active.has(personId))
-        .length,
-    })),
-    freePlaces(offer.capacity, takenPlaces(present, offer)),
-    offer.strictOrder,
-  );
-  for (const { id, registrations } of waiting) {
-    if (!placed.has(id)) continue;
-    for (const { id: registrationId, personId, roleId } of registrations) {
-      await tx.confirm(registrationId);
-      // The staff may have entered somebody who was still waiting.
-      if (!active.has(personId))
-        await tx.enroll({
-          groupId: offer.group.id,
-          personId,
-          roleId,
-          validFrom: today,
-        });
-    }
-  }
 }
 
 /**
@@ -249,8 +189,7 @@ export async function submitRegistration(
       members,
     );
     await tx.create({ id, offerId, submittedById: actor.personId }, entries);
-    if (offer.approval === "AUTOMATIC")
-      await assignPlaces(tx, offer, members, today);
+    await assignPlaces(tx, offer, today, id);
     return requireFound(await tx.loadSubmission(id)).registrations;
   });
 }

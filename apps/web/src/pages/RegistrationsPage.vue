@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
+import { useConfirm } from "../confirm";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
 import RegistrationDialog from "../components/RegistrationDialog.vue";
@@ -9,10 +10,11 @@ import { formatDay, formatDayRange } from "../date";
 import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
-import type { OpenOffer, OwnRegistrations } from "../types";
+import type { OpenOffer, OwnRegistrations, Registration } from "../types";
 
 const { t } = useI18n();
 const session = useSession();
+const confirm = useConfirm();
 const { run, error, busy, notice } = useTask();
 const own = ref<OwnRegistrations>();
 const registering = ref<OpenOffer>();
@@ -39,6 +41,32 @@ function canRegister(offer: OpenOffer) {
     !session.readOnly &&
     !!own.value?.people.some(({ id }) => !registered.includes(id))
   );
+}
+async function cancel(offer: OpenOffer, { id, person, state }: Registration) {
+  const names = {
+    person: `${person.firstName} ${person.lastName}`,
+    name: offer.name,
+  };
+  const confirmed = await confirm({
+    title: t("registrations.confirmCancel"),
+    message: t(
+      state === "CONFIRMED"
+        ? "registrations.cancelConfirmed"
+        : "registrations.cancelWaiting",
+      names,
+    ),
+    action: t("registrations.cancel"),
+    danger: true,
+  });
+  if (!confirmed) return;
+  await run(async () => {
+    await result(
+      api.POST("/api/registrations/{id}/cancel", {
+        params: { path: { id } },
+      }),
+    );
+    await load();
+  }, "registrations.cancelled");
 }
 </script>
 
@@ -101,12 +129,34 @@ function canRegister(offer: OpenOffer) {
         <h3>{{ $t("registrations.own") }}</h3>
         <ul>
           <li v-for="item in offer.registrations" :key="item.id">
-            {{ item.person.firstName }} {{ item.person.lastName }}
-            <span class="pill" :class="item.state">{{
-              $t("registrations.states." + item.state)
-            }}</span>
+            <div class="actions">
+              <span>
+                {{ item.person.firstName }} {{ item.person.lastName }}
+                <span class="pill" :class="item.state">{{
+                  $t("registrations.states." + item.state)
+                }}</span>
+              </span>
+              <q-btn
+                v-if="offer.cancellable && !session.readOnly"
+                flat
+                no-caps
+                color="negative"
+                :disable="busy"
+                :label="$t('registrations.cancel')"
+                :aria-label="
+                  $t('registrations.cancelLabel', {
+                    person: item.person.firstName,
+                    name: offer.name,
+                  })
+                "
+                @click="cancel(offer, item)"
+              />
+            </div>
           </li>
         </ul>
+        <p v-if="!offer.cancellable" class="muted">
+          {{ $t("registrations.cancelClosed") }}
+        </p>
       </template>
     </section>
   </div>

@@ -9,6 +9,7 @@ import type { Prisma } from "@prisma/client";
 import { personWhere, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import { activeMemberships } from "../../primitives";
+import type { PlaceAssignment } from "../../registrations-use-cases";
 
 const idOnly = { id: true } as const;
 export const includeType = {
@@ -53,7 +54,10 @@ export function types(
   };
 }
 
-export function groups(tx: Prisma.TransactionClient): GroupTransaction<Group> {
+export function groups(
+  tx: Prisma.TransactionClient,
+  assignPlaces: PlaceAssignment,
+): GroupTransaction<Group> {
   return {
     load: (id) => tx.group.findUnique({ where: { id } }),
     async campusExists(id) {
@@ -98,6 +102,7 @@ export function groups(tx: Prisma.TransactionClient): GroupTransaction<Group> {
     async recordState(groupId, state, from) {
       await tx.groupStateChange.create({ data: { groupId, state, from } });
     },
+    assignPlaces: (groupId) => assignPlaces({ groupId }),
   };
 }
 
@@ -156,10 +161,11 @@ export function membershipPeriods(
 export function memberships(
   tx: Prisma.TransactionClient,
   actor: Actor,
-  auth: Auth,
+  { auth, assignPlaces }: { auth: Auth; assignPlaces: PlaceAssignment },
 ): MembershipTransaction<Member> {
   return {
     ...membershipPeriods(tx),
+    assignPlaces: (groupId) => assignPlaces({ groupId }),
     async loadGroup(id) {
       const group = await tx.group.findUnique({
         where: { id },

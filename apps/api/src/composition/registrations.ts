@@ -5,6 +5,7 @@ import {
   offersListQuery,
   offersUpdateCommand,
   offerTypesListQuery,
+  registrationsCancelCommand,
   registrationsListOwnQuery,
   registrationsSubmitCommand,
 } from "@gemeinde/contracts/registrations";
@@ -12,8 +13,9 @@ import type { Provider } from "@nestjs/common";
 import { Access } from "../access";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
+import { AppConfig } from "../config";
 import { Database } from "../database";
-import { GROUP_ENROLLMENT } from "../groups-use-cases";
+import { GROUP_ENROLLMENT, type GroupEnrollment } from "../groups-use-cases";
 import {
   createOfferFieldUseCases,
   type OfferFieldUseCases,
@@ -23,14 +25,27 @@ import {
   type OfferUseCases,
 } from "../infrastructure/registrations/offers";
 import {
+  createPlaceAssignment,
+  type PlacementEffects,
+} from "../infrastructure/registrations/placement";
+import {
+  promotionMail,
+  registerPromotionMailCheck,
+} from "../infrastructure/registrations/promotion-mail";
+import {
   createRegistrationUseCases,
   type RegistrationUseCases,
 } from "../infrastructure/registrations/registrations";
 import { createRegistrationTransfers } from "../infrastructure/registrations/transfers";
-import { REGISTRATION_TRANSFERS } from "../registrations-use-cases";
+import { Mail } from "../mail";
+import {
+  PLACE_ASSIGNMENT,
+  REGISTRATION_TRANSFERS,
+} from "../registrations-use-cases";
 
 const OFFER_USE_CASES = Symbol("offer use cases");
 const OFFER_FIELD_USE_CASES = Symbol("offer field use cases");
+const PLACEMENT_EFFECTS = Symbol("placement effects");
 const REGISTRATION_USE_CASES = Symbol("registration use cases");
 export const REGISTRATION_OPERATIONS = Symbol("registration operations");
 
@@ -45,6 +60,7 @@ function registrationOperations(
       operation(offersUpdateCommand, offers.update),
       operation(offerFieldsReplaceCommand, fields.replace),
       operation(registrationsSubmitCommand, registrations.submit),
+      operation(registrationsCancelCommand, registrations.cancel),
     ],
     queries: [
       operation(offersListQuery, offers.list),
@@ -58,8 +74,26 @@ export type RegistrationOperations = ReturnType<typeof registrationOperations>;
 
 export const registrationProviders: Provider[] = [
   {
+    provide: PLACEMENT_EFFECTS,
+    inject: [Database, Mail, AppConfig, GROUP_ENROLLMENT],
+    useFactory(
+      db: Database,
+      mail: Mail,
+      config: AppConfig,
+      enrollment: GroupEnrollment,
+    ): PlacementEffects {
+      registerPromotionMailCheck(db, mail);
+      return { enrollment, queueMail: promotionMail(mail, config) };
+    },
+  },
+  {
+    provide: PLACE_ASSIGNMENT,
+    inject: [Database, PLACEMENT_EFFECTS],
+    useFactory: createPlaceAssignment,
+  },
+  {
     provide: OFFER_USE_CASES,
-    inject: [Database, Auth, Access],
+    inject: [Database, Auth, Access, PLACE_ASSIGNMENT],
     useFactory: createOfferUseCases,
   },
   {
@@ -69,12 +103,12 @@ export const registrationProviders: Provider[] = [
   },
   {
     provide: REGISTRATION_USE_CASES,
-    inject: [Database, Auth, Access, GROUP_ENROLLMENT],
+    inject: [Database, Auth, Access, PLACEMENT_EFFECTS],
     useFactory: createRegistrationUseCases,
   },
   {
     provide: REGISTRATION_TRANSFERS,
-    inject: [Database],
+    inject: [Database, PLACE_ASSIGNMENT],
     useFactory: createRegistrationTransfers,
   },
   {

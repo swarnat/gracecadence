@@ -9,17 +9,22 @@ import {
   type RegistrationState,
 } from "@gemeinde/contracts/registrations";
 import { parseInput } from "@gemeinde/foundation";
-import { activeMembers, freePlaces, isOpen } from "../domain/occupancy.js";
+import {
+  activeMembers,
+  freePlaces,
+  isOpen,
+  withinDeadline,
+} from "../domain/occupancy.js";
+import type { MemberReads, OfferMember } from "./assign-places.js";
 import { target } from "./offers.js";
 import {
   apply,
   type Applicant,
-  type OfferMember,
+  type ApplicantReads,
   type RegistrableOffer,
-  type RegistrationReads,
 } from "./registrations.js";
 
-export interface OwnRegistrationReads extends RegistrationReads {
+export interface OwnRegistrationReads extends ApplicantReads, MemberReads {
   /** Offers of groups that are not archived and end on `today` or later. */
   listOffers(today: string): Promise<RegistrableOffer[]>;
   /** Registrations of these people or submitted by `submittedById`. */
@@ -33,7 +38,7 @@ const ended: readonly RegistrationState[] = ["CANCELLED", "REJECTED"];
 
 function openOffer(
   offer: RegistrableOffer,
-  open: boolean,
+  { open, cancellable }: Pick<OpenOffer, "open" | "cancellable">,
   members: OfferMember[],
   own: Registration[],
 ): OpenOffer {
@@ -50,6 +55,7 @@ function openOffer(
     name: offer.group.name,
     type: offer.group.type.name,
     open,
+    cancellable,
     freePlaces: freePlaces(
       offer.capacity,
       takenPlaces(activeMembers(members), offer),
@@ -107,7 +113,8 @@ export async function listOwnRegistrations(
       if (!open && !own.length) return [];
       const day = offerDay(offer, today);
       const members = await port.loadMembers(offer.group.id, day);
-      return [openOffer(offer, open, members, own)];
+      const cancellable = withinDeadline(offer, today);
+      return [openOffer(offer, { open, cancellable }, members, own)];
     }),
   );
   return {
