@@ -20,6 +20,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 ### Fehler
 
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
+- Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.
 - Während der Sperre nach zu vielen Anmeldeversuchen mit zweitem Faktor erscheint die gewöhnliche Meldung für eine fehlgeschlagene Anmeldung.
 - Die Weboberfläche wird auch dann ausgeliefert, wenn die Anwendung in einem Verzeichnis liegt, dessen Pfad einen Ordner mit führendem Punkt enthält.
