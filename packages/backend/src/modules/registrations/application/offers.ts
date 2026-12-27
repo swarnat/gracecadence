@@ -2,6 +2,7 @@ import type { GroupInput, GroupTypeInput } from "@gemeinde/contracts/groups";
 import {
   offersCreateCommand,
   offersListQuery,
+  offersPublishCommand,
   offersUpdateCommand,
   offerTypesListQuery,
   type Offer,
@@ -9,6 +10,7 @@ import {
   type OfferInput,
   type OffersCreateCommand,
   type OffersListQuery,
+  type OffersPublishCommand,
   type OffersUpdateCommand,
   type OfferType,
   type OfferTypesListQuery,
@@ -27,8 +29,9 @@ import { assertOfferTerms } from "../domain/offer.js";
 
 export const manage = "registration.manage";
 export const read = "registration.read";
+const publish = "registration.publish";
 export type RegistrationActor = Principal<
-  typeof manage | typeof read,
+  typeof manage | typeof read | typeof publish,
   { groupIds: string[]; campusId: string | null }
 >;
 type ScopedGroup = { id: string; campusId: string | null };
@@ -44,6 +47,7 @@ export interface OfferTransaction {
   loadGroupOfOffer(offerId: string): Promise<OfferableGroup | null>;
   create(groupId: string, input: OfferInput): Promise<Offer>;
   update(id: string, input: OfferInput): Promise<Offer>;
+  setPublished(id: string, published: boolean): Promise<Offer>;
   /** Gives free places in the group to waiting registrations. */
   assignPlaces(groupId: string): Promise<void>;
 }
@@ -54,7 +58,9 @@ export interface OfferReads {
   /** Groups for registrations that are not archived, by name; one with an id. */
   listGroups(
     id?: string,
-  ): Promise<(Omit<OfferGroup, "canManage"> & ScopedGroup)[]>;
+  ): Promise<
+    (Omit<OfferGroup, "canRead" | "canManage" | "canPublish"> & ScopedGroup)[]
+  >;
   /** Group types with the purpose OFFER, by name. */
   listTypes(): Promise<OfferType[]>;
 }
@@ -120,6 +126,24 @@ export async function updateOffer(
   });
 }
 
+export async function publishOffer(
+  actor: RegistrationActor,
+  command: OffersPublishCommand,
+  port: OfferWrites,
+) {
+  assertWritable(actor);
+  const { offerId, published } = parseInput(offersPublishCommand, command);
+  return port.inTransaction(async (tx) => {
+    const group = requireFound(await tx.loadGroupOfOffer(offerId));
+    requirePermission(actor, publish, target(group));
+    if (published && group.state !== "ACTIVE")
+      throw UseCaseError.invalid(
+        "Veröffentlichen kannst du nur Angebote aktiver Gruppen.",
+      );
+    return tx.setPublished(offerId, published);
+  });
+}
+
 export async function listOffers(
   actor: RegistrationActor,
   query: OffersListQuery,
@@ -127,11 +151,16 @@ export async function listOffers(
 ): Promise<OfferGroup[]> {
   const { groupId } = parseInput(offersListQuery, query);
   return (await port.listGroups(groupId))
-    .filter((group) => mayRead(actor, group))
-    .map(({ campusId, ...group }) => ({
-      ...group,
-      canManage: actor.allows(manage, target({ id: group.id, campusId })),
-    }));
+    .map(({ campusId, ...group }) => {
+      const scope = { id: group.id, campusId };
+      return {
+        ...group,
+        canRead: mayRead(actor, scope),
+        canManage: actor.allows(manage, target(scope)),
+        canPublish: actor.allows(publish, target(scope)),
+      };
+    })
+    .filter(({ canRead, canPublish }) => canRead || canPublish);
 }
 
 /** Types have no scope, so holding the right in any scope is enough. */

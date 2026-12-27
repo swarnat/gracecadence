@@ -24,6 +24,7 @@ describe("defaultBundles", () => {
         "absence.edit",
         "registration.read",
         "registration.manage",
+        "registration.publish",
         "announcement.manage",
         "announcement.download",
       ]),

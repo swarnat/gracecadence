@@ -911,6 +911,10 @@ model Offer {
   strictOrder Boolean
   minAge      Int?
   maxAge      Int?
+  /// Plain text for the public page.
+  description String               @default("")
+  /// Anybody may see a published offer and people with an account register.
+  publishedAt DateTime?
   revision    Int                  @default(0)
   group       Group                @relation(fields: [groupId], references: [id], onDelete: Restrict)
   roles       OfferRole[]

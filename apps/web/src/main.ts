@@ -55,6 +55,16 @@ const router = createRouter({
       component: () => import("./pages/SwapAnswerPage.vue"),
       meta: { public: true },
     },
+    {
+      path: "/oeffentlich/angebote",
+      component: () => import("./pages/PublicOffersPage.vue"),
+      meta: { public: true },
+    },
+    {
+      path: "/oeffentlich/angebote/:id",
+      component: () => import("./pages/PublicOfferPage.vue"),
+      meta: { public: true },
+    },
     { path: "/kalender", component: () => import("./pages/Calendar.vue") },
     {
       path: "/events/:id/ablaufplan",

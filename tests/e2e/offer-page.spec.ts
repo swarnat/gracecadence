@@ -204,3 +204,57 @@ test("zeigt mit reinem Leserecht keine Schaltflächen zum Bearbeiten", async ({
     0,
   );
 });
+
+test("veröffentlicht ein Angebot auf einer Seite ohne Anmeldung", async ({
+  adminPage: page,
+  api,
+  browser,
+}) => {
+  const name = "Strandlager E2E";
+  const { id } = await offerFixture(api, "Öffentlicher Typ E2E", name);
+  await page.goto(url() + "/angebote/" + id);
+  await page.getByRole("button", { name: "Bearbeiten", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Beschreibung").fill("Eine Woche\nam Strand");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(dialog).toBeHidden();
+  const publication = page.getByRole("region", { name: "Öffentliche Seite" });
+  await publication.getByRole("button", { name: "Veröffentlichen" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Veröffentlichen" })
+    .click();
+  const link = publication.getByRole("link", {
+    name: "Öffentliche Seite öffnen",
+  });
+  await expect(link).toBeVisible();
+  const path = (await link.getAttribute("href")) ?? "";
+
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+  });
+  const visitor = await context.newPage();
+  await visitor.goto(url() + "/oeffentlich/angebote");
+  await visitor.getByRole("link", { name }).click();
+  await expect(visitor).toHaveURL(url() + path);
+  await expect(visitor.getByRole("heading", { name, level: 1 })).toBeVisible();
+  const overview = visitor.getByRole("region", { name: "Übersicht" });
+  await expect(overview).toContainText("am Strand");
+  await expect(overview).toContainText("Freie Plätze");
+  await visitor.getByRole("link", { name: "Mit Konto anmelden" }).click();
+  await expect(visitor).toHaveURL(/anmelden\?weiter=/);
+
+  await publication.getByRole("button", { name: "Zurückziehen" }).click();
+  await page
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Zurückziehen" })
+    .click();
+  await expect(publication).toContainText("nicht veröffentlicht");
+  // A fresh browser, because answers are cached for a minute.
+  const later = await browser.newContext();
+  const latecomer = await later.newPage();
+  await latecomer.goto(url() + path);
+  await expect(latecomer.getByRole("alert")).toBeVisible();
+  await later.close();
+  await context.close();
+});

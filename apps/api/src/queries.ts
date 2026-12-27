@@ -44,6 +44,7 @@ export function createPublicQueries(modules: ModuleOperations) {
     [
       ...modules.accounts.publicQueries,
       ...available("documents", modules.documents.publicQueries),
+      ...modules.registrations.publicQueries,
       ...modules.servicePlanning.publicQueries,
     ],
     { unknownMessage },

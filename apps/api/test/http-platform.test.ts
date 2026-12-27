@@ -56,6 +56,8 @@ describe("HTTP-Grundlagen", () => {
       "/api/calendar/feeds/{token}.ics",
       "/api/public/documents/{id}/{file}",
       "/api/public/document-series/{slug}/latest/{file}",
+      "/api/public/offers",
+      "/api/public/offers/{id}",
     ]);
     for (const [path, methods] of Object.entries(document.paths)) {
       if (publicRoutes.has(path)) continue;

@@ -26,6 +26,7 @@ export const agendaPermissions = [
 export const offerPermissions = [
   "registration.read",
   "registration.manage",
+  "registration.publish",
 ] as const satisfies readonly Permission[];
 
 /** Rights that open the event data overview and its columns. */

@@ -23,6 +23,7 @@ const offer: PlacedOffer & { group: { campusId: null } } = {
   strictOrder: false,
   minAge: null,
   maxAge: null,
+  description: "",
   group: { id: uuid(3), name: "Freizeit", state: "ACTIVE", campusId: null },
 };
 const actor = (permission = "registration.manage", simulation = false) => ({

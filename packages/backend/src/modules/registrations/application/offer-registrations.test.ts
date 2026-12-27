@@ -49,6 +49,7 @@ const port: OfferRegistrationReads & { today(): string } = {
             strictOrder: false,
             minAge: null,
             maxAge: null,
+            description: "",
             group: {
               id: "camp",
               name: "Freizeit",

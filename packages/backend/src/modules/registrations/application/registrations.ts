@@ -12,14 +12,14 @@ import {
   assertWritable,
   parseInput,
   requireFound,
-  requirePermission,
+  requireAllowed,
   UseCaseError,
   validateValues,
   type FormValues,
   type Principal,
 } from "@gemeinde/foundation";
 import { assertAge } from "../domain/applicant.js";
-import { isOpen } from "../domain/occupancy.js";
+import { isOpen, isPublic } from "../domain/occupancy.js";
 import { sameEntries } from "../domain/submission.js";
 import {
   assignPlaces,
@@ -29,7 +29,7 @@ import {
 } from "./assign-places.js";
 import { target } from "./offers.js";
 
-export const apply = "registration.apply";
+const apply = "registration.apply";
 export type Applicant = Principal<
   typeof apply,
   { groupIds: string[]; campusId: string | null }
@@ -44,6 +44,7 @@ type ApplicantPerson = {
 };
 export type RegistrableOffer = PlacedOffer & {
   group: { campusId: string | null; type: OfferType };
+  published: boolean;
   /** The active fields of the form in their order. */
   fields: OfferField[];
 };
@@ -61,6 +62,13 @@ type NewEntry = {
   state: RegistrationState;
   values: FormValues;
 };
+
+/** Everybody with an account may register for an offer that is public. */
+export const mayApply = (
+  actor: Pick<Applicant, "allows">,
+  offer: RegistrableOffer,
+  today: string,
+) => isPublic(offer, today) || actor.allows(apply, target(offer.group));
 
 export interface ApplicantReads {
   /** The person themselves first, then their children; nobody archived. */
@@ -231,8 +239,8 @@ export async function submitRegistration(
     const previous = await findRepeated(tx, submission);
     if (previous) return previous;
     const offer = requireFound(await tx.loadOffer(input.offerId));
-    requirePermission(actor, apply, target(offer.group));
     const today = port.today();
+    requireAllowed(mayApply(actor, offer, today));
     if (!isOpen(offer, today))
       throw UseCaseError.invalid(
         "Für dieses Angebot ist keine Anmeldung mehr möglich.",

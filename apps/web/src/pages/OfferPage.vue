@@ -7,6 +7,7 @@ import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
 import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
+import OfferPublication from "../components/OfferPublication.vue";
 import OfferRegistrationsPanel from "../components/OfferRegistrationsPanel.vue";
 import OfferFieldsPanel from "../components/OfferFieldsPanel.vue";
 import OfferDialog from "../components/OfferDialog.vue";
@@ -151,8 +152,14 @@ watch(
           {{ $t("offers.overbooked") }}
         </p>
       </section>
-      <OfferRegistrationsPanel
+      <OfferPublication
         v-if="offer"
+        :group="offerGroup"
+        :offer="offer"
+        @saved="run(load)"
+      />
+      <OfferRegistrationsPanel
+        v-if="offer && offerGroup.canRead"
         :offer-id="offer.id"
         :name="offerGroup.name"
         :version="version"

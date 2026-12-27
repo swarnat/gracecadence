@@ -5365,6 +5365,10 @@
                                   }
                                 ]
                               },
+                              "description": {
+                                "type": "string",
+                                "maxLength": 5000
+                              },
                               "id": {
                                 "type": "string",
                                 "format": "uuid",
@@ -5374,6 +5378,9 @@
                                 "type": "integer",
                                 "minimum": 0,
                                 "maximum": 2147483646
+                              },
+                              "published": {
+                                "type": "boolean"
                               }
                             },
                             "required": [
@@ -5386,8 +5393,10 @@
                               "strictOrder",
                               "minAge",
                               "maxAge",
+                              "description",
                               "id",
-                              "revision"
+                              "revision",
+                              "published"
                             ],
                             "additionalProperties": false
                           },
@@ -5396,7 +5405,13 @@
                           }
                         ]
                       },
+                      "canRead": {
+                        "type": "boolean"
+                      },
                       "canManage": {
+                        "type": "boolean"
+                      },
+                      "canPublish": {
                         "type": "boolean"
                       }
                     },
@@ -5407,7 +5422,9 @@
                       "type",
                       "roles",
                       "offer",
-                      "canManage"
+                      "canRead",
+                      "canManage",
+                      "canPublish"
                     ],
                     "additionalProperties": false
                   }
@@ -5494,6 +5511,11 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "description": {
+                    "default": "",
+                    "type": "string",
+                    "maxLength": 5000
                   },
                   "groupId": {
                     "type": "string",
@@ -5586,6 +5608,10 @@
                         }
                       ]
                     },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
                     "id": {
                       "type": "string",
                       "format": "uuid",
@@ -5595,6 +5621,9 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 2147483646
+                    },
+                    "published": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -5607,8 +5636,10 @@
                     "strictOrder",
                     "minAge",
                     "maxAge",
+                    "description",
                     "id",
-                    "revision"
+                    "revision",
+                    "published"
                   ],
                   "additionalProperties": false
                 }
@@ -5770,6 +5801,10 @@
                       }
                     ]
                   },
+                  "description": {
+                    "type": "string",
+                    "maxLength": 5000
+                  },
                   "revision": {
                     "type": "integer",
                     "minimum": 0,
@@ -5786,6 +5821,7 @@
                   "strictOrder",
                   "minAge",
                   "maxAge",
+                  "description",
                   "revision"
                 ]
               }
@@ -5861,6 +5897,10 @@
                         }
                       ]
                     },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
                     "id": {
                       "type": "string",
                       "format": "uuid",
@@ -5870,6 +5910,9 @@
                       "type": "integer",
                       "minimum": 0,
                       "maximum": 2147483646
+                    },
+                    "published": {
+                      "type": "boolean"
                     }
                   },
                   "required": [
@@ -5882,8 +5925,10 @@
                     "strictOrder",
                     "minAge",
                     "maxAge",
+                    "description",
                     "id",
-                    "revision"
+                    "revision",
+                    "published"
                   ],
                   "additionalProperties": false
                 }
@@ -6748,6 +6793,384 @@
         ],
         "summary": "Formular zum Anmelden einer Kontaktperson und ihrer Kinder laden",
         "tags": ["Anmeldeangebote"]
+      }
+    },
+    "/api/offers/{id}/publication": {
+      "patch": {
+        "operationId": "OffersController_publication",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "published": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["published"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "startsOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "endsOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "deadline": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "occupyingRoleIds": {
+                      "minItems": 1,
+                      "maxItems": 25,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "approval": {
+                      "type": "string",
+                      "enum": ["AUTOMATIC", "MANUAL"]
+                    },
+                    "strictOrder": {
+                      "type": "boolean"
+                    },
+                    "minAge": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxAge": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483646
+                    },
+                    "published": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "startsOn",
+                    "endsOn",
+                    "deadline",
+                    "capacity",
+                    "occupyingRoleIds",
+                    "approval",
+                    "strictOrder",
+                    "minAge",
+                    "maxAge",
+                    "description",
+                    "id",
+                    "revision",
+                    "published"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Ein Angebot veröffentlichen oder zurückziehen",
+        "tags": ["Anmeldeangebote"]
+      }
+    },
+    "/api/public/offers": {
+      "get": {
+        "operationId": "PublicOffersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "type": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "startsOn": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "endsOn": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "deadline": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                      },
+                      "approval": {
+                        "type": "string",
+                        "enum": ["AUTOMATIC", "MANUAL"]
+                      },
+                      "minAge": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 120
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "maxAge": {
+                        "anyOf": [
+                          {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 120
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "open": {
+                        "type": "boolean"
+                      },
+                      "freePlaces": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 9007199254740991
+                      },
+                      "description": {
+                        "type": "string",
+                        "maxLength": 5000
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "type",
+                      "startsOn",
+                      "endsOn",
+                      "deadline",
+                      "approval",
+                      "minAge",
+                      "maxAge",
+                      "open",
+                      "freePlaces",
+                      "description"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{}],
+        "summary": "Veröffentlichte Angebote auflisten",
+        "tags": ["Öffentliche Angebote"]
+      }
+    },
+    "/api/public/offers/{id}": {
+      "get": {
+        "operationId": "PublicOffersController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "type": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "startsOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "endsOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "deadline": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "approval": {
+                      "type": "string",
+                      "enum": ["AUTOMATIC", "MANUAL"]
+                    },
+                    "minAge": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxAge": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "open": {
+                      "type": "boolean"
+                    },
+                    "freePlaces": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 5000
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "type",
+                    "startsOn",
+                    "endsOn",
+                    "deadline",
+                    "approval",
+                    "minAge",
+                    "maxAge",
+                    "open",
+                    "freePlaces",
+                    "description"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [{}],
+        "summary": "Ein veröffentlichtes Angebot anzeigen",
+        "tags": ["Öffentliche Angebote"]
       }
     },
     "/api/registrations/own": {

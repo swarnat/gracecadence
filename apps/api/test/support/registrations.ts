@@ -24,6 +24,7 @@ const terms = {
   strictOrder: false,
   minAge: null,
   maxAge: null,
+  description: "",
 };
 
 /** Offers, families and their registrations through REST. */

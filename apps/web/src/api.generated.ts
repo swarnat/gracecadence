@@ -745,6 +745,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/offers/{id}/publication": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Ein Angebot veröffentlichen oder zurückziehen */
+    patch: operations["OffersController_publication"];
+    trace?: never;
+  };
+  "/api/public/offers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Veröffentlichte Angebote auflisten */
+    get: operations["PublicOffersController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/offers/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ein veröffentlichtes Angebot anzeigen */
+    get: operations["PublicOffersController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/registrations/own": {
     parameters: {
       query?: never;
@@ -5382,11 +5433,15 @@ export interface operations {
               strictOrder: boolean;
               minAge: number | null;
               maxAge: number | null;
+              description: string;
               /** Format: uuid */
               id: string;
               revision: number;
+              published: boolean;
             } | null;
+            canRead: boolean;
             canManage: boolean;
+            canPublish: boolean;
           }[];
         };
       };
@@ -5415,6 +5470,8 @@ export interface operations {
           strictOrder: boolean;
           minAge: number | null;
           maxAge: number | null;
+          /** @default  */
+          description?: string;
           /** Format: uuid */
           groupId: string;
         };
@@ -5440,9 +5497,11 @@ export interface operations {
             strictOrder: boolean;
             minAge: number | null;
             maxAge: number | null;
+            description: string;
             /** Format: uuid */
             id: string;
             revision: number;
+            published: boolean;
           };
         };
       };
@@ -5501,6 +5560,7 @@ export interface operations {
           strictOrder: boolean;
           minAge: number | null;
           maxAge: number | null;
+          description: string;
           revision: number;
         };
       };
@@ -5525,9 +5585,11 @@ export interface operations {
             strictOrder: boolean;
             minAge: number | null;
             maxAge: number | null;
+            description: string;
             /** Format: uuid */
             id: string;
             revision: number;
+            published: boolean;
           };
         };
       };
@@ -5806,6 +5868,128 @@ export interface operations {
               archived: boolean;
               options: string[];
             }[];
+          };
+        };
+      };
+    };
+  };
+  OffersController_publication: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          published: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            deadline: string;
+            capacity: number;
+            occupyingRoleIds: string[];
+            /** @enum {string} */
+            approval: "AUTOMATIC" | "MANUAL";
+            strictOrder: boolean;
+            minAge: number | null;
+            maxAge: number | null;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            revision: number;
+            published: boolean;
+          };
+        };
+      };
+    };
+  };
+  PublicOffersController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            type: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            deadline: string;
+            /** @enum {string} */
+            approval: "AUTOMATIC" | "MANUAL";
+            minAge: number | null;
+            maxAge: number | null;
+            open: boolean;
+            freePlaces: number;
+            description: string;
+          }[];
+        };
+      };
+    };
+  };
+  PublicOffersController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            type: string;
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            deadline: string;
+            /** @enum {string} */
+            approval: "AUTOMATIC" | "MANUAL";
+            minAge: number | null;
+            maxAge: number | null;
+            open: boolean;
+            freePlaces: number;
+            description: string;
           };
         };
       };

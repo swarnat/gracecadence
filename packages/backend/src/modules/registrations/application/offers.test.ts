@@ -8,6 +8,7 @@ import {
   createOffer,
   listOffers,
   listOfferTypes,
+  publishOffer,
   updateOffer,
   type OfferTransaction,
 } from "./offers.js";
@@ -42,6 +43,7 @@ const input: OfferInput = {
   strictOrder: false,
   minAge: 8,
   maxAge: 12,
+  description: "",
 };
 
 type Scope = { groupIds?: string[]; campusId?: string | null };
@@ -58,8 +60,9 @@ function memory(change: Partial<Loaded> = {}) {
   let group: Loaded = { ...camp, ...change };
   const saved: Offer[] = [];
   const assigned: string[] = [];
+  const publications: boolean[] = [];
   function save(revision: number, terms: OfferInput) {
-    const offer = { ...terms, id: ids.offer, revision };
+    const offer = { ...terms, id: ids.offer, revision, published: false };
     group = { ...group, offer };
     saved.push(offer);
     return Promise.resolve(offer);
@@ -70,6 +73,10 @@ function memory(change: Partial<Loaded> = {}) {
       Promise.resolve(id === group.offer?.id ? group : null),
     create: (_groupId, terms) => save(0, terms),
     update: (_id, terms) => save((group.offer?.revision ?? 0) + 1, terms),
+    setPublished(id, published) {
+      publications.push(published);
+      return Promise.resolve({ ...input, id, revision: 0, published });
+    },
     assignPlaces(groupId) {
       assigned.push(groupId);
       return Promise.resolve();
@@ -78,6 +85,7 @@ function memory(change: Partial<Loaded> = {}) {
   return {
     saved,
     assigned,
+    publications,
     inTransaction: <T>(work: (tx: OfferTransaction) => Promise<T>) => work(tx),
   };
 }
@@ -120,7 +128,7 @@ describe("offer rights", () => {
   });
 
   it("lists only groups in the scope and leaves out the campus", async () => {
-    const group: Omit<OfferGroup, "canManage"> = {
+    const group: Omit<OfferGroup, "canRead" | "canManage" | "canPublish"> = {
       id: ids.camp,
       name: "Kinderfreizeit 2027",
       state: "ACTIVE",
@@ -137,7 +145,7 @@ describe("offer rights", () => {
     };
     const query = { name: "offers.list.v1" } as const;
     await expect(listOffers(campLeader, query, port)).resolves.toEqual([
-      { ...group, canManage: true },
+      { ...group, canRead: true, canManage: true, canPublish: false },
     ]);
     const reader = {
       simulation: false,
@@ -148,6 +156,57 @@ describe("offer rights", () => {
       { canManage: false },
     ]);
     await expect(listOffers(otherCampus, query, port)).resolves.toEqual([]);
+  });
+});
+
+describe("offer publication", () => {
+  const publisher = (simulation = false) => ({
+    simulation,
+    allows: (permission: string) => permission === "registration.publish",
+  });
+  const publish = (published: boolean) =>
+    ({ name: "offers.publish.v1", offerId: ids.offer, published }) as const;
+
+  it("needs its own right and no simulation", async () => {
+    const port = memory(configured);
+    for (const refused of [manager, publisher(true)])
+      await expect(publishOffer(refused, publish(true), port)).rejects.toThrow(
+        code("forbidden"),
+      );
+    expect(port.publications).toEqual([]);
+    await publishOffer(publisher(), publish(true), port);
+    expect(port.publications).toEqual([true]);
+  });
+
+  it("publishes only for active groups, but always withdraws", async () => {
+    const port = memory({ ...configured, state: "DRAFT" });
+    await expect(
+      publishOffer(publisher(), publish(true), port),
+    ).rejects.toThrow(code("invalid"));
+    await publishOffer(publisher(), publish(false), port);
+    expect(port.publications).toEqual([false]);
+  });
+
+  it("lists offers for people who may only publish", async () => {
+    const port = {
+      listGroups: () =>
+        Promise.resolve([
+          {
+            id: ids.camp,
+            name: "Freizeit",
+            state: "ACTIVE" as const,
+            type: { id: ids.offer, name: "Freizeit" },
+            roles: [],
+            offer: null,
+            campusId: null,
+          },
+        ]),
+    };
+    await expect(
+      listOffers(publisher(), { name: "offers.list.v1" }, port),
+    ).resolves.toMatchObject([
+      { canRead: false, canManage: false, canPublish: true },
+    ]);
   });
 });
 

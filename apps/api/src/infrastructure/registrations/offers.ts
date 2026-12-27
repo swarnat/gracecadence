@@ -2,6 +2,7 @@ import {
   createOffer,
   listOffers,
   listOfferTypes,
+  publishOffer,
   updateOffer,
   type OfferReads,
   type OfferTransaction,
@@ -10,6 +11,7 @@ import type {
   OfferInput,
   OffersCreateCommand,
   OffersListQuery,
+  OffersPublishCommand,
   OffersUpdateCommand,
   OfferTypesListQuery,
 } from "@gemeinde/contracts/registrations";
@@ -32,6 +34,8 @@ export const offerSelect = {
   strictOrder: true,
   minAge: true,
   maxAge: true,
+  description: true,
+  publishedAt: true,
   revision: true,
   roles: { where: { occupies: true }, select: { roleId: true } },
 } satisfies Prisma.OfferSelect;
@@ -52,11 +56,13 @@ export function offerView({
   startsOn,
   endsOn,
   deadline,
+  publishedAt,
   roles,
   ...offer
 }: Prisma.OfferGetPayload<{ select: typeof offerSelect }>) {
   return {
     ...offer,
+    published: publishedAt !== null,
     startsOn: dateLabel(startsOn),
     endsOn: dateLabel(endsOn),
     deadline: dateLabel(deadline),
@@ -74,6 +80,7 @@ function offerData(input: OfferInput) {
     strictOrder: input.strictOrder,
     minAge: input.minAge,
     maxAge: input.maxAge,
+    description: input.description,
   };
 }
 
@@ -114,14 +121,16 @@ function store(
   tx: Prisma.TransactionClient,
   assignPlaces: PlaceAssignment,
 ): OfferTransaction {
-  async function saved(id: string, roleIds: readonly string[]) {
-    await saveRoles(tx, id, roleIds);
-    return offerView(
+  const load = async (id: string) =>
+    offerView(
       await tx.offer.findUniqueOrThrow({
         where: { id },
         select: offerSelect,
       }),
     );
+  async function saved(id: string, roleIds: readonly string[]) {
+    await saveRoles(tx, id, roleIds);
+    return load(id);
   }
   return {
     loadGroup: (id) => loadOfferableGroup(tx, { id }),
@@ -138,6 +147,14 @@ function store(
         data: { ...offerData(input), revision: { increment: 1 } },
       });
       return saved(id, input.occupyingRoleIds);
+    },
+    async setPublished(id, published) {
+      // Publishing again keeps the time of the first call.
+      await tx.offer.updateMany({
+        where: { id, publishedAt: published ? null : { not: null } },
+        data: { publishedAt: published ? new Date() : null },
+      });
+      return load(id);
     },
     assignPlaces: (groupId) => assignPlaces({ groupId }),
   };
@@ -191,6 +208,8 @@ export function createOfferUseCases(
       createOffer(principal(actor), command, writes(actor)),
     update: (actor: Actor, command: OffersUpdateCommand) =>
       updateOffer(principal(actor), command, writes(actor)),
+    publish: (actor: Actor, command: OffersPublishCommand) =>
+      publishOffer(principal(actor), command, writes(actor)),
     list: (actor: Actor, query: OffersListQuery) =>
       listOffers(principal(actor), query, read),
     listTypes: (actor: Actor, query: OfferTypesListQuery) =>

@@ -11,6 +11,16 @@ export function isOpen(
   return offer.group.state === "ACTIVE" && withinDeadline(offer, today);
 }
 
+/** Whether anybody may see the offer on the day. */
+export function isPublic(
+  offer: { published: boolean; endsOn: string; group: { state: string } },
+  today: string,
+) {
+  return (
+    offer.published && offer.group.state === "ACTIVE" && today <= offer.endsOn
+  );
+}
+
 /** Whether waiting registrations, which are all accepted, get places. */
 export function givesPlaces(
   offer: { endsOn: string; group: { state: string } },

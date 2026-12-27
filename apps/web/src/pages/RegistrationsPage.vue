@@ -4,9 +4,9 @@ import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { useConfirm } from "../confirm";
 import Feedback from "../components/Feedback.vue";
+import OfferFacts from "../components/OfferFacts.vue";
 import PageHeading from "../components/PageHeading.vue";
 import RegistrationDialog from "../components/RegistrationDialog.vue";
-import { formatDay, formatDayRange } from "../date";
 import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
@@ -32,12 +32,6 @@ async function load() {
 }
 void run(load);
 
-function ages({ minAge: min, maxAge: max }: OpenOffer) {
-  if (min !== null && max !== null)
-    return t("registrations.ageBetween", { min, max });
-  if (min !== null) return t("registrations.ageFrom", { min });
-  return max === null ? "" : t("registrations.ageTo", { max });
-}
 /** Whether somebody is left whom the actor can register. */
 function canRegister(offer: OpenOffer) {
   const registered = offer.registrations.map(({ person }) => person.id);
@@ -107,31 +101,7 @@ async function cancel(offer: OpenOffer, { id, person, state }: Registration) {
           @click="registering = offer"
         />
       </div>
-      <dl class="gp-dl">
-        <div>
-          <dt>{{ $t("offers.period") }}</dt>
-          <dd>{{ formatDayRange(offer.startsOn, offer.endsOn) }}</dd>
-        </div>
-        <div>
-          <dt>{{ $t("offers.deadline") }}</dt>
-          <dd>{{ formatDay(offer.deadline) }}</dd>
-        </div>
-        <div v-if="offer.open">
-          <dt>{{ $t("registrations.freePlaces") }}</dt>
-          <dd>{{ offer.freePlaces }}</dd>
-        </div>
-        <div v-if="ages(offer)">
-          <dt>{{ $t("registrations.ages") }}</dt>
-          <dd>{{ ages(offer) }}</dd>
-        </div>
-      </dl>
-      <p v-if="!offer.open" class="muted">{{ $t("registrations.closed") }}</p>
-      <p v-else-if="offer.approval === 'MANUAL'" class="muted">
-        {{ $t("registrations.manual") }}
-      </p>
-      <p v-else-if="!offer.freePlaces" class="muted">
-        {{ $t("registrations.full") }}
-      </p>
+      <OfferFacts :offer="offer" />
       <template v-if="offer.registrations.length">
         <h3>{{ $t("registrations.own") }}</h3>
         <ul>

@@ -9,6 +9,7 @@ import { date, id, instant, name, revision } from "./scalars.js";
 export const offerCapacityRange = { min: 1, max: 10_000 } as const;
 export const offerAgeRange = { min: 0, max: 120 } as const;
 const occupyingRoleLimit = 25;
+export const offerDescriptionLimit = 5000;
 
 /**
  * The group type for registrations that the seed creates. Its first role is
@@ -44,10 +45,20 @@ export const offerInput = z.object({
   strictOrder: z.boolean(),
   minAge: age.nullable(),
   maxAge: age.nullable(),
+  /** Plain text for the public page. */
+  description: z.string().trim().max(offerDescriptionLimit),
 });
-export const offerCreateInput = offerInput.extend({ groupId: id });
+export const offerCreateInput = offerInput.extend({
+  groupId: id,
+  description: offerInput.shape.description.default(""),
+});
 export const offerUpdateInput = offerInput.extend({ revision });
-export const offer = offerInput.extend({ id, revision });
+export const offer = offerInput.extend({
+  id,
+  revision,
+  published: z.boolean(),
+});
+export const offerPublication = offer.pick({ published: true });
 /**
  * Security levels a form field can have. Nobody sees answers below the level
  * of `registration.read`, so lower levels would promise too much.
@@ -81,8 +92,12 @@ export const offerGroup = z.object({
   type: offerType.pick({ id: true, name: true }),
   roles: offerType.shape.roles,
   offer: offer.nullable(),
+  /** Whether the actor may see who registered. */
+  canRead: z.boolean(),
   /** Whether the actor may change the offer and decide on registrations. */
   canManage: z.boolean(),
+  /** Whether the actor may publish and withdraw the offer. */
+  canPublish: z.boolean(),
 });
 
 /**
@@ -109,9 +124,23 @@ export const offersUpdateCommand = z.object({
   input: offerUpdateInput,
 });
 /**
+ * Publishes an offer or withdraws it. Anybody may see a published offer while
+ * its group is active and until it ends, and everybody with an account may
+ * register for it. Registrations stay when it is withdrawn.
+ *
+ * Right: `registration.publish` for the group. Errors: `not_found`, `invalid`
+ * for publishing in a group that is not active. Repeating the call changes
+ * nothing. One write transaction.
+ */
+export const offersPublishCommand = z.object({
+  name: z.literal("offers.publish.v1"),
+  offerId: id,
+  ...offerPublication.shape,
+});
+/**
  * Lists the groups for registrations with their offers, without archived
- * groups. Right: `registration.read` or `registration.manage`; only groups in
- * their scope appear.
+ * groups. Right: `registration.read`, `registration.manage` or
+ * `registration.publish`; only groups in their scope appear.
  * `groupId` narrows the list to that group.
  */
 export const offersFilter = z.object({ groupId: id.optional() });
@@ -206,6 +235,38 @@ export const openOffer = offerInput
     /** Registrations of the actor and their children, without ended ones. */
     registrations: registration.array(),
   });
+/** An offer as everybody sees it, without anything about people. */
+export const publicOffer = openOffer
+  .pick({
+    id: true,
+    name: true,
+    type: true,
+    startsOn: true,
+    endsOn: true,
+    deadline: true,
+    approval: true,
+    minAge: true,
+    maxAge: true,
+    open: true,
+    freePlaces: true,
+  })
+  .extend({ description: offerInput.shape.description });
+/**
+ * Lists the published offers that have not ended, without sign-in. Limited per
+ * client address.
+ */
+export const offersListPublicQuery = z.object({
+  name: z.literal("offers.list-public.v1"),
+});
+/**
+ * One of these offers, without sign-in. Errors: `not_found` for an unknown
+ * offer and for one that is not or no longer public. Limited per client
+ * address.
+ */
+export const offersGetPublicQuery = z.object({
+  name: z.literal("offers.get-public.v1"),
+  offerId: id,
+});
 export const ownRegistrations = z.object({
   /** Whom the actor may register: themselves first, then their children. */
   people: personLabel.array(),
@@ -218,7 +279,8 @@ export const ownRegistrations = z.object({
  * automatic approval the free places go to the waiting registrations in their
  * order; a confirmed one starts a membership in the group today.
  *
- * Right: `registration.apply` for the group. Errors: `not_found` for an
+ * Right: `registration.apply` for the group; none for a published offer.
+ * Errors: `not_found` for an
  * unknown offer, `forbidden` for other people, `invalid` after the deadline,
  * for a group that is not active, an age outside the limits, a role that takes
  * no place or invalid answers, `conflict` for people who already take part and
@@ -234,7 +296,7 @@ export const registrationsSubmitCommand = z.object({
  * with the registrations of the actor and their children. Offers with such a
  * registration appear without the right, too.
  *
- * Right: `registration.apply`; without it nothing can be registered.
+ * Right: `registration.apply`; without it only published offers are open.
  */
 export const registrationsListOwnQuery = z.object({
   name: z.literal("registrations.list-own.v1"),
@@ -427,6 +489,10 @@ export type OfferFieldsReplaceCommand = z.infer<
 export type OfferFieldsListQuery = z.infer<typeof offerFieldsListQuery>;
 export type OffersCreateCommand = z.infer<typeof offersCreateCommand>;
 export type OffersUpdateCommand = z.infer<typeof offersUpdateCommand>;
+export type OffersPublishCommand = z.infer<typeof offersPublishCommand>;
+export type PublicOffer = z.infer<typeof publicOffer>;
+export type OffersListPublicQuery = z.infer<typeof offersListPublicQuery>;
+export type OffersGetPublicQuery = z.infer<typeof offersGetPublicQuery>;
 export type OffersListQuery = z.infer<typeof offersListQuery>;
 export type OfferTypesListQuery = z.infer<typeof offerTypesListQuery>;
 export type Registration = z.infer<typeof registration>;

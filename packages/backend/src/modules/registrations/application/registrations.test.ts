@@ -41,6 +41,8 @@ const camp: RegistrableOffer = {
   strictOrder: false,
   minAge: null,
   maxAge: null,
+  description: "",
+  published: false,
   group: {
     id: uuid(5),
     name: "Kinderfreizeit",
@@ -374,6 +376,20 @@ describe("submitRegistration", () => {
       forbidden,
     );
   });
+});
+
+it("opens published offers to everybody with an account", async () => {
+  const stranger = actor(false);
+  const store = memory({ published: true });
+  await submitRegistration(stranger, command([ada]), store.port);
+  expect(store.states()).toEqual({ Ada: "CONFIRMED" });
+  await expect(
+    submitRegistration(
+      stranger,
+      command([ada]),
+      memory({ published: true, deadline: "2027-05-30" }).port,
+    ),
+  ).rejects.toMatchObject({ code: "invalid" });
 });
 
 describe("registerContact", () => {

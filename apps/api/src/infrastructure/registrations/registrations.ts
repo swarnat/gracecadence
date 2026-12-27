@@ -82,7 +82,7 @@ function registrable({
   return { ...offerView(offer), group, fields };
 }
 
-async function loadRegistrable(db: DatabaseReadClient, id: string) {
+export async function loadRegistrable(db: DatabaseReadClient, id: string) {
   const offer = await db.offer.findUnique({
     where: { id },
     select: registrableSelect,
@@ -101,7 +101,9 @@ function registrationView({
   };
 }
 
-function reads(db: DatabaseReadClient): OwnRegistrationReads {
+export function registrationReads(
+  db: DatabaseReadClient,
+): OwnRegistrationReads {
   return {
     loadApplicants: (personId) => loadApplicants(db, personId),
     loadMembers: (groupId, day) => loadMembers(db, groupId, day),
@@ -340,7 +342,7 @@ export function createRegistrationUseCases(
       }),
     listOwn: (actor: Actor, query: RegistrationsListOwnQuery) =>
       listOwnRegistrations(applicant(actor), query, {
-        ...reads(client),
+        ...registrationReads(client),
         today,
       }),
     list: (actor: Actor, query: RegistrationsListQuery) =>
