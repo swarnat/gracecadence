@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { offerPermissions } from "@gemeinde/contracts/access";
 import { computed, ref } from "vue";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
@@ -14,7 +15,7 @@ import type { NamedRecord, OfferGroup, OfferType } from "../types";
 
 const session = useSession();
 const { run, error, busy, notice } = useTask();
-const permitted = computed(() => session.has("registration.manage"));
+const permitted = computed(() => session.hasAny(offerPermissions));
 const groups = ref<OfferGroup[]>([]);
 const editing = ref<OfferGroup | "new">();
 const types = ref<OfferType[]>([]);
@@ -46,7 +47,9 @@ if (permitted.value)
   void run(async () => {
     const [directory, known] = await Promise.all([
       result(api.GET("/api/directory")),
-      result(api.GET("/api/offers/types")),
+      session.has("registration.manage")
+        ? result(api.GET("/api/offers/types"))
+        : Promise.resolve([]),
       load(),
     ]);
     campuses.value = directory.campuses;
@@ -99,7 +102,7 @@ if (permitted.value)
         <p v-else class="muted">{{ $t("offers.notConfigured") }}</p>
       </div>
       <q-btn
-        v-if="!session.readOnly"
+        v-if="group.canManage && !session.readOnly"
         outline
         no-caps
         color="primary"

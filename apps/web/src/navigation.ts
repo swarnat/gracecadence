@@ -1,5 +1,6 @@
 import {
   announcementPermissions,
+  offerPermissions,
   calendarPermissions,
   documentPermissions,
   eventGroupPermissions,
@@ -100,7 +101,7 @@ export const navLinks: readonly NavLink[] = [
     group: "parish",
     label: "nav.offers",
     glyph: "◈",
-    show: (session) => session.has("registration.manage"),
+    show: (session) => session.hasAny(offerPermissions),
   },
   {
     to: "/nachrichten",

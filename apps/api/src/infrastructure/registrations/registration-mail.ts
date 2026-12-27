@@ -20,7 +20,7 @@ type Promotion = {
 };
 export type QueuePromotionMail = (promotion: Promotion) => Promise<void>;
 
-/** Queues the mail that tells somebody that a waiting registration moved up. */
+/** Queues the mail that tells somebody that a waiting registration got a place. */
 export function promotionMail(mail: Mail, config: AppConfig) {
   return async ({ registrationId, offer, recipient, people }: Promotion) => {
     const { name } = offer.group;
@@ -29,14 +29,30 @@ export function promotionMail(mail: Mail, config: AppConfig) {
       {
         to: recipient.email,
         recipientId: recipient.id,
-        subject: "Platz frei: " + name,
+        subject: "Anmeldung bestätigt: " + name,
         text: [
-          `Bei „${name}“ ist ein Platz frei geworden. Bestätigt für: ${names.format(people)}.`,
+          `Deine Anmeldung für „${name}“ ist bestätigt. Einen Platz bekommt: ${names.format(people)}.`,
           `Zeitraum: ${day(offer.startsOn)} bis ${day(offer.endsOn)}`,
           `Die Anmeldung ist damit verbindlich. Bis zum ${day(offer.deadline)} kannst du sie unter „Anmeldungen“ zurückziehen. Danach wende dich an die Leitung.`,
           new URL("/anmeldungen", config.env.APP_URL).href,
         ].join("\n\n"),
       },
     );
+  };
+}
+
+type Rejection = Omit<Promotion, "people"> & { person: string };
+export type QueueRejectionMail = (rejection: Rejection) => Promise<void>;
+
+/** Queues the mail that tells somebody that the staff declined. */
+export function rejectionMail(mail: Mail): QueueRejectionMail {
+  return async ({ registrationId, offer, recipient, person }) => {
+    const { name } = offer.group;
+    await mail.enqueue("registration-rejected:" + registrationId, {
+      to: recipient.email,
+      recipientId: recipient.id,
+      subject: "Anmeldung nicht möglich: " + name,
+      text: `Die Anmeldung von ${person} für „${name}“ konnte leider nicht angenommen werden.\n\nBei Fragen wende dich an die Leitung.`,
+    });
   };
 }

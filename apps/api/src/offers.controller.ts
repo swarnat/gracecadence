@@ -3,12 +3,21 @@ import {
   offerCreateInput,
   offerFields,
   offerGroup,
+  offerRegistrations,
   offerType,
   offersFilter,
   offerUpdateInput,
 } from "@gemeinde/contracts/registrations";
 import { idParam } from "@gemeinde/contracts/scalars";
-import { Controller, Get, Inject, Patch, Post, Put } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Header,
+  Inject,
+  Patch,
+  Post,
+  Put,
+} from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -111,6 +120,40 @@ export class OffersController {
       name: "offer-fields.replace.v1",
       offerId: id,
       input,
+    });
+  }
+
+  @Get(":id/registrations")
+  @Contract({
+    params: idParam,
+    response: offerRegistrations,
+    summary: "Anmeldungen eines Angebots auflisten",
+  })
+  registrations(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "registrations.list.v1",
+      offerId: id,
+    });
+  }
+
+  @Get(":id/registrations/export.csv")
+  @Header("Content-Type", "text/csv; charset=utf-8")
+  @Header("Content-Disposition", 'attachment; filename="anmeldungen.csv"')
+  @Contract({
+    params: idParam,
+    response: "csv",
+    summary: "Anmeldungen eines Angebots als CSV exportieren",
+  })
+  exportRegistrations(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "registrations.export-csv.v1",
+      offerId: id,
     });
   }
 }

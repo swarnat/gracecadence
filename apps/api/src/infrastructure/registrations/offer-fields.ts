@@ -26,15 +26,18 @@ export const fieldSelect = {
   archived: true,
 } satisfies Prisma.OfferFieldSelect;
 
+export function loadFields(db: DatabaseReadClient, offerId: string) {
+  return db.offerField.findMany({
+    where: { offerId },
+    select: fieldSelect,
+    orderBy: { position: "asc" },
+  });
+}
+
 function reads(db: DatabaseReadClient): OfferFieldReads {
   return {
     loadGroupOfOffer: (id) => loadOfferableGroup(db, { offer: { id } }),
-    loadFields: (offerId) =>
-      db.offerField.findMany({
-        where: { offerId },
-        select: fieldSelect,
-        orderBy: { position: "asc" },
-      }),
+    loadFields: (offerId) => loadFields(db, offerId),
   };
 }
 

@@ -32,6 +32,8 @@ import type {
   offerFields,
   offerGroup,
   offerInput,
+  offerRegistration,
+  offerRegistrations,
   offerType,
   openOffer,
   ownRegistrations,
@@ -179,6 +181,8 @@ export type OfferGroup = z.infer<typeof offerGroup>;
 export type OfferType = z.infer<typeof offerType>;
 export type OfferInput = z.infer<typeof offerInput>;
 export type OpenOffer = z.infer<typeof openOffer>;
+export type OfferRegistration = z.infer<typeof offerRegistration>;
+export type OfferRegistrations = z.infer<typeof offerRegistrations>;
 export type OwnRegistrations = z.infer<typeof ownRegistrations>;
 export type Registration = z.infer<typeof registration>;
 export type PeopleQuery = z.infer<typeof peopleQuery>;

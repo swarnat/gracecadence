@@ -1,5 +1,6 @@
 import {
   announcementPermissions,
+  offerPermissions,
   type Permission,
   type PermissionEntry,
 } from "@gemeinde/contracts/access";
@@ -49,7 +50,7 @@ const office = [
   "service.manage",
   "service.assign",
   ...resourceManagement,
-  "registration.manage",
+  ...offerPermissions,
   "absence.edit",
   "mail.send",
   "mail.template.manage",

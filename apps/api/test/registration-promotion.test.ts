@@ -64,7 +64,10 @@ describe("Abmelden und Nachrücken", () => {
         payload: { offerId: offer.id, personId: waiting.child.personId },
       },
     ]);
-    const mail = ["absage1@example.test", "Platz frei: Absage"] as const;
+    const mail = [
+      "absage1@example.test",
+      "Anmeldung bestätigt: Absage",
+    ] as const;
     expect(await mailText(env.mailUrl, ...mail)).toContain("Absagewarte");
     expect(await matchingMail(env.mailUrl, ...mail)).toHaveLength(1);
   });

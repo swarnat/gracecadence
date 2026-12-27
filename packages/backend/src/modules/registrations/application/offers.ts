@@ -26,8 +26,9 @@ import {
 import { assertOfferTerms } from "../domain/offer.js";
 
 export const manage = "registration.manage";
+export const read = "registration.read";
 export type RegistrationActor = Principal<
-  typeof manage,
+  typeof manage | typeof read,
   { groupIds: string[]; campusId: string | null }
 >;
 type ScopedGroup = { id: string; campusId: string | null };
@@ -51,7 +52,9 @@ interface OfferWrites {
 }
 export interface OfferReads {
   /** Groups for registrations that are not archived, by name; one with an id. */
-  listGroups(id?: string): Promise<(OfferGroup & ScopedGroup)[]>;
+  listGroups(
+    id?: string,
+  ): Promise<(Omit<OfferGroup, "canManage"> & ScopedGroup)[]>;
   /** Group types with the purpose OFFER, by name. */
   listTypes(): Promise<OfferType[]>;
 }
@@ -60,6 +63,10 @@ export const target = ({ id, campusId }: ScopedGroup) => ({
   groupIds: [id],
   campusId,
 });
+
+/** Whether the actor may see the offer and who registered. */
+export const mayRead = (actor: RegistrationActor, group: ScopedGroup) =>
+  actor.allows(read, target(group)) || actor.allows(manage, target(group));
 
 /** Raises an error unless the actor may set up registrations for the group. */
 export function assertOfferable(
@@ -120,14 +127,10 @@ export async function listOffers(
 ): Promise<OfferGroup[]> {
   const { groupId } = parseInput(offersListQuery, query);
   return (await port.listGroups(groupId))
-    .filter((group) => actor.allows(manage, target(group)))
-    .map(({ id, name, state, type, roles, offer }) => ({
-      id,
-      name,
-      state,
-      type,
-      roles,
-      offer,
+    .filter((group) => mayRead(actor, group))
+    .map(({ campusId, ...group }) => ({
+      ...group,
+      canManage: actor.allows(manage, target({ id: group.id, campusId })),
     }));
 }
 

@@ -693,6 +693,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/offers/{id}/registrations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Anmeldungen eines Angebots auflisten */
+    get: operations["OffersController_registrations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/offers/{id}/registrations/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Anmeldungen eines Angebots als CSV exportieren */
+    get: operations["OffersController_exportRegistrations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/registrations/own": {
     parameters: {
       query?: never;
@@ -738,6 +772,57 @@ export interface paths {
     put?: never;
     /** Eine Anmeldung zurückziehen */
     post: operations["RegistrationsController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/registrations/{id}/reject": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Eine Anmeldung ablehnen */
+    post: operations["RegistrationsController_reject"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/registrations/submissions/{id}/approve": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Einen Anmeldevorgang freigeben */
+    post: operations["RegistrationsController_approve"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/registrations/submissions/{id}/prioritize": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Einen Vorgang auf der Warteliste vorziehen */
+    post: operations["RegistrationsController_prioritize"];
     delete?: never;
     options?: never;
     head?: never;
@@ -5283,6 +5368,7 @@ export interface operations {
               id: string;
               revision: number;
             } | null;
+            canManage: boolean;
           }[];
         };
       };
@@ -5514,6 +5600,97 @@ export interface operations {
       };
     };
   };
+  OffersController_registrations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            fields: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              /** @enum {string} */
+              kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+              required: boolean;
+              archived: boolean;
+              options: string[];
+              level: number;
+            }[];
+            freePlaces: number;
+            registrations: {
+              /** Format: uuid */
+              id: string;
+              person: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              /** @enum {string} */
+              state:
+                | "REQUESTED"
+                | "WAITLISTED"
+                | "CONFIRMED"
+                | "REJECTED"
+                | "CANCELLED";
+              /** Format: date-time */
+              submittedAt: string;
+              /** Format: uuid */
+              submissionId: string;
+              submittedBy: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              role: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              left: boolean;
+              values: {
+                [key: string]: string | number | boolean;
+              };
+            }[];
+          };
+        };
+      };
+    };
+  };
+  OffersController_exportRegistrations: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+    };
+  };
   RegistrationsController_own: {
     parameters: {
       query?: never;
@@ -5683,6 +5860,123 @@ export interface operations {
             /** Format: date-time */
             submittedAt: string;
           };
+        };
+      };
+    };
+  };
+  RegistrationsController_reject: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** @enum {string} */
+            state:
+              | "REQUESTED"
+              | "WAITLISTED"
+              | "CONFIRMED"
+              | "REJECTED"
+              | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string;
+          };
+        };
+      };
+    };
+  };
+  RegistrationsController_approve: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** @enum {string} */
+            state:
+              | "REQUESTED"
+              | "WAITLISTED"
+              | "CONFIRMED"
+              | "REJECTED"
+              | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string;
+          }[];
+        };
+      };
+    };
+  };
+  RegistrationsController_prioritize: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** @enum {string} */
+            state:
+              | "REQUESTED"
+              | "WAITLISTED"
+              | "CONFIRMED"
+              | "REJECTED"
+              | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string;
+          }[];
         };
       };
     };

@@ -22,6 +22,12 @@ export const agendaPermissions = [
   "song.assign",
 ] as const satisfies readonly Permission[];
 
+/** Rights that open the offers and the registrations for them. */
+export const offerPermissions = [
+  "registration.read",
+  "registration.manage",
+] as const satisfies readonly Permission[];
+
 /** Rights that open the event data overview and its columns. */
 export const eventDataPermissions = [
   "event.data.read",

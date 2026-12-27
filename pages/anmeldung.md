@@ -18,13 +18,13 @@ Der Stand steht beim Angebot unter **Deine Anmeldungen**:
 
 - **Bestätigt:** Der Platz ist sicher. Die Person gehört ab sofort zur Gruppe des Angebots.
 - **Warteliste:** Zurzeit sind nicht genug Plätze frei.
-- **Wartet auf Freigabe:** Die Leitung entscheidet über die Anmeldung.
+- **Wartet auf Freigabe:** Die Leitung entscheidet über die Anmeldung. Nimmt sie sie an, bekommst du einen Platz oder kommst auf die Warteliste. Lehnt sie ab, bekommst du eine E-Mail und die Anmeldung verschwindet aus der Liste.
 
 Freie Plätze gehen sofort in der Reihenfolge der Anmeldungen an die Warteliste, zum Beispiel nach einer Abmeldung oder wenn das Angebot mehr Plätze bekommt. Gemeinsam Angemeldete bleiben zusammen: Bei nur einem freien Platz warten zwei Geschwister weiter. Eine einzelne Anmeldung dahinter kann den Platz bekommen, außer für das Angebot gilt die strikte Reihenfolge.
 
 Nach dem letzten Anmeldetag siehst du Angebote nur noch, wenn du oder deine Kinder dafür angemeldet sind.
 
-Rückt eine Anmeldung nach, bekommt die Person, die sie abgegeben hat, eine E-Mail. Der Platz ist damit verbindlich vergeben. Passt es nicht mehr, zieh die Anmeldung bitte zurück.
+Wird eine Anmeldung später bestätigt, durch Nachrücken oder Freigabe, bekommt die Person, die sie abgegeben hat, eine E-Mail. Der Platz ist damit verbindlich vergeben. Passt es nicht mehr, zieh die Anmeldung bitte zurück.
 
 ## Anmeldung zurückziehen
 

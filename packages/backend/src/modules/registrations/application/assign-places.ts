@@ -7,11 +7,7 @@ import {
   type OfferInput,
 } from "@gemeinde/contracts/registrations";
 import { parseInput } from "@gemeinde/foundation";
-import {
-  activeMembers,
-  freePlaces,
-  placesAutomatically,
-} from "../domain/occupancy.js";
+import { activeMembers, freePlaces, givesPlaces } from "../domain/occupancy.js";
 import { placeBundles } from "../domain/placement.js";
 
 export type PlacedOffer = OfferInput & {
@@ -52,8 +48,9 @@ export interface PlacementTransaction extends MemberReads {
 }
 
 /**
- * Gives the free places to the waiting registrations. Everybody who had to
- * wait hears about it; `submissionId` names a submission that gets its result
+ * Gives the free places to the waiting registrations. Requests that the staff
+ * has not accepted yet are not among them. Everybody who had to wait hears
+ * about it; `submissionId` names a submission that gets its result
  * right away instead.
  */
 export async function assignPlaces(
@@ -62,7 +59,7 @@ export async function assignPlaces(
   today: string,
   submissionId?: string,
 ) {
-  if (!placesAutomatically(offer, today)) return;
+  if (!givesPlaces(offer, today)) return;
   const waiting = await tx.loadWaiting(offer.id);
   if (!waiting.length) return;
   const { id: groupId } = offer.group;

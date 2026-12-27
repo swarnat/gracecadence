@@ -5,8 +5,13 @@ import {
   offersListQuery,
   offersUpdateCommand,
   offerTypesListQuery,
+  registrationsApproveCommand,
   registrationsCancelCommand,
+  registrationsExportCsvQuery,
   registrationsListOwnQuery,
+  registrationsListQuery,
+  registrationsPrioritizeCommand,
+  registrationsRejectCommand,
   registrationsSubmitCommand,
 } from "@gemeinde/contracts/registrations";
 import type { Provider } from "@nestjs/common";
@@ -28,7 +33,10 @@ import {
   createPlaceAssignment,
   type PlacementEffects,
 } from "../infrastructure/registrations/placement";
-import { promotionMail } from "../infrastructure/registrations/promotion-mail";
+import {
+  promotionMail,
+  rejectionMail,
+} from "../infrastructure/registrations/registration-mail";
 import { registerPromotionMailCheck } from "../infrastructure/registrations/promotion-mail-check";
 import {
   createRegistrationUseCases,
@@ -59,12 +67,17 @@ function registrationOperations(
       operation(offerFieldsReplaceCommand, fields.replace),
       operation(registrationsSubmitCommand, registrations.submit),
       operation(registrationsCancelCommand, registrations.cancel),
+      operation(registrationsApproveCommand, registrations.approve),
+      operation(registrationsPrioritizeCommand, registrations.prioritize),
+      operation(registrationsRejectCommand, registrations.reject),
     ],
     queries: [
       operation(offersListQuery, offers.list),
       operation(offerTypesListQuery, offers.listTypes),
       operation(offerFieldsListQuery, fields.list),
       operation(registrationsListOwnQuery, registrations.listOwn),
+      operation(registrationsListQuery, registrations.list),
+      operation(registrationsExportCsvQuery, registrations.exportCsv),
     ],
   };
 }
@@ -81,7 +94,11 @@ export const registrationProviders: Provider[] = [
       enrollment: GroupEnrollment,
     ): PlacementEffects {
       registerPromotionMailCheck(db, mail);
-      return { enrollment, queueMail: promotionMail(mail, config) };
+      return {
+        enrollment,
+        queueMail: promotionMail(mail, config),
+        queueRejection: rejectionMail(mail),
+      };
     },
   },
   {

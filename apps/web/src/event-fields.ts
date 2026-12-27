@@ -64,7 +64,7 @@ export function displayValue(
 }
 
 export function displayFields(
-  fields: EventField[],
+  fields: FormField[],
   values: FieldValues,
 ): DisplayField[] {
   return fields.flatMap(({ id, kind, label, archived }) => {

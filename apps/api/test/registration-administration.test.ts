@@ -1,0 +1,181 @@
+import type {
+  OfferGroup,
+  OfferRegistrations,
+  Registration,
+} from "@gemeinde/contracts/registrations";
+import { describe, expect, it } from "vitest";
+import { requireFixture } from "../../../tests/fixture";
+import { mailText } from "./mailbox";
+import { apiTest } from "./support/api";
+import type { Client } from "./support/http-client";
+import { path, registrationBuilders, type Camp } from "./support/registrations";
+
+const api = apiTest();
+const { env, office, login, person, group, member, grant, invite } = api;
+const { camp, child, parents, body, submit, own, members } =
+  registrationBuilders(api);
+
+const list = (by: Client, offer: Camp) =>
+  by.json<OfferRegistrations>(`/api/offers/${offer.id}/registrations`);
+const submission = (id: string, action: "approve" | "prioritize") =>
+  office.json<Registration[]>(`${path}/submissions/${id}/${action}`, "POST");
+
+/** Somebody signed in with the given rights for the group of the offer. */
+async function staff(
+  label: string,
+  offer: Camp,
+  rights: [permission: string, level?: number][],
+) {
+  const users = await group("Leitung " + label, "USER");
+  const email = label.toLowerCase() + "-leitung@example.test";
+  const { id } = await person(label, email);
+  await member(users.id, id, requireFixture(users.roles[0]).id);
+  for (const [permission, level] of rights)
+    await grant(users.id, permission, "GROUP", offer.groupId, level);
+  await invite(id, email);
+  return login(email);
+}
+
+describe("Anmeldungen verwalten", () => {
+  it("wahrt bei manueller Freigabe die Kapazität und die Reihenfolge", async () => {
+    const offer = await camp("Freigabe", 1, { approval: "MANUAL" });
+    const parent = requireFixture((await parents(1, "Freigabe"))[0]);
+    const requests = [];
+    for (const name of ["Erstes", "Zweites", "Drittes"]) {
+      const { id } = await child(parent.id, name);
+      const request = body(offer, [id]);
+      await submit(parent.session, request);
+      requests.push({ personId: id, id: request.id });
+    }
+    const [first, second, third] = requests.map((item) => requireFixture(item));
+    if (!first || !second || !third) throw new Error("Missing requests");
+    expect(await submission(second.id, "approve")).toMatchObject([
+      { state: "CONFIRMED" },
+    ]);
+    for (const { id } of [first, third])
+      expect(await submission(id, "approve")).toMatchObject([
+        { state: "WAITLISTED" },
+      ]);
+    expect(await members(offer)).toEqual([second.personId]);
+    expect(
+      await mailText(
+        env.mailUrl,
+        "freigabe0@example.test",
+        "Anmeldung bestätigt: Freigabe",
+      ),
+    ).toContain("Zweites");
+
+    // Whoever is accepted moves up on its own, in the order the staff set.
+    expect(await submission(third.id, "prioritize")).toMatchObject([
+      { state: "WAITLISTED" },
+    ]);
+    const { registrations } = await list(office, offer);
+    expect(registrations.map(({ person }) => person.firstName)).toEqual([
+      "Drittes",
+      "Erstes",
+      "Zweites",
+    ]);
+    const placed = requireFixture(
+      registrations.find(({ state }) => state === "CONFIRMED"),
+    );
+    await office.json(`${path}/${placed.id}/cancel`, "POST");
+    expect(await members(offer)).toEqual([third.personId]);
+  });
+
+  it("lehnt ab und benachrichtigt die Eltern", async () => {
+    const offer = await camp("Ablehnung", 5, { approval: "MANUAL" });
+    const parent = requireFixture((await parents(1, "Ablehnung"))[0]);
+    const { id: personId } = await child(parent.id, "Quirin");
+    const [request] = await submit(parent.session, body(offer, [personId]));
+    const { id } = requireFixture(request);
+    expect(
+      (await parent.session.call(`${path}/${id}/reject`, "POST")).status,
+    ).toBe(403);
+    expect(
+      await office.json<Registration>(`${path}/${id}/reject`, "POST"),
+    ).toMatchObject({ state: "REJECTED" });
+    expect((await own(parent.session, offer))?.registrations).toEqual([]);
+    expect(
+      await mailText(
+        env.mailUrl,
+        "ablehnung0@example.test",
+        "Anmeldung nicht möglich: Ablehnung",
+      ),
+    ).toContain("Quirin");
+  });
+
+  it("zeigt und exportiert Antworten nur bis zur eigenen Stufe", async () => {
+    const offer = await camp("Stufen", 5);
+    const field = (label: string, level: number) => ({
+      id: crypto.randomUUID(),
+      label,
+      kind: "TEXT",
+      required: false,
+      level,
+      options: [],
+      archived: false,
+    });
+    const food = field("Essen", 3);
+    const allergy = field("Allergien", 4);
+    await office.json(`/api/offers/${offer.id}/fields`, "PUT", {
+      revision: 0,
+      fields: [food, allergy],
+    });
+    const parent = requireFixture((await parents(1, "Stufen"))[0]);
+    await submit(
+      parent.session,
+      body(offer, [parent.id], {
+        [food.id]: "vegetarisch",
+        [allergy.id]: "Haselnuss",
+      }),
+    );
+    const csv = async (by: Client) => {
+      const response = await by.call(
+        `/api/offers/${offer.id}/registrations/export.csv`,
+      );
+      expect(response.headers.get("content-type")).toContain("text/csv");
+      return response.text();
+    };
+    const reader = await staff("Leserecht", offer, [["registration.read", 3]]);
+    const leader = await staff("Leiterrecht", offer, [
+      ["registration.read", 4],
+    ]);
+    const manager = await staff("Verwaltungsrecht", offer, [
+      ["registration.manage"],
+    ]);
+    for (const [by, visible, hidden] of [
+      [reader, ["vegetarisch"], ["Haselnuss", "Allergien"]],
+      [leader, ["vegetarisch", "Haselnuss"], []],
+      [manager, ["Stufen0"], ["vegetarisch", "Haselnuss", "Essen"]],
+    ] as const)
+      for (const text of [
+        JSON.stringify(await list(by, offer)),
+        await csv(by),
+      ]) {
+        for (const value of visible) expect(text).toContain(value);
+        for (const value of hidden) expect(text).not.toContain(value);
+      }
+
+    // Reading opens the offer, but changes nothing.
+    const [visible, ...others] = await reader.json<OfferGroup[]>("/api/offers");
+    expect(others).toEqual([]);
+    expect(visible).toMatchObject({ name: "Stufen", canManage: false });
+    const { registrations } = await list(reader, offer);
+    const { id, submissionId } = requireFixture(registrations[0]);
+    for (const url of [
+      `${path}/${id}/reject`,
+      `${path}/${id}/cancel`,
+      `${path}/submissions/${submissionId}/approve`,
+      `${path}/submissions/${submissionId}/prioritize`,
+    ])
+      expect((await reader.call(url, "POST")).status).toBe(403);
+    for (const suffix of ["", "/export.csv"])
+      expect(
+        (
+          await parent.session.call(
+            `/api/offers/${offer.id}/registrations${suffix}`,
+          )
+        ).status,
+      ).toBe(403);
+  });
+});

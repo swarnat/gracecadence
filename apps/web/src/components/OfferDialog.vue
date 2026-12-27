@@ -87,6 +87,7 @@ async function createGroup() {
     api.POST("/api/groups", { body: { ...identity.value, state: "ACTIVE" } }),
   );
   const created: OfferGroup = {
+    canManage: true,
     id,
     name,
     state,
