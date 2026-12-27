@@ -1,6 +1,5 @@
 import type { PlacedOffer } from "@gemeinde/backend/registrations";
 import type { AppConfig } from "../../config";
-import type { Database } from "../../database";
 import type { Mail } from "../../mail";
 import { registrationPromotedMail } from "../../mail-kinds";
 import { dateObject } from "../../primitives";
@@ -40,30 +39,4 @@ export function promotionMail(mail: Mail, config: AppConfig) {
       },
     );
   };
-}
-
-/** The mail is current while somebody of the submission still has the place. */
-export function registerPromotionMailCheck(db: Database, mail: Mail) {
-  mail.registerDeliveryCheck(
-    registrationPromotedMail,
-    async ({ registrationId, personId }, { to }) => {
-      const client = db.readClient("registrations");
-      const [bundle, person] = await Promise.all([
-        client.registrationBundle.findFirst({
-          where: {
-            AND: [
-              { registrations: { some: { id: registrationId } } },
-              { registrations: { some: { state: "CONFIRMED" } } },
-            ],
-          },
-          select: { id: true },
-        }),
-        client.person.findFirst({
-          where: { id: personId, archivedAt: null, email: to },
-          select: { id: true },
-        }),
-      ]);
-      return !!bundle && !!person;
-    },
-  );
 }

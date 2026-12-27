@@ -28,10 +28,8 @@ import {
   createPlaceAssignment,
   type PlacementEffects,
 } from "../infrastructure/registrations/placement";
-import {
-  promotionMail,
-  registerPromotionMailCheck,
-} from "../infrastructure/registrations/promotion-mail";
+import { promotionMail } from "../infrastructure/registrations/promotion-mail";
+import { registerPromotionMailCheck } from "../infrastructure/registrations/promotion-mail-check";
 import {
   createRegistrationUseCases,
   type RegistrationUseCases,

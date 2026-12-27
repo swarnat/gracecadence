@@ -81,6 +81,31 @@ describe("Abmelden und Nachrücken", () => {
     expect(await promotions(waiting.child.id)).toHaveLength(1);
   });
 
+  it("verwirft die Nachricht, wenn der Platz vor dem Versand wieder frei wird", async () => {
+    const { offer, placed, waiting } = await fullCamp("Kurzzeit");
+    await env.smtp.block(true);
+    try {
+      await cancel(placed.session, placed.child.id);
+      await office.add(`/api/groups/${offer.groupId}/members`, {
+        personId: waiting.child.personId,
+        roleId: offer.guest,
+        state: "LEFT",
+        validFrom: "2036-01-01",
+      });
+    } finally {
+      await env.smtp.block(false);
+    }
+    const key = `registration-promoted:${waiting.child.id}:${waiting.id}`;
+    await expect
+      .poll(
+        async () =>
+          (await env.db.outboundMail.findUnique({ where: { key } }))
+            ?.canceledAt,
+        { timeout: 30_000 },
+      )
+      .toBeInstanceOf(Date);
+  });
+
   it("lässt bei mehr Plätzen nachrücken", async () => {
     const { offer, waiting } = await fullCamp("Erweitert");
     const { startsOn, endsOn, deadline } = requireFixture(
