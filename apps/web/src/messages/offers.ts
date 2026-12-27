@@ -80,6 +80,39 @@ export const offers = {
       ended: "Abgelehnt oder zurückgezogen",
     },
   },
+  publication: {
+    title: "Öffentliche Seite",
+    published:
+      "Das Angebot ist veröffentlicht. Alle können es ohne Konto sehen, und alle mit Konto können sich anmelden.",
+    unpublished:
+      "Das Angebot ist nicht veröffentlicht. Nur Mitglieder mit dem Recht zum Anmelden sehen es.",
+    needsActive:
+      "Veröffentlichen lässt sich das Angebot, sobald die Gruppe aktiv ist.",
+    hidden:
+      "Das Angebot ist veröffentlicht, zurzeit aber nicht öffentlich sichtbar. Die Gruppe ist nicht aktiv oder das Angebot ist zu Ende.",
+    publish: "Veröffentlichen",
+    withdraw: "Zurückziehen",
+    confirmPublish: "Angebot veröffentlichen?",
+    publishConsequence:
+      "Alle können {name} dann ohne Konto sehen, mit Beschreibung und freien Plätzen. Alle mit Konto können sich anmelden.",
+    confirmWithdraw: "Angebot zurückziehen?",
+    withdrawConsequence:
+      "Der öffentliche Link zu {name} funktioniert dann nicht mehr. Vorhandene Anmeldungen bleiben bestehen.",
+    open: "Öffentliche Seite öffnen",
+    copy: "Link kopieren",
+    copied: "Der Link ist kopiert.",
+    link: "Link zum Kopieren",
+  },
+  public: {
+    title: "Unsere Angebote",
+    all: "Alle Angebote",
+    empty: "Zurzeit gibt es keine Angebote.",
+    register: "Mit Konto anmelden",
+    registerHint:
+      "Hast du kein Konto? Dann wende dich zum Anmelden an das Büro.",
+  },
+  description: "Beschreibung",
+  descriptionHint: "Der Text steht auf der öffentlichen Seite des Angebots.",
   startsOn: "Beginn",
   endsOn: "Ende",
   deadline: "Anmeldung bis",

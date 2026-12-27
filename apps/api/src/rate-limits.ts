@@ -10,12 +10,13 @@ type RateLimit = {
 
 /** Attempts for previewing and answering mailed service and swap links. */
 const linkAttempts = { limit: 90, windowMs: minutes(15) } as const;
-/** Downloads of public files per client and minute. */
+/** Public files and pages per client and minute. */
 const publicDownloads = { limit: 120, windowMs: minutes(1) } as const;
 
 /** Named limits of the public, unauthenticated operations per client address. */
 export const rateLimits = {
   publicFile: { bucket: "public-documents", ...publicDownloads },
+  publicOffers: { bucket: "public-offers", ...publicDownloads },
   calendarFeed: { bucket: "calendar-feed", ...publicDownloads },
   serviceLink: { bucket: "service-link", ...linkAttempts },
   swapLink: { bucket: "service-swap-link", ...linkAttempts },

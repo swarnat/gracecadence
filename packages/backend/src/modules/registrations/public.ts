@@ -28,6 +28,7 @@ export {
   createOffer,
   listOffers,
   listOfferTypes,
+  publishOffer,
   updateOffer,
   type OfferReads,
   type OfferTransaction,
@@ -36,6 +37,10 @@ export {
   listOwnRegistrations,
   type OwnRegistrationReads,
 } from "./application/own-registrations.js";
+export {
+  getPublicOffer,
+  listPublicOffers,
+} from "./application/public-offers.js";
 export {
   getRegistrationForm,
   registerContact,

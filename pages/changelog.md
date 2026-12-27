@@ -9,6 +9,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Anmeldungen:** Mitglieder melden sich und ihre Kinder unter **Anmeldungen** selbst für Freizeiten und Kurse an. Freie Plätze werden sofort vergeben, danach gilt die Warteliste. Geschwister aus einem Vorgang bleiben zusammen. Mehr dazu unter [Anmeldungen](./anmeldung.md).
 - **Anmeldungen verwalten:** Auf der Seite eines Angebots siehst du alle Anmeldungen mit Warteliste und Antworten. Du gibst sie frei, lehnst sie ab, ziehst sie auf der Warteliste vor, exportierst sie als CSV und schreibst den Anmeldenden. Antworten erscheinen nur bis zur eigenen Sicherheitsstufe. Mehr dazu unter [Anmeldungen bearbeiten](./angebote.md#anmeldungen-bearbeiten).
 - **Anmeldung durch das Büro:** Über **Person anmelden** trägst du telefonische Anmeldungen und Papierformulare samt Antworten ein. Die Angemeldeten brauchen kein Konto. Mehr dazu unter [Jemanden anmelden](./angebote.md#jemanden-anmelden).
+- **Öffentliche Angebote:** Du veröffentlichst Angebote mit Beschreibung und freien Plätzen auf einer Seite, die alle ohne Konto öffnen können. Für veröffentlichte Angebote können sich alle mit Konto anmelden. Mehr dazu unter [Angebot veröffentlichen](./angebote.md#angebot-veroffentlichen).
 - **Abmelden und Nachrücken:** Unter **Anmeldungen** ziehst du eine Anmeldung bis zum letzten Anmeldetag selbst zurück. Wird ein Platz frei, rückt die Warteliste sofort nach und die Anmeldenden bekommen eine E-Mail. Das gilt auch bei mehr Plätzen, nach einem erfassten Austritt und beim Archivieren einer Person. Mehr dazu unter [Anmeldung zurückziehen](./anmeldung.md#anmeldung-zuruckziehen).
 - **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Mehr dazu unter [Angebote](./angebote.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
@@ -31,12 +32,14 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 ### Andere Themen
 
 - Neue Installationen geben dem Rollenbündel **Mitglied** das Recht **Anmeldungen abgeben**. In bestehenden Installationen ergänzt du es unter **Rollen und Rechte**.
-- Neue Installationen geben dem Rollenbündel **Büro** zusätzlich das Recht **Anmeldungen sehen**. In bestehenden Installationen ergänzt du es unter **Rollen und Rechte**, damit das Büro die Antworten auf Formularfelder sieht.
+- Neue Installationen geben dem Rollenbündel **Büro** zusätzlich die Rechte **Anmeldungen sehen** und **Anmeldeangebote veröffentlichen**. In bestehenden Installationen ergänzt du sie unter **Rollen und Rechte**, damit das Büro die Antworten auf Formularfelder sieht und Angebote veröffentlichen kann.
+- Der Menüpunkt **Anmeldungen** erscheint für alle mit Konto.
 - In bestehenden Installationen legt `pnpm db:seed` den Gruppentyp **Freizeit** nachträglich an. Gibt es ihn schon, werden nur fehlende Rollen ergänzt.
 - Das Archivieren von Personen und Rollenbündeln sowie das Veröffentlichen und Zurückziehen von Dokumenten verlangen eine Bestätigung.
 - Die Menüpunkte sind in die Gruppen **Planen**, **Gemeinde** und **Administration** geordnet.
 
 ### Dependencies
 
+- Die Datenbank bekommt eine neue Migration für die Beschreibung und Veröffentlichung von Angeboten.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

@@ -94,7 +94,8 @@ export const navLinks: readonly NavLink[] = [
     group: "parish",
     label: "nav.registrations",
     glyph: "✎",
-    show: (session) => session.has("registration.apply"),
+    // Everybody with an account may register for published offers.
+    show: () => true,
   },
   {
     to: "/angebote",

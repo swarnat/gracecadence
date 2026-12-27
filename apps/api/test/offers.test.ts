@@ -21,6 +21,7 @@ const terms = {
   strictOrder: false,
   minAge: 8,
   maxAge: 12,
+  description: "",
 };
 
 async function offerType(name: string) {
@@ -60,7 +61,8 @@ describe("Anmeldeangebote", () => {
       ...input,
       groupId: camp.id,
     });
-    expect(created).toEqual({ ...input, id: created.id, revision: 0 });
+    const unpublished = { id: created.id, published: false };
+    expect(created).toEqual({ ...input, ...unpublished, revision: 0 });
 
     const change = {
       ...input,
@@ -72,7 +74,7 @@ describe("Anmeldeangebote", () => {
       ...change,
       revision: 0,
     });
-    expect(changed).toEqual({ ...change, id: created.id, revision: 1 });
+    expect(changed).toEqual({ ...change, ...unpublished, revision: 1 });
     // A role that was cleared can take a place again.
     const both = await office.json<Offer>(`${path}/${created.id}`, "PATCH", {
       ...change,

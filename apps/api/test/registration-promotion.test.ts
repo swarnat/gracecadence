@@ -124,6 +124,7 @@ describe("Abmelden und Nachrücken", () => {
       strictOrder: false,
       minAge: null,
       maxAge: null,
+      description: "",
       revision: 0,
     });
     expect(await members(offer)).toHaveLength(2);

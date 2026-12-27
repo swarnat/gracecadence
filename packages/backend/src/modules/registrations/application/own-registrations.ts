@@ -16,11 +16,10 @@ import {
   withinDeadline,
 } from "../domain/occupancy.js";
 import type { MemberReads, OfferMember } from "./assign-places.js";
-import { target } from "./offers.js";
 import {
-  apply,
   bookableRoles,
   formFields,
+  mayApply,
   type Applicant,
   type ApplicantReads,
   type RegistrableOffer,
@@ -98,8 +97,7 @@ export async function listOwnRegistrations(
   const views = await Promise.all(
     offers.map(async (offer) => {
       const own = registrations.filter(({ offerId }) => offerId === offer.id);
-      const open =
-        isOpen(offer, today) && actor.allows(apply, target(offer.group));
+      const open = isOpen(offer, today) && mayApply(actor, offer, today);
       if (!open && !own.length) return [];
       const day = offerDay(offer, today);
       const members = await port.loadMembers(offer.group.id, day);

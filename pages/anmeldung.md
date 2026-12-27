@@ -1,6 +1,6 @@
 # Anmeldungen
 
-Unter **Anmeldungen** meldest du dich selbst oder deine Kinder für Freizeiten, Kurse und ähnliche Angebote an. Du brauchst dafür ein Konto und das Recht **Anmeldungen abgeben** für die jeweilige Gruppe, ihren Standort oder global. Ohne Konto kann dich das Büro anmelden. Wie das Büro ein Angebot einrichtet, steht unter [Angebote](./angebote.md).
+Unter **Anmeldungen** meldest du dich selbst oder deine Kinder für Freizeiten, Kurse und ähnliche Angebote an. Du brauchst dafür ein Konto. Für veröffentlichte Angebote genügt das. Für alle anderen brauchst du außerdem das Recht **Anmeldungen abgeben** für die jeweilige Gruppe, ihren Standort oder global. Ohne Konto kann dich das Büro anmelden. Wie das Büro ein Angebot einrichtet, steht unter [Angebote](./angebote.md).
 
 ## Dich oder deine Kinder anmelden
 

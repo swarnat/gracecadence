@@ -4,6 +4,7 @@ import {
   offerAgeRange,
   offerApproval,
   offerCapacityRange,
+  offerDescriptionLimit,
   offerInput,
 } from "@gemeinde/contracts/registrations";
 import { computed, ref, watch } from "vue";
@@ -62,6 +63,7 @@ function draftOf(offer: OfferGroup["offer"]): Draft {
       strictOrder: false,
       minAge: null,
       maxAge: null,
+      description: "",
     };
   // Parsing copies the terms and drops the id and revision.
   return offerInput.parse(offer);
@@ -87,7 +89,9 @@ async function createGroup() {
     api.POST("/api/groups", { body: { ...identity.value, state: "ACTIVE" } }),
   );
   const created: OfferGroup = {
+    canRead: true,
     canManage: true,
+    canPublish: false,
     id,
     name,
     state,
@@ -200,6 +204,18 @@ function save() {
               required
           /></label>
         </div>
+        <label class="field"
+          >{{ $t("offers.description") }}
+          <textarea
+            v-model="draft.description"
+            rows="4"
+            :maxlength="offerDescriptionLimit"
+            aria-describedby="offer-description-hint"
+          ></textarea>
+        </label>
+        <p id="offer-description-hint" class="muted">
+          {{ $t("offers.descriptionHint") }}
+        </p>
         <fieldset class="stack">
           <legend>{{ $t("offers.occupyingRoles") }}</legend>
           <label v-for="role in roles" :key="role.id" class="check"

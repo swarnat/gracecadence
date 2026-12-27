@@ -4,6 +4,7 @@ import {
   offerCreateInput,
   offerFields,
   offerGroup,
+  offerPublication,
   offerRegistrations,
   offerType,
   offersFilter,
@@ -197,6 +198,25 @@ export class OffersController {
       name: "registrations.register.v1",
       offerId: id,
       input,
+    });
+  }
+
+  @Patch(":id/publication")
+  @Contract({
+    params: idParam,
+    body: offerPublication,
+    response: offer,
+    summary: "Ein Angebot veröffentlichen oder zurückziehen",
+  })
+  publication(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("body") { published }: Input<typeof offerPublication>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "offers.publish.v1",
+      offerId: id,
+      published,
     });
   }
 }

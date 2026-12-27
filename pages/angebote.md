@@ -1,10 +1,10 @@
 # Angebote
 
-Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Mit dem Recht **Anmeldungen sehen** siehst du die Angebote und ihre Anmeldungen, änderst aber nichts. Du siehst nur Angebote, für die du eines dieser Rechte hast.
+Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Mit dem Recht **Anmeldungen sehen** siehst du die Angebote und ihre Anmeldungen, änderst aber nichts. Zum Veröffentlichen brauchst du das Recht **Anmeldeangebote veröffentlichen**. Du siehst nur Angebote, für die du eines dieser Rechte hast.
 
 Hier legst du die Bedingungen fest und siehst, wer teilnimmt. Mitglieder mit dem Recht **Anmeldungen abgeben** melden sich und ihre Kinder unter [Anmeldungen](./anmeldung.md) selbst an. Bei einer frischen Installation enthält das Rollenbündel **Mitglied** dieses Recht. In einer bestehenden Installation ergänzt du es unter **Rollen und Rechte**.
 
-Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben beide Rechte automatisch. Bei einer frischen Installation enthält sie auch das Rollenbündel **Büro**. In einer bestehenden Installation ergänzt du sie dort unter **Rollen und Rechte**, wenn andere Konten Angebote verwalten sollen.
+Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben diese Rechte automatisch. Bei einer frischen Installation enthält sie auch das Rollenbündel **Büro**. In einer bestehenden Installation ergänzt du sie dort unter **Rollen und Rechte**, wenn andere Konten Angebote verwalten sollen.
 
 ## Angebot anlegen
 
@@ -102,9 +102,26 @@ Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, ers
 4. Wähle die **Freigabe**: automatisch, solange Plätze frei sind, oder manuell durch die Leitung. Wechselst du später von manuell zu automatisch, gibst du bereits eingegangene Anmeldungen weiterhin selbst frei.
 5. Lege fest, ob auf der Warteliste die **strikte Reihenfolge** gilt. Geschwister rücken immer gemeinsam nach. Ohne strikte Reihenfolge dürfen einzelne Anmeldungen vorbeiziehen, solange für die Geschwister nicht genug Plätze frei sind.
 6. Gib bei Bedarf **Mindestalter** und **Höchstalter** ein. Es zählt das Alter am ersten Tag.
-7. Klicke auf **Speichern**.
+7. Beschreibe das Angebot bei Bedarf unter **Beschreibung**. Der Text steht auf der [öffentlichen Seite](#angebot-veroffentlichen).
+8. Klicke auf **Speichern**.
 
 Über **Bearbeiten** änderst du die Angaben später. Hat inzwischen jemand anderes gespeichert, erscheint ein Hinweis. Lade die Seite dann neu und wiederhole deine Änderung. Den Gruppentyp einer Gruppe kannst du nicht mehr wechseln, sobald ihre Anmeldung eingerichtet ist.
+
+## Angebot veröffentlichen
+
+Ein veröffentlichtes Angebot hat eine öffentliche Seite. Alle können sie ohne Konto öffnen, zum Beispiel über einen Link auf der Webseite der Gemeinde.
+
+1. Klicke unter **Angebote** auf den Namen des Angebots.
+2. Wähle unter **Öffentliche Seite** die Schaltfläche **Veröffentlichen** und bestätige die Rückfrage.
+3. Mit **Link kopieren** gibst du die Seite weiter. **Öffentliche Seite öffnen** zeigt sie dir.
+
+Die öffentliche Seite nennt Name, Gruppentyp, Beschreibung, Zeitraum, **Anmeldung bis**, Altersgrenzen und die Zahl der freien Plätze. Namen von Angemeldeten, Mitarbeitenden und die Formularfelder erscheinen dort nicht. Eine Übersicht aller veröffentlichten Angebote steht unter der Adresse eurer Anwendung mit dem Zusatz `/oeffentlich/angebote`.
+
+Für ein veröffentlichtes Angebot können sich alle mit Konto anmelden, auch ohne das Recht **Anmeldungen abgeben**. Das Büro kann weiterhin [Personen ohne Konto anmelden](#jemanden-anmelden).
+
+Öffentlich sichtbar ist das Angebot, solange die Gruppe aktiv ist und bis es endet. Über **Zurückziehen** nimmst du es vorher von der öffentlichen Seite. Vorhandene Anmeldungen bleiben bestehen. Änderungen erscheinen nach spätestens einer Minute.
+
+Du brauchst dafür das Recht **Anmeldeangebote veröffentlichen** für die Gruppe, ihren Standort oder global.
 
 ## Formularfelder festlegen
 
