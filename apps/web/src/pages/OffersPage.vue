@@ -102,7 +102,7 @@ if (permitted.value)
         <p v-else class="muted">{{ $t("offers.notConfigured") }}</p>
       </div>
       <q-btn
-        v-if="!session.readOnly"
+        v-if="group.canManage && !session.readOnly"
         outline
         no-caps
         color="primary"
