@@ -70,7 +70,7 @@ export async function mailRecipient(db: DatabaseReadClient, id: string) {
 async function announce(
   tx: Tx,
   queueMail: QueuePromotionMail,
-  ...[offer, { submittedById, registrations }]: Parameters<
+  ...[offer, { id: submissionId, submittedById, registrations }]: Parameters<
     PlacementTransaction["announcePromotion"]
   >
 ) {
@@ -83,6 +83,10 @@ async function announce(
       },
     });
   const recipient = await mailRecipient(tx, submittedById);
+  const guest = await tx.guestRegistration.findUnique({
+    where: { submissionId },
+    select: { id: true },
+  });
   const [first] = registrations;
   if (!recipient || !first) return;
   const people = await tx.person.findMany({
@@ -94,6 +98,7 @@ async function announce(
     registrationId: first.id,
     offer,
     recipient,
+    guestRequestId: guest?.id,
     people: people.map(({ firstName }) => firstName),
   });
 }

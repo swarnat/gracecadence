@@ -60,6 +60,25 @@ export const peopleCreateCommand = z.object({
   name: z.literal("people.create.v1"),
   input: personInput,
 });
+/** Status of people who registered without an account. */
+export const guestStatusName = "Gast";
+/**
+ * Creates people who are new to the parish, for example after a registration
+ * without an account. The caller has checked who they are; part of its
+ * transaction. Returns the ids in the given order.
+ */
+export const createGuestsCommand = z.object({
+  name: z.literal("people.create-guests.v1"),
+  people: z
+    .array(
+      personInput.pick({ firstName: true, lastName: true }).extend({
+        email: email.nullable(),
+        phone: shortText.nullable(),
+        birthDate: date.nullable(),
+      }),
+    )
+    .min(1),
+});
 export const peopleUpdateCommand = z.object({
   name: z.literal("people.update.v1"),
   personId: id,
@@ -106,6 +125,7 @@ export const getInvitationQuery = z.object({
 });
 
 export type PersonCommand = z.infer<typeof personCommand>;
+export type CreateGuestsCommand = z.infer<typeof createGuestsCommand>;
 export type PersonInput = z.infer<typeof personInput>;
 export type PersonPatch = z.infer<typeof personPatch>;
 export type RelationshipCommand = z.infer<typeof relationshipCommand>;

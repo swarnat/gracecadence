@@ -1,4 +1,7 @@
-import { publicOffer } from "@gemeinde/contracts/registrations";
+import {
+  publicOffer,
+  publicOfferDetails,
+} from "@gemeinde/contracts/registrations";
 import { idParam } from "@gemeinde/contracts/scalars";
 import { Controller, Get, Inject, Req, Res } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
@@ -50,7 +53,7 @@ export class PublicOffersController {
   @Get(":id")
   @Contract({
     params: idParam,
-    response: publicOffer,
+    response: publicOfferDetails,
     summary: "Ein veröffentlichtes Angebot anzeigen",
   })
   get(

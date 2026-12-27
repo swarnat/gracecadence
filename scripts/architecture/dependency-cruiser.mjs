@@ -47,11 +47,23 @@ const transitions = {
     "groups-use-cases",
     "mail",
     "mail-kinds",
+    // Port type for creating people who register without an account. Remove it
+    // together with "groups-use-cases".
+    "people-use-cases",
     "primitives",
     "registrations-use-cases",
   ],
   messaging: ["access", "auth", "database", "mail", "people-query", "security"],
-  administration: ["audit-reads", "access", "auth", "database", "security"],
+  administration: [
+    "audit-reads",
+    "access",
+    "auth",
+    "database",
+    // Port type for the status of guests, which the people module needs.
+    // Remove it once ports between modules leave the API root.
+    "people-use-cases",
+    "security",
+  ],
   access: ["access", "auth", "database", "primitives", "security"],
   agenda: [
     "access",
@@ -98,6 +110,8 @@ const transitions = {
     "service-planning-command",
     "people-query",
     "people-store",
+    // Port types for creating guests. Remove it with "groups-use-cases".
+    "people-use-cases",
     "primitives",
     // Port types for registrations of merged and archived people. Remove it with
     // "groups-use-cases", once ports between modules leave the API root.

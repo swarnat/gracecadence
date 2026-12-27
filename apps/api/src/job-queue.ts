@@ -11,6 +11,7 @@ export const queueNames = {
   swapExpirations: "gemeinde-service-swap-expiration",
   calendarSeries: "gemeinde-calendar-series",
   announcementCleanup: "gemeinde-announcement-cleanup",
+  guestCleanup: "gemeinde-guest-registration-cleanup",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -31,6 +32,7 @@ const dailySchedules = {
   // One minute late, so that the new day has certainly begun.
   [queueNames.announcementCleanup]: "1 0 * * *",
   [queueNames.calendarSeries]: "15 2 * * *",
+  [queueNames.guestCleanup]: "45 2 * * *",
 } as const;
 
 export type ServiceJobTask = "expire" | "remind";

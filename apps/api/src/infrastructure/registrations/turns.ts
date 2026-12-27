@@ -17,3 +17,6 @@ export function createTurns() {
     }
   };
 }
+
+/** The turns of offers, shared by everybody who changes registrations. */
+export const inOfferTurn = createTurns();

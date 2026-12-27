@@ -22,6 +22,19 @@ function fingerprint(entries: readonly Entry[]) {
     .join();
 }
 
+/** Whether both hold the same data; the order of keys does not matter. */
+export function sameContent(a: unknown, b: unknown) {
+  const text = (content: unknown) =>
+    JSON.stringify(content, (_key, value: unknown) =>
+      value && typeof value === "object" && !Array.isArray(value)
+        ? Object.fromEntries(
+            Object.entries(value).sort(([x], [y]) => (x < y ? -1 : 1)),
+          )
+        : value,
+    );
+  return text(a) === text(b);
+}
+
 /** Whether both name the same people, roles and answers in any order. */
 export function sameEntries(a: readonly Entry[], b: readonly Entry[]) {
   return fingerprint(a) === fingerprint(b);

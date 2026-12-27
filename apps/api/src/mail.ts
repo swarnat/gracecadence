@@ -17,7 +17,7 @@ import {
   type Message,
 } from "./mail-outbox";
 import { MailTransport } from "./mail-transport";
-import { serviceResponseToken } from "./primitives";
+import { guestRegistrationToken, serviceResponseToken } from "./primitives";
 
 export type { Message } from "./mail-outbox";
 export type ScheduledAppointment = Appointment & { venue: Venue };
@@ -145,6 +145,10 @@ export class Mail
     return this.jobs.daily(queueNames.announcementCleanup, clean);
   }
 
+  dailyGuestCleanup(clean: () => Promise<void>) {
+    return this.jobs.daily(queueNames.guestCleanup, clean);
+  }
+
   link(path: string, token: string) {
     return new URL(
       path + "#token=" + encodeURIComponent(token),
@@ -157,5 +161,13 @@ export class Mail
       "/dienst-antwort",
       serviceResponseToken(this.config.env.APP_SECRET, id),
     );
+  }
+
+  guestToken(requestId: string) {
+    return guestRegistrationToken(this.config.env.APP_SECRET, requestId);
+  }
+
+  guestLink(requestId: string) {
+    return this.link("/anmeldung-ohne-konto", this.guestToken(requestId));
   }
 }

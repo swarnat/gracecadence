@@ -59,6 +59,8 @@ describe("Öffentliche Angebote", () => {
       maxAge: null,
       open: true,
       freePlaces: 3,
+      roles: [{ id: offer.guest, name: "Teilnehmer" }],
+      fields: [],
     });
     expect(await listed()).toBe(true);
 

@@ -9,6 +9,7 @@ import * as documents from "@gemeinde/contracts/documents";
 import * as eventData from "@gemeinde/contracts/event-data";
 import * as events from "@gemeinde/contracts/events";
 import * as groups from "@gemeinde/contracts/groups";
+import * as guestRegistrations from "@gemeinde/contracts/guest-registrations";
 import * as messaging from "@gemeinde/contracts/messaging";
 import * as people from "@gemeinde/contracts/people";
 import * as registrations from "@gemeinde/contracts/registrations";
@@ -28,6 +29,7 @@ const contracts = [
   eventData,
   events,
   groups,
+  guestRegistrations,
   messaging,
   people,
   registrations,

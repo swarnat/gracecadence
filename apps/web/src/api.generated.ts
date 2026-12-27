@@ -796,6 +796,74 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/public/offers/{id}/registrations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ohne Konto anmelden; die E-Mail enthält den Bestätigungslink */
+    post: operations["GuestRegistrationsController_request"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/registration-link/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Anmeldung zum Link anzeigen */
+    post: operations["GuestRegistrationsController_preview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/registration-link/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Anmeldung zum Link bestätigen */
+    post: operations["GuestRegistrationsController_confirm"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/registration-link/cancel": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Eine Anmeldung zum Link zurückziehen */
+    post: operations["GuestRegistrationsController_cancel"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/registrations/own": {
     parameters: {
       query?: never;
@@ -5735,6 +5803,13 @@ export interface operations {
                 firstName: string;
                 lastName: string;
               };
+              guest: boolean;
+              possibleDuplicates: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              }[];
               role: {
                 /** Format: uuid */
                 id: string;
@@ -5990,6 +6065,257 @@ export interface operations {
             open: boolean;
             freePlaces: number;
             description: string;
+            roles: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            fields: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              /** @enum {string} */
+              kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+              required: boolean;
+              archived: boolean;
+              options: string[];
+            }[];
+          };
+        };
+      };
+    };
+  };
+  GuestRegistrationsController_request: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          contact: {
+            firstName: string;
+            lastName: string;
+            /** Format: email */
+            email: string;
+            phone: string | null;
+          };
+          entries: {
+            person: {
+              firstName: string;
+              lastName: string;
+            } | null;
+            birthDate: string | null;
+            /** Format: uuid */
+            roleId: string;
+            values: {
+              [key: string]: string | number | boolean;
+            };
+          }[];
+          /** Format: uuid */
+          id: string;
+          website: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  GuestRegistrationsController_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          token: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            offer: {
+              name: string;
+              type: string;
+              /** Format: date */
+              startsOn: string;
+              /** Format: date */
+              endsOn: string;
+              /** Format: date */
+              deadline: string;
+            };
+            confirmed: boolean;
+            people: {
+              firstName: string;
+              lastName: string;
+            }[];
+            registrations: {
+              /** Format: uuid */
+              id: string;
+              person: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              /** @enum {string} */
+              state:
+                | "REQUESTED"
+                | "WAITLISTED"
+                | "CONFIRMED"
+                | "REJECTED"
+                | "CANCELLED";
+              /** Format: date-time */
+              submittedAt: string;
+            }[];
+            cancellable: boolean;
+          };
+        };
+      };
+    };
+  };
+  GuestRegistrationsController_confirm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          token: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            offer: {
+              name: string;
+              type: string;
+              /** Format: date */
+              startsOn: string;
+              /** Format: date */
+              endsOn: string;
+              /** Format: date */
+              deadline: string;
+            };
+            confirmed: boolean;
+            people: {
+              firstName: string;
+              lastName: string;
+            }[];
+            registrations: {
+              /** Format: uuid */
+              id: string;
+              person: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              /** @enum {string} */
+              state:
+                | "REQUESTED"
+                | "WAITLISTED"
+                | "CONFIRMED"
+                | "REJECTED"
+                | "CANCELLED";
+              /** Format: date-time */
+              submittedAt: string;
+            }[];
+            cancellable: boolean;
+          };
+        };
+      };
+    };
+  };
+  GuestRegistrationsController_cancel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          token: string;
+          /** Format: uuid */
+          registrationId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            offer: {
+              name: string;
+              type: string;
+              /** Format: date */
+              startsOn: string;
+              /** Format: date */
+              endsOn: string;
+              /** Format: date */
+              deadline: string;
+            };
+            confirmed: boolean;
+            people: {
+              firstName: string;
+              lastName: string;
+            }[];
+            registrations: {
+              /** Format: uuid */
+              id: string;
+              person: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              /** @enum {string} */
+              state:
+                | "REQUESTED"
+                | "WAITLISTED"
+                | "CONFIRMED"
+                | "REJECTED"
+                | "CANCELLED";
+              /** Format: date-time */
+              submittedAt: string;
+            }[];
+            cancellable: boolean;
           };
         };
       };

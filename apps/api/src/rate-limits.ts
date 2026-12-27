@@ -1,5 +1,6 @@
-import { minutes } from "@gemeinde/foundation";
+import { hours, minutes } from "@gemeinde/foundation";
 import type { Auth } from "./auth";
+import { digest } from "./primitives";
 
 type RateLimit = {
   /** Prefix of the bucket key; the client address follows it. */
@@ -8,8 +9,12 @@ type RateLimit = {
   readonly windowMs: number;
 };
 
-/** Attempts for previewing and answering mailed service and swap links. */
+/** Attempts for opening and answering mailed links. */
 const linkAttempts = { limit: 90, windowMs: minutes(15) } as const;
+/** Registrations without an account per client and hour. */
+const guestRequests = { limit: 30, windowMs: hours(1) } as const;
+/** Mails that registrations send to one address per hour. */
+const guestMails = { limit: 5, windowMs: hours(1) } as const;
 /** Public files and pages per client and minute. */
 const publicDownloads = { limit: 120, windowMs: minutes(1) } as const;
 
@@ -19,6 +24,10 @@ export const rateLimits = {
   publicOffers: { bucket: "public-offers", ...publicDownloads },
   calendarFeed: { bucket: "calendar-feed", ...publicDownloads },
   serviceLink: { bucket: "service-link", ...linkAttempts },
+  guestLink: { bucket: "guest-link", ...linkAttempts },
+  guestRequest: { bucket: "guest-request", ...guestRequests },
+  /** Counts per mail address instead of the client address. */
+  guestMail: { bucket: "guest-mail", ...guestMails },
   swapLink: { bucket: "service-swap-link", ...linkAttempts },
 } as const satisfies Record<string, RateLimit>;
 
@@ -52,4 +61,14 @@ export function limited<Context extends { ip?: string }, Command, Result>(
     );
     return handler(context, command);
   };
+}
+
+/** Counts a mail to somebody without an account against their address. */
+export function limitMails(rateLimit: Auth["rateLimit"], email: string) {
+  const { guestMail } = rateLimits;
+  return rateLimit(
+    rateLimitKey(guestMail, digest(email)),
+    guestMail.limit,
+    guestMail.windowMs,
+  );
 }

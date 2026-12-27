@@ -128,6 +128,7 @@ export const auditPolicy = {
   OfferField: {},
   RegistrationBundle: {},
   Registration: { redact: ["values"] },
+  GuestRegistration: { redact: ["digest", "details"] },
   RegistrationOutbox: { visible: ["payload"] },
   Resource: {},
   Booking: {},

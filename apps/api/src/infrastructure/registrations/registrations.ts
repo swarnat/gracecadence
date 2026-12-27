@@ -45,7 +45,7 @@ import {
   saveState,
   type PlacementEffects,
 } from "./placement";
-import { createTurns } from "./turns";
+import { inOfferTurn } from "./turns";
 import { registrationsWrite } from "./write";
 
 const registrableSelect = {
@@ -137,8 +137,8 @@ export function registrationReads(
   };
 }
 
-async function loadSubmission(tx: Prisma.TransactionClient, id: string) {
-  const bundle = await tx.registrationBundle.findUnique({
+export async function loadSubmission(db: DatabaseReadClient, id: string) {
+  const bundle = await db.registrationBundle.findUnique({
     where: { id },
     select: {
       offerId: true,
@@ -191,7 +191,7 @@ async function createSubmission(
     await tx.registration.create({ data: { ...entry, bundleId: id } });
 }
 
-function store(
+export function store(
   tx: Prisma.TransactionClient,
   effects: PlacementEffects,
 ): RegistrationTransaction & CancellationTransaction & DecisionTransaction {
@@ -292,7 +292,6 @@ export function createRegistrationUseCases(
   effects: PlacementEffects,
 ) {
   const deps: WriteDeps = { db, auth, access };
-  const inTurn = createTurns();
   const today = () => dayOf();
   const client = db.readClient("registrations");
   const applicant = (actor: Actor) => ({
@@ -304,7 +303,7 @@ export function createRegistrationUseCases(
     offerId: string,
     work: (tx: Store, client: Prisma.TransactionClient) => Promise<T>,
   ) =>
-    inTurn(offerId, () =>
+    inOfferTurn(offerId, () =>
       registrationsWrite(deps, actor, (tx) => work(store(tx, effects), tx)),
     );
   /** Changes what already exists; an unknown id fails in the use case. */

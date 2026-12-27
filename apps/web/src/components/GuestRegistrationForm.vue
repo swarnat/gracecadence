@@ -1,0 +1,245 @@
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { guestEntryLimit } from "@gemeinde/contracts/guest-registrations";
+import { api, result } from "../api";
+import { activeValues } from "../event-fields";
+import { useTask } from "../task";
+import type { FieldValues, PublicOfferDetails } from "../types";
+import EventFieldInputs from "./EventFieldInputs.vue";
+import Feedback from "./Feedback.vue";
+import FormActions from "./FormActions.vue";
+
+type Entry = {
+  key: string;
+  /** Whether the contact takes part themselves. */
+  self: boolean;
+  firstName: string;
+  lastName: string;
+  birthDate: string;
+  roleId: string;
+  values: FieldValues;
+};
+
+const props = defineProps<{ offer: PublicOfferDetails }>();
+const emit = defineEmits<{ sent: [email: string]; cancel: [] }>();
+const { t } = useI18n();
+const { run, busy, error } = useTask();
+
+/** Stays the same while the form is open, so a retry sends one mail only. */
+const requestId = crypto.randomUUID();
+const contact = ref({ firstName: "", lastName: "", email: "", phone: "" });
+const website = ref("");
+const blank = (self: boolean): Entry => ({
+  key: crypto.randomUUID(),
+  self,
+  firstName: "",
+  lastName: "",
+  birthDate: "",
+  roleId:
+    props.offer.roles.length === 1 ? (props.offer.roles[0]?.id ?? "") : "",
+  values: {},
+});
+const entries = ref<Entry[]>([blank(true)]);
+const self = computed({
+  get: () => entries.value.some((entry) => entry.self),
+  set: (takesPart) => {
+    const others = entries.value.filter((entry) => !entry.self);
+    entries.value = takesPart ? [blank(true), ...others] : others;
+  },
+});
+const others = computed(() => entries.value.filter((entry) => !entry.self));
+const aged = computed(
+  () => props.offer.minAge !== null || props.offer.maxAge !== null,
+);
+/** Number of a person in the form, without the contact. */
+const numberOf = (entry: Entry) => others.value.indexOf(entry) + 1;
+function remove({ key }: Entry) {
+  entries.value = entries.value.filter((entry) => entry.key !== key);
+}
+
+function submit() {
+  return run(async () => {
+    if (!entries.value.length) throw new Error(t("guest.choose"));
+    const { fields, id } = props.offer;
+    const { phone, ...person } = contact.value;
+    await result(
+      api.POST("/api/public/offers/{id}/registrations", {
+        params: { path: { id } },
+        body: {
+          id: requestId,
+          website: website.value,
+          contact: { ...person, phone: phone || null },
+          entries: entries.value.map((entry) => ({
+            person: entry.self
+              ? null
+              : { firstName: entry.firstName, lastName: entry.lastName },
+            birthDate: entry.birthDate || null,
+            roleId: entry.roleId,
+            values: Object.fromEntries(
+              Object.entries(activeValues(fields, entry.values)).flatMap(
+                ([field, value]) => (value === null ? [] : [[field, value]]),
+              ),
+            ),
+          })),
+        },
+      }),
+    );
+    emit("sent", person.email);
+  });
+}
+</script>
+
+<template>
+  <form
+    class="panel stack"
+    :aria-label="$t('guest.title')"
+    @submit.prevent="submit"
+  >
+    <h2>{{ $t("guest.title") }}</h2>
+    <fieldset class="stack">
+      <legend>{{ $t("guest.contact") }}</legend>
+      <label class="field"
+        >{{ $t("guest.firstName") }}
+        <input
+          v-model="contact.firstName"
+          autocomplete="given-name"
+          maxlength="150"
+          required
+        />
+      </label>
+      <label class="field"
+        >{{ $t("guest.lastName") }}
+        <input
+          v-model="contact.lastName"
+          autocomplete="family-name"
+          maxlength="150"
+          required
+        />
+      </label>
+      <label class="field"
+        >{{ $t("guest.email") }}
+        <input
+          v-model="contact.email"
+          type="email"
+          autocomplete="email"
+          maxlength="254"
+          required
+        />
+      </label>
+      <p class="muted">{{ $t("guest.contactHint") }}</p>
+      <label class="field"
+        >{{ $t("guest.phone") }}
+        <input
+          v-model="contact.phone"
+          type="tel"
+          autocomplete="tel"
+          maxlength="300"
+        />
+      </label>
+      <!-- Only programs that fill in every field find this one. -->
+      <div class="trap" aria-hidden="true">
+        <label
+          >{{ $t("guest.website") }}
+          <input
+            v-model="website"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+          />
+        </label>
+      </div>
+      <label class="check"
+        ><input v-model="self" type="checkbox" /> {{ $t("guest.self") }}</label
+      >
+    </fieldset>
+    <template v-for="entry in entries" :key="entry.key">
+      <fieldset
+        v-if="
+          !entry.self || aged || offer.roles.length > 1 || offer.fields.length
+        "
+        class="stack"
+      >
+        <legend>
+          {{
+            entry.self
+              ? $t("guest.you")
+              : $t("guest.person", { number: numberOf(entry) })
+          }}
+        </legend>
+        <template v-if="!entry.self">
+          <label class="field"
+            >{{ $t("guest.firstName") }}
+            <input v-model="entry.firstName" maxlength="150" required />
+          </label>
+          <label class="field"
+            >{{ $t("guest.lastName") }}
+            <input v-model="entry.lastName" maxlength="150" required />
+          </label>
+        </template>
+        <label v-if="aged" class="field"
+          >{{ $t("guest.birthDate") }}
+          <input v-model="entry.birthDate" type="date" required />
+        </label>
+        <label v-if="offer.roles.length > 1" class="field"
+          >{{ $t("registrations.role") }}
+          <select v-model="entry.roleId" required>
+            <option value="">{{ $t("common.choose") }}</option>
+            <option v-for="role in offer.roles" :key="role.id" :value="role.id">
+              {{ role.name }}
+            </option>
+          </select>
+        </label>
+        <EventFieldInputs v-model="entry.values" :fields="offer.fields" />
+        <div v-if="!entry.self" class="actions">
+          <q-btn
+            flat
+            no-caps
+            color="negative"
+            :label="$t('guest.removePerson')"
+            :aria-label="$t('guest.removeLabel', { number: numberOf(entry) })"
+            @click="remove(entry)"
+          />
+        </div>
+      </fieldset>
+    </template>
+    <div>
+      <q-btn
+        outline
+        no-caps
+        color="primary"
+        :label="$t('guest.addPerson')"
+        :disable="entries.length >= guestEntryLimit"
+        @click="entries.push(blank(false))"
+      />
+    </div>
+    <p v-if="entries.length > 1" class="muted">
+      {{ $t("registrations.together") }}
+    </p>
+    <p class="muted">{{ $t("guest.privacy") }}</p>
+    <Feedback :busy="busy" :error="error" />
+    <FormActions
+      :label="$t('guest.submit')"
+      :busy="busy"
+      cancelable
+      :cancel-disabled="busy"
+      @cancel="emit('cancel')"
+    />
+  </form>
+</template>
+
+<style scoped>
+fieldset {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+p {
+  margin: 0;
+}
+.trap {
+  position: absolute;
+  left: -10000px;
+}
+</style>

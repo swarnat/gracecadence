@@ -27,6 +27,8 @@ const entry = (firstName: string, values = {}) => ({
   id: firstName,
   submissionId: "siblings",
   submittedBy: eva,
+  guest: false,
+  possibleDuplicates: [],
   submittedAt: "2027-05-01T22:30:00.000Z",
   state: "CONFIRMED" as const,
   person: { id: firstName, firstName, lastName: "Test" },

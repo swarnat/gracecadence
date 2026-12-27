@@ -56,6 +56,11 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: "/anmeldung-ohne-konto",
+      component: () => import("./pages/GuestRegistrationPage.vue"),
+      meta: { public: true },
+    },
+    {
       path: "/oeffentlich/angebote",
       component: () => import("./pages/PublicOffersPage.vue"),
       meta: { public: true },

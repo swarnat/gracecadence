@@ -1,6 +1,6 @@
 # Anmeldungen
 
-Unter **Anmeldungen** meldest du dich selbst oder deine Kinder für Freizeiten, Kurse und ähnliche Angebote an. Du brauchst dafür ein Konto. Für veröffentlichte Angebote genügt das. Für alle anderen brauchst du außerdem das Recht **Anmeldungen abgeben** für die jeweilige Gruppe, ihren Standort oder global. Ohne Konto kann dich das Büro anmelden. Wie das Büro ein Angebot einrichtet, steht unter [Angebote](./angebote.md).
+Unter **Anmeldungen** meldest du dich selbst oder deine Kinder für Freizeiten, Kurse und ähnliche Angebote an. Du brauchst dafür ein Konto. Für veröffentlichte Angebote genügt das. Für alle anderen brauchst du außerdem das Recht **Anmeldungen abgeben** für die jeweilige Gruppe, ihren Standort oder global. Für veröffentlichte Angebote geht es auch [ohne Konto](#ohne-konto-anmelden). Außerdem kann dich das Büro anmelden. Wie das Büro ein Angebot einrichtet, steht unter [Angebote](./angebote.md).
 
 ## Dich oder deine Kinder anmelden
 
@@ -11,6 +11,18 @@ Unter **Anmeldungen** meldest du dich selbst oder deine Kinder für Freizeiten, 
 5. Klicke auf **Verbindlich anmelden**.
 
 Deine Kinder erscheinen zur Auswahl, wenn sie im Personenprofil unter **Familie und Beziehungen** mit dir verknüpft sind. Fehlt ein Kind oder sein Geburtsdatum, wende dich an das Büro. Das Geburtsdatum ist nur bei Angeboten mit Altersgrenze nötig. Es zählt das Alter am ersten Tag.
+
+## Ohne Konto anmelden
+
+1. Öffne die öffentliche Seite des Angebots und klicke auf **Ohne Konto anmelden**.
+2. Trage unter **Deine Angaben** Name und E-Mail-Adresse ein. Lass **Ich nehme selbst teil** nur angehakt, wenn du selbst mitkommst.
+3. Über **Weitere Person anmelden** ergänzt du zum Beispiel deine Kinder. Hat das Angebot eine Altersgrenze, ist das Geburtsdatum nötig.
+4. Klicke auf **Bestätigungslink anfordern**.
+5. Öffne den Link in der E-Mail und klicke auf **Verbindlich anmelden**.
+
+Erst mit dem letzten Schritt ist die Anmeldung gültig. Vorher belegt sie keinen Platz. Der Link gilt 24 Stunden. Bestätigst du nicht, werden deine Angaben spätestens am übernächsten Tag gelöscht.
+
+Bewahre die E-Mail auf: Über denselben Link siehst du bis zum Ende des Angebots den Stand und ziehst die Anmeldung bis zum Tag unter **Anmeldung bis** zurück. Wer den Link hat, kann das auch. Gib ihn deshalb nicht weiter.
 
 ## Stand der Anmeldung
 

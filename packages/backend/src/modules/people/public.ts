@@ -1,3 +1,4 @@
+export { createGuests } from "./application/create-guests.js";
 export {
   changePerson,
   changeRelationship,

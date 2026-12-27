@@ -45,6 +45,14 @@ Eine solche Anmeldung gilt als freigegeben, auch bei manueller Freigabe. Sind ni
 
 Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten** und das Recht, die Personen zu sehen. Damit Kinder zur Auswahl stehen, musst du auch die Beziehungen der Kontaktperson sehen dürfen.
 
+### Anmeldungen ohne Konto
+
+Bei Anmeldungen von Gästen steht **Ohne Konto angemeldet**. Sie erscheinen erst, wenn die E-Mail-Adresse bestätigt ist. Dabei legt das System die Kontaktperson und alle Angemeldeten als neue Personen mit dem Status **Gast** an. Mit vorhandenen Personen führt es sie nie zusammen. Verwandtschaft trägt es nicht ein.
+
+Steht dort **Vielleicht schon erfasst**, gibt es eine andere Person mit demselben Namen oder derselben E-Mail-Adresse. Öffne die genannte Person und prüfe das. Ist es dieselbe, führe die beiden Datensätze zusammen. Ist es jemand anderes, ändere den Status **Gast**. Danach verschwindet der Hinweis.
+
+Den Status **Gast** legt das System bei Bedarf an. Benenne ihn nicht um, sonst entsteht er neu und der Hinweis fehlt bei früheren Gästen.
+
 ### Antworten sehen und exportieren
 
 Die Antworten auf die Formularfelder siehst du nur mit dem Recht **Anmeldungen sehen** und nur bis zu dessen Sicherheitsstufe. Felder mit einer höheren Stufe erscheinen für dich nicht.
@@ -115,9 +123,9 @@ Ein veröffentlichtes Angebot hat eine öffentliche Seite. Alle können sie ohne
 2. Wähle unter **Öffentliche Seite** die Schaltfläche **Veröffentlichen** und bestätige die Rückfrage.
 3. Mit **Link kopieren** gibst du die Seite weiter. **Öffentliche Seite öffnen** zeigt sie dir.
 
-Die öffentliche Seite nennt Name, Gruppentyp, Beschreibung, Zeitraum, **Anmeldung bis**, Altersgrenzen und die Zahl der freien Plätze. Namen von Angemeldeten, Mitarbeitenden und die Formularfelder erscheinen dort nicht. Eine Übersicht aller veröffentlichten Angebote steht unter der Adresse eurer Anwendung mit dem Zusatz `/oeffentlich/angebote`.
+Die öffentliche Seite nennt Name, Gruppentyp, Beschreibung, Zeitraum, **Anmeldung bis**, Altersgrenzen und die Zahl der freien Plätze. Dazu kommen beim Anmelden die Fragen aus den Formularfeldern. Namen von Angemeldeten und Mitarbeitenden erscheinen dort nicht. Eine Übersicht aller veröffentlichten Angebote steht unter der Adresse eurer Anwendung mit dem Zusatz `/oeffentlich/angebote`.
 
-Für ein veröffentlichtes Angebot können sich alle mit Konto anmelden, auch ohne das Recht **Anmeldungen abgeben**. Das Büro kann weiterhin [Personen ohne Konto anmelden](#jemanden-anmelden).
+Für ein veröffentlichtes Angebot können sich alle mit Konto anmelden, auch ohne das Recht **Anmeldungen abgeben**. Gäste melden sich [ohne Konto](./anmeldung.md#ohne-konto-anmelden) an. Das Büro kann weiterhin [selbst jemanden anmelden](#jemanden-anmelden).
 
 Öffentlich sichtbar ist das Angebot, solange die Gruppe aktiv ist und bis es endet. Über **Zurückziehen** nimmst du es vorher von der öffentlichen Seite. Vorhandene Anmeldungen bleiben bestehen. Änderungen erscheinen nach spätestens einer Minute.
 

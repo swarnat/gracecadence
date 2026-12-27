@@ -54,6 +54,36 @@ async function isOwn(
   return people.some(({ id }) => id === registration.person.id);
 }
 
+/**
+ * Cancels the registration and gives the place away. The caller has checked
+ * whose it is.
+ */
+export async function endRegistration(
+  tx: CancellationTransaction,
+  { registration, offer, roleId }: CancellableRegistration,
+  { manages, today }: { manages: boolean; today: string },
+): Promise<Registration> {
+  const { id: registrationId, state, person } = registration;
+  if (state === "CANCELLED") return registration;
+  if (state === "REJECTED")
+    throw UseCaseError.conflict("Die Anmeldung wurde bereits abgelehnt.");
+  if (!manages && !withinDeadline(offer, today))
+    throw UseCaseError.invalid(
+      "Die Frist ist abgelaufen. Wende dich für eine Abmeldung an die Leitung.",
+    );
+  await tx.cancel(registrationId);
+  if (state === "CONFIRMED")
+    await tx.withdraw({
+      groupId: offer.group.id,
+      personId: person.id,
+      // The staff may have given the person another role with a place.
+      roleIds: [...new Set([roleId, ...offer.occupyingRoleIds])],
+      endsOn: today,
+    });
+  await assignPlaces(tx, offer, today);
+  return { ...registration, state: "CANCELLED" };
+}
+
 export async function cancelRegistration(
   actor: CancellingActor,
   command: RegistrationsCancelCommand,
@@ -70,28 +100,8 @@ export async function cancelRegistration(
   const { registrationId } = parseInput(registrationsCancelCommand, command);
   return port.inTransaction(registrationId, async (tx) => {
     const found = requireFound(await tx.loadRegistration(registrationId));
-    const { registration, offer, roleId } = found;
-    const { state, person } = registration;
-    const manages = actor.allows(manage, target(offer.group));
+    const manages = actor.allows(manage, target(found.offer.group));
     requireAllowed(manages || (await isOwn(tx, actor.personId, found)));
-    if (state === "CANCELLED") return registration;
-    if (state === "REJECTED")
-      throw UseCaseError.conflict("Die Anmeldung wurde bereits abgelehnt.");
-    const today = port.today();
-    if (!manages && !withinDeadline(offer, today))
-      throw UseCaseError.invalid(
-        "Die Frist ist abgelaufen. Wende dich für eine Abmeldung an die Leitung.",
-      );
-    await tx.cancel(registrationId);
-    if (state === "CONFIRMED")
-      await tx.withdraw({
-        groupId: offer.group.id,
-        personId: person.id,
-        // The staff may have given the person another role with a place.
-        roleIds: [...new Set([roleId, ...offer.occupyingRoleIds])],
-        endsOn: today,
-      });
-    await assignPlaces(tx, offer, today);
-    return { ...registration, state: "CANCELLED" };
+    return endRegistration(tx, found, { manages, today: port.today() });
   });
 }

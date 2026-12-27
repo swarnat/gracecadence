@@ -6,6 +6,7 @@ import {
   type OffersGetPublicQuery,
   type OffersListPublicQuery,
   type PublicOffer,
+  type PublicOfferDetails,
 } from "@gemeinde/contracts/registrations";
 import { parseInput, requireFound } from "@gemeinde/foundation";
 import {
@@ -16,7 +17,11 @@ import {
 } from "../domain/occupancy.js";
 import type { MemberReads } from "./assign-places.js";
 import type { OwnRegistrationReads } from "./own-registrations.js";
-import type { RegistrableOffer } from "./registrations.js";
+import {
+  bookableRoles,
+  formFields,
+  type RegistrableOffer,
+} from "./registrations.js";
 
 type Port = MemberReads & { today(): string };
 
@@ -66,12 +71,16 @@ export async function listPublicOffers(
 export async function getPublicOffer(
   query: OffersGetPublicQuery,
   port: Port & { loadOffer(id: string): Promise<RegistrableOffer | null> },
-): Promise<PublicOffer> {
+): Promise<PublicOfferDetails> {
   const { offerId } = parseInput(offersGetPublicQuery, query);
   const offer = await port.loadOffer(offerId);
   // An offer that is not public looks like an unknown one.
-  return publicOffer(
-    requireFound(offer && isPublic(offer, port.today()) ? offer : null),
-    port,
+  const found = requireFound(
+    offer && isPublic(offer, port.today()) ? offer : null,
   );
+  return {
+    ...(await publicOffer(found, port)),
+    roles: bookableRoles(found),
+    fields: formFields(found),
+  };
 }

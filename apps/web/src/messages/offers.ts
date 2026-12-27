@@ -83,7 +83,7 @@ export const offers = {
   publication: {
     title: "Öffentliche Seite",
     published:
-      "Das Angebot ist veröffentlicht. Alle können es ohne Konto sehen, und alle mit Konto können sich anmelden.",
+      "Das Angebot ist veröffentlicht. Alle können es sehen und sich anmelden, auch ohne Konto.",
     unpublished:
       "Das Angebot ist nicht veröffentlicht. Nur Mitglieder mit dem Recht zum Anmelden sehen es.",
     needsActive:
@@ -94,7 +94,7 @@ export const offers = {
     withdraw: "Zurückziehen",
     confirmPublish: "Angebot veröffentlichen?",
     publishConsequence:
-      "Alle können {name} dann ohne Konto sehen, mit Beschreibung und freien Plätzen. Alle mit Konto können sich anmelden.",
+      "Alle können {name} dann ohne Konto sehen, mit Beschreibung und freien Plätzen, und sich anmelden.",
     confirmWithdraw: "Angebot zurückziehen?",
     withdrawConsequence:
       "Der öffentliche Link zu {name} funktioniert dann nicht mehr. Vorhandene Anmeldungen bleiben bestehen.",
@@ -108,8 +108,6 @@ export const offers = {
     all: "Alle Angebote",
     empty: "Zurzeit gibt es keine Angebote.",
     register: "Mit Konto anmelden",
-    registerHint:
-      "Hast du kein Konto? Dann wende dich zum Anmelden an das Büro.",
   },
   description: "Beschreibung",
   descriptionHint: "Der Text steht auf der öffentlichen Seite des Angebots.",

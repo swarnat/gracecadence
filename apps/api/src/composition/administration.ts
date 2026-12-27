@@ -24,7 +24,9 @@ import {
   createAdministrationUseCases,
   type AdministrationUseCases,
 } from "../infrastructure/administration/use-cases";
+import { createGuestStatus } from "../infrastructure/administration/guest-status";
 import { createAuditReads } from "../infrastructure/audit/reads";
+import { GUEST_STATUS } from "../people-use-cases";
 import { recordProvider } from "./record-provider";
 
 const ADMINISTRATION_USE_CASES = Symbol("administration use cases");
@@ -76,6 +78,11 @@ export const administrationProviders: Provider[] = [
         audit,
         check: settingsGuard(db),
       }),
+  },
+  {
+    provide: GUEST_STATUS,
+    inject: [Database],
+    useFactory: createGuestStatus,
   },
   recordProvider(
     ADMINISTRATION_OPERATIONS,

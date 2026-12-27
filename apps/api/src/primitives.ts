@@ -12,10 +12,12 @@ import { hours, parishDay } from "@gemeinde/foundation";
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
 export const newToken = () => randomBytes(32).toString("base64url");
-export const serviceResponseToken = (key: string, id: string) =>
+const derivedToken = (purpose: string) => (key: string, id: string) =>
   createHmac("sha256", Buffer.from(key, "hex"))
-    .update("service-response:" + id)
+    .update(purpose + ":" + id)
     .digest("base64url");
+export const serviceResponseToken = derivedToken("service-response");
+export const guestRegistrationToken = derivedToken("guest-registration");
 export { hours } from "@gemeinde/foundation";
 export const dateObject = (value: string) => new Date(value + "T00:00:00.000Z");
 export const dateLabel = (value: Date) => value.toISOString().slice(0, 10);
