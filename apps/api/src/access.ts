@@ -70,23 +70,27 @@ export function scopesFor(
     .map((right) => right.scope);
 }
 
+/**
+ * Limits a query to the scopes. Without a suitable scope nothing matches: an
+ * empty `OR` would not do, because Prisma drops it inside `AND` and then
+ * returns every record.
+ */
 export function scoped<T>(
   scopes: Scope[],
   clauses: Partial<Record<Scope["kind"], (ids: string[]) => T>>,
-): { OR?: T[] } {
+): { OR?: (T | { id: { in: string[] } })[] } {
   if (scopes.some((scope) => scope.kind === "GLOBAL")) return {};
-  return {
-    OR: Object.entries(clauses).flatMap(([kind, clause]) => {
-      const ids = [
-        ...new Set(
-          scopes.flatMap((scope) =>
-            scope.kind === kind && scope.id ? [scope.id] : [],
-          ),
+  const reachable = Object.entries(clauses).flatMap(([kind, clause]) => {
+    const ids = [
+      ...new Set(
+        scopes.flatMap((scope) =>
+          scope.kind === kind && scope.id ? [scope.id] : [],
         ),
-      ];
-      return ids.length ? [clause(ids)] : [];
-    }),
-  };
+      ),
+    ];
+    return ids.length ? [clause(ids)] : [];
+  });
+  return { OR: reachable.length ? reachable : [{ id: { in: [] } }] };
 }
 
 export function personWhere(

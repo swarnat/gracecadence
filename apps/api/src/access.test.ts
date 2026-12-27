@@ -1,6 +1,6 @@
 import type { Permission } from "@gemeinde/contracts/access";
 import { describe, expect, it, vi } from "vitest";
-import { Access, allows } from "./access";
+import { Access, allows, scoped } from "./access";
 import type { Database } from "./database";
 
 function source(
@@ -75,4 +75,15 @@ describe("group right resolution", () => {
     expect(allows(after, "group.read", { groupIds: ["Technik"] })).toBe(true);
     expect(findMany).toHaveBeenCalledTimes(2);
   });
+});
+
+it("matches nothing without a suitable scope, also inside AND", () => {
+  const clauses = { CAMPUS: (ids: string[]) => ({ campusId: { in: ids } }) };
+  const nothing = { OR: [{ id: { in: [] } }] };
+  expect(scoped([], clauses)).toEqual(nothing);
+  expect(scoped([{ kind: "GROUP", id: "team" }], clauses)).toEqual(nothing);
+  expect(scoped([{ kind: "CAMPUS", id: "north" }], clauses)).toEqual({
+    OR: [{ campusId: { in: ["north"] } }],
+  });
+  expect(scoped([{ kind: "GLOBAL" }], clauses)).toEqual({});
 });
