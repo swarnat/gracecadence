@@ -81,6 +81,8 @@ export const offerGroup = z.object({
   type: offerType.pick({ id: true, name: true }),
   roles: offerType.shape.roles,
   offer: offer.nullable(),
+  /** Whether the actor may change the offer and decide on registrations. */
+  canManage: z.boolean(),
 });
 
 /**
@@ -108,7 +110,8 @@ export const offersUpdateCommand = z.object({
 });
 /**
  * Lists the groups for registrations with their offers, without archived
- * groups. Right: `registration.manage`; only groups in its scope appear.
+ * groups. Right: `registration.read` or `registration.manage`; only groups in
+ * their scope appear.
  * `groupId` narrows the list to that group.
  */
 export const offersFilter = z.object({ groupId: id.optional() });
@@ -150,7 +153,8 @@ export const offerTypesListQuery = z.object({
 });
 
 /**
- * REQUESTED waits for a decision of the staff, WAITLISTED for a free place.
+ * REQUESTED waits for a decision of the staff, WAITLISTED for a free place,
+ * which it gets without another decision.
  * Only a CONFIRMED registration makes the person a member of the group.
  */
 export const registrationState = z.enum([
@@ -251,6 +255,76 @@ export const registrationsCancelCommand = z.object({
   name: z.literal("registrations.cancel.v1"),
   registrationId: id,
 });
+/** A registration as the staff sees it. */
+export const offerRegistration = registration.extend({
+  /** Registrations of one submission stay together. */
+  submissionId: id,
+  submittedBy: personLabel,
+  role: z.object({ id, name }),
+  /** Confirmed, but the person no longer takes part. */
+  left: z.boolean(),
+  /** Answers by the id of the field, without those the actor may not see. */
+  values: customValues,
+});
+export const offerRegistrations = z.object({
+  /** The fields whose answers the actor may see; archived ones if answered. */
+  fields: offerField.array(),
+  freePlaces: z.number().int().min(0),
+  /** In the order in which places are given away. */
+  registrations: offerRegistration.array(),
+});
+/**
+ * Lists all registrations for an offer, also ended ones.
+ *
+ * Right: `registration.read` or `registration.manage` for the group. Answers
+ * appear only up to the level of `registration.read`. Errors: `not_found`,
+ * `forbidden`.
+ */
+export const registrationsListQuery = z.object({
+  name: z.literal("registrations.list.v1"),
+  offerId: id,
+});
+/** The same registrations and answers as CSV, with the same rights. */
+export const registrationsExportCsvQuery = z.object({
+  name: z.literal("registrations.export-csv.v1"),
+  offerId: id,
+});
+/**
+ * Accepts a submission. It gets places if enough are free and is on the
+ * waiting list otherwise, from where it moves up without another decision.
+ *
+ * Right: `registration.manage` for the group. Errors: `not_found`, `invalid`
+ * after the offer has ended, `conflict` if nobody of the submission takes part
+ * any more. Repeating the call changes nothing. One write transaction with the
+ * memberships, the outbox events and mails.
+ */
+export const registrationsApproveCommand = z.object({
+  name: z.literal("registrations.approve.v1"),
+  submissionId: id,
+});
+/**
+ * Puts a waiting submission in front of all others of the offer and gives away
+ * free places.
+ *
+ * Right: `registration.manage` for the group. Errors: `not_found`, `conflict`
+ * if it is not on the waiting list. One write transaction.
+ */
+export const registrationsPrioritizeCommand = z.object({
+  name: z.literal("registrations.prioritize.v1"),
+  submissionId: id,
+});
+/**
+ * Rejects one registration that has no place yet and tells the person who
+ * submitted it. Other people of the submission stay registered.
+ *
+ * Right: `registration.manage` for the group. Errors: `not_found`, `conflict`
+ * for a confirmed or cancelled one. Repeating the call changes nothing. One
+ * write transaction with the mail.
+ */
+export const registrationsRejectCommand = z.object({
+  name: z.literal("registrations.reject.v1"),
+  registrationId: id,
+});
 /**
  * Gives free places to waiting registrations after another module changed who
  * takes part: in the offer of a group, or in all offers of a person. The
@@ -320,6 +394,21 @@ export type OpenOffer = z.infer<typeof openOffer>;
 export type OwnRegistrations = z.infer<typeof ownRegistrations>;
 export type RegistrationsSubmitCommand = z.infer<
   typeof registrationsSubmitCommand
+>;
+export type OfferRegistration = z.infer<typeof offerRegistration>;
+export type OfferRegistrations = z.infer<typeof offerRegistrations>;
+export type RegistrationsListQuery = z.infer<typeof registrationsListQuery>;
+export type RegistrationsExportCsvQuery = z.infer<
+  typeof registrationsExportCsvQuery
+>;
+export type RegistrationsApproveCommand = z.infer<
+  typeof registrationsApproveCommand
+>;
+export type RegistrationsPrioritizeCommand = z.infer<
+  typeof registrationsPrioritizeCommand
+>;
+export type RegistrationsRejectCommand = z.infer<
+  typeof registrationsRejectCommand
 >;
 export type RegistrationsCancelCommand = z.infer<
   typeof registrationsCancelCommand

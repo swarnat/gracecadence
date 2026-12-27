@@ -493,11 +493,12 @@ describe("assignChangedPlaces", () => {
   it("moves up after more places, also when registration is over", async () => {
     expect(await freed({ capacity: 2 })).toEqual([["Ben"]]);
     expect(await freed({ capacity: 2 }, camp.endsOn)).toEqual([["Ben"]]);
+    // Whoever waits is accepted, also if the staff decides about new ones.
+    expect(await freed({ capacity: 2, approval: "MANUAL" })).toEqual([["Ben"]]);
   });
 
-  it("moves nobody up without a place, by hand, inactive or too late", async () => {
+  it("moves nobody up without a place, inactive or too late", async () => {
     expect(await freed({})).toEqual([]);
-    expect(await freed({ capacity: 2, approval: "MANUAL" })).toEqual([]);
     expect(
       await freed({ capacity: 2, group: { ...camp.group, state: "ENDED" } }),
     ).toEqual([]);

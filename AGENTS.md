@@ -25,6 +25,7 @@ Kanonische Bausteine:
 | Zeiträume, Dauer, Kalendertag der Gemeinde, Uhr | `assertPeriod`, `minutes/hours/days`, `parishDay`, `Clock` aus `@gemeinde/foundation` |
 | Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`                                  |
 | Selbst definierte Formularfelder und ihre Werte | `updateFields`, `validateValues` aus `@gemeinde/foundation`, `FormFieldEditor.vue`    |
+| CSV-Datei erzeugen                              | `csvText` aus `@gemeinde/foundation`                                                  |
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                   |
 | Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`      |
 | Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                   |

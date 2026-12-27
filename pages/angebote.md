@@ -1,12 +1,10 @@
 # Angebote
 
-Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Du siehst nur Angebote, für die du dieses Recht hast.
+Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Mit dem Recht **Anmeldungen sehen** siehst du die Angebote und ihre Anmeldungen, änderst aber nichts. Du siehst nur Angebote, für die du eines dieser Rechte hast.
 
 Hier legst du die Bedingungen fest und siehst, wer teilnimmt. Mitglieder mit dem Recht **Anmeldungen abgeben** melden sich und ihre Kinder unter [Anmeldungen](./anmeldung.md) selbst an. Bei einer frischen Installation enthält das Rollenbündel **Mitglied** dieses Recht. In einer bestehenden Installation ergänzt du es unter **Rollen und Rechte**.
 
-Bestätigte Anmeldungen erscheinen auf der Seite des Angebots als Teilnehmer. Die Warteliste, Anmeldungen mit manueller Freigabe und die Antworten auf die Formularfelder werden dort noch nicht angezeigt.
-
-Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben dieses Recht automatisch. Bei einer frischen Installation enthält es auch das Rollenbündel **Büro**. In einer bestehenden Installation ergänzt du es dort unter **Rollen und Rechte**, wenn andere Konten Angebote verwalten sollen.
+Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben beide Rechte automatisch. Bei einer frischen Installation enthält sie auch das Rollenbündel **Büro**. In einer bestehenden Installation ergänzt du sie dort unter **Rollen und Rechte**, wenn andere Konten Angebote verwalten sollen.
 
 ## Angebot anlegen
 
@@ -15,6 +13,34 @@ Administratoren mit dem globalen Recht **Rollen und Rechte verwalten** haben die
 3. Fülle die Angaben zur Anmeldung aus, wie unter [Anmeldung einrichten](#anmeldung-einrichten) beschrieben, und klicke auf **Speichern**.
 
 Dabei entsteht unter **Gruppen** eine Gruppe mit demselben Namen. Deshalb brauchst du zusätzlich das Recht **Gruppen verwalten** global oder für den Standort. Konnte nur die Anmeldung nicht gespeichert werden, bleibt die Gruppe unter **Angebote** stehen und du richtest die Anmeldung dort ein.
+
+## Anmeldungen bearbeiten
+
+Klicke unter **Angebote** auf den Namen eines Angebots. Unter **Anmeldungen** stehen alle Anmeldungen nach ihrem Stand:
+
+- **Wartet auf Freigabe:** Du entscheidest über die Anmeldung. Das kommt nur bei Angeboten mit manueller Freigabe vor.
+- **Warteliste:** Die Anmeldung ist angenommen, es sind aber nicht genug Plätze frei. Die Reihenfolge der Liste ist die Reihenfolge beim Nachrücken.
+- **Bestätigt:** Die Person hat einen Platz und ist Mitglied der Gruppe.
+- **Abgelehnt oder zurückgezogen:** Diese Anmeldungen sind beendet. Dazu gehören auch Personen, die du über **Austritt erfassen** ausgetragen hast.
+
+Gemeinsam Angemeldete stehen in einem Kasten. Das kannst du tun:
+
+- **Freigeben** nimmt alle Personen eines Kastens an. Sind genug Plätze frei, ist die Anmeldung sofort bestätigt. Sonst kommt sie auf die Warteliste und rückt später ohne weitere Freigabe nach. Die Zahl der Plätze wird dabei nie überschritten.
+- **Ablehnen** gilt für eine einzelne Person. Wer sie angemeldet hat, bekommt eine E-Mail.
+- **Vorziehen** setzt eine Anmeldung an den Anfang der Warteliste.
+- **Zurückziehen** beendet eine angenommene Anmeldung, auch nach dem letzten Anmeldetag. Darüber wird keine E-Mail verschickt.
+
+Zum Bearbeiten brauchst du das Recht **Anmeldungen und Warteliste bearbeiten**.
+
+### Antworten sehen und exportieren
+
+Die Antworten auf die Formularfelder siehst du nur mit dem Recht **Anmeldungen sehen** und nur bis zu dessen Sicherheitsstufe. Felder mit einer höheren Stufe erscheinen für dich nicht.
+
+**CSV exportieren** speichert dieselben Anmeldungen und Antworten in einer Datei für die Tabellenkalkulation. Die Datei kann persönliche Angaben enthalten. Bewahre sie geschützt auf und lösche sie, wenn du sie nicht mehr brauchst.
+
+### Anmeldenden schreiben
+
+**E-Mail schreiben** neben einem Stand öffnet **Nachrichten**. Dort sind alle ausgewählt, die in diesem Stand jemanden angemeldet haben, bei Kindern also in der Regel die Eltern. Wer keine E-Mail-Adresse hat oder wem du nicht schreiben darfst, fehlt in der Auswahl. Die Seite zeigt dann einen Hinweis. Du brauchst dafür das Recht **E-Mail an sichtbare Personen senden**.
 
 ## Teilnehmer und Mitarbeitende verwalten
 
@@ -31,16 +57,16 @@ Um die Mitglieder zu sehen, brauchst du das Recht, die Gruppe zu sehen. Zum Hinz
 
 ## Warteliste und Nachrücken
 
-Bei automatischer Freigabe vergibt die Anwendung freie Plätze sofort an die Warteliste, wenn
+Die Anwendung vergibt freie Plätze sofort an die Warteliste, wenn
 
-- sich jemand abmeldet,
+- eine Anmeldung zurückgezogen wird,
 - du einen Austritt erfasst, der am maßgeblichen Tag schon gilt,
 - du die Zahl der **Plätze** erhöhst oder andere Bedingungen des Angebots änderst,
 - eine teilnehmende Person archiviert oder mit einer anderen zusammengeführt wird.
 
-Wer nachrückt, wird Mitglied der Gruppe. Die Person, die die Anmeldung abgegeben hat, bekommt eine E-Mail, sofern ihre Adresse hinterlegt ist. Auch nach dem letzten Anmeldetag rückt die Warteliste nach, bis das Angebot endet. Bei manueller Freigabe und bei Gruppen, die nicht aktiv sind, rückt niemand automatisch nach.
+Wer nachrückt, wird Mitglied der Gruppe. Die Person, die die Anmeldung abgegeben hat, bekommt eine E-Mail, sofern ihre Adresse hinterlegt ist. Auch nach dem letzten Anmeldetag rückt die Warteliste nach, bis das Angebot endet. Bei Gruppen, die nicht aktiv sind, rückt niemand nach. Bei manueller Freigabe rücken nur Anmeldungen nach, die schon freigegeben sind.
 
-Mitglieder ziehen ihre Anmeldung bis zum letzten Anmeldetag selbst zurück. Danach erfasst du für sie einen Austritt.
+Mitglieder ziehen ihre Anmeldung bis zum letzten Anmeldetag selbst zurück. Danach machst du das für sie unter [Anmeldungen bearbeiten](#anmeldungen-bearbeiten).
 
 ## Eigene Arten von Angeboten
 
@@ -60,7 +86,7 @@ Auch Gruppen, die du unter **Gruppen** mit einem solchen Gruppentyp anlegst, ers
 1. Lege ein Angebot an oder wähle unter **Angebote** bei einer vorhandenen Gruppe **Anmeldung einrichten**.
 2. Gib **Beginn**, **Ende** und **Anmeldung bis** ein. **Anmeldung bis** ist der letzte Tag, an dem man sich anmelden kann. Er darf nicht nach dem Ende liegen.
 3. Gib die Zahl der **Plätze** ein und wähle unter **Rollen, die einen Platz belegen** mindestens eine Rolle. „Teilnehmer“ ist vorausgewählt. Mitarbeitende belegen in der Regel keinen Platz.
-4. Wähle die **Freigabe**: automatisch, solange Plätze frei sind, oder manuell durch die Leitung. Freigeben lassen sich Anmeldungen noch nicht. Wähle deshalb vorerst **Automatisch**, wenn sich Mitglieder selbst anmelden sollen.
+4. Wähle die **Freigabe**: automatisch, solange Plätze frei sind, oder manuell durch die Leitung. Wechselst du später von manuell zu automatisch, gibst du bereits eingegangene Anmeldungen weiterhin selbst frei.
 5. Lege fest, ob auf der Warteliste die **strikte Reihenfolge** gilt. Geschwister rücken immer gemeinsam nach. Ohne strikte Reihenfolge dürfen einzelne Anmeldungen vorbeiziehen, solange für die Geschwister nicht genug Plätze frei sind.
 6. Gib bei Bedarf **Mindestalter** und **Höchstalter** ein. Es zählt das Alter am ersten Tag.
 7. Klicke auf **Speichern**.

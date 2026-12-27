@@ -14,12 +14,16 @@ import type { GroupEnrollment } from "../../groups-use-cases";
 import { activeMemberships, dayOf } from "../../primitives";
 import type { PlaceAssignment } from "../../registrations-use-cases";
 import { offerSelect, offerView } from "./offers";
-import type { QueuePromotionMail } from "./promotion-mail";
+import type {
+  QueuePromotionMail,
+  QueueRejectionMail,
+} from "./registration-mail";
 
 /** What giving away places does besides changing registrations. */
 export interface PlacementEffects {
   readonly enrollment: GroupEnrollment;
   readonly queueMail: QueuePromotionMail;
+  readonly queueRejection: QueueRejectionMail;
 }
 type Tx = Prisma.TransactionClient;
 
@@ -53,6 +57,15 @@ const waiting = {
   person: { archivedAt: null },
 } satisfies Prisma.RegistrationWhereInput;
 
+/** Where to write to the person, unless archived or without an address. */
+export async function mailRecipient(db: DatabaseReadClient, id: string) {
+  const person = await db.person.findFirst({
+    where: { id, archivedAt: null },
+    select: { email: true },
+  });
+  return person?.email ? { id, email: person.email } : null;
+}
+
 /** Writes the outbox events and mails the person who submitted. */
 async function announce(
   tx: Tx,
@@ -69,12 +82,9 @@ async function announce(
         payload: { offerId: offer.id, personId },
       },
     });
-  const recipient = await tx.person.findFirst({
-    where: { id: submittedById, archivedAt: null },
-    select: { id: true, email: true },
-  });
+  const recipient = await mailRecipient(tx, submittedById);
   const [first] = registrations;
-  if (!recipient?.email || !first) return;
+  if (!recipient || !first) return;
   const people = await tx.person.findMany({
     where: { id: { in: registrations.map(({ personId }) => personId) } },
     select: { firstName: true },
@@ -83,7 +93,7 @@ async function announce(
   await queueMail({
     registrationId: first.id,
     offer,
-    recipient: { id: recipient.id, email: recipient.email },
+    recipient,
     people: people.map(({ firstName }) => firstName),
   });
 }

@@ -9,5 +9,8 @@ export const mail = {
   send: "E-Mail einplanen",
   sent: "E-Mail wurde für die ausgewählten Empfänger eingeplant.",
   selectAll: "Alle sichtbaren Empfänger wählen",
+  selected: "{count} ausgewählt",
+  unreachable:
+    "{count} der gewünschten Personen fehlen, weil sie keine E-Mail-Adresse haben oder du ihnen nicht schreiben darfst.",
   placeholders: "Verfügbare Platzhalter sind {first}, {last} und {email}.",
 };

@@ -22,6 +22,7 @@ describe("defaultBundles", () => {
         "resource.approve",
         "resource.manage",
         "absence.edit",
+        "registration.read",
         "registration.manage",
         "announcement.manage",
         "announcement.download",

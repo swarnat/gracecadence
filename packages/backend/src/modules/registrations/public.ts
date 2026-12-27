@@ -14,6 +14,17 @@ export {
   type CancellationTransaction,
 } from "./application/cancel-registration.js";
 export {
+  approveRegistrations,
+  prioritizeRegistrations,
+  rejectRegistration,
+  type DecisionTransaction,
+} from "./application/decide-registrations.js";
+export {
+  exportRegistrationsCsv,
+  listRegistrations,
+  type OfferRegistrationReads,
+} from "./application/offer-registrations.js";
+export {
   createOffer,
   listOffers,
   listOfferTypes,

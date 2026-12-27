@@ -11,16 +11,12 @@ export function isOpen(
   return offer.group.state === "ACTIVE" && withinDeadline(offer, today);
 }
 
-/** Whether waiting registrations get free places without the staff. */
-export function placesAutomatically(
-  offer: { approval: string; endsOn: string; group: { state: string } },
+/** Whether waiting registrations, which are all accepted, get places. */
+export function givesPlaces(
+  offer: { endsOn: string; group: { state: string } },
   today: string,
 ) {
-  return (
-    offer.approval === "AUTOMATIC" &&
-    offer.group.state === "ACTIVE" &&
-    today <= offer.endsOn
-  );
+  return offer.group.state === "ACTIVE" && today <= offer.endsOn;
 }
 
 /** Members who take part; a requested membership takes no place. */

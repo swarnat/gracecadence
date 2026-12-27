@@ -7,6 +7,7 @@ import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
 import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
+import OfferRegistrationsPanel from "../components/OfferRegistrationsPanel.vue";
 import OfferFieldsPanel from "../components/OfferFieldsPanel.vue";
 import OfferDialog from "../components/OfferDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
@@ -26,6 +27,8 @@ const offerGroup = ref<OfferGroup>();
 const group = ref<Group>();
 const members = ref<Member[]>([]);
 const day = ref(berlinDay());
+/** Counts the loads, so that the registrations follow each change. */
+const version = ref(0);
 const editing = ref<OfferGroup | "new">();
 const editingMember = ref(false);
 const memberDialog = ref<InstanceType<typeof GroupMemberDialog>>();
@@ -82,6 +85,7 @@ async function load() {
   group.value = loaded.visible;
   day.value = loaded.at;
   members.value = loaded.listed;
+  version.value += 1;
 }
 watch(
   id,
@@ -112,7 +116,7 @@ watch(
         <RouterLink to="/angebote">{{ $t("offers.title") }}</RouterLink>
       </template>
       <q-btn
-        v-if="!session.readOnly"
+        v-if="offerGroup.canManage && !session.readOnly"
         outline
         no-caps
         color="primary"
@@ -147,8 +151,16 @@ watch(
           {{ $t("offers.overbooked") }}
         </p>
       </section>
-      <OfferFieldsPanel
+      <OfferRegistrationsPanel
         v-if="offer"
+        :offer-id="offer.id"
+        :name="offerGroup.name"
+        :version="version"
+        :manageable="offerGroup.canManage && !session.readOnly"
+        @changed="run(load)"
+      />
+      <OfferFieldsPanel
+        v-if="offer && offerGroup.canManage"
         :offer-id="offer.id"
         :revision="offer.revision"
         @saved="run(load, 'common.saved')"

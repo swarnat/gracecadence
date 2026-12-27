@@ -8,6 +8,7 @@ import Feedback from "../components/Feedback.vue";
 import FormActions from "../components/FormActions.vue";
 import { useEntityForm } from "../entity-form";
 import { useLatest } from "../latest";
+import { takeMailRecipients } from "../mail-recipients";
 import type {
   Group,
   MailTemplate,
@@ -25,6 +26,9 @@ const selected = ref<string[]>([]);
 const templateId = ref("");
 const subject = ref("");
 const message = ref("");
+/** People another page wants to write to; they are preselected once. */
+const requested = ref(takeMailRecipients());
+const unreachable = ref(0);
 const writable = computed(() => !session.readOnly);
 const placeholders = {
   first: "{{Vorname}}",
@@ -49,9 +53,13 @@ async function loadPeople() {
   const entries = await recipients.run();
   if (!entries) return;
   people.value = entries;
-  selected.value = selected.value.filter((personId) =>
+  const wanted = requested.value ?? selected.value;
+  selected.value = wanted.filter((personId) =>
     entries.some((person) => person.id === personId),
   );
+  if (requested.value)
+    unreachable.value = wanted.length - selected.value.length;
+  requested.value = undefined;
 }
 async function loadTemplates() {
   templates.value = await result(api.GET("/api/mail/templates"));
@@ -66,6 +74,7 @@ watch(
     recipients.abort();
     people.value = [];
     selected.value = [];
+    unreachable.value = 0;
     if (!session.has("mail.send")) return;
     const timer = setTimeout(() => void run(loadPeople), 250);
     onCleanup(() => clearTimeout(timer));
@@ -171,7 +180,13 @@ function archive(id: string) {
             :disable="busy || !people.length"
             @click="selected = people.map((person) => person.id)"
           />
+          <span class="muted">{{
+            $t("mail.selected", { count: selected.length })
+          }}</span>
         </div>
+        <p v-if="unreachable" class="muted" role="status">
+          {{ $t("mail.unreachable", { count: unreachable }) }}
+        </p>
         <div class="grid recipients">
           <label v-for="person in people" :key="person.id" class="check"
             ><input v-model="selected" type="checkbox" :value="person.id" />{{

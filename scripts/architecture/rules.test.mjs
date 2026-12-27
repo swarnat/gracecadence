@@ -193,6 +193,7 @@ test("keeps packages/foundation free of domain concepts", async () => {
     .filter((file) => file.endsWith(".ts") && !file.endsWith(".test.ts"))
     .sort();
   assert.deepEqual(files, [
+    "csv.ts",
     "errors.ts",
     "form-fields.ts",
     "image.ts",

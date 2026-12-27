@@ -120,7 +120,7 @@ describe("offer rights", () => {
   });
 
   it("lists only groups in the scope and leaves out the campus", async () => {
-    const group: OfferGroup = {
+    const group: Omit<OfferGroup, "canManage"> = {
       id: ids.camp,
       name: "Kinderfreizeit 2027",
       state: "ACTIVE",
@@ -136,7 +136,17 @@ describe("offer rights", () => {
         ]),
     };
     const query = { name: "offers.list.v1" } as const;
-    await expect(listOffers(campLeader, query, port)).resolves.toEqual([group]);
+    await expect(listOffers(campLeader, query, port)).resolves.toEqual([
+      { ...group, canManage: true },
+    ]);
+    const reader = {
+      simulation: false,
+      allows: (permission: string) => permission === "registration.read",
+    };
+    await expect(listOffers(reader, query, port)).resolves.toMatchObject([
+      { canManage: false },
+      { canManage: false },
+    ]);
     await expect(listOffers(otherCampus, query, port)).resolves.toEqual([]);
   });
 });

@@ -5,6 +5,7 @@ import {
   type PersonInput,
 } from "@gemeinde/contracts/people";
 import {
+  csvText,
   keysOf,
   requireAllowed,
   requirePermission,
@@ -200,12 +201,6 @@ export async function getPersonHistory<Audit extends AuditEntry>(
     );
 }
 
-function csvCell(value: PersonInput[PersonField] | undefined) {
-  let text = value ?? "";
-  if (/^[\s\uFEFF]*[=+\-@]|^[\t\r\n]/.test(text)) text = "'" + text;
-  return '"' + text.replaceAll('"', '""') + '"';
-}
-
 export async function exportPeopleCsv<
   Person extends VisibleRow,
   View extends VisiblePerson,
@@ -228,17 +223,12 @@ export async function exportPeopleCsv<
   const columns = fields.filter((field) =>
     records.some((record) => Object.hasOwn(record, field)),
   );
-  return (
-    "\uFEFF" +
-    [
-      columns.map(csvCell).join(";"),
-      ...records.map((row) =>
-        columns
-          .map((field) => csvCell((row as Partial<PersonInput>)[field]))
-          .join(";"),
-      ),
-    ].join("\r\n")
-  );
+  return csvText([
+    columns,
+    ...records.map((row) =>
+      columns.map((field) => (row as Partial<PersonInput>)[field] ?? ""),
+    ),
+  ]);
 }
 
 export async function listMailRecipients<

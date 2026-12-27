@@ -62,4 +62,55 @@ export class RegistrationsController {
       registrationId: id,
     });
   }
+
+  @Post(":id/reject")
+  @HttpCode(200)
+  @Contract({
+    params: idParam,
+    response: registration,
+    summary: "Eine Anmeldung ablehnen",
+  })
+  reject(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "registrations.reject.v1",
+      registrationId: id,
+    });
+  }
+
+  @Post("submissions/:id/approve")
+  @HttpCode(200)
+  @Contract({
+    params: idParam,
+    response: registration.array(),
+    summary: "Einen Anmeldevorgang freigeben",
+  })
+  approve(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "registrations.approve.v1",
+      submissionId: id,
+    });
+  }
+
+  @Post("submissions/:id/prioritize")
+  @HttpCode(200)
+  @Contract({
+    params: idParam,
+    response: registration.array(),
+    summary: "Einen Vorgang auf der Warteliste vorziehen",
+  })
+  prioritize(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "registrations.prioritize.v1",
+      submissionId: id,
+    });
+  }
 }
