@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { EventField, FieldValue, FieldValues } from "../types";
+import type { FieldValue, FieldValues, FormField } from "../types";
 
-const props = defineProps<{ fields: EventField[] }>();
+const props = defineProps<{ fields: FormField[] }>();
 const values = defineModel<FieldValues>({ required: true });
 const active = computed(() => props.fields.filter((field) => !field.archived));
-const oldOption = (field: EventField, value: FieldValue | undefined) =>
+const oldOption = (field: FormField, value: FieldValue | undefined) =>
   typeof value === "string" && value && !field.options.includes(value)
     ? value
     : undefined;

@@ -36,6 +36,7 @@ import {
   createPeopleQueries,
   type PeopleQueries,
 } from "../infrastructure/people/queries";
+import { REGISTRATION_TRANSFERS } from "../registrations-use-cases";
 import { PERSON_ASSIGNMENT_CHANGES } from "../service-planning-command";
 import { recordProvider } from "./record-provider";
 import { PEOPLE_QUERIES } from "./tokens";
@@ -94,6 +95,7 @@ export const peopleProviders: Provider[] = [
       GROUP_MEMBERSHIP_TRANSFERS,
       PERSON_ASSIGNMENT_CHANGES,
       ACCOUNT_READS,
+      REGISTRATION_TRANSFERS,
     ],
     useFactory: createPeopleCommands,
   },

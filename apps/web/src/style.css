@@ -513,6 +513,7 @@ tr:last-child td {
 }
 .pill.OPEN,
 .pill.REQUESTED,
+.pill.WAITLISTED,
 .pill.SWAP_PENDING,
 .pill.RECONFIRM_PENDING,
 .pill.PENDING {
@@ -520,6 +521,8 @@ tr:last-child td {
   color: var(--warning);
 }
 .pill.DECLINED,
+.pill.REJECTED,
+.pill.CANCELLED,
 .pill.LEFT,
 .pill.ARCHIVED {
   background: var(--danger-soft);

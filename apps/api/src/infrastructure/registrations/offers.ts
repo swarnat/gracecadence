@@ -21,7 +21,7 @@ import { dateLabel, dateObject } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { registrationsWrite } from "./write";
 
-const offerSelect = {
+export const offerSelect = {
   id: true,
   startsOn: true,
   endsOn: true,
@@ -42,12 +42,12 @@ const groupSelect = {
   offer: { select: { id: true, revision: true } },
 } satisfies Prisma.GroupSelect;
 
-const rolesByName = {
+export const rolesByName = {
   select: { id: true, name: true },
   orderBy: { name: "asc" },
 } satisfies Prisma.GroupType$rolesArgs;
 
-function offerView({
+export function offerView({
   startsOn,
   endsOn,
   deadline,

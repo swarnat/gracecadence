@@ -1,0 +1,385 @@
+import type {
+  OfferField,
+  RegistrationState,
+} from "@gemeinde/contracts/registrations";
+import { describe, expect, it } from "vitest";
+import { listOwnRegistrations } from "./own-registrations.js";
+import {
+  submitRegistration,
+  type OfferMember,
+  type RegistrableOffer,
+  type RegistrationTransaction,
+} from "./registrations.js";
+
+const uuid = (number: number) =>
+  `00000000-0000-4000-8000-${String(number).padStart(12, "0")}`;
+const guest = uuid(1);
+const staff = uuid(2);
+const today = "2027-05-31";
+const field: OfferField = {
+  id: uuid(3),
+  label: "Essen",
+  kind: "CHOICE",
+  required: true,
+  level: 3,
+  options: ["normal", "vegetarisch"],
+  archived: false,
+};
+const camp: RegistrableOffer = {
+  id: uuid(4),
+  startsOn: "2027-07-10",
+  endsOn: "2027-07-17",
+  deadline: today,
+  capacity: 1,
+  occupyingRoleIds: [guest],
+  approval: "AUTOMATIC",
+  strictOrder: false,
+  minAge: null,
+  maxAge: null,
+  group: {
+    id: uuid(5),
+    name: "Kinderfreizeit",
+    campusId: null,
+    state: "ACTIVE",
+    type: {
+      id: uuid(6),
+      name: "Freizeit",
+      roles: [
+        { id: staff, name: "Mitarbeit" },
+        { id: guest, name: "Teilnehmer" },
+      ],
+    },
+  },
+  fields: [],
+};
+
+const parent = uuid(10);
+const person = (id: string, firstName: string) => ({
+  id,
+  firstName,
+  lastName: "Test",
+  birthDate: "2018-01-01",
+});
+const ada = person(uuid(11), "Ada");
+const ben = person(uuid(12), "Ben");
+const cem = person(uuid(13), "Cem");
+const actor = (allowed = true, simulation = false) => ({
+  personId: parent,
+  simulation,
+  allows: (permission: string) =>
+    allowed && permission === "registration.apply",
+});
+
+function memory(change: Partial<RegistrableOffer> = {}) {
+  const offer = { ...camp, ...change };
+  const people = [person(parent, "Eva"), ada, ben, cem];
+  const members: OfferMember[] = [];
+  const bundles: {
+    id: string;
+    submittedById: string;
+    entries: {
+      id: string;
+      personId: string;
+      roleId: string;
+      state: RegistrationState;
+      values: Record<string, string | number | boolean>;
+    }[];
+  }[] = [];
+  const view = (bundle: (typeof bundles)[number]) =>
+    bundle.entries.map(({ id, personId, state }) => ({
+      id,
+      state,
+      submittedAt: today + "T10:00:00.000Z",
+      person: people.find((item) => item.id === personId) ?? ada,
+    }));
+  const setState = (id: string, state: RegistrationState) => {
+    for (const entry of bundles.flatMap(({ entries }) => entries))
+      if (entry.id === id) entry.state = state;
+    return Promise.resolve();
+  };
+  const tx: RegistrationTransaction = {
+    loadApplicants: () => Promise.resolve(people),
+    loadMembers: () => Promise.resolve([...members]),
+    loadOffer: (id) => Promise.resolve(id === offer.id ? offer : null),
+    loadSubmission(id) {
+      const bundle = bundles.find((item) => item.id === id);
+      return Promise.resolve(
+        bundle
+          ? {
+              offerId: offer.id,
+              submittedById: bundle.submittedById,
+              registrations: view(bundle),
+              entries: bundle.entries,
+            }
+          : null,
+      );
+    },
+    loadCurrent: (_offerId, personIds) =>
+      Promise.resolve(
+        bundles
+          .flatMap(({ entries }) => entries)
+          .filter(
+            ({ personId, state }) =>
+              personIds.includes(personId) && state !== "CANCELLED",
+          ),
+      ),
+    loadWaiting: () =>
+      Promise.resolve(
+        bundles
+          .map(({ id, entries }) => ({
+            id,
+            registrations: entries.filter(
+              ({ state }) => state === "WAITLISTED",
+            ),
+          }))
+          .filter(({ registrations }) => registrations.length),
+      ),
+    create({ id, submittedById }, entries) {
+      bundles.push({
+        id,
+        submittedById,
+        entries: entries.map((entry) => ({
+          ...entry,
+          id: crypto.randomUUID(),
+        })),
+      });
+      return Promise.resolve();
+    },
+    confirm: (id) => setState(id, "CONFIRMED"),
+    cancel: (id) => setState(id, "CANCELLED"),
+    enroll({ personId, roleId }) {
+      members.push({ personId, roleId, state: "ACTIVE" });
+      return Promise.resolve();
+    },
+  };
+  return {
+    offer,
+    members,
+    bundles,
+    tx,
+    port: {
+      today: () => today,
+      inTransaction: <T>(
+        _offerId: string,
+        work: (tx: RegistrationTransaction) => Promise<T>,
+      ) => work(tx),
+    },
+    states: () =>
+      Object.fromEntries(
+        bundles.flatMap((bundle) =>
+          view(bundle).map((entry) => [entry.person.firstName, entry.state]),
+        ),
+      ),
+  };
+}
+
+let submissions = 100;
+const command = (people: { id: string }[], values = {}, id?: string) => ({
+  name: "registrations.submit.v1" as const,
+  input: {
+    id: id ?? uuid(submissions++),
+    offerId: camp.id,
+    entries: people.map((item) => ({
+      personId: item.id,
+      roleId: guest,
+      values,
+    })),
+  },
+});
+
+describe("submitRegistration", () => {
+  it("keeps siblings waiting for one place and lets a single one pass", async () => {
+    const store = memory();
+    await submitRegistration(actor(), command([ada, ben]), store.port);
+    expect(store.states()).toEqual({ Ada: "WAITLISTED", Ben: "WAITLISTED" });
+    await submitRegistration(actor(), command([cem]), store.port);
+    expect(store.states()).toEqual({
+      Ada: "WAITLISTED",
+      Ben: "WAITLISTED",
+      Cem: "CONFIRMED",
+    });
+    expect(store.members).toEqual([
+      { personId: cem.id, roleId: guest, state: "ACTIVE" },
+    ]);
+  });
+
+  it("lets nobody pass with strict order", async () => {
+    const store = memory({ strictOrder: true });
+    await submitRegistration(actor(), command([ada, ben]), store.port);
+    await submitRegistration(actor(), command([cem]), store.port);
+    expect(store.states()).toMatchObject({ Cem: "WAITLISTED" });
+  });
+
+  it("counts participants entered by hand, but no staff", async () => {
+    const store = memory();
+    store.members.push({
+      personId: uuid(50),
+      roleId: staff,
+      state: "ACTIVE",
+    });
+    await submitRegistration(actor(), command([ada]), store.port);
+    await submitRegistration(actor(), command([ben]), store.port);
+    expect(store.states()).toEqual({ Ada: "CONFIRMED", Ben: "WAITLISTED" });
+  });
+
+  it("confirms waiting people whom the staff entered in the meantime", async () => {
+    const store = memory();
+    await submitRegistration(actor(), command([ada, ben]), store.port);
+    for (const { id: personId } of [ada, ben])
+      store.members.push({ personId, roleId: guest, state: "ACTIVE" });
+    await submitRegistration(actor(), command([cem]), store.port);
+    expect(store.states()).toEqual({
+      Ada: "CONFIRMED",
+      Ben: "CONFIRMED",
+      Cem: "WAITLISTED",
+    });
+    expect(store.members).toHaveLength(2);
+  });
+
+  it("leaves the decision to the staff with manual approval", async () => {
+    const store = memory({ approval: "MANUAL" });
+    await submitRegistration(actor(), command([ada]), store.port);
+    expect(store.states()).toEqual({ Ada: "REQUESTED" });
+    expect(store.members).toEqual([]);
+  });
+
+  it("returns the first result when a submission is repeated", async () => {
+    const store = memory();
+    const first = command([ada]);
+    const result = await submitRegistration(actor(), first, store.port);
+    expect(await submitRegistration(actor(), first, store.port)).toEqual(
+      result,
+    );
+    expect(store.bundles).toHaveLength(1);
+    await expect(
+      submitRegistration(
+        actor(),
+        command([ben], {}, first.input.id),
+        store.port,
+      ),
+    ).rejects.toMatchObject({ code: "conflict" });
+  });
+
+  it("rejects a repeated submission with changed answers", async () => {
+    const store = memory({ fields: [field] });
+    const first = command([ada], { [field.id]: "normal" });
+    const { id } = first.input;
+    await submitRegistration(actor(), first, store.port);
+    const again = (values: object) =>
+      submitRegistration(actor(), command([ada], values, id), store.port);
+    await expect(again({ [field.id]: " normal " })).resolves.toHaveLength(1);
+    await expect(again({ [field.id]: "vegetarisch" })).rejects.toMatchObject({
+      code: "conflict",
+    });
+    expect(store.bundles[0]?.entries[0]?.values).toEqual({
+      [field.id]: "normal",
+    });
+  });
+
+  it("checks the answers", async () => {
+    const store = memory({ fields: [field] });
+    await expect(
+      submitRegistration(actor(), command([ada]), store.port),
+    ).rejects.toThrow("Pflichtfeld");
+    const values = { [field.id]: "vegetarisch" };
+    await submitRegistration(actor(), command([ada], values), store.port);
+    expect(store.bundles[0]?.entries[0]?.values).toEqual(values);
+  });
+
+  it("rejects other people, repeated people and people who take part", async () => {
+    const store = memory();
+    const attempt = (people: { id: string }[]) =>
+      submitRegistration(actor(), command(people), store.port);
+    await expect(attempt([{ id: uuid(99) }])).rejects.toMatchObject({
+      code: "forbidden",
+    });
+    await expect(attempt([ada, ada])).rejects.toMatchObject({
+      code: "invalid",
+    });
+    await attempt([ada]);
+    await attempt([ben]);
+    await expect(attempt([ada])).rejects.toThrow("Ada ist bereits angemeldet.");
+    await expect(attempt([ben])).rejects.toThrow("Ben ist bereits angemeldet.");
+    expect(store.bundles).toHaveLength(2);
+  });
+
+  it("rejects closed offers, staff roles and a missing right", async () => {
+    const attempt = (
+      change: Partial<RegistrableOffer>,
+      by = actor(),
+      request = command([ada]),
+    ) => submitRegistration(by, request, memory(change).port);
+    const invalid = { code: "invalid" };
+    const forbidden = { code: "forbidden" };
+    await expect(attempt({ deadline: "2027-05-30" })).rejects.toMatchObject(
+      invalid,
+    );
+    await expect(
+      attempt({ group: { ...camp.group, state: "DRAFT" } }),
+    ).rejects.toMatchObject(invalid);
+    await expect(attempt({ minAge: 12 })).rejects.toMatchObject(invalid);
+    await expect(attempt({ occupyingRoleIds: [staff] })).rejects.toMatchObject(
+      invalid,
+    );
+    await expect(attempt({}, actor(false))).rejects.toMatchObject(forbidden);
+    await expect(attempt({}, actor(true, true))).rejects.toMatchObject(
+      forbidden,
+    );
+  });
+});
+
+describe("listOwnRegistrations", () => {
+  const list = (store: ReturnType<typeof memory>, by = actor()) =>
+    listOwnRegistrations(
+      by,
+      { name: "registrations.list-own.v1" },
+      {
+        ...store.tx,
+        today: () => today,
+        listOffers: () => Promise.resolve([store.offer]),
+        listRegistrations: async () =>
+          (
+            await Promise.all(
+              store.bundles.map(({ id }) => store.tx.loadSubmission(id)),
+            )
+          ).flatMap((item) =>
+            (item?.registrations ?? []).map((registration) => ({
+              ...registration,
+              offerId: camp.id,
+            })),
+          ),
+      },
+    );
+
+  it("shows free places and only roles that take one", async () => {
+    const { offers, people } = await list(memory());
+    expect(offers).toMatchObject([
+      { open: true, freePlaces: 1, roles: [{ id: guest }], registrations: [] },
+    ]);
+    expect(people[0]).toEqual({
+      id: parent,
+      firstName: "Eva",
+      lastName: "Test",
+    });
+  });
+
+  it("shows other offers only with an own registration", async () => {
+    const store = memory();
+    expect((await list(store, actor(false))).offers).toEqual([]);
+    await submitRegistration(actor(), command([ada]), store.port);
+    expect((await list(store, actor(false))).offers).toMatchObject([
+      { open: false, freePlaces: 0, registrations: [{ state: "CONFIRMED" }] },
+    ]);
+  });
+
+  it("hides a confirmed registration after the staff took the person out", async () => {
+    const store = memory();
+    await submitRegistration(actor(), command([ada]), store.port);
+    store.members.length = 0;
+    expect((await list(store)).offers).toMatchObject([{ registrations: [] }]);
+    await submitRegistration(actor(), command([ada]), store.port);
+    expect((await list(store)).offers).toMatchObject([
+      { registrations: [{ state: "CONFIRMED" }] },
+    ]);
+  });
+});

@@ -78,6 +78,7 @@ const members = [
   "service.respond",
   "service.swap",
   "resource.read",
+  "registration.apply",
 ] as const satisfies readonly Permission[];
 
 export const defaultBundles: Record<string, PermissionEntry[]> = {

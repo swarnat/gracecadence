@@ -17,6 +17,7 @@ import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
 import { peopleActor } from "../../people-store";
+import type { RegistrationTransfers } from "../../registrations-use-cases";
 import type { PersonAssignmentChanges } from "../../service-planning-command";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
@@ -40,6 +41,7 @@ type PeopleCommandProviders = [
   memberships: GroupMembershipTransfers,
   assignments: PersonAssignmentChanges,
   accounts: AccountReads,
+  transferRegistrations: RegistrationTransfers,
 ];
 interface PeopleDeps extends WriteDeps {
   readonly assignments: PersonAssignmentChanges;
@@ -175,6 +177,7 @@ export function createPeopleCommands(
     memberships,
     assignments,
     accounts,
+    transferRegistrations,
   ]: PeopleCommandProviders
 ) {
   const deps: PeopleDeps = {
@@ -185,6 +188,7 @@ export function createPeopleCommands(
     merge: {
       reassignAgendaPerson,
       memberships,
+      transferRegistrations,
       assignments,
       changeIdentity: (command) => auth.changeIdentityInTransaction(command),
       accountReference: (personId) => accounts.accountReference(personId),

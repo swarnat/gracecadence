@@ -33,8 +33,18 @@ const transitions = {
   // The adapter turns the session actor into a principal, re-checks it inside
   // the write transaction and converts calendar days. These helpers still live
   // in the API root. Remove the entry once the composition root passes them in
-  // as ports, as it does for resources.
-  registrations: ["access", "auth", "database", "primitives"],
+  // as ports, as it does for resources. The two `-use-cases` files hold only
+  // the types of the ports between modules: confirming a registration starts a
+  // membership, and merging people moves registrations. They go away with the
+  // ports of the other modules in the API root.
+  registrations: [
+    "access",
+    "auth",
+    "database",
+    "groups-use-cases",
+    "primitives",
+    "registrations-use-cases",
+  ],
   messaging: ["access", "auth", "database", "mail", "people-query", "security"],
   administration: ["audit-reads", "access", "auth", "database", "security"],
   access: ["access", "auth", "database", "primitives", "security"],
@@ -81,6 +91,9 @@ const transitions = {
     "people-query",
     "people-store",
     "primitives",
+    // Port type for moving registrations in a merge. Remove it together with
+    // "groups-use-cases", once ports between modules leave the API root.
+    "registrations-use-cases",
     "security",
   ],
   "event-data": ["access", "auth", "database", "event-view", "security"],

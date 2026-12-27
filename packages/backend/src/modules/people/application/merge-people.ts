@@ -49,6 +49,7 @@ export interface MergePeopleTransaction {
   transferMemberships(dropId: string, keepId: string, now: Date): Promise<void>;
   transferAssignments(dropId: string, keepId: string): Promise<void>;
   transferAgendaTasks(dropId: string, keepId: string): Promise<void>;
+  transferRegistrations(dropId: string, keepId: string): Promise<void>;
   loadRelationships(id: string): Promise<Relationship[]>;
   saveRelationship(relation: Omit<Relationship, "id">): Promise<void>;
   archiveRelationship(id: string, now: Date): Promise<void>;
@@ -113,6 +114,7 @@ export async function mergePeople(
     await tx.transferMemberships(dropId, keepId, now);
     await tx.transferAssignments(dropId, keepId);
     await tx.transferAgendaTasks(dropId, keepId);
+    await tx.transferRegistrations(dropId, keepId);
     for (const relation of await tx.loadRelationships(dropId)) {
       const revised = transferRelationship(relation, dropId, keepId);
       if (revised) await tx.saveRelationship(revised);

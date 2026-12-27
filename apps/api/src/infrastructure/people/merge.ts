@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import type { AccountReads } from "../../account-reads";
 import type { Auth } from "../../auth";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
+import type { RegistrationTransfers } from "../../registrations-use-cases";
 import type { PersonAssignmentChanges } from "../../service-planning-command";
 
 type Tx = Pick<Prisma.TransactionClient, "person" | "relationship">;
@@ -11,6 +12,7 @@ type Tx = Pick<Prisma.TransactionClient, "person" | "relationship">;
 export interface MergeDeps {
   readonly reassignAgendaPerson: (from: string, to: string) => Promise<void>;
   readonly memberships: GroupMembershipTransfers;
+  readonly transferRegistrations: RegistrationTransfers;
   readonly assignments: PersonAssignmentChanges;
   readonly changeIdentity: Auth["changeIdentityInTransaction"];
   readonly accountReference: AccountReads["accountReference"];
@@ -71,6 +73,7 @@ export function mergeTransaction(
   {
     reassignAgendaPerson,
     memberships,
+    transferRegistrations,
     assignments,
     changeIdentity,
     accountReference,
@@ -118,6 +121,12 @@ export function mergeTransaction(
         toPersonId,
       }),
     transferAgendaTasks: reassignAgendaPerson,
+    transferRegistrations: (fromPersonId, toPersonId) =>
+      transferRegistrations({
+        name: "registrations.transfer-person.v1",
+        fromPersonId,
+        toPersonId,
+      }),
     async markMerged(id, mergedIntoId, archivedAt) {
       await tx.person.update({
         where: { id },
