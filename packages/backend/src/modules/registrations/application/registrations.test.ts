@@ -9,6 +9,7 @@ import {
   type CancellationTransaction,
 } from "./cancel-registration.js";
 import { listOwnRegistrations } from "./own-registrations.js";
+import { getRegistrationForm, registerContact } from "./register-contact.js";
 import {
   submitRegistration,
   type RegistrableOffer,
@@ -371,6 +372,93 @@ describe("submitRegistration", () => {
     await expect(attempt({}, actor(false))).rejects.toMatchObject(forbidden);
     await expect(attempt({}, actor(true, true))).rejects.toMatchObject(
       forbidden,
+    );
+  });
+});
+
+describe("registerContact", () => {
+  const register = (
+    store: ReturnType<typeof memory>,
+    people: { id: string }[],
+    {
+      by = manager,
+      day = today,
+      contactId = parent,
+      id = uuid(submissions++),
+    }: {
+      by?: Parameters<typeof registerContact>[0];
+      day?: string;
+      contactId?: string;
+      id?: string;
+    } = {},
+  ) =>
+    registerContact(
+      by,
+      {
+        name: "registrations.register.v1",
+        offerId: camp.id,
+        input: { ...command(people).input, id, contactId },
+      },
+      { ...store.port, today: () => day },
+    );
+
+  it("accepts after the deadline without exceeding the places", async () => {
+    const store = memory({ approval: "MANUAL" });
+    const day = camp.startsOn;
+    await expect(register(store, [ada], { day })).resolves.toMatchObject([
+      { state: "CONFIRMED" },
+    ]);
+    await expect(register(store, [ben], { day })).resolves.toMatchObject([
+      { state: "WAITLISTED" },
+    ]);
+    expect(store.bundles[0]?.submittedById).toBe(parent);
+    expect(store.members).toHaveLength(1);
+  });
+
+  it("returns the first result when repeated", async () => {
+    const store = memory();
+    const id = uuid(submissions++);
+    const first = await register(store, [ada], { id });
+    await expect(register(store, [ada], { id })).resolves.toEqual(first);
+    await expect(register(store, [ben], { id })).rejects.toMatchObject({
+      code: "conflict",
+    });
+  });
+
+  it("rejects ended offers, strangers and people without the right", async () => {
+    const store = memory();
+    for (const [people, options, code] of [
+      [[ada], { day: "2027-07-18" }, "invalid"],
+      [[{ id: uuid(99) }], {}, "forbidden"],
+      [[ada], { contactId: uuid(99) }, "not_found"],
+      [[ada], { by: { ...manager, ...actor() } }, "forbidden"],
+      [[ada], { by: { ...manager, simulation: true } }, "forbidden"],
+    ] as const)
+      await expect(register(store, [...people], options)).rejects.toMatchObject(
+        { code },
+      );
+    expect(store.bundles).toEqual([]);
+  });
+
+  it("offers the family, the roles with a place and the fields", async () => {
+    const { tx } = memory({ fields: [field] });
+    const query = {
+      name: "registrations.get-form.v1" as const,
+      offerId: camp.id,
+      contactId: parent,
+    };
+    const form = await getRegistrationForm(manager, query, tx);
+    expect(form.people.map(({ firstName }) => firstName)).toEqual([
+      "Eva",
+      "Ada",
+      "Ben",
+      "Cem",
+    ]);
+    expect(form.people[0]).not.toHaveProperty("birthDate");
+    expect(form.roles).toEqual([{ id: guest, name: "Teilnehmer" }]);
+    expect(form.fields).toMatchObject([{ label: "Essen" }]);
+    await expect(getRegistrationForm(actor(), query, tx)).rejects.toMatchObject(
+      { code: "forbidden" },
     );
   });
 });

@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { api, result } from "../api";
 import { activeValues } from "../event-fields";
 import { useTask } from "../task";
-import type { FieldValues, OpenOffer, PersonLabel } from "../types";
+import type {
+  FieldValues,
+  OpenOffer,
+  PersonLabel,
+  Registration,
+  RegistrationInput,
+} from "../types";
 import EventFieldInputs from "./EventFieldInputs.vue";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
@@ -17,10 +22,16 @@ type Entry = {
 };
 
 /** The offer to register for; undefined closes the dialog. */
-const offer = defineModel<OpenOffer>();
+const offer = defineModel<
+  Pick<OpenOffer, "id" | "name" | "roles" | "fields"> & {
+    registrations: Pick<Registration, "person">[];
+  }
+>();
 const props = defineProps<{
   /** Whom the actor may register. */
   people: PersonLabel[];
+  /** Stores the registration. */
+  send: (input: RegistrationInput) => Promise<unknown>;
 }>();
 const emit = defineEmits<{ saved: [] }>();
 const { t } = useI18n();
@@ -32,7 +43,7 @@ const entries = ref<Entry[]>([]);
 const selected = computed(() =>
   entries.value.filter((entry) => entry.selected),
 );
-watch(offer, (opened) => {
+watch([offer, () => props.people], ([opened]) => {
   if (!opened) return;
   submissionId.value = crypto.randomUUID();
   const registered = opened.registrations.map(({ person }) => person.id);
@@ -50,23 +61,19 @@ function submit() {
     const { value: current } = offer;
     if (!current) return;
     if (!selected.value.length) throw new Error(t("registrations.choose"));
-    await result(
-      api.POST("/api/registrations", {
-        body: {
-          id: submissionId.value,
-          offerId: current.id,
-          entries: selected.value.map(({ person, roleId, values }) => ({
-            personId: person.id,
-            roleId,
-            values: Object.fromEntries(
-              Object.entries(activeValues(current.fields, values)).flatMap(
-                ([id, value]) => (value === null ? [] : [[id, value]]),
-              ),
-            ),
-          })),
-        },
-      }),
-    );
+    await props.send({
+      id: submissionId.value,
+      offerId: current.id,
+      entries: selected.value.map(({ person, roleId, values }) => ({
+        personId: person.id,
+        roleId,
+        values: Object.fromEntries(
+          Object.entries(activeValues(current.fields, values)).flatMap(
+            ([id, value]) => (value === null ? [] : [[id, value]]),
+          ),
+        ),
+      })),
+    });
     offer.value = undefined;
     emit("saved");
   });
@@ -84,7 +91,8 @@ function submit() {
       <form class="stack" @submit.prevent="submit">
         <h2>{{ $t("registrations.dialogTitle", { name: offer.name }) }}</h2>
         <Feedback :busy="busy" :error="error" />
-        <fieldset class="stack">
+        <slot />
+        <fieldset v-if="entries.length" class="stack">
           <legend>{{ $t("registrations.who") }}</legend>
           <label v-for="entry in entries" :key="entry.person.id" class="check"
             ><input v-model="entry.selected" type="checkbox" />

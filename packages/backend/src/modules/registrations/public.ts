@@ -37,6 +37,11 @@ export {
   type OwnRegistrationReads,
 } from "./application/own-registrations.js";
 export {
+  getRegistrationForm,
+  registerContact,
+  type ContactReads,
+} from "./application/register-contact.js";
+export {
   submitRegistration,
   type RegistrableOffer,
   type RegistrationTransaction,

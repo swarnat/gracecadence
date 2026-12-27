@@ -14,9 +14,14 @@ import {
 } from "../registration-sections";
 import { useSession } from "../session";
 import { useTask } from "../task";
-import type { OfferRegistration, OfferRegistrations } from "../types";
+import type {
+  OfferRegistration,
+  OfferRegistrations,
+  Registration,
+} from "../types";
 import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
+import OfferRegistrationDialog from "./OfferRegistrationDialog.vue";
 
 const props = defineProps<{
   offerId: string;
@@ -25,6 +30,8 @@ const props = defineProps<{
   version: number;
   /** Whether the person may decide about registrations. */
   manageable: boolean;
+  /** Whether the offer still takes registrations by the staff. */
+  registrable: boolean;
 }>();
 const emit = defineEmits<{ changed: [] }>();
 const { t } = useI18n();
@@ -38,6 +45,18 @@ const sections = computed(() =>
   groupRegistrations(loaded.value?.registrations ?? []),
 );
 const canWrite = computed(() => session.has("mail.send") && !session.readOnly);
+
+const canRegister = computed(
+  () => props.manageable && props.registrable && session.has("person.read"),
+);
+const registering = ref(false);
+const current = computed(() =>
+  sections.value.flatMap(({ key, groups }) =>
+    key === "ended" ? [] : groups.flatMap(({ registrations }) => registrations),
+  ),
+);
+const outcome = (changed: Registration[]) =>
+  changed.some(({ state }) => state === "WAITLISTED") ? "waiting" : "confirmed";
 
 const latest = useLatest((signal, id: string) =>
   result(
@@ -85,9 +104,7 @@ const approve = ({ id }: RegistrationGroup) =>
         submissionPath(id),
       ),
     );
-    return changed.some(({ state }) => state === "WAITLISTED")
-      ? "offers.registrations.waiting"
-      : "offers.registrations.confirmed";
+    return "offers.registrations." + outcome(changed);
   });
 const prioritize = ({ id }: RegistrationGroup) =>
   decide(async () => {
@@ -122,6 +139,11 @@ async function end({ id, person }: OfferRegistration, reject: boolean) {
   });
 }
 
+function registered(saved: Registration[]) {
+  notice.value = t("offers.registrations.registered." + outcome(saved));
+  emit("changed");
+}
+
 function download() {
   return run(async () => {
     const text = await result(
@@ -148,15 +170,25 @@ async function write(groups: RegistrationGroup[]) {
   <section class="panel stack" :aria-label="$t('offers.registrations.title')">
     <div class="toolbar">
       <h2>{{ $t("offers.registrations.title") }}</h2>
-      <q-btn
-        v-if="sections.length"
-        outline
-        no-caps
-        color="primary"
-        :label="$t('offers.registrations.export')"
-        :disable="busy"
-        @click="download"
-      />
+      <div class="actions">
+        <q-btn
+          v-if="canRegister"
+          color="primary"
+          no-caps
+          :label="$t('offers.registrations.register')"
+          :disable="busy || !loaded"
+          @click="registering = true"
+        />
+        <q-btn
+          v-if="sections.length"
+          outline
+          no-caps
+          color="primary"
+          :label="$t('offers.registrations.export')"
+          :disable="busy"
+          @click="download"
+        />
+      </div>
     </div>
     <Feedback :busy="busy" :error="error" :notice="notice" />
     <template v-if="loaded">
@@ -280,6 +312,13 @@ async function write(groups: RegistrationGroup[]) {
         </article>
       </section>
     </template>
+    <OfferRegistrationDialog
+      v-model="registering"
+      :offer-id="offerId"
+      :name="name"
+      :registrations="current"
+      @saved="registered"
+    />
   </section>
 </template>
 

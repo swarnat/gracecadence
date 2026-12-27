@@ -19,6 +19,8 @@ import type { MemberReads, OfferMember } from "./assign-places.js";
 import { target } from "./offers.js";
 import {
   apply,
+  bookableRoles,
+  formFields,
   type Applicant,
   type ApplicantReads,
   type RegistrableOffer,
@@ -60,20 +62,8 @@ function openOffer(
       offer.capacity,
       takenPlaces(activeMembers(members), offer),
     ),
-    roles: offer.group.type.roles.filter((role) =>
-      offer.occupyingRoleIds.includes(role.id),
-    ),
-    // Who may see the answers is a matter of the staff.
-    fields: offer.fields.map(
-      ({ id, label, kind, required, archived, options }) => ({
-        id,
-        label,
-        kind,
-        required,
-        archived,
-        options,
-      }),
-    ),
+    roles: bookableRoles(offer),
+    fields: formFields(offer),
     // Somebody the staff took out has no place any more.
     registrations: own
       .filter(

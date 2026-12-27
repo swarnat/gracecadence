@@ -157,6 +157,9 @@ watch(
         :name="offerGroup.name"
         :version="version"
         :manageable="offerGroup.canManage && !session.readOnly"
+        :registrable="
+          offerGroup.state === 'ACTIVE' && berlinDay() <= offer.endsOn
+        "
         @changed="run(load)"
       />
       <OfferFieldsPanel

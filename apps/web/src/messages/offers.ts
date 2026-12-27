@@ -35,6 +35,17 @@ export const offers = {
     title: "Anmeldungen",
     empty: "Es gibt noch keine Anmeldungen.",
     free: "Freie Plätze: {count}",
+    register: "Person anmelden",
+    contact: "Kontaktperson",
+    contactHint:
+      "Zur Auswahl stehen danach diese Person und ihre Kinder. Sie bekommt später die E-Mails zur Anmeldung.",
+    allRegistered:
+      "Diese Person und ihre Kinder sind bereits angemeldet, soweit du sie sehen darfst.",
+    registered: {
+      confirmed: "Angemeldet. Der Platz ist bestätigt.",
+      waiting:
+        "Angemeldet. Es sind nicht genug Plätze frei, die Anmeldung steht auf der Warteliste.",
+    },
     export: "CSV exportieren",
     file: "Anmeldungen {name}.csv",
     write: "E-Mail schreiben",

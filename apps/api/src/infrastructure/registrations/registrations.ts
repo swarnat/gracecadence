@@ -3,12 +3,15 @@ import {
   approveRegistrations,
   cancelRegistration,
   exportRegistrationsCsv,
+  getRegistrationForm,
   listOwnRegistrations,
   listRegistrations,
   prioritizeRegistrations,
+  registerContact,
   rejectRegistration,
   submitRegistration,
   type CancellationTransaction,
+  type ContactReads,
   type DecisionTransaction,
   type OwnRegistrationReads,
   type RegistrableOffer,
@@ -18,9 +21,11 @@ import type {
   RegistrationsApproveCommand,
   RegistrationsCancelCommand,
   RegistrationsExportCsvQuery,
+  RegistrationsGetFormQuery,
   RegistrationsListOwnQuery,
   RegistrationsListQuery,
   RegistrationsPrioritizeCommand,
+  RegistrationsRegisterCommand,
   RegistrationsRejectCommand,
   RegistrationsSubmitCommand,
 } from "@gemeinde/contracts/registrations";
@@ -28,9 +33,10 @@ import type { Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
-import { dateLabel, dateObject, dayOf } from "../../primitives";
+import { dateObject, dayOf } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { administrationReads, decisions } from "./administration";
+import { loadApplicants, loadVisibleApplicants } from "./applicants";
 import { fieldSelect } from "./offer-fields";
 import { offerSelect, offerView, rolesByName } from "./offers";
 import {
@@ -76,6 +82,14 @@ function registrable({
   return { ...offerView(offer), group, fields };
 }
 
+async function loadRegistrable(db: DatabaseReadClient, id: string) {
+  const offer = await db.offer.findUnique({
+    where: { id },
+    select: registrableSelect,
+  });
+  return offer && registrable(offer);
+}
+
 function registrationView({
   bundle: { offerId, submittedAt },
   ...registration
@@ -89,30 +103,7 @@ function registrationView({
 
 function reads(db: DatabaseReadClient): OwnRegistrationReads {
   return {
-    loadApplicants: async (personId) => {
-      const people = await db.person.findMany({
-        where: {
-          archivedAt: null,
-          OR: [
-            { id: personId },
-            {
-              // The source of the relation is the child, the target its parent.
-              outgoing: {
-                some: { targetId: personId, kind: "PARENT", archivedAt: null },
-              },
-            },
-          ],
-        },
-        select: { id: true, firstName: true, lastName: true, birthDate: true },
-        orderBy: [{ firstName: "asc" }, { lastName: "asc" }, { id: "asc" }],
-      });
-      return people
-        .map(({ birthDate, ...person }) => ({
-          ...person,
-          birthDate: birthDate && dateLabel(birthDate),
-        }))
-        .sort((a, b) => Number(b.id === personId) - Number(a.id === personId));
-    },
+    loadApplicants: (personId) => loadApplicants(db, personId),
     loadMembers: (groupId, day) => loadMembers(db, groupId, day),
     async listOffers(today) {
       const offers = await db.offer.findMany({
@@ -205,14 +196,8 @@ function store(
   return {
     ...placement(tx, effects),
     ...decisions(tx, effects),
-    loadApplicants: (personId) => reads(tx).loadApplicants(personId),
-    async loadOffer(id) {
-      const offer = await tx.offer.findUnique({
-        where: { id },
-        select: registrableSelect,
-      });
-      return offer && registrable(offer);
-    },
+    loadApplicants: (personId) => loadApplicants(tx, personId),
+    loadOffer: (id) => loadRegistrable(tx, id),
     loadSubmission: (id) => loadSubmission(tx, id),
     loadCurrent: (offerId, personIds) =>
       tx.registration.findMany({
@@ -278,6 +263,12 @@ async function offerOf(db: DatabaseReadClient, of: Affected) {
   return bundle?.offerId;
 }
 
+/** What the actor may see of the people whom they register. */
+const contactReads = (db: DatabaseReadClient, actor: Actor): ContactReads => ({
+  loadOffer: (id) => loadRegistrable(db, id),
+  loadApplicants: (personId) => loadVisibleApplicants(db, actor, personId),
+});
+
 /** The commands of the staff that decide about registrations. */
 function staffCommands(
   port: (actor: Actor) => Parameters<typeof approveRegistrations>[2],
@@ -309,10 +300,10 @@ export function createRegistrationUseCases(
   const change = <T>(
     actor: Actor,
     offerId: string,
-    work: (tx: Store) => Promise<T>,
+    work: (tx: Store, client: Prisma.TransactionClient) => Promise<T>,
   ) =>
     inTurn(offerId, () =>
-      registrationsWrite(deps, actor, (tx) => work(store(tx, effects))),
+      registrationsWrite(deps, actor, (tx) => work(store(tx, effects), tx)),
     );
   /** Changes what already exists; an unknown id fails in the use case. */
   const changeExisting = async <T>(
@@ -326,6 +317,16 @@ export function createRegistrationUseCases(
       today,
       inTransaction: (of, work) => changeExisting(actor, of, work),
     })),
+    getForm: (actor: Actor, query: RegistrationsGetFormQuery) =>
+      getRegistrationForm(principal(actor), query, contactReads(client, actor)),
+    register: (actor: Actor, command: RegistrationsRegisterCommand) =>
+      registerContact(principal(actor), command, {
+        today,
+        inTransaction: (offerId, work) =>
+          change(actor, offerId, (tx, client) =>
+            work({ ...tx, ...contactReads(client, actor) }),
+          ),
+      }),
     submit: (actor: Actor, command: RegistrationsSubmitCommand) =>
       submitRegistration(applicant(actor), command, {
         today,

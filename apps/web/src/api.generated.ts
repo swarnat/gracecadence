@@ -703,7 +703,8 @@ export interface paths {
     /** Anmeldungen eines Angebots auflisten */
     get: operations["OffersController_registrations"];
     put?: never;
-    post?: never;
+    /** Eine Kontaktperson oder ihre Kinder anmelden */
+    post: operations["OffersController_register"];
     delete?: never;
     options?: never;
     head?: never;
@@ -719,6 +720,23 @@ export interface paths {
     };
     /** Anmeldungen eines Angebots als CSV exportieren */
     get: operations["OffersController_exportRegistrations"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/offers/{id}/registrations/form": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Formular zum Anmelden einer Kontaktperson und ihrer Kinder laden */
+    get: operations["OffersController_registrationForm"];
     put?: never;
     post?: never;
     delete?: never;
@@ -5670,6 +5688,63 @@ export interface operations {
       };
     };
   };
+  OffersController_register: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: uuid */
+          id: string;
+          entries: {
+            /** Format: uuid */
+            personId: string;
+            /** Format: uuid */
+            roleId: string;
+            values: {
+              [key: string]: string | number | boolean;
+            };
+          }[];
+          /** Format: uuid */
+          contactId: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            /** @enum {string} */
+            state:
+              | "REQUESTED"
+              | "WAITLISTED"
+              | "CONFIRMED"
+              | "REJECTED"
+              | "CANCELLED";
+            /** Format: date-time */
+            submittedAt: string;
+          }[];
+        };
+      };
+    };
+  };
   OffersController_exportRegistrations: {
     parameters: {
       query?: never;
@@ -5687,6 +5762,51 @@ export interface operations {
         };
         content: {
           "text/csv": string;
+        };
+      };
+    };
+  };
+  OffersController_registrationForm: {
+    parameters: {
+      query: {
+        contactId: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            people: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            }[];
+            roles: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            fields: {
+              /** Format: uuid */
+              id: string;
+              label: string;
+              /** @enum {string} */
+              kind: "TEXT" | "NOTE" | "NUMBER" | "DATE" | "YES_NO" | "CHOICE";
+              required: boolean;
+              archived: boolean;
+              options: string[];
+            }[];
+          };
         };
       };
     };

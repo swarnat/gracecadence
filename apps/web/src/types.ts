@@ -38,6 +38,8 @@ import type {
   openOffer,
   ownRegistrations,
   registration,
+  registrationForm,
+  registrationInput,
 } from "@gemeinde/contracts/registrations";
 import type {
   documentItem,
@@ -184,6 +186,8 @@ export type OpenOffer = z.infer<typeof openOffer>;
 export type OfferRegistration = z.infer<typeof offerRegistration>;
 export type OfferRegistrations = z.infer<typeof offerRegistrations>;
 export type OwnRegistrations = z.infer<typeof ownRegistrations>;
+export type RegistrationForm = z.infer<typeof registrationForm>;
+export type RegistrationInput = z.infer<typeof registrationInput>;
 export type Registration = z.infer<typeof registration>;
 export type PeopleQuery = z.infer<typeof peopleQuery>;
 export type Person = z.infer<typeof person>;
