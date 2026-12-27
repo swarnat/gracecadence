@@ -10,11 +10,16 @@ export type CredentialCommands = ReturnType<typeof createCredentialCommands>;
 
 /**
  * Commands that prove an identity by a password or a mailed link instead of
- * a session: sign-in, password reset, invitations and answer links.
+ * a session: sign-in, password reset, invitations and answer links. A
+ * registration without an account, which asks for such a link, belongs here too.
  */
 export function createCredentialCommands(modules: ModuleOperations) {
   return createRegistry(
-    [...modules.accounts.credentials, ...modules.servicePlanning.credentials],
+    [
+      ...modules.accounts.credentials,
+      ...modules.registrations.credentials,
+      ...modules.servicePlanning.credentials,
+    ],
     { unknownMessage: "Unbekannter Command." },
   );
 }

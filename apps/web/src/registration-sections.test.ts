@@ -15,6 +15,8 @@ const item = (
   left,
   person: { ...person, id },
   submittedBy: person,
+  guest: false,
+  possibleDuplicates: [],
   submittedAt: "2027-05-01T10:00:00.000Z",
   role: { id: "guest", name: "Teilnehmer" },
   values: {},

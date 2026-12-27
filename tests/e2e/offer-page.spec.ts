@@ -1,5 +1,12 @@
 import { expect, test, url, signIn } from "./fixtures";
-import { fixtures, post, role, type Group, invite } from "./support/api";
+import {
+  emailLink,
+  fixtures,
+  post,
+  role,
+  type Group,
+  invite,
+} from "./support/api";
 
 /** An offer of a new type with one place; returns its group. */
 async function offerFixture(
@@ -241,6 +248,49 @@ test("veröffentlicht ein Angebot auf einer Seite ohne Anmeldung", async ({
   const overview = visitor.getByRole("region", { name: "Übersicht" });
   await expect(overview).toContainText("am Strand");
   await expect(overview).toContainText("Freie Plätze");
+  await visitor.getByRole("button", { name: "Ohne Konto anmelden" }).click();
+  const form = visitor.getByRole("form", { name: "Anmeldung ohne Konto" });
+  const contact = form.getByRole("group", { name: "Deine Angaben" });
+  await contact.getByLabel("Vorname").fill("Gerda");
+  await contact.getByLabel("Nachname").fill("Besuch");
+  await contact.getByLabel("E-Mail").fill("gerda.besuch@example.test");
+  await contact
+    .getByRole("checkbox", { name: "Ich nehme selbst teil" })
+    .uncheck();
+  await form.getByRole("button", { name: "Weitere Person anmelden" }).click();
+  const child = form.getByRole("group", { name: "Person 1" });
+  await child.getByLabel("Vorname").fill("Gustav");
+  await child.getByLabel("Nachname").fill("Besuch");
+  await form
+    .getByRole("button", { name: "Bestätigungslink anfordern" })
+    .click();
+  await expect(visitor.getByRole("status")).toContainText(
+    "gerda.besuch@example.test",
+  );
+  await visitor.goto(
+    await emailLink(
+      "gerda.besuch@example.test",
+      "Anmeldung bestätigen: " + name,
+    ),
+  );
+  await expect(visitor.getByText("Gustav Besuch")).toBeVisible();
+  await visitor.getByRole("button", { name: "Verbindlich anmelden" }).click();
+  await expect(visitor.getByRole("listitem")).toContainText("Bestätigt");
+  await page.reload();
+  const registrations = page.getByRole("region", {
+    name: "Anmeldungen",
+    exact: true,
+  });
+  await expect(registrations).toContainText("Ohne Konto angemeldet");
+  await expect(registrations).toContainText("Gustav Besuch");
+  await visitor.getByRole("button", { name: "Anmeldung von Gustav" }).click();
+  await visitor
+    .getByRole("alertdialog")
+    .getByRole("button", { name: "Zurückziehen" })
+    .click();
+  await expect(visitor.getByRole("listitem")).toContainText("Abgemeldet");
+
+  await visitor.goto(url() + path);
   await visitor.getByRole("link", { name: "Mit Konto anmelden" }).click();
   await expect(visitor).toHaveURL(/anmelden\?weiter=/);
 

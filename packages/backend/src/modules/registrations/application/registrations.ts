@@ -114,7 +114,7 @@ type Terms = {
   /** The message for anybody else. */
   outsider: string;
 };
-function checkEntries(
+export function checkEntries(
   offer: RegistrableOffer,
   entries: RegistrationInput["entries"],
   { people, state, outsider }: Terms,

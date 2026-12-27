@@ -44,4 +44,8 @@ export const registrationPromotedMail = mailKind("registration-promoted", [
   "registrationId",
   "personId",
 ]);
+/** Asks a guest to confirm the mail address of a registration. */
+export const guestRegistrationMail = mailKind("guest-registration", [
+  "requestId",
+]);
 export const swapOfferMail = mailKind("swap:offer", ["offerId"]);

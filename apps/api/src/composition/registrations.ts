@@ -19,6 +19,12 @@ import {
   registrationsRejectCommand,
   registrationsSubmitCommand,
 } from "@gemeinde/contracts/registrations";
+import {
+  registrationsCancelGuestCommand,
+  registrationsConfirmGuestCommand,
+  registrationsPreviewGuestQuery,
+  registrationsRequestGuestCommand,
+} from "@gemeinde/contracts/guest-registrations";
 import type { Provider } from "@nestjs/common";
 import { Access } from "../access";
 import { Auth } from "../auth";
@@ -26,6 +32,10 @@ import { operation } from "../command-registry";
 import { AppConfig } from "../config";
 import { Database } from "../database";
 import { GROUP_ENROLLMENT, type GroupEnrollment } from "../groups-use-cases";
+import {
+  createGuestRegistrations,
+  type GuestRegistrations,
+} from "../infrastructure/registrations/guest-registrations";
 import {
   createOfferFieldUseCases,
   type OfferFieldUseCases,
@@ -53,7 +63,8 @@ import {
   type PublicOffers,
 } from "../infrastructure/registrations/public-offers";
 import { Mail } from "../mail";
-import { limited, rateLimits } from "../rate-limits";
+import { GUEST_CREATION } from "../people-use-cases";
+import { limited, limitMails, rateLimits } from "../rate-limits";
 import {
   PLACE_ASSIGNMENT,
   REGISTRATION_TRANSFERS,
@@ -62,6 +73,7 @@ import { recordProvider } from "./record-provider";
 
 const OFFER_USE_CASES = Symbol("offer use cases");
 const OFFER_FIELD_USE_CASES = Symbol("offer field use cases");
+const GUEST_REGISTRATIONS = Symbol("guest registrations");
 const PUBLIC_OFFERS = Symbol("public offers");
 const PLACEMENT_EFFECTS = Symbol("placement effects");
 const REGISTRATION_USE_CASES = Symbol("registration use cases");
@@ -74,24 +86,48 @@ function registrationOperations({
   fields,
   registrations,
   publicOffers,
+  guests,
   auth,
 }: {
   offers: OfferUseCases;
   fields: OfferFieldUseCases;
   registrations: RegistrationUseCases;
   publicOffers: PublicOffers;
+  guests: GuestRegistrations;
   auth: Auth;
 }) {
-  const open = <Query, Result>(handler: (query: Query) => Promise<Result>) =>
+  /** Without sign-in; `kind` names the limit per client address. */
+  const open = <Input, Result>(
+    kind: "publicOffers" | "guestLink" | "guestRequest",
+    handler: (input: Input) => Promise<Result>,
+  ) =>
     limited(
       auth.rateLimit,
-      rateLimits.publicOffers,
-      (_: PublicContext, query: Query) => handler(query),
+      rateLimits[kind],
+      (_: PublicContext, input: Input) => handler(input),
     );
   return {
     publicQueries: [
-      operation(offersListPublicQuery, open(publicOffers.list)),
-      operation(offersGetPublicQuery, open(publicOffers.get)),
+      operation(offersListPublicQuery, open("publicOffers", publicOffers.list)),
+      operation(offersGetPublicQuery, open("publicOffers", publicOffers.get)),
+      operation(
+        registrationsPreviewGuestQuery,
+        open("guestLink", guests.preview),
+      ),
+    ],
+    credentials: [
+      operation(
+        registrationsRequestGuestCommand,
+        open("guestRequest", guests.request),
+      ),
+      operation(
+        registrationsConfirmGuestCommand,
+        open("guestLink", guests.confirm),
+      ),
+      operation(
+        registrationsCancelGuestCommand,
+        open("guestLink", guests.cancel),
+      ),
     ],
     commands: [
       operation(offersCreateCommand, offers.create),
@@ -167,12 +203,33 @@ export const registrationProviders: Provider[] = [
     useFactory: createPublicOffers,
   },
   recordProvider(
+    GUEST_REGISTRATIONS,
+    {
+      db: Database,
+      auth: Auth,
+      mail: Mail,
+      effects: PLACEMENT_EFFECTS,
+      createGuests: GUEST_CREATION,
+    },
+    ({
+      auth,
+      ...deps
+    }: Omit<Parameters<typeof createGuestRegistrations>[0], "limitMail"> & {
+      auth: Auth;
+    }) =>
+      createGuestRegistrations({
+        ...deps,
+        limitMail: (email) => limitMails(auth.rateLimit, email),
+      }),
+  ),
+  recordProvider(
     REGISTRATION_OPERATIONS,
     {
       offers: OFFER_USE_CASES,
       fields: OFFER_FIELD_USE_CASES,
       registrations: REGISTRATION_USE_CASES,
       publicOffers: PUBLIC_OFFERS,
+      guests: GUEST_REGISTRATIONS,
       auth: Auth,
     },
     registrationOperations,

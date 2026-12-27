@@ -21,6 +21,7 @@ import type {
 } from "../types";
 import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
+import GuestHint from "./GuestHint.vue";
 import OfferRegistrationDialog from "./OfferRegistrationDialog.vue";
 
 const props = defineProps<{
@@ -263,6 +264,7 @@ async function write(groups: RegistrationGroup[]) {
               @click="prioritize(group)"
             />
           </div>
+          <GuestHint :registration="group.registrations[0]" />
           <div
             v-for="item in group.registrations"
             :key="item.id"

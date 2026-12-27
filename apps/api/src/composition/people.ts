@@ -32,10 +32,12 @@ import {
   createPeopleCommands,
   type PeopleCommands,
 } from "../infrastructure/people/commands";
+import { createGuestCreation } from "../infrastructure/people/guests";
 import {
   createPeopleQueries,
   type PeopleQueries,
 } from "../infrastructure/people/queries";
+import { GUEST_CREATION, GUEST_STATUS } from "../people-use-cases";
 import {
   PLACE_ASSIGNMENT,
   REGISTRATION_TRANSFERS,
@@ -102,6 +104,11 @@ export const peopleProviders: Provider[] = [
       PLACE_ASSIGNMENT,
     ],
     useFactory: createPeopleCommands,
+  },
+  {
+    provide: GUEST_CREATION,
+    inject: [Database, GUEST_STATUS],
+    useFactory: createGuestCreation,
   },
   recordProvider(
     PEOPLE_OPERATIONS,

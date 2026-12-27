@@ -251,6 +251,10 @@ export const publicOffer = openOffer
     freePlaces: true,
   })
   .extend({ description: offerInput.shape.description });
+/** The same offer with what the registration form needs. */
+export const publicOfferDetails = publicOffer.extend(
+  openOffer.pick({ roles: true, fields: true }).shape,
+);
 /**
  * Lists the published offers that have not ended, without sign-in. Limited per
  * client address.
@@ -259,7 +263,7 @@ export const offersListPublicQuery = z.object({
   name: z.literal("offers.list-public.v1"),
 });
 /**
- * One of these offers, without sign-in. Errors: `not_found` for an unknown
+ * One of these offers with its registration form, without sign-in. Errors: `not_found` for an unknown
  * offer and for one that is not or no longer public. Limited per client
  * address.
  */
@@ -364,6 +368,10 @@ export const offerRegistration = registration.extend({
   /** Registrations of one submission stay together. */
   submissionId: id,
   submittedBy: personLabel,
+  /** Whether it was submitted without an account. */
+  guest: z.boolean(),
+  /** People created for the submission who may be known already. */
+  possibleDuplicates: personLabel.array(),
   role: z.object({ id, name }),
   /** Confirmed, but the person no longer takes part. */
   left: z.boolean(),
@@ -491,6 +499,7 @@ export type OffersCreateCommand = z.infer<typeof offersCreateCommand>;
 export type OffersUpdateCommand = z.infer<typeof offersUpdateCommand>;
 export type OffersPublishCommand = z.infer<typeof offersPublishCommand>;
 export type PublicOffer = z.infer<typeof publicOffer>;
+export type PublicOfferDetails = z.infer<typeof publicOfferDetails>;
 export type OffersListPublicQuery = z.infer<typeof offersListPublicQuery>;
 export type OffersGetPublicQuery = z.infer<typeof offersGetPublicQuery>;
 export type OffersListQuery = z.infer<typeof offersListQuery>;

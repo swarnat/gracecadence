@@ -58,6 +58,10 @@ describe("HTTP-Grundlagen", () => {
       "/api/public/document-series/{slug}/latest/{file}",
       "/api/public/offers",
       "/api/public/offers/{id}",
+      "/api/public/offers/{id}/registrations",
+      "/api/registration-link/preview",
+      "/api/registration-link/confirm",
+      "/api/registration-link/cancel",
     ]);
     for (const [path, methods] of Object.entries(document.paths)) {
       if (publicRoutes.has(path)) continue;

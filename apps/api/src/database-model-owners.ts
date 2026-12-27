@@ -62,6 +62,7 @@ export const modelWriteOwners = {
   OfferField: "registrations",
   RegistrationBundle: "registrations",
   Registration: "registrations",
+  GuestRegistration: "registrations",
   RegistrationOutbox: "registrations",
   Resource: "resources",
   Booking: "resources",
@@ -213,6 +214,7 @@ const crossModuleReads: Partial<
     "GroupRole",
     "Membership",
     "Person",
+    "PersonStatus",
     "Relationship",
   ],
   resources: [

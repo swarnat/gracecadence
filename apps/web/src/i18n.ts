@@ -25,6 +25,7 @@ import { events } from "./messages/events";
 import { songs } from "./messages/songs";
 import { announcements } from "./messages/announcements";
 import { offers } from "./messages/offers";
+import { guest } from "./messages/guest";
 import { registrations } from "./messages/registrations";
 import { documents } from "./messages/documents";
 import { shell } from "./messages/shell";
@@ -57,6 +58,7 @@ const de = {
   songs,
   announcements,
   offers,
+  guest,
   registrations,
   documents,
   shell,

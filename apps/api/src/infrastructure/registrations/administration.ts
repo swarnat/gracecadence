@@ -5,6 +5,7 @@ import type {
 import { customValues } from "@gemeinde/contracts/event-data";
 import type { Prisma } from "@prisma/client";
 import type { DatabaseReadClient } from "../../database";
+import { guestDuplicates } from "./guest-duplicates";
 import { loadFields } from "./offer-fields";
 import { offerSelect, offerView } from "./offers";
 import {
@@ -53,7 +54,12 @@ export function administrationReads(
           person: label,
           role: { select: { id: true, name: true } },
           bundle: {
-            select: { id: true, submittedAt: true, submittedBy: label },
+            select: {
+              id: true,
+              submittedAt: true,
+              submittedBy: label,
+              guest: { select: { id: true } },
+            },
           },
         },
         orderBy: [
@@ -62,11 +68,14 @@ export function administrationReads(
           { id: "asc" },
         ],
       });
+      const duplicates = await guestDuplicates(db, offerId);
       return registrations.map(({ bundle, values, ...registration }) => ({
         ...registration,
         submissionId: bundle.id,
         submittedAt: bundle.submittedAt.toISOString(),
         submittedBy: bundle.submittedBy,
+        guest: !!bundle.guest,
+        possibleDuplicates: duplicates.get(bundle.id) ?? [],
         values: customValues.parse(values),
       }));
     },

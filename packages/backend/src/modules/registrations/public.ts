@@ -52,3 +52,13 @@ export {
   type RegistrationTransaction,
 } from "./application/registrations.js";
 export { transferRegistrations } from "./application/transfer-registrations.js";
+export {
+  cancelGuestRegistration,
+  confirmGuestRegistration,
+  previewGuestRegistration,
+  requestGuestRegistration,
+  type GuestReads,
+  type GuestRequestTransaction,
+  type GuestTransaction,
+} from "./application/guest-registrations.js";
+export { possibleDuplicates } from "./domain/duplicates.js";

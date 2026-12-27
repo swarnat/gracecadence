@@ -22,7 +22,14 @@ const camp: RegistrableOffer = {
     name: "Kinderfreizeit",
     campusId: "north",
     state: "ACTIVE",
-    type: { id: "type", name: "Freizeit", roles: [] },
+    type: {
+      id: "type",
+      name: "Freizeit",
+      roles: [
+        { id: "staff", name: "Mitarbeit" },
+        { id: guest, name: "Teilnehmer" },
+      ],
+    },
   },
   fields: [
     {
@@ -56,7 +63,7 @@ const list = (source: ReturnType<typeof port>) =>
   listPublicOffers({ name: "offers.list-public.v1" }, source);
 
 describe("public offers", () => {
-  it("shows the terms, but no people, fields or internal ids", async () => {
+  it("shows the terms and the form, but no people or levels", async () => {
     const expected = {
       id,
       name: "Kinderfreizeit",
@@ -71,7 +78,20 @@ describe("public offers", () => {
       open: true,
       freePlaces: 1,
     };
-    await expect(get(port())).resolves.toEqual(expected);
+    await expect(get(port())).resolves.toEqual({
+      ...expected,
+      roles: [{ id: guest, name: "Teilnehmer" }],
+      fields: [
+        {
+          id: "allergies",
+          label: "Allergien",
+          kind: "TEXT",
+          required: false,
+          options: [],
+          archived: false,
+        },
+      ],
+    });
     await expect(list(port())).resolves.toEqual([expected]);
   });
 

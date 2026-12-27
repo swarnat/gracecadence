@@ -10,6 +10,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Anmeldungen verwalten:** Auf der Seite eines Angebots siehst du alle Anmeldungen mit Warteliste und Antworten. Du gibst sie frei, lehnst sie ab, ziehst sie auf der Warteliste vor, exportierst sie als CSV und schreibst den Anmeldenden. Antworten erscheinen nur bis zur eigenen Sicherheitsstufe. Mehr dazu unter [Anmeldungen bearbeiten](./angebote.md#anmeldungen-bearbeiten).
 - **Anmeldung durch das Büro:** Über **Person anmelden** trägst du telefonische Anmeldungen und Papierformulare samt Antworten ein. Die Angemeldeten brauchen kein Konto. Mehr dazu unter [Jemanden anmelden](./angebote.md#jemanden-anmelden).
 - **Öffentliche Angebote:** Du veröffentlichst Angebote mit Beschreibung und freien Plätzen auf einer Seite, die alle ohne Konto öffnen können. Für veröffentlichte Angebote können sich alle mit Konto anmelden. Mehr dazu unter [Angebot veröffentlichen](./angebote.md#angebot-veroffentlichen).
+- **Anmeldung ohne Konto:** Für veröffentlichte Angebote können sich Gäste ohne Konto anmelden. Gültig wird die Anmeldung erst über einen Link in der E-Mail. Über denselben Link sehen sie den Stand und ziehen die Anmeldung zurück. Das Büro bekommt einen Hinweis, wenn eine Person vielleicht schon erfasst ist. Mehr dazu unter [Ohne Konto anmelden](./anmeldung.md#ohne-konto-anmelden).
 - **Abmelden und Nachrücken:** Unter **Anmeldungen** ziehst du eine Anmeldung bis zum letzten Anmeldetag selbst zurück. Wird ein Platz frei, rückt die Warteliste sofort nach und die Anmeldenden bekommen eine E-Mail. Das gilt auch bei mehr Plätzen, nach einem erfassten Austritt und beim Archivieren einer Person. Mehr dazu unter [Anmeldung zurückziehen](./anmeldung.md#anmeldung-zuruckziehen).
 - **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Mehr dazu unter [Angebote](./angebote.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
@@ -22,7 +23,6 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
-- Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.
@@ -34,12 +34,13 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Neue Installationen geben dem Rollenbündel **Mitglied** das Recht **Anmeldungen abgeben**. In bestehenden Installationen ergänzt du es unter **Rollen und Rechte**.
 - Neue Installationen geben dem Rollenbündel **Büro** zusätzlich die Rechte **Anmeldungen sehen** und **Anmeldeangebote veröffentlichen**. In bestehenden Installationen ergänzt du sie unter **Rollen und Rechte**, damit das Büro die Antworten auf Formularfelder sieht und Angebote veröffentlichen kann.
 - Der Menüpunkt **Anmeldungen** erscheint für alle mit Konto.
+- Personen, die sich ohne Konto anmelden, bekommen den Personenstatus **Gast**. Er wird bei der ersten solchen Anmeldung angelegt.
 - In bestehenden Installationen legt `pnpm db:seed` den Gruppentyp **Freizeit** nachträglich an. Gibt es ihn schon, werden nur fehlende Rollen ergänzt.
 - Das Archivieren von Personen und Rollenbündeln sowie das Veröffentlichen und Zurückziehen von Dokumenten verlangen eine Bestätigung.
 - Die Menüpunkte sind in die Gruppen **Planen**, **Gemeinde** und **Administration** geordnet.
 
 ### Dependencies
 
-- Die Datenbank bekommt eine neue Migration für die Beschreibung und Veröffentlichung von Angeboten.
+- Die Datenbank bekommt neue Migrationen für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

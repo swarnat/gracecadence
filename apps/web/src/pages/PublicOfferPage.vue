@@ -3,13 +3,17 @@ import { ref } from "vue";
 import { useRoute } from "vue-router";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
+import GuestRegistrationForm from "../components/GuestRegistrationForm.vue";
 import OfferFacts from "../components/OfferFacts.vue";
 import { useTask } from "../task";
-import type { PublicOffer } from "../types";
+import type { PublicOfferDetails } from "../types";
 
 const route = useRoute();
 const { run, error, busy } = useTask();
-const offer = ref<PublicOffer>();
+const offer = ref<PublicOfferDetails>();
+const registering = ref(false);
+/** Where the link to confirm was sent. */
+const sentTo = ref("");
 void run(async () => {
   offer.value = await result(
     api.GET("/api/public/offers/{id}", {
@@ -35,15 +39,42 @@ void run(async () => {
           {{ offer.description }}
         </p>
         <OfferFacts :offer="offer" />
-        <template v-if="offer.open">
+        <div v-if="offer.open && !registering && !sentTo" class="actions">
           <q-btn
+            outline
             color="primary"
             no-caps
             to="/anmeldungen"
             :label="$t('offers.public.register')"
           />
-          <p class="muted">{{ $t("offers.public.registerHint") }}</p>
-        </template>
+          <q-btn
+            color="primary"
+            no-caps
+            :label="$t('guest.open')"
+            @click="registering = true"
+          />
+        </div>
+      </section>
+      <GuestRegistrationForm
+        v-if="registering"
+        :offer="offer"
+        @cancel="registering = false"
+        @sent="
+          (email) => {
+            sentTo = email;
+            registering = false;
+          }
+        "
+      />
+      <section
+        v-if="sentTo"
+        class="panel stack"
+        role="status"
+        :aria-label="$t('guest.sentTitle')"
+      >
+        <h2>{{ $t("guest.sentTitle") }}</h2>
+        <p>{{ $t("guest.sent", { email: sentTo }) }}</p>
+        <p class="muted">{{ $t("guest.sentHint") }}</p>
       </section>
     </template>
   </div>
