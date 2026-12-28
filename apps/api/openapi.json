@@ -22060,6 +22060,9 @@
                         ]
                       }
                     },
+                    "filled": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": 0,
@@ -22095,6 +22098,7 @@
                   "required": [
                     "type",
                     "values",
+                    "filled",
                     "revision",
                     "canEdit",
                     "canChangeType",
@@ -22404,6 +22408,9 @@
                         ]
                       }
                     },
+                    "filled": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": 0,
@@ -22439,6 +22446,7 @@
                   "required": [
                     "type",
                     "values",
+                    "filled",
                     "revision",
                     "canEdit",
                     "canChangeType",
@@ -22723,6 +22731,9 @@
                         ]
                       }
                     },
+                    "filled": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": 0,
@@ -22758,6 +22769,7 @@
                   "required": [
                     "type",
                     "values",
+                    "filled",
                     "revision",
                     "canEdit",
                     "canChangeType",

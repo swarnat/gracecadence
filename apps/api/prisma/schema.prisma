@@ -449,6 +449,8 @@ model EventCustomData {
   eventId  String             @unique
   typeId   String?
   values   Json               @default("{}")
+  /// Whether the values were saved since the type was assigned, also empty.
+  filled   Boolean            @default(false)
   revision Int                @default(0)
   event    Event              @relation(fields: [eventId], references: [id], onDelete: Restrict)
   type     EventType?         @relation(fields: [typeId], references: [id], onDelete: Restrict)

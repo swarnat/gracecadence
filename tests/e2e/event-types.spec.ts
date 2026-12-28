@@ -67,6 +67,12 @@ test("zeigt freie Felder und Teilnehmende eines Veranstaltungstyps in Liste und 
   await extras.getByRole("button", { name: "Zusatzinfos bearbeiten" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByLabel("Treffpunkt")).toHaveValue("Am Bahnhof");
+  // Clearing it on purpose lasts, although nothing else is filled in.
+  await dialog.getByLabel("Treffpunkt").fill("");
+  await dialog.getByRole("button", { name: "Speichern", exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await extras.getByRole("button", { name: "Zusatzinfos bearbeiten" }).click();
+  await expect(dialog.getByLabel("Treffpunkt")).toHaveValue("");
   await dialog.getByLabel("Treffpunkt").fill("Am Haupteingang");
   await dialog.getByLabel("Interne Planung").fill("Ablaufplan intern");
   await dialog.getByRole("button", { name: "Speichern", exact: true }).click();

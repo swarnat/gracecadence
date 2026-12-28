@@ -62,6 +62,8 @@ export type EventTypeDetails = z.infer<typeof eventTypeDetails>;
 export const eventData = z.object({
   type: eventTypeDetails.nullable(),
   values: customValues,
+  /** Whether the values were saved before; until then default values apply. */
+  filled: z.boolean(),
   revision,
   canEdit: z.boolean(),
   canChangeType: z.boolean(),

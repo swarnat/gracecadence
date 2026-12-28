@@ -100,10 +100,9 @@ function assignType() {
 
 function editEventValues() {
   error.value = "";
-  const saved = data.value?.values ?? {};
   // Whatever was saved before counts, also fields that were left empty.
-  values.value = Object.keys(saved).length
-    ? { ...saved }
+  values.value = data.value?.filled
+    ? { ...data.value.values }
     : defaultValues(eventFields.value);
   clearHidden.value = [];
   mode.value = "event";

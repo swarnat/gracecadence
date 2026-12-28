@@ -10726,6 +10726,7 @@ export interface operations {
             values: {
               [key: string]: string | number | boolean;
             };
+            filled: boolean;
             revision: number;
             canEdit: boolean;
             canChangeType: boolean;
@@ -10803,6 +10804,7 @@ export interface operations {
             values: {
               [key: string]: string | number | boolean;
             };
+            filled: boolean;
             revision: number;
             canEdit: boolean;
             canChangeType: boolean;
@@ -10875,6 +10877,7 @@ export interface operations {
             values: {
               [key: string]: string | number | boolean;
             };
+            filled: boolean;
             revision: number;
             canEdit: boolean;
             canChangeType: boolean;
