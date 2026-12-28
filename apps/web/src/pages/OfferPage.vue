@@ -41,6 +41,21 @@ const taken = computed(() =>
 const manageable = computed(
   () => !session.readOnly && !!group.value?.canManageMembers,
 );
+/** Whether the offer still takes registrations by the staff. */
+const registrable = computed(
+  () =>
+    !!offer.value &&
+    offerGroup.value?.state === "ACTIVE" &&
+    berlinDay() <= offer.value.endsOn,
+);
+const registrationsPanel = ref<InstanceType<typeof OfferRegistrationsPanel>>();
+/** Whoever takes a place is registered, so that the answers are asked for. */
+const registers = (roleId: string) =>
+  registrable.value &&
+  !session.readOnly &&
+  !!offerGroup.value?.canManage &&
+  offerGroup.value.canRead &&
+  !!offer.value?.occupyingRoleIds.includes(roleId);
 const canAdd = computed(() => manageable.value && session.has("person.read"));
 /** Members by role; roles that take a place come first. */
 const sections = computed(() => {
@@ -160,19 +175,20 @@ watch(
       />
       <OfferRegistrationsPanel
         v-if="offer && offerGroup.canRead"
+        ref="registrationsPanel"
         :offer-id="offer.id"
         :name="offerGroup.name"
         :version="version"
         :manageable="offerGroup.canManage && !session.readOnly"
-        :registrable="
-          offerGroup.state === 'ACTIVE' && berlinDay() <= offer.endsOn
-        "
+        :registrable="registrable"
         @changed="run(load)"
       />
       <OfferFieldsPanel
         v-if="offer && offerGroup.canManage"
         :offer-id="offer.id"
         :revision="offer.revision"
+        :aged="offer.minAge !== null || offer.maxAge !== null"
+        :chooses-role="offer.occupyingRoleIds.length > 1"
         @saved="run(load, 'common.saved')"
       />
       <p v-if="!group" class="panel muted">
@@ -189,7 +205,15 @@ watch(
           <div class="toolbar">
             <h2>{{ role.name }} ({{ role.members.length }})</h2>
             <q-btn
-              v-if="canAdd"
+              v-if="registers(role.id)"
+              color="primary"
+              outline
+              no-caps
+              :label="$t('offers.registrations.register')"
+              @click="registrationsPanel?.register()"
+            />
+            <q-btn
+              v-else-if="canAdd"
               color="primary"
               outline
               no-caps

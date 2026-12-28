@@ -2,33 +2,38 @@ import {
   cancelGuestRegistration,
   confirmGuestRegistration,
   previewGuestRegistration,
+  registerGuest,
   requestGuestRegistration,
   type GuestReads,
   type GuestRequestTransaction,
   type GuestTransaction,
+  type StaffGuestTransaction,
 } from "@gemeinde/backend/registrations";
 import {
-  guestDetails,
+  enteredDetails,
   type RegistrationsCancelGuestCommand,
   type RegistrationsConfirmGuestCommand,
   type RegistrationsPreviewGuestQuery,
+  type RegistrationsRegisterGuestCommand,
   type RegistrationsRequestGuestCommand,
 } from "@gemeinde/contracts/guest-registrations";
 import { systemClock } from "@gemeinde/foundation";
 import { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
+import { principal, type Actor } from "../../access";
 import type { Database, DatabaseReadClient } from "../../database";
 import type { Mail } from "../../mail";
 import { guestRegistrationMail } from "../../mail-kinds";
 import type { GuestCreation } from "../../people-use-cases";
 import { dayOf, digest } from "../../primitives";
+import type { WriteDeps } from "../write-transaction";
 import { loadMembers, type PlacementEffects } from "./placement";
 import { queueGuestLink } from "./registration-mail";
 import { loadRegistrable, loadSubmission, store } from "./registrations";
 import { inOfferTurn } from "./turns";
+import { registrationsWrite } from "./write";
 
-interface GuestDeps {
-  readonly db: Database;
+interface GuestDeps extends WriteDeps {
   /** Raises `rate_limited` if registrations mailed the address too often. */
   readonly limitMail: (email: string) => Promise<void>;
   readonly mail: Mail;
@@ -50,7 +55,7 @@ const requestView = ({
   ...request
 }: Prisma.GuestRegistrationGetPayload<{ select: typeof requestSelect }>) => ({
   ...request,
-  details: details === null ? null : guestDetails.parse(details),
+  details: details === null ? null : enteredDetails.parse(details),
 });
 
 function guestReads(db: DatabaseReadClient, token: string): GuestReads {
@@ -78,13 +83,7 @@ function guestReads(db: DatabaseReadClient, token: string): GuestReads {
 function requests(tx: Tx, mail: Mail): GuestRequestTransaction {
   return {
     loadOffer: (id) => loadRegistrable(tx, id),
-    async loadRequest(id) {
-      const request = await tx.guestRegistration.findUnique({
-        where: { id },
-        select: requestSelect,
-      });
-      return request && requestView(request);
-    },
+    loadRequest: (id) => loadRequest(tx, id),
     async create(request) {
       await tx.guestRegistration.create({
         data: { ...request, digest: digest(mail.guestToken(request.id)) },
@@ -92,6 +91,14 @@ function requests(tx: Tx, mail: Mail): GuestRequestTransaction {
     },
     sendLink: (request) => queueGuestLink(mail, request),
   };
+}
+
+async function loadRequest(tx: Tx, id: string) {
+  const request = await tx.guestRegistration.findUnique({
+    where: { id },
+    select: requestSelect,
+  });
+  return request && requestView(request);
 }
 
 async function loadByEmail(tx: Tx, offerId: string, email: string) {
@@ -119,25 +126,44 @@ async function loadByEmail(tx: Tx, offerId: string, email: string) {
   }));
 }
 
-function guestStore(
-  tx: Tx,
-  token: string,
-  { db, effects, createGuests }: GuestDeps,
-): GuestTransaction {
+/** Creates people and submits their registration. */
+function guestEntries(tx: Tx, { effects, createGuests }: GuestDeps) {
   return {
     ...store(tx, effects),
-    ...guestReads(tx, token),
     createGuests,
-    loadByEmail: (offerId, email) => loadByEmail(tx, offerId, email),
+    loadByEmail: (offerId: string, email: string) =>
+      loadByEmail(tx, offerId, email),
+    newId: () => randomUUID(),
+  };
+}
+
+function staffStore(tx: Tx, deps: GuestDeps): StaffGuestTransaction {
+  return {
+    ...guestEntries(tx, deps),
+    loadRequest: (id) => loadRequest(tx, id),
+    async recordConfirmed(request) {
+      await tx.guestRegistration.create({
+        data: {
+          ...request,
+          digest: digest(deps.mail.guestToken(request.id)),
+        },
+      });
+    },
+  };
+}
+
+function guestStore(tx: Tx, token: string, deps: GuestDeps): GuestTransaction {
+  return {
+    ...guestEntries(tx, deps),
+    ...guestReads(tx, token),
     async markConfirmed(id, submissionId) {
       await tx.guestRegistration.update({
         where: { id },
         data: { submissionId, details: Prisma.DbNull },
       });
     },
-    newId: randomUUID,
     attribute: (personId) => {
-      db.attribute(personId);
+      deps.db.attribute(personId);
     },
   };
 }
@@ -154,7 +180,7 @@ function registerGuestMailCheck(db: Database, mail: Mail) {
   );
 }
 
-/** Clears what guests entered and did not confirm in time. */
+/** Clears what was entered and is no longer needed to confirm or repeat. */
 async function clearExpired(db: Database) {
   await db.writeOwned("registrations", null, async (tx) => {
     await tx.guestRegistration.updateMany({
@@ -197,6 +223,14 @@ export function createGuestRegistrations(deps: GuestDeps) {
         inTransaction: (work) =>
           db.writeOwned("registrations", null, (tx) =>
             work(requests(tx, mail)),
+          ),
+      }),
+    register: (actor: Actor, command: RegistrationsRegisterGuestCommand) =>
+      registerGuest(principal(actor), command, {
+        ...clock,
+        inTransaction: (offerId, work) =>
+          inOfferTurn(offerId, () =>
+            registrationsWrite(deps, actor, (tx) => work(staffStore(tx, deps))),
           ),
       }),
     preview: (query: RegistrationsPreviewGuestQuery) =>

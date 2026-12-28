@@ -34,20 +34,42 @@ Zum Bearbeiten brauchst du das Recht **Anmeldungen und Warteliste bearbeiten**.
 
 ### Jemanden anmelden
 
-Meldet sich jemand telefonisch oder auf Papier, trägst du die Anmeldung selbst ein. Die Angemeldeten brauchen kein Konto, müssen aber unter **Personen** erfasst sein. Kinder müssen dort unter **Familie und Beziehungen** mit dem Elternteil verknüpft sein.
+Meldet sich jemand telefonisch oder auf Papier, trägst du die Anmeldung selbst ein. Die Angemeldeten brauchen kein Konto. **Person anmelden** steht unter **Anmeldungen** und bei den Rollen, die einen Platz belegen, zum Beispiel **Teilnehmer**. Denselben Dialog öffnest du auch im Menü **Anmeldungen** über **Anmelden**, solange du dort für das Angebot anmelden kannst.
 
-1. Klicke unter **Anmeldungen** auf **Person anmelden**.
-2. Wähle die **Kontaktperson**, bei Kindern also ein Elternteil. Sie bekommt später die E-Mails zur Anmeldung und kann sie mit einem eigenen Konto selbst zurückziehen.
-3. Wähle, wer angemeldet wird: die Kontaktperson, ihre Kinder oder beide.
-4. Beantworte die Fragen des Angebots und klicke auf **Verbindlich anmelden**.
+Wähle zuerst, für wen die Anmeldung ist:
 
-Eine solche Anmeldung gilt als freigegeben, auch bei manueller Freigabe. Sind nicht genug Plätze frei, kommt sie auf die Warteliste. Du kannst sie auch nach dem letzten Anmeldetag eintragen, bis das Angebot endet. Altersgrenzen gelten weiterhin. Beim Eintragen wird keine E-Mail verschickt. Rückt die Anmeldung später nach, bekommt die Kontaktperson eine Nachricht.
+- **Für mich oder meine Kinder** gibt es nur im Menü **Anmeldungen**, siehe [Dich oder deine Kinder anmelden](./anmeldung.md#dich-oder-deine-kinder-anmelden).
+- **Für jemanden, der unter „Personen“ erfasst ist**
+- **Für einen Gast, der noch nicht erfasst ist**
 
-Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten** und das Recht, die Personen zu sehen. Damit Kinder zur Auswahl stehen, musst du auch die Beziehungen der Kontaktperson sehen dürfen.
+Hast du nur eine dieser Möglichkeiten, entfällt die Auswahl.
+
+Die **Kontaktperson** ist die Person, über die die Kommunikation läuft, bei Kindern also ein Elternteil. Sie bekommt später die E-Mails zur Anmeldung, muss aber nicht selbst teilnehmen.
+
+Jede Anmeldung durch das Büro gilt als freigegeben, auch bei manueller Freigabe. Sind nicht genug Plätze frei, kommt sie auf die Warteliste. Auf der Seite des Angebots kannst du sie auch nach dem letzten Anmeldetag eintragen, bis das Angebot endet. Altersgrenzen gelten weiterhin. Beim Eintragen wird keine E-Mail verschickt. Rückt die Anmeldung später nach, bekommt die Kontaktperson eine Nachricht.
+
+Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten**.
+
+#### Erfasste Personen
+
+1. Wähle die **Kontaktperson**. Mit einem eigenen Konto kann sie die Anmeldung selbst zurückziehen.
+2. Wähle, wer angemeldet wird: die Kontaktperson, ihre Kinder oder beide.
+3. Beantworte die Fragen des Angebots und klicke auf **Verbindlich anmelden**.
+
+Kinder müssen unter **Familie und Beziehungen** mit dem Elternteil verknüpft sein. Du brauchst zusätzlich das Recht, die Personen und die Beziehungen der Kontaktperson zu sehen.
+
+#### Gäste
+
+1. Trage die **Kontaktperson** ein. Vor- und Nachname genügen, E-Mail-Adresse und Telefon sind freiwillig.
+2. Nimmt die Kontaktperson teil, lass **Kontaktperson nimmt selbst teil** angehakt und ergänze darunter ihre Angaben. Kommt sie nicht mit, nimm den Haken heraus. Dann trägst du darunter ein, wer stattdessen teilnimmt.
+3. Über **Weitere Person anmelden** ergänzt du alle Übrigen. Bei Kindern setzt du **Ist ein Kind der Kontaktperson**, wenn beide unter **Familie und Beziehungen** verknüpft werden sollen. Dann stehen die Kinder beim nächsten Mal über den Elternteil zur Auswahl.
+4. Klicke auf **Verbindlich anmelden**.
+
+Jede eingetragene Person wird einzeln unter **Personen** mit dem Status **Gast** angelegt. Gemeinsam Angemeldete bleiben zusammen: Sie bekommen gleichzeitig Plätze oder warten gemeinsam. Mit E-Mail-Adresse bekommt die Kontaktperson beim Nachrücken eine Nachricht. Darin steht ein Link, über den sie den Stand sieht und die Anmeldung zurückziehen kann.
 
 ### Anmeldungen ohne Konto
 
-Bei Anmeldungen von Gästen steht **Ohne Konto angemeldet**. Sie erscheinen erst, wenn die E-Mail-Adresse bestätigt ist. Dabei legt das System die Kontaktperson und alle Angemeldeten als neue Personen mit dem Status **Gast** an. Mit vorhandenen Personen führt es sie nie zusammen. Verwandtschaft trägt es nicht ein.
+Bei Anmeldungen von Gästen steht **Ohne Konto angemeldet**. Melden sie sich über die öffentliche Seite an, erscheinen sie erst, wenn die E-Mail-Adresse bestätigt ist. Dabei legt das System die Kontaktperson und alle Angemeldeten als neue Personen mit dem Status **Gast** an. Mit vorhandenen Personen führt es sie nie zusammen. Verwandtschaft trägt es nicht ein.
 
 Steht dort **Vielleicht schon erfasst**, gibt es eine andere Person mit demselben Namen oder derselben E-Mail-Adresse. Öffne die genannte Person und prüfe das. Ist es dieselbe, führe die beiden Datensätze zusammen. Ist es jemand anderes, ändere den Status **Gast**. Danach verschwindet der Hinweis.
 
@@ -67,12 +89,14 @@ Die Antworten auf die Formularfelder siehst du nur mit dem Recht **Anmeldungen s
 
 Klicke unter **Angebote** auf den Namen eines Angebots. Die Seite zeigt den Zeitraum, **Anmeldung bis** und die belegten Plätze. Darunter stehen die Mitglieder nach Rollen getrennt, zuerst die Rollen, die einen Platz belegen.
 
-1. Wähle bei der passenden Rolle **Teilnehmer hinzufügen** oder **Mitarbeit hinzufügen**.
+Für Rollen, die einen Platz belegen, öffnet **Person anmelden** die [Anmeldung](#jemanden-anmelden). Für alle anderen Rollen, zum Beispiel **Mitarbeit**, gehst du so vor:
+
+1. Klicke bei der Rolle auf **Mitarbeit hinzufügen**.
 2. Wähle die Person und den Beginn der Mitgliedschaft und klicke auf **Speichern**.
 
 Über **Austritt erfassen** trägst du jemanden wieder aus. Der Platz geht dann an die Warteliste. **Bearbeiten** ändert die Angaben zur Anmeldung.
 
-Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis. Von Hand Eingetragene zählen auch bei der Anmeldung mit. Für sie gibt es aber keine Antworten auf die Formularfelder und keinen Eintrag unter **Anmeldungen**. Teilnehmende trägst du deshalb besser über [Person anmelden](#jemanden-anmelden) ein.
+Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Willst du bewusst mehr Personen aufnehmen, als Plätze vorhanden sind, trage sie unter **Gruppen** als Mitglied ein. Die Seite des Angebots zeigt dann einen Hinweis. So Eingetragene zählen auch bei der Anmeldung mit, haben aber keine Antworten auf die Formularfelder und keinen Eintrag unter **Anmeldungen**.
 
 Um die Mitglieder zu sehen, brauchst du das Recht, die Gruppe zu sehen. Zum Hinzufügen brauchst du außerdem Rechte für Mitgliedschaften und Personen. Die Mitglieder sind dieselben wie unter **Gruppen**.
 
@@ -141,5 +165,7 @@ Mit Formularfeldern legst du fest, welche Angaben die Anmeldung zusätzlich abfr
 4. Setze bei Bedarf **Pflichtfeld**.
 5. Wähle unter **Antworten sichtbar ab** die Sicherheitsstufe. Für Allergien und andere Gesundheitsangaben passt **Leiterdetails**. Antworten sieht dann nur, wer Anmeldungen mindestens mit dieser Stufe sehen darf.
 6. Ordne die Felder mit **Nach oben** und **Nach unten** und klicke auf **Speichern**.
+
+Vorname und Nachname, E-Mail-Adresse und Telefon der Kontaktperson fragt die Anmeldung ohnehin ab, bei Altersgrenzen auch das Geburtsdatum. Unter **Felder bearbeiten** steht dazu die Liste **Immer abgefragt**. Dafür brauchst du keine eigenen Felder.
 
 Es sind bis zu 30 Felder möglich. Den Feldtyp eines gespeicherten Feldes kannst du nicht mehr ändern. Ein nicht mehr benötigtes Feld blendest du über **Ausblenden** aus und später bei Bedarf **Wieder einblenden**. Die Sicherheitsstufe senken kann nur, wessen Recht **Anmeldungen und Warteliste bearbeiten** die bisherige Stufe umfasst.

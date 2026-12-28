@@ -14,6 +14,12 @@ export const registrations = {
   register: "Anmelden",
   registerLabel: "Für {name} anmelden",
   dialogTitle: "Anmeldung: {name}",
+  modeTitle: "Für wen ist die Anmeldung?",
+  modes: {
+    own: "Für mich oder meine Kinder",
+    known: "Für jemanden, der unter „Personen“ erfasst ist",
+    guest: "Für einen Gast, der noch nicht erfasst ist",
+  },
   who: "Wen möchtest du anmelden?",
   together:
     "Gemeinsam Angemeldete bleiben zusammen: Sie bekommen gleichzeitig Plätze oder warten gemeinsam.",

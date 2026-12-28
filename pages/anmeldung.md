@@ -12,10 +12,12 @@ Unter **Anmeldungen** meldest du dich selbst oder deine Kinder für Freizeiten, 
 
 Deine Kinder erscheinen zur Auswahl, wenn sie im Personenprofil unter **Familie und Beziehungen** mit dir verknüpft sind. Fehlt ein Kind oder sein Geburtsdatum, wende dich an das Büro. Das Geburtsdatum ist nur bei Angeboten mit Altersgrenze nötig. Es zählt das Alter am ersten Tag.
 
+Darfst du die Anmeldungen des Angebots bearbeiten, kannst du hier auch andere Personen und Gäste anmelden. Mehr dazu unter [Jemanden anmelden](./angebote.md#jemanden-anmelden).
+
 ## Ohne Konto anmelden
 
 1. Öffne die öffentliche Seite des Angebots und klicke auf **Ohne Konto anmelden**.
-2. Trage unter **Deine Angaben** Name und E-Mail-Adresse ein. Lass **Ich nehme selbst teil** nur angehakt, wenn du selbst mitkommst.
+2. Trage unter **Deine Angaben** Name und E-Mail-Adresse ein. Kommst du nicht selbst mit, nimm den Haken bei **Ich nehme selbst teil** heraus und trage darunter ein, wer teilnimmt.
 3. Über **Weitere Person anmelden** ergänzt du zum Beispiel deine Kinder. Hat das Angebot eine Altersgrenze, ist das Geburtsdatum nötig.
 4. Klicke auf **Bestätigungslink anfordern**.
 5. Öffne den Link in der E-Mail und klicke auf **Verbindlich anmelden**.

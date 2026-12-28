@@ -6,23 +6,19 @@ import { date, email, id, name, shortText, token } from "./scalars.js";
 export const guestEntryLimit = 10;
 
 const guestName = z.object({ firstName: name, lastName: name });
+const guestEntry = z.object({
+  /** Null for the contact themselves. */
+  person: guestName.nullable(),
+  /** Needed if the offer has age limits. */
+  birthDate: date.nullable(),
+  roleId: id,
+  values: customValues,
+});
 /** What a guest enters. */
 export const guestDetails = z.object({
   /** Gets the mails and manages the registration. */
   contact: guestName.extend({ email, phone: shortText.nullable() }),
-  entries: z
-    .array(
-      z.object({
-        /** Null for the contact themselves. */
-        person: guestName.nullable(),
-        /** Needed if the offer has age limits. */
-        birthDate: date.nullable(),
-        roleId: id,
-        values: customValues,
-      }),
-    )
-    .min(1)
-    .max(guestEntryLimit),
+  entries: z.array(guestEntry).min(1).max(guestEntryLimit),
 });
 /** `id` names the request, so that repeating it sends one mail only. */
 export const guestRegistrationInput = guestDetails.extend({
@@ -101,6 +97,55 @@ export const registrationsCancelGuestCommand = z.object({
   ...guestCancellation.shape,
 });
 
+/** What a guest or the staff entered; the staff may not know the address. */
+export const enteredDetails = guestDetails.extend({
+  contact: guestDetails.shape.contact.extend({ email: email.nullable() }),
+  entries: z
+    .array(
+      guestEntry
+        .extend({
+          /**
+           * Links them as a child of the contact. Only the staff can say so,
+           * because nobody checks what guests enter.
+           */
+          child: z.boolean().optional(),
+        })
+        .refine(({ person, child }) => person || !child, {
+          path: ["child"],
+          error: "Die Kontaktperson kann nicht ihr eigenes Kind sein.",
+        }),
+    )
+    .min(1)
+    .max(guestEntryLimit),
+});
+export const staffGuestInput = enteredDetails.extend({ id });
+/**
+ * Registers people who are not known yet on their behalf, for example from a
+ * paper form. Creates them with the status for guests; known people are never
+ * matched, the staff sees a hint. The registration counts as accepted and
+ * needs no confirmation by mail. Later mails contain the link with which the
+ * contact manages it. Possible after the deadline until the offer ends.
+ *
+ * Right: `registration.manage` for the group; none for people, because the
+ * answer names only those entered. Errors: `not_found` for an unknown offer,
+ * `invalid` after the offer has ended, for a group that is not active, repeated
+ * people, a wrong age, role or answer, `conflict` if the same name already
+ * takes part with this mail address and for an `id` used with other details.
+ * Repeating a submission within a day returns its registrations; later the
+ * details are cleared and it raises `conflict`. One write transaction with the
+ * people, memberships and outbox events.
+ */
+export const registrationsRegisterGuestCommand = z.object({
+  name: z.literal("registrations.register-guest.v1"),
+  offerId: id,
+  input: staffGuestInput,
+});
+
+export type EnteredDetails = z.infer<typeof enteredDetails>;
+export type StaffGuestInput = z.infer<typeof staffGuestInput>;
+export type RegistrationsRegisterGuestCommand = z.infer<
+  typeof registrationsRegisterGuestCommand
+>;
 export type GuestDetails = z.infer<typeof guestDetails>;
 export type GuestRegistration = z.infer<typeof guestRegistration>;
 export type RegistrationsRequestGuestCommand = z.infer<

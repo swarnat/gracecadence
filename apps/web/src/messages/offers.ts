@@ -26,7 +26,23 @@ export const offers = {
     summary: "Diese Angaben fragt die Anmeldung zusätzlich ab.",
     empty: "Es werden keine zusätzlichen Angaben abgefragt.",
     edit: "Felder bearbeiten",
-    editor: "Felder",
+    editor: "Zusätzliche Felder",
+    standard: {
+      title: "Immer abgefragt",
+      hint: "Diese Angaben sind schon im Formular. Lege dafür keine eigenen Felder an.",
+      name: "Vorname und Nachname",
+      nameRule: "Pflicht für Kontaktperson und alle Teilnehmenden",
+      emailRule:
+        "Nur Kontaktperson: Pflicht auf der öffentlichen Seite, freiwillig bei Anmeldung durch das Büro",
+      phone: "Telefon",
+      phoneRule: "Nur Kontaktperson, freiwillig",
+      birthDateRule: "Pflicht für alle Teilnehmenden, wegen der Altersgrenze",
+      noBirthDate:
+        "Wird nicht abgefragt, weil das Angebot keine Altersgrenze hat",
+      roleRule: "Pflicht für alle Teilnehmenden",
+      recorded:
+        "Ist jemand schon unter „Personen“ erfasst, kommen Name, Kontaktdaten und Geburtsdatum von dort.",
+    },
     level: "Antworten sichtbar ab",
     levelHint:
       "Antworten sieht nur, wer Anmeldungen mindestens mit dieser Sicherheitsstufe sehen darf. Wähle für Allergien und andere Gesundheitsangaben Leiterdetails.",

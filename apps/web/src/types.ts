@@ -27,7 +27,10 @@ import type {
   personalAgendaTask,
 } from "@gemeinde/contracts/agenda";
 import type { announcementItem } from "@gemeinde/contracts/announcements";
-import type { guestRegistration } from "@gemeinde/contracts/guest-registrations";
+import type {
+  guestRegistration,
+  staffGuestInput,
+} from "@gemeinde/contracts/guest-registrations";
 import type {
   offerField,
   offerFields,
@@ -186,6 +189,7 @@ export type OfferGroup = z.infer<typeof offerGroup>;
 export type OfferType = z.infer<typeof offerType>;
 export type OfferInput = z.infer<typeof offerInput>;
 export type PublicOfferDetails = z.infer<typeof publicOfferDetails>;
+export type StaffGuestInput = z.infer<typeof staffGuestInput>;
 export type GuestRegistration = z.infer<typeof guestRegistration>;
 export type PublicOffer = z.infer<typeof publicOffer>;
 export type OpenOffer = z.infer<typeof openOffer>;

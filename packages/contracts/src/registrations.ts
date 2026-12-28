@@ -226,6 +226,8 @@ export const openOffer = offerInput
     type: name,
     /** Whether the actor may register somebody today. */
     open: z.boolean(),
+    /** Whether the actor may also register others, with or without a record. */
+    manageable: z.boolean(),
     /** Whether the actor may still cancel the registrations below. */
     cancellable: z.boolean(),
     freePlaces: z.number().int().min(0),
@@ -329,12 +331,14 @@ export const contactRegistrationInput = registrationInput
 export const registrationForm = z.object({
   /** The contact person first, then their children, as far as visible. */
   people: personLabel.array(),
-  ...openOffer.pick({ roles: true, fields: true }).shape,
+  ...openOffer.pick({ roles: true, fields: true, minAge: true, maxAge: true })
+    .shape,
 });
-export const registrationFormFilter = z.object({ contactId: id });
+/** Without a contact person the form is for people who are not known yet. */
+export const registrationFormFilter = z.object({ contactId: id.optional() });
 /**
  * Loads the form with which the staff registers a contact person or their
- * children.
+ * children. Without a contact person `people` is empty.
  *
  * Rights: `registration.manage` for the group and `person.read` for the
  * contact person; children appear from level 2 for the contact person and with
@@ -344,7 +348,7 @@ export const registrationFormFilter = z.object({ contactId: id });
 export const registrationsGetFormQuery = z.object({
   name: z.literal("registrations.get-form.v1"),
   offerId: id,
-  contactId: id,
+  ...registrationFormFilter.shape,
 });
 /**
  * Registers a contact person or their children on their behalf, for example
@@ -368,7 +372,7 @@ export const offerRegistration = registration.extend({
   /** Registrations of one submission stay together. */
   submissionId: id,
   submittedBy: personLabel,
-  /** Whether it was submitted without an account. */
+  /** Whether it was entered for people without an account or a record. */
   guest: z.boolean(),
   /** People created for the submission who may be known already. */
   possibleDuplicates: personLabel.array(),

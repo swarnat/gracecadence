@@ -1,4 +1,8 @@
-import type { GuestDetails } from "@gemeinde/contracts/guest-registrations";
+import type {
+  EnteredDetails,
+  GuestDetails,
+  StaffGuestInput,
+} from "@gemeinde/contracts/guest-registrations";
 import type { RegistrationState } from "@gemeinde/contracts/registrations";
 import { hours } from "@gemeinde/foundation";
 import { describe, expect, it } from "vitest";
@@ -11,6 +15,7 @@ import {
   type GuestRequestTransaction,
   type GuestTransaction,
 } from "./guest-registrations.js";
+import { registerGuest } from "./register-guest.js";
 import type { RegistrableOffer } from "./registrations.js";
 
 const uuid = (number: number) =>
@@ -78,11 +83,14 @@ function memory(change: Partial<RegistrableOffer> = {}) {
   const members: OfferMember[] = [];
   const mails: string[] = [];
   const actors: string[] = [];
-  const submissions = new Map<string, { contact: string; rows: Row[] }>();
+  const submissions = new Map<
+    string,
+    { contact: string; actor: string | undefined; rows: Row[] }
+  >();
   type Request = Parameters<GuestRequestTransaction["create"]>[0];
   let request:
     | (Omit<Request, "details"> & {
-        details: GuestDetails | null;
+        details: EnteredDetails | null;
         submissionId: string | null;
       })
     | null = null;
@@ -137,6 +145,7 @@ function memory(change: Partial<RegistrableOffer> = {}) {
     create({ id, submittedById }, entries) {
       submissions.set(id, {
         contact: submittedById,
+        actor: actors.at(-1),
         rows: entries.map((item) => ({ ...item, id: crypto.randomUUID() })),
       });
       return Promise.resolve();
@@ -211,6 +220,7 @@ function memory(change: Partial<RegistrableOffer> = {}) {
     members,
     mails,
     actors,
+    submissions,
     submit: (input: GuestDetails = details(), website = "") =>
       requestGuestRegistration(
         {
@@ -238,6 +248,26 @@ function memory(change: Partial<RegistrableOffer> = {}) {
       cancelGuestRegistration(
         { name: "registrations.cancel-guest.v1", token, registrationId },
         port,
+      ),
+    register: (input: StaffGuestInput, right = "registration.manage") =>
+      registerGuest(
+        {
+          simulation: false,
+          allows: (permission) => permission === right,
+        },
+        { name: "registrations.register-guest.v1", offerId, input },
+        {
+          ...time,
+          inTransaction: (_offerId, work) =>
+            work({
+              ...tx,
+              loadRequest: (id) => requests.loadRequest(id),
+              recordConfirmed(recorded) {
+                request = recorded;
+                return Promise.resolve();
+              },
+            }),
+        },
       ),
     /** Forgets the request, as if somebody registered again. */
     reset: () => {
@@ -377,5 +407,67 @@ describe("cancelGuestRegistration", () => {
     await expect(store.cancel(second ?? "")).rejects.toMatchObject({
       code: "invalid",
     });
+  });
+});
+
+it("attributes the submission to the guest who confirms it", async () => {
+  const store = memory();
+  await store.submit();
+  await store.confirm();
+  const [submission] = store.submissions.values();
+  expect(submission?.actor).toBe(store.people[0]?.id);
+});
+
+describe("registerGuest", () => {
+  const paper = (entries?: GuestDetails["entries"]): StaffGuestInput => {
+    const { contact, ...rest } = details(entries);
+    return { ...rest, id: requestId, contact: { ...contact, email: null } };
+  };
+
+  it("registers unknown people without a mail and gives them a link", async () => {
+    const store = memory({
+      published: false,
+      approval: "MANUAL",
+      deadline: "2027-05-01",
+    });
+    const saved = await store.register(paper());
+    expect(saved.map(({ state }) => state)).toEqual(["CONFIRMED", "CONFIRMED"]);
+    await expect(store.register(paper())).resolves.toEqual(saved);
+    expect(store.people).toHaveLength(2);
+    expect(store.mails).toEqual([]);
+    await expect(store.preview()).resolves.toMatchObject({ confirmed: true });
+    await expect(store.register(paper([entry("Ben")]))).rejects.toMatchObject({
+      code: "conflict",
+    });
+  });
+
+  it("needs the right to manage and an offer that has not ended", async () => {
+    await expect(
+      memory().register(paper(), "registration.read"),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    const ended = memory();
+    ended.clock.now = new Date("2027-07-18T10:00:00.000Z");
+    await expect(ended.register(paper())).rejects.toMatchObject({
+      code: "invalid",
+    });
+    expect(ended.people).toEqual([]);
+  });
+
+  it("rejects a repeated call with a corrected contact or birth date", async () => {
+    const store = memory();
+    const input = paper([entry("Ada")]);
+    await store.register(input);
+    const { contact, entries } = input;
+    for (const changed of [
+      { contact: { ...contact, email: "neu@example.test" } },
+      { contact: { ...contact, phone: "0123" } },
+      { contact: { ...contact, firstName: "Eve" } },
+      { entries: entries.map((e) => ({ ...e, birthDate: "2020-02-02" })) },
+    ])
+      await expect(
+        store.register({ ...input, ...changed }),
+      ).rejects.toMatchObject({ code: "conflict" });
+    expect(store.people).toHaveLength(2);
+    await expect(store.preview()).resolves.toMatchObject({ people: [] });
   });
 });

@@ -16,6 +16,7 @@ import {
   withinDeadline,
 } from "../domain/occupancy.js";
 import type { MemberReads, OfferMember } from "./assign-places.js";
+import { manage, target, type RegistrationActor } from "./offers.js";
 import {
   bookableRoles,
   formFields,
@@ -39,7 +40,7 @@ const ended: readonly RegistrationState[] = ["CANCELLED", "REJECTED"];
 
 function openOffer(
   offer: RegistrableOffer,
-  { open, cancellable }: Pick<OpenOffer, "open" | "cancellable">,
+  rights: Pick<OpenOffer, "open" | "manageable" | "cancellable">,
   members: OfferMember[],
   own: Registration[],
 ): OpenOffer {
@@ -55,8 +56,7 @@ function openOffer(
     maxAge,
     name: offer.group.name,
     type: offer.group.type.name,
-    open,
-    cancellable,
+    ...rights,
     freePlaces: freePlaces(
       offer.capacity,
       takenPlaces(activeMembers(members), offer),
@@ -78,7 +78,7 @@ function openOffer(
 }
 
 export async function listOwnRegistrations(
-  actor: Applicant,
+  actor: Applicant & RegistrationActor,
   query: RegistrationsListOwnQuery,
   port: OwnRegistrationReads & { today(): string },
 ): Promise<OwnRegistrations> {
@@ -102,7 +102,9 @@ export async function listOwnRegistrations(
       const day = offerDay(offer, today);
       const members = await port.loadMembers(offer.group.id, day);
       const cancellable = withinDeadline(offer, today);
-      return [openOffer(offer, { open, cancellable }, members, own)];
+      const manageable = actor.allows(manage, target(offer.group));
+      const rights = { open, manageable, cancellable };
+      return [openOffer(offer, rights, members, own)];
     }),
   );
   return {

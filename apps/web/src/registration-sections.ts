@@ -1,4 +1,4 @@
-import type { OfferRegistration } from "./types";
+import type { OfferRegistration, Registration } from "./types";
 
 const registrationSections = [
   "REQUESTED",
@@ -12,6 +12,10 @@ export type RegistrationGroup = {
   id: string;
   registrations: [OfferRegistration, ...OfferRegistration[]];
 };
+
+/** Whether new registrations got their places or wait. */
+export const outcomeOf = (changed: Registration[]) =>
+  changed.some(({ state }) => state === "WAITLISTED") ? "waiting" : "confirmed";
 
 function sectionOf({ state, left }: OfferRegistration): SectionKey {
   return left || state === "REJECTED" || state === "CANCELLED"

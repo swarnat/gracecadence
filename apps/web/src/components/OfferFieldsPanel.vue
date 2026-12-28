@@ -16,11 +16,16 @@ import { levelOptions } from "./access/access";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
 import FormFieldEditor from "./FormFieldEditor.vue";
+import OfferStandardFields from "./OfferStandardFields.vue";
 
 const props = defineProps<{
   offerId: string;
   /** Changes whenever somebody saved the offer. */
   revision: number;
+  /** Whether the offer has age limits. */
+  aged: boolean;
+  /** Whether participants choose between several roles. */
+  choosesRole: boolean;
 }>();
 const emit = defineEmits<{ saved: [] }>();
 const session = useSession();
@@ -129,6 +134,7 @@ function save() {
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t("offers.fields.edit") }}</h2>
         <Feedback :busy="busy" :error="error" />
+        <OfferStandardFields :aged="aged" :chooses-role="choosesRole" />
         <p class="muted">{{ $t("offers.fields.levelHint") }}</p>
         <FormFieldEditor
           v-model="drafts"

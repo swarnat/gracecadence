@@ -1,152 +1,173 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
-import { activeValues } from "../event-fields";
+import { api, result } from "../api";
+import { useLatest } from "../latest";
+import type { RegistrationTarget } from "../registration-entries";
+import { useSession } from "../session";
 import { useTask } from "../task";
-import type {
-  FieldValues,
-  OpenOffer,
-  PersonLabel,
-  Registration,
-  RegistrationInput,
-} from "../types";
-import EventFieldInputs from "./EventFieldInputs.vue";
+import type { PersonLabel, Registration, RegistrationForm } from "../types";
 import Feedback from "./Feedback.vue";
-import FormActions from "./FormActions.vue";
+import GuestRegistrationForm from "./GuestRegistrationForm.vue";
+import KnownRegistrationForm from "./KnownRegistrationForm.vue";
 
-type Entry = {
-  person: PersonLabel;
-  selected: boolean;
-  roleId: string;
-  values: FieldValues;
-};
-
+type Mode = "own" | "known" | "guest";
 /** The offer to register for; undefined closes the dialog. */
-const offer = defineModel<
-  Pick<OpenOffer, "id" | "name" | "roles" | "fields"> & {
-    registrations: Pick<Registration, "person">[];
-  }
->();
-const props = defineProps<{
-  /** Whom the actor may register. */
-  people: PersonLabel[];
-  /** Stores the registration. */
-  send: (input: RegistrationInput) => Promise<unknown>;
+const offer = defineModel<RegistrationTarget>();
+const emit = defineEmits<{
+  saved: [registrations: Registration[], mode: Mode];
 }>();
-const emit = defineEmits<{ saved: [] }>();
-const { t } = useI18n();
+const session = useSession();
 const { run, busy, error } = useTask();
 
-/** Stays the same while the dialog is open, so a retry registers only once. */
-const submissionId = ref("");
-const entries = ref<Entry[]>([]);
-const selected = computed(() =>
-  entries.value.filter((entry) => entry.selected),
+const unregistered = (people: PersonLabel[]) =>
+  people.filter(
+    ({ id }) => !offer.value?.registrations.some((r) => r.person.id === id),
+  );
+const modes = computed(() => {
+  const { own, manageable = false } = offer.value ?? {};
+  const allowed: Record<Mode, boolean> = {
+    own: !!own && unregistered(own.people).length > 0,
+    known: manageable && session.has("person.read"),
+    guest: manageable,
+  };
+  return (["own", "known", "guest"] as const).filter((mode) => allowed[mode]);
+});
+const mode = ref<Mode>();
+const contacts = ref<PersonLabel[]>([]);
+const contactId = ref("");
+const form = ref<RegistrationForm>();
+const people = computed(() => unregistered(form.value?.people ?? []));
+const sending = ref(false);
+
+const latest = useLatest((signal, id: string, contact?: string) =>
+  result(
+    api.GET("/api/offers/{id}/registrations/form", {
+      params: { path: { id }, query: { contactId: contact } },
+      signal,
+    }),
+  ),
 );
-watch([offer, () => props.people], ([opened]) => {
-  if (!opened) return;
-  submissionId.value = crypto.randomUUID();
-  const registered = opened.registrations.map(({ person }) => person.id);
-  const available = props.people.filter(({ id }) => !registered.includes(id));
-  entries.value = available.map((person) => ({
-    person,
-    selected: available.length === 1,
-    roleId: opened.roles.length === 1 ? (opened.roles[0]?.id ?? "") : "",
-    values: {},
-  }));
+watch(offer, (opened, previous) => {
+  if (opened?.id === previous?.id) return;
+  contacts.value = [];
+  contactId.value = "";
+  mode.value = modes.value[0];
+});
+watch([() => offer.value?.id, mode, contactId], ([id, chosen, contact]) => {
+  form.value = undefined;
+  latest.abort();
+  if (!id || !chosen) return;
+  if (chosen === "own") {
+    form.value = offer.value?.own;
+    return;
+  }
+  void run(async () => {
+    if (chosen === "known" && !contact) {
+      if (!contacts.value.length)
+        contacts.value = await result(api.GET("/api/people"));
+      return;
+    }
+    const loaded = await latest.run(
+      id,
+      chosen === "known" ? contact : undefined,
+    );
+    form.value = loaded ?? form.value;
+  });
 });
 
-function submit() {
-  return run(async () => {
-    const { value: current } = offer;
-    if (!current) return;
-    if (!selected.value.length) throw new Error(t("registrations.choose"));
-    await props.send({
-      id: submissionId.value,
-      offerId: current.id,
-      entries: selected.value.map(({ person, roleId, values }) => ({
-        personId: person.id,
-        roleId,
-        values: Object.fromEntries(
-          Object.entries(activeValues(current.fields, values)).flatMap(
-            ([id, value]) => (value === null ? [] : [[id, value]]),
-          ),
-        ),
-      })),
-    });
-    offer.value = undefined;
-    emit("saved");
-  });
+function close() {
+  offer.value = undefined;
+}
+async function finish(work: (id: string) => Promise<Registration[]>) {
+  const { value: current } = offer;
+  const { value: chosen } = mode;
+  if (!current || !chosen) return;
+  sending.value = true;
+  try {
+    const saved = await work(current.id);
+    close();
+    emit("saved", saved, chosen);
+  } finally {
+    sending.value = false;
+  }
 }
 </script>
 
 <template>
-  <!-- A late answer must not reopen a dialog closed while sending. -->
+  <!-- Stays open while sending, so that no answer gets lost. -->
   <q-dialog
     :model-value="!!offer"
-    :persistent="busy"
-    @update:model-value="offer = undefined"
+    :persistent="sending"
+    @update:model-value="close"
   >
-    <q-card v-if="offer" class="dialog-panel">
-      <form class="stack" @submit.prevent="submit">
-        <h2>{{ $t("registrations.dialogTitle", { name: offer.name }) }}</h2>
-        <Feedback :busy="busy" :error="error" />
-        <slot />
-        <fieldset v-if="entries.length" class="stack">
-          <legend>{{ $t("registrations.who") }}</legend>
-          <label v-for="entry in entries" :key="entry.person.id" class="check"
-            ><input v-model="entry.selected" type="checkbox" />
-            {{ entry.person.firstName }} {{ entry.person.lastName }}</label
-          >
-          <p v-if="entries.length > 1" class="muted">
-            {{ $t("registrations.together") }}
-          </p>
-        </fieldset>
-        <template v-if="offer.roles.length > 1 || offer.fields.length">
-          <fieldset
-            v-for="entry in selected"
-            :key="entry.person.id"
-            class="stack"
-          >
-            <legend>
-              {{ entry.person.firstName }} {{ entry.person.lastName }}
-            </legend>
-            <label v-if="offer.roles.length > 1" class="field"
-              >{{ $t("registrations.role") }}
-              <select v-model="entry.roleId" required>
-                <option value="">{{ $t("common.choose") }}</option>
-                <option
-                  v-for="role in offer.roles"
-                  :key="role.id"
-                  :value="role.id"
-                >
-                  {{ role.name }}
-                </option>
-              </select></label
-            >
-            <EventFieldInputs v-model="entry.values" :fields="offer.fields" />
-          </fieldset>
-        </template>
-        <FormActions
-          :label="$t('registrations.submit')"
-          :busy="busy"
-          cancelable
-          :cancel-disabled="busy"
-          @cancel="offer = undefined"
+    <q-card v-if="offer" class="dialog-panel stack">
+      <h2>{{ $t("registrations.dialogTitle", { name: offer.name }) }}</h2>
+      <fieldset v-if="modes.length > 1" class="stack" :disabled="sending">
+        <legend>{{ $t("registrations.modeTitle") }}</legend>
+        <label v-for="item in modes" :key="item" class="check"
+          ><input v-model="mode" type="radio" name="mode" :value="item" />
+          {{ $t("registrations.modes." + item) }}</label
+        >
+      </fieldset>
+      <template v-if="mode === 'known'">
+        <label class="field"
+          >{{ $t("offers.registrations.contact") }}
+          <select v-model="contactId" :disabled="sending" required>
+            <option value="">{{ $t("common.choose") }}</option>
+            <option v-for="item in contacts" :key="item.id" :value="item.id">
+              {{ item.firstName }} {{ item.lastName }}
+            </option>
+          </select>
+        </label>
+        <p class="muted">{{ $t("offers.registrations.contactHint") }}</p>
+      </template>
+      <Feedback :busy="busy" :error="error" />
+      <template v-if="form">
+        <GuestRegistrationForm
+          v-if="mode === 'guest'"
+          :questions="form"
+          staff
+          :send="
+            (body) =>
+              finish((id) =>
+                result(
+                  api.POST('/api/offers/{id}/registrations/guests', {
+                    params: { path: { id } },
+                    body,
+                  }),
+                ),
+              )
+          "
+          @cancel="close"
         />
-      </form>
+        <p v-else-if="!people.length" class="muted">
+          {{ $t("offers.registrations.allRegistered") }}
+        </p>
+        <KnownRegistrationForm
+          v-else
+          :key="mode + contactId"
+          :people="people"
+          :questions="form"
+          :send="
+            (input) =>
+              finish((id) =>
+                result(
+                  mode === 'own'
+                    ? api.POST('/api/registrations', {
+                        body: { ...input, offerId: id },
+                      })
+                    : api.POST('/api/offers/{id}/registrations', {
+                        params: { path: { id } },
+                        body: { ...input, contactId },
+                      }),
+                ),
+              )
+          "
+          @cancel="close"
+        />
+      </template>
     </q-card>
   </q-dialog>
 </template>
 
-<style scoped>
-fieldset {
-  margin: 0;
-  padding: var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-}
-p {
-  margin: 0;
-}
-</style>
+<style scoped src="./registration-form.css"></style>

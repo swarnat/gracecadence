@@ -6,7 +6,7 @@ import Feedback from "../components/Feedback.vue";
 import GuestRegistrationForm from "../components/GuestRegistrationForm.vue";
 import OfferFacts from "../components/OfferFacts.vue";
 import { useTask } from "../task";
-import type { PublicOfferDetails } from "../types";
+import type { PublicOfferDetails, StaffGuestInput } from "../types";
 
 const route = useRoute();
 const { run, error, busy } = useTask();
@@ -21,6 +21,22 @@ void run(async () => {
     }),
   );
 });
+
+async function send(
+  { contact: { email, ...contact }, ...input }: StaffGuestInput,
+  website: string,
+) {
+  // The form requires the address here.
+  const address = email ?? "";
+  await result(
+    api.POST("/api/public/offers/{id}/registrations", {
+      params: { path: { id: String(route.params.id) } },
+      body: { ...input, website, contact: { ...contact, email: address } },
+    }),
+  );
+  sentTo.value = address;
+  registering.value = false;
+}
 </script>
 
 <template>
@@ -57,15 +73,14 @@ void run(async () => {
       </section>
       <GuestRegistrationForm
         v-if="registering"
-        :offer="offer"
+        class="panel"
+        :aria-label="$t('guest.title')"
+        :questions="offer"
+        :send="send"
         @cancel="registering = false"
-        @sent="
-          (email) => {
-            sentTo = email;
-            registering = false;
-          }
-        "
-      />
+      >
+        <h2>{{ $t("guest.title") }}</h2>
+      </GuestRegistrationForm>
       <section
         v-if="sentTo"
         class="panel stack"

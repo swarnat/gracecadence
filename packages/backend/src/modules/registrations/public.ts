@@ -47,6 +47,10 @@ export {
   type ContactReads,
 } from "./application/register-contact.js";
 export {
+  registerGuest,
+  type StaffGuestTransaction,
+} from "./application/register-guest.js";
+export {
   submitRegistration,
   type RegistrableOffer,
   type RegistrationTransaction,

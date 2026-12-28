@@ -30,9 +30,9 @@ export interface ContactReads extends ApplicantReads {
   loadOffer(id: string): Promise<RegistrableOffer | null>;
 }
 
-async function loadManaged(
+export async function loadManaged(
   actor: RegistrationActor,
-  reads: ContactReads,
+  reads: Pick<ContactReads, "loadOffer">,
   offerId: string,
 ) {
   const offer = requireFound(await reads.loadOffer(offerId));
@@ -53,7 +53,7 @@ export async function getRegistrationForm(
 ): Promise<RegistrationForm> {
   const { offerId, contactId } = parseInput(registrationsGetFormQuery, query);
   const offer = await loadManaged(actor, port, offerId);
-  const people = await loadFamily(port, contactId);
+  const people = contactId ? await loadFamily(port, contactId) : [];
   return {
     people: people.map(({ id, firstName, lastName }) => ({
       id,
@@ -62,6 +62,8 @@ export async function getRegistrationForm(
     })),
     roles: bookableRoles(offer),
     fields: formFields(offer),
+    minAge: offer.minAge,
+    maxAge: offer.maxAge,
   };
 }
 

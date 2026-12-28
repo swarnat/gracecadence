@@ -633,6 +633,13 @@ describe("listOwnRegistrations", () => {
       },
     );
 
+  it("tells who may also register others", async () => {
+    const own = await list(memory());
+    expect(own.offers).toMatchObject([{ manageable: false }]);
+    const all = await list(memory(), { ...actor(), allows: () => true });
+    expect(all.offers).toMatchObject([{ manageable: true }]);
+  });
+
   it("shows free places and only roles that take one", async () => {
     const { offers, people } = await list(memory());
     expect(offers).toMatchObject([

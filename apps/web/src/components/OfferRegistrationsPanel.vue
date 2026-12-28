@@ -10,8 +10,10 @@ import { useLatest } from "../latest";
 import { requestMailTo } from "../mail-recipients";
 import {
   groupRegistrations,
+  outcomeOf,
   type RegistrationGroup,
 } from "../registration-sections";
+import type { RegistrationTarget } from "../registration-entries";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
@@ -22,7 +24,7 @@ import type {
 import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
 import GuestHint from "./GuestHint.vue";
-import OfferRegistrationDialog from "./OfferRegistrationDialog.vue";
+import RegistrationDialog from "./RegistrationDialog.vue";
 
 const props = defineProps<{
   offerId: string;
@@ -47,17 +49,20 @@ const sections = computed(() =>
 );
 const canWrite = computed(() => session.has("mail.send") && !session.readOnly);
 
-const canRegister = computed(
-  () => props.manageable && props.registrable && session.has("person.read"),
-);
-const registering = ref(false);
-const current = computed(() =>
-  sections.value.flatMap(({ key, groups }) =>
-    key === "ended" ? [] : groups.flatMap(({ registrations }) => registrations),
-  ),
-);
-const outcome = (changed: Registration[]) =>
-  changed.some(({ state }) => state === "WAITLISTED") ? "waiting" : "confirmed";
+const registering = ref<RegistrationTarget>();
+function register() {
+  registering.value = {
+    id: props.offerId,
+    name: props.name,
+    manageable: true,
+    registrations: sections.value.flatMap(({ key, groups }) =>
+      key === "ended"
+        ? []
+        : groups.flatMap(({ registrations }) => registrations),
+    ),
+  };
+}
+defineExpose({ register });
 
 const latest = useLatest((signal, id: string) =>
   result(
@@ -105,7 +110,7 @@ const approve = ({ id }: RegistrationGroup) =>
         submissionPath(id),
       ),
     );
-    return "offers.registrations." + outcome(changed);
+    return "offers.registrations." + outcomeOf(changed);
   });
 const prioritize = ({ id }: RegistrationGroup) =>
   decide(async () => {
@@ -141,7 +146,7 @@ async function end({ id, person }: OfferRegistration, reject: boolean) {
 }
 
 function registered(saved: Registration[]) {
-  notice.value = t("offers.registrations.registered." + outcome(saved));
+  notice.value = t("offers.registrations.registered." + outcomeOf(saved));
   emit("changed");
 }
 
@@ -173,12 +178,12 @@ async function write(groups: RegistrationGroup[]) {
       <h2>{{ $t("offers.registrations.title") }}</h2>
       <div class="actions">
         <q-btn
-          v-if="canRegister"
+          v-if="manageable && registrable"
           color="primary"
           no-caps
           :label="$t('offers.registrations.register')"
           :disable="busy || !loaded"
-          @click="registering = true"
+          @click="register"
         />
         <q-btn
           v-if="sections.length"
@@ -314,13 +319,7 @@ async function write(groups: RegistrationGroup[]) {
         </article>
       </section>
     </template>
-    <OfferRegistrationDialog
-      v-model="registering"
-      :offer-id="offerId"
-      :name="name"
-      :registrations="current"
-      @saved="registered"
-    />
+    <RegistrationDialog v-model="registering" @saved="registered" />
   </section>
 </template>
 

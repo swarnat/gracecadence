@@ -5,12 +5,14 @@ import type {
 } from "@gemeinde/contracts/registrations";
 import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
+import { mailText } from "./mailbox";
 import { apiTest } from "./support/api";
-import type { Client } from "./support/http-client";
+import { tokenFrom, type Client } from "./support/http-client";
 import { registrationBuilders, type Camp } from "./support/registrations";
 
 const api = apiTest();
-const { office, login, person, group, member, grant, invite } = api;
+const { env, office, client, login, person, group, member, grant, invite } =
+  api;
 const { camp, child, parents, body, own, members } = registrationBuilders(api);
 
 const path = (offer: Camp) => `/api/offers/${offer.id}/registrations`;
@@ -105,5 +107,92 @@ describe("Anmeldung durch das Büro", () => {
     ]);
     expect(await status(wide, [hiddenId])).toBe(403);
     expect(await status(wide, [visibleId])).toBe(201);
+  });
+
+  it("legt Gäste an und meldet sie an, ohne Personen sehen zu dürfen", async () => {
+    const offer = await camp("Papiergäste", 1);
+    const users = await group("Gästeleitung", "USER");
+    const email = "gaesteleitung@example.test";
+    const { id } = await person("Gesa", email);
+    await member(users.id, id, requireFixture(users.roles[0]).id);
+    await grant(users.id, "registration.manage", "GROUP", offer.groupId);
+    await invite(id, email);
+    const leader = await login(email);
+    const url = path(offer) + "/guests";
+    expect(
+      await leader.json<RegistrationForm>(path(offer) + "/form"),
+    ).toMatchObject({ people: [], roles: [{ id: offer.guest }] });
+    const guests = (firstName: string, address: string | null) => ({
+      id: crypto.randomUUID(),
+      contact: { firstName, lastName: "Papier", email: address, phone: null },
+      entries: [
+        { person: null, birthDate: null, roleId: offer.guest, values: {} },
+      ],
+    });
+    const first = guests("Gregor", null);
+    const saved = await leader.json<Registration[]>(url, "POST", first);
+    expect(saved).toMatchObject([
+      { state: "CONFIRMED", person: { firstName: "Gregor" } },
+    ]);
+    expect(await leader.json(url, "POST", first)).toEqual(saved);
+    const corrected = { ...first.contact, phone: "0123" };
+    expect(
+      (await leader.call(url, "POST", { ...first, contact: corrected })).status,
+    ).toBe(409);
+    expect(await members(offer)).toHaveLength(1);
+    const { status } = await env.db.person.findUniqueOrThrow({
+      where: { id: requireFixture(saved[0]).person.id },
+      include: { status: true },
+    });
+    expect(status?.name).toBe("Gast");
+
+    const family = {
+      ...guests("Gerlinde", null),
+      entries: [
+        ...["Gina", "Gero"].map((firstName) => ({
+          person: { firstName, lastName: "Papier" },
+          birthDate: null,
+          roleId: offer.guest,
+          values: {},
+          ...(firstName === "Gina" ? { child: true } : {}),
+        })),
+      ],
+    };
+    const together = await leader.json<Registration[]>(url, "POST", family);
+    expect(together).toHaveLength(2);
+    const relations = await env.db.relationship.findMany({
+      where: { target: { firstName: "Gerlinde", lastName: "Papier" } },
+      select: { kind: true, source: { select: { firstName: true } } },
+    });
+    expect(relations).toEqual([
+      { kind: "PARENT", source: { firstName: "Gina" } },
+    ]);
+    for (const { id: waitingId } of together)
+      await leader.json(`/api/registrations/${waitingId}/cancel`, "POST");
+
+    // Somebody who moves up later can manage the registration with a link.
+    const waiting = "gudrun.papier@example.test";
+    expect(
+      await leader.json(url, "POST", guests("Gudrun", waiting)),
+    ).toMatchObject([{ state: "WAITLISTED" }]);
+    await leader.json(
+      `/api/registrations/${requireFixture(saved[0]).id}/cancel`,
+      "POST",
+    );
+    const token = tokenFrom(
+      await mailText(
+        env.mailUrl,
+        waiting,
+        "Anmeldung bestätigt: " + offer.name,
+      ),
+    );
+    expect(
+      await client().json("/api/registration-link/preview", "POST", { token }),
+    ).toMatchObject({ registrations: [{ state: "CONFIRMED" }] });
+
+    const outsider = requireFixture((await parents(1, "Unbefugt"))[0]);
+    expect(
+      (await outsider.session.call(url, "POST", guests("Nein", null))).status,
+    ).toBe(403);
   });
 });
