@@ -77,6 +77,7 @@ function dataRepository(db: DatabaseReadClient, actor: Actor): DataRepository {
           typeId: data.typeId,
           type: data.type ? eventTypeDetails.parse(data.type) : null,
           values: customValues.parse(data.values),
+          filled: data.filled,
           revision: data.revision,
           entryCount: data._count.entries,
         },
@@ -133,13 +134,13 @@ function dataTransaction(
       await tx.eventCustomData.upsert({
         where: { eventId },
         create: { eventId, typeId, revision: 1 },
-        update: { typeId, revision: { increment: 1 } },
+        update: { typeId, filled: false, revision: { increment: 1 } },
       });
     },
     async saveValues(id, values) {
       await tx.eventCustomData.update({
         where: { id },
-        data: { values, revision: { increment: 1 } },
+        data: { values, filled: true, revision: { increment: 1 } },
       });
     },
   };

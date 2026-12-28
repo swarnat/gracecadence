@@ -8,6 +8,8 @@ export type FormField = {
   required: boolean;
   archived: boolean;
   options: string[];
+  /** Fills in new forms. */
+  defaultValue?: string | number | boolean | undefined;
 };
 export type FormValues = Record<string, string | number | boolean>;
 
@@ -16,6 +18,56 @@ function validDate(value: unknown): boolean {
     return false;
   const date = new Date(value + "T00:00:00.000Z");
   return Number.isFinite(+date) && date.toISOString().slice(0, 10) === value;
+}
+
+/** Whether the field accepts the value; a chosen option may have gone since. */
+function fits(
+  { kind, options }: FormField,
+  value: FormValues[string],
+  previous?: FormValues[string],
+) {
+  switch (kind) {
+    case "TEXT":
+      return (
+        typeof value === "string" &&
+        value.length <= 300 &&
+        !/[\r\n]/.test(value)
+      );
+    case "NOTE":
+      return typeof value === "string" && value.length <= 5000;
+    case "NUMBER":
+      return typeof value === "number" && Math.abs(value) <= 1e12;
+    case "DATE":
+      return validDate(value);
+    case "YES_NO":
+      return typeof value === "boolean";
+    case "CHOICE":
+      return (
+        typeof value === "string" &&
+        (options.includes(value) || value === previous)
+      );
+  }
+}
+
+/** Raises `invalid` for options or a default value that do not fit the kind. */
+function assertDefinition(field: FormField) {
+  if (field.kind === "CHOICE") {
+    if (
+      !field.options.length ||
+      new Set(field.options).size !== field.options.length
+    )
+      throw UseCaseError.invalid(
+        `Gib für „${field.label}“ eindeutige Auswahloptionen an.`,
+      );
+  } else if (field.options.length) {
+    throw UseCaseError.invalid(
+      "Auswahloptionen sind nur für Auswahlfelder möglich.",
+    );
+  }
+  if (field.defaultValue !== undefined && !fits(field, field.defaultValue))
+    throw UseCaseError.invalid(
+      `Die Vorbelegung von „${field.label}“ passt nicht zum Feld.`,
+    );
 }
 
 /**
@@ -41,19 +93,7 @@ export function updateFields<Field extends FormField>(
       throw UseCaseError.invalid(
         `Der Datentyp von „${field.label}“ ist fest. Lege bei Bedarf ein neues Feld an.`,
       );
-    if (field.kind === "CHOICE") {
-      if (
-        !field.options.length ||
-        new Set(field.options).size !== field.options.length
-      )
-        throw UseCaseError.invalid(
-          `Gib für „${field.label}“ eindeutige Auswahloptionen an.`,
-        );
-    } else if (field.options.length) {
-      throw UseCaseError.invalid(
-        "Auswahloptionen sind nur für Auswahlfelder möglich.",
-      );
-    }
+    assertDefinition(field);
     seen.add(field.id);
   }
   // Keep field IDs and their original types readable after a field is hidden.
@@ -97,30 +137,7 @@ export function validateValues(
       values.delete(field.id);
       continue;
     }
-    const valid = (() => {
-      switch (field.kind) {
-        case "TEXT":
-          return (
-            typeof value === "string" &&
-            value.length <= 300 &&
-            !/[\r\n]/.test(value)
-          );
-        case "NOTE":
-          return typeof value === "string" && value.length <= 5000;
-        case "NUMBER":
-          return typeof value === "number" && Math.abs(value) <= 1e12;
-        case "DATE":
-          return validDate(value);
-        case "YES_NO":
-          return typeof value === "boolean";
-        case "CHOICE":
-          return (
-            typeof value === "string" &&
-            (field.options.includes(value) || value === previous[field.id])
-          );
-      }
-    })();
-    if (!valid)
+    if (!fits(field, value, previous[field.id]))
       throw UseCaseError.invalid(
         `„${field.label}“ enthält einen ungültigen Wert.`,
       );

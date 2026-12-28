@@ -31,8 +31,7 @@ export const events = {
     label: "Feldname",
     kind: "Feldtyp",
     options: "Auswahloptionen (eine pro Zeile)",
-    hiddenHint:
-      "Ausgeblendet · gespeicherte Werte bleiben in der Detailansicht sichtbar.",
+    hiddenHint: "Ausgeblendet · gespeicherte Werte bleiben sichtbar.",
     required: "Pflichtfeld",
     inList: "In der Liste anzeigen",
     up: "Nach oben",
@@ -42,6 +41,7 @@ export const events = {
     add: "Feld hinzufügen",
     previousValue: "{value} (bisheriger Wert)",
     hidden: "(ausgeblendet)",
+    defaultValue: "Vorbelegung",
   },
   kinds: {
     TEXT: "Kurzer Text",

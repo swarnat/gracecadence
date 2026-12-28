@@ -6014,6 +6014,21 @@
                               "maxLength": 100
                             }
                           },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
                           "level": {
                             "type": "integer",
                             "minimum": 3,
@@ -6115,6 +6130,21 @@
                             "maxLength": 100
                           }
                         },
+                        "defaultValue": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ]
+                        },
                         "level": {
                           "type": "integer",
                           "minimum": 3,
@@ -6191,6 +6221,21 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
                           },
                           "level": {
                             "type": "integer",
@@ -6290,6 +6335,21 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
                           },
                           "level": {
                             "type": "integer",
@@ -6795,6 +6855,21 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -7480,6 +7555,21 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -8363,6 +8453,21 @@
                                     "minLength": 1,
                                     "maxLength": 100
                                   }
+                                },
+                                "defaultValue": {
+                                  "anyOf": [
+                                    {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 5000
+                                    },
+                                    {
+                                      "type": "number"
+                                    },
+                                    {
+                                      "type": "boolean"
+                                    }
+                                  ]
                                 }
                               },
                               "required": [
@@ -20352,6 +20457,21 @@
                                 "maxLength": 100
                               }
                             },
+                            "defaultValue": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                }
+                              ]
+                            },
                             "inList": {
                               "type": "boolean"
                             }
@@ -20408,6 +20528,21 @@
                                 "minLength": 1,
                                 "maxLength": 100
                               }
+                            },
+                            "defaultValue": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 5000
+                                },
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "boolean"
+                                }
+                              ]
                             },
                             "inList": {
                               "type": "boolean"
@@ -20598,6 +20733,21 @@
                             "maxLength": 100
                           }
                         },
+                        "defaultValue": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ]
+                        },
                         "inList": {
                           "type": "boolean"
                         }
@@ -20653,6 +20803,21 @@
                             "minLength": 1,
                             "maxLength": 100
                           }
+                        },
+                        "defaultValue": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ]
                         },
                         "inList": {
                           "type": "boolean"
@@ -20811,6 +20976,21 @@
                               "maxLength": 100
                             }
                           },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
                           "inList": {
                             "type": "boolean"
                           }
@@ -20867,6 +21047,21 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
                           },
                           "inList": {
                             "type": "boolean"
@@ -21130,6 +21325,21 @@
                             "maxLength": 100
                           }
                         },
+                        "defaultValue": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ]
+                        },
                         "inList": {
                           "type": "boolean"
                         }
@@ -21185,6 +21395,21 @@
                             "minLength": 1,
                             "maxLength": 100
                           }
+                        },
+                        "defaultValue": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5000
+                            },
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "boolean"
+                            }
+                          ]
                         },
                         "inList": {
                           "type": "boolean"
@@ -21348,6 +21573,21 @@
                               "maxLength": 100
                             }
                           },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
+                          },
                           "inList": {
                             "type": "boolean"
                           }
@@ -21404,6 +21644,21 @@
                               "minLength": 1,
                               "maxLength": 100
                             }
+                          },
+                          "defaultValue": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 5000
+                              },
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "boolean"
+                              }
+                            ]
                           },
                           "inList": {
                             "type": "boolean"
@@ -21653,6 +21908,21 @@
                                       "maxLength": 100
                                     }
                                   },
+                                  "defaultValue": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 5000
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
                                   "inList": {
                                     "type": "boolean"
                                   }
@@ -21709,6 +21979,21 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "defaultValue": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 5000
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
                                   },
                                   "inList": {
                                     "type": "boolean"
@@ -21775,6 +22060,9 @@
                         ]
                       }
                     },
+                    "filled": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": 0,
@@ -21810,6 +22098,7 @@
                   "required": [
                     "type",
                     "values",
+                    "filled",
                     "revision",
                     "canEdit",
                     "canChangeType",
@@ -21967,6 +22256,21 @@
                                       "maxLength": 100
                                     }
                                   },
+                                  "defaultValue": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 5000
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
                                   "inList": {
                                     "type": "boolean"
                                   }
@@ -22023,6 +22327,21 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "defaultValue": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 5000
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
                                   },
                                   "inList": {
                                     "type": "boolean"
@@ -22089,6 +22408,9 @@
                         ]
                       }
                     },
+                    "filled": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": 0,
@@ -22124,6 +22446,7 @@
                   "required": [
                     "type",
                     "values",
+                    "filled",
                     "revision",
                     "canEdit",
                     "canChangeType",
@@ -22256,6 +22579,21 @@
                                       "maxLength": 100
                                     }
                                   },
+                                  "defaultValue": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 5000
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
+                                  },
                                   "inList": {
                                     "type": "boolean"
                                   }
@@ -22312,6 +22650,21 @@
                                       "minLength": 1,
                                       "maxLength": 100
                                     }
+                                  },
+                                  "defaultValue": {
+                                    "anyOf": [
+                                      {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 5000
+                                      },
+                                      {
+                                        "type": "number"
+                                      },
+                                      {
+                                        "type": "boolean"
+                                      }
+                                    ]
                                   },
                                   "inList": {
                                     "type": "boolean"
@@ -22378,6 +22731,9 @@
                         ]
                       }
                     },
+                    "filled": {
+                      "type": "boolean"
+                    },
                     "revision": {
                       "type": "integer",
                       "minimum": 0,
@@ -22413,6 +22769,7 @@
                   "required": [
                     "type",
                     "values",
+                    "filled",
                     "revision",
                     "canEdit",
                     "canChangeType",

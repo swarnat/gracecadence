@@ -1,3 +1,4 @@
+import { formField } from "@gemeinde/contracts/event-data";
 import {
   offerDay,
   registrationsSubmitCommand,
@@ -211,14 +212,7 @@ export const bookableRoles = (offer: RegistrableOffer) =>
 
 /** The fields without the level, which only matters to the staff. */
 export const formFields = ({ fields }: RegistrableOffer) =>
-  fields.map(({ id, label, kind, required, archived, options }) => ({
-    id,
-    label,
-    kind,
-    required,
-    archived,
-    options,
-  }));
+  fields.map((field) => formField.parse(field));
 
 export async function submitRegistration(
   actor: Applicant,

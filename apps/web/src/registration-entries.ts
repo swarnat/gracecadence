@@ -1,4 +1,4 @@
-import { activeValues } from "./event-fields";
+import { activeValues, defaultValues } from "./event-fields";
 import type { FieldValues, Registration, RegistrationForm } from "./types";
 
 /** What the form of an offer asks for, however people are chosen. */
@@ -23,12 +23,19 @@ export type RegistrationAnswers = {
   values: FieldValues;
 };
 
+/** The only role, otherwise the one named after participants. */
+const defaultRole = (roles: RegistrationQuestions["roles"]) =>
+  roles.length === 1
+    ? roles[0]
+    : roles.find(({ name }) => /^teilnehme/i.test(name));
+
 export const blankAnswers = ({
   roles,
+  fields,
 }: RegistrationQuestions): RegistrationAnswers => ({
   birthDate: "",
-  roleId: roles.length === 1 ? (roles[0]?.id ?? "") : "",
-  values: {},
+  roleId: defaultRole(roles)?.id ?? "",
+  values: defaultValues(fields),
 });
 
 /** Role and answers as sent, without hidden and empty fields. */

@@ -9,6 +9,8 @@ export type CustomData = {
   typeId: string | null;
   type: EventTypeDetails | null;
   values: FormValues;
+  /** Whether the values were saved since the type was assigned. */
+  filled: boolean;
   revision: number;
   entryCount: number;
 };

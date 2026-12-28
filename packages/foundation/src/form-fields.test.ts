@@ -46,6 +46,25 @@ describe("field definitions", () => {
     );
   });
 
+  it("accepts only default values that fit the field", () => {
+    const save = (change: Partial<FormField>) =>
+      updateFields([field("a", change)], []);
+    const options = ["x", "y"];
+    expect(save({ defaultValue: "text" })).toHaveLength(1);
+    expect(save({ kind: "YES_NO", defaultValue: false })).toHaveLength(1);
+    expect(save({ kind: "CHOICE", options, defaultValue: "y" })).toMatchObject([
+      { defaultValue: "y" },
+    ]);
+    const wrong: Partial<FormField>[] = [
+      { defaultValue: true },
+      { kind: "YES_NO", defaultValue: "Ja" },
+      { kind: "CHOICE", options, defaultValue: "z" },
+      { kind: "DATE", defaultValue: "morgen" },
+    ];
+    for (const change of wrong)
+      expect(() => save(change)).toThrow("Vorbelegung");
+  });
+
   it("counts only active fields towards the limit of 30", () => {
     const fields = Array.from({ length: 30 }, (_, index) => field(`f${index}`));
     const archived = field("old", { archived: true });

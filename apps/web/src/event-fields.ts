@@ -7,8 +7,12 @@ import type { EventField, FieldValue, FieldValues, FormField } from "./types";
 /** A field in the editor, where the options are lines of a text. */
 export type FieldDraft<Field extends FormField = FormField> = Omit<
   Field,
-  "options"
-> & { optionText: string };
+  "options" | "defaultValue"
+> & {
+  optionText: string;
+  /** The default value by the id of the field, as the inputs need it. */
+  defaults: FieldValues;
+};
 export type DisplayField = Pick<EventField, "id" | "label" | "kind"> & {
   value: FieldValue;
   archived?: boolean;
@@ -19,24 +23,39 @@ export const fieldKinds = keysOf(events.kinds);
 
 export function fieldDraft<Field extends FormField>({
   options,
+  defaultValue,
   ...field
 }: Field): FieldDraft<Field> {
-  return { ...field, optionText: options.join("\n") };
+  return {
+    ...field,
+    optionText: options.join("\n"),
+    defaults: defaultValue === undefined ? {} : { [field.id]: defaultValue },
+  };
 }
+
+/** The options of a draft, one per line. */
+export const draftOptions = ({
+  kind,
+  optionText,
+}: Pick<FieldDraft, "kind" | "optionText">) =>
+  kind === "CHOICE"
+    ? optionText
+        .split(/\r?\n/)
+        .map((option) => option.trim())
+        .filter(Boolean)
+    : [];
 
 export function fieldDefinition<Draft extends FieldDraft>({
   optionText,
+  defaults,
   ...field
 }: Draft) {
+  const entered = defaults[field.id];
+  const value = typeof entered === "string" ? entered.trim() : entered;
   return {
     ...field,
-    options:
-      field.kind === "CHOICE"
-        ? optionText
-            .split(/\r?\n/)
-            .map((option) => option.trim())
-            .filter(Boolean)
-        : [],
+    options: draftOptions({ kind: field.kind, optionText }),
+    ...(value === undefined || value === "" ? {} : { defaultValue: value }),
   };
 }
 
@@ -49,8 +68,17 @@ export function blankField(): FieldDraft {
     required: false,
     archived: false,
     optionText: "",
+    defaults: {},
   };
 }
+
+/** What a new form starts with. */
+export const defaultValues = (fields: FormField[]): FieldValues =>
+  Object.fromEntries(
+    fields.flatMap(({ id, archived, defaultValue }) =>
+      archived || defaultValue === undefined ? [] : [[id, defaultValue]],
+    ),
+  );
 
 export function displayValue(
   kind: EventField["kind"],

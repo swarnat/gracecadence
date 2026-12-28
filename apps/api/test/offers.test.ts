@@ -208,6 +208,7 @@ describe("Anmeldeangebote", () => {
       level: 3,
       options: ["normal", "vegetarisch"],
       archived: false,
+      defaultValue: "normal",
     };
     const allergies: OfferField = {
       ...food,
@@ -217,6 +218,7 @@ describe("Anmeldeangebote", () => {
       required: false,
       level: 5,
       options: [],
+      defaultValue: undefined,
     };
     const put = (revision: number, fields: OfferField[]) =>
       office.json<OfferFields>(camp.fields, "PUT", { revision, fields });
@@ -224,7 +226,9 @@ describe("Anmeldeangebote", () => {
       revision: 1,
       fields: [allergies, food],
     });
-    expect((await put(1, [food, allergies])).fields).toEqual([food, allergies]);
+    const prefilled = { ...allergies, defaultValue: "keine" };
+    expect((await put(1, [food, prefilled])).fields).toEqual([food, prefilled]);
+    // Leaving out the default value below removes it.
     const hidden = {
       revision: 3,
       fields: [allergies, { ...food, archived: true }],

@@ -62,6 +62,7 @@ export async function presentData(
       data?.values ?? {},
       canEdit,
     ),
+    filled: data?.filled ?? false,
     revision: data?.revision ?? 0,
     canEdit,
     canChangeType: changeable,

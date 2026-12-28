@@ -560,6 +560,10 @@ tr:last-child td {
   background: var(--surface);
   box-shadow: var(--shadow-2);
 }
+.q-dialog .dialog-panel--wide {
+  width: min(95vw, 960px);
+  max-width: min(95vw, 960px);
+}
 .q-dialog .song-lyrics-dialog {
   display: grid;
   grid-template-rows: auto auto minmax(0, 1fr) auto;

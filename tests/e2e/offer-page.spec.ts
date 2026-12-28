@@ -160,6 +160,7 @@ test("legt Formularfelder an und blendet eines wieder aus", async ({
   await dialog
     .getByLabel("Auswahloptionen (eine pro Zeile)")
     .fill("normal\nvegetarisch");
+  await dialog.getByLabel("Vorbelegung").selectOption("vegetarisch");
   await dialog.getByLabel("Pflichtfeld").check();
   await dialog.getByRole("button", { name: "Feld hinzufügen" }).click();
   await dialog.getByLabel("Feldname").nth(1).fill("Allergien");
@@ -172,6 +173,7 @@ test("legt Formularfelder an und blendet eines wieder aus", async ({
   const rows = fields.getByRole("row");
   await expect(rows.nth(1)).toContainText("Essen");
   await expect(rows.nth(1)).toContainText("normal, vegetarisch");
+  await expect(rows.nth(1).getByRole("cell").nth(3)).toHaveText("vegetarisch");
   await expect(rows.nth(2)).toContainText("Allergien");
   await expect(rows.nth(2)).toContainText("Leiterdetails");
 
@@ -182,6 +184,12 @@ test("legt Formularfelder an und blendet eines wieder aus", async ({
   await expect(page.getByRole("region", { name: "Übersicht" })).toContainText(
     "0 von 7",
   );
+  // The form starts with the default value.
+  await page.getByRole("button", { name: "Person anmelden" }).first().click();
+  await dialog.getByRole("radio", { name: "Für einen Gast" }).check();
+  await expect(dialog.getByLabel("Essen")).toHaveValue("vegetarisch");
+  await dialog.getByRole("button", { name: "Abbrechen" }).click();
+
   await fields.getByRole("button", { name: "Felder bearbeiten" }).click();
   await dialog.getByRole("button", { name: "Ausblenden" }).first().click();
   await save();
