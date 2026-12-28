@@ -22,6 +22,10 @@ export const formField = z.object({
   required: z.boolean(),
   archived: z.boolean(),
   options: z.string().trim().min(1).max(100).array().max(30),
+  /** Fills in new forms; whoever answers can change or clear it. */
+  defaultValue: z
+    .union([z.string().trim().min(1).max(5000), z.number(), z.boolean()])
+    .optional(),
 });
 export const eventField = formField.extend({ inList: z.boolean() });
 export const eventTypeInput = z.object({

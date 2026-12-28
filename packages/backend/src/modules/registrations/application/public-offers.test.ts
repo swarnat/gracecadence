@@ -33,7 +33,7 @@ const camp: RegistrableOffer = {
   },
   fields: [
     {
-      id: "allergies",
+      id: "00000000-0000-4000-8000-0000000000a1",
       label: "Allergien",
       kind: "TEXT",
       level: 4,
@@ -83,7 +83,7 @@ describe("public offers", () => {
       roles: [{ id: guest, name: "Teilnehmer" }],
       fields: [
         {
-          id: "allergies",
+          id: "00000000-0000-4000-8000-0000000000a1",
           label: "Allergien",
           kind: "TEXT",
           required: false,

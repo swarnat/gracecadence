@@ -125,7 +125,7 @@ export const auditPolicy = {
   EventAgenda: { redact: ["items"] },
   Offer: {},
   OfferRole: {},
-  OfferField: {},
+  OfferField: { visible: ["defaultValue"] },
   RegistrationBundle: {},
   Registration: { redact: ["values"] },
   GuestRegistration: { redact: ["digest", "details"] },

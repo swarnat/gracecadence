@@ -4,11 +4,13 @@ import {
   type OfferFieldReads,
   type OfferFieldTransaction,
 } from "@gemeinde/backend/registrations";
-import type {
-  OfferFieldsListQuery,
-  OfferFieldsReplaceCommand,
+import {
+  offerField,
+  type OfferField,
+  type OfferFieldsListQuery,
+  type OfferFieldsReplaceCommand,
 } from "@gemeinde/contracts/registrations";
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
@@ -24,14 +26,25 @@ export const fieldSelect = {
   level: true,
   options: true,
   archived: true,
+  defaultValue: true,
 } satisfies Prisma.OfferFieldSelect;
 
-export function loadFields(db: DatabaseReadClient, offerId: string) {
-  return db.offerField.findMany({
+export const fieldView = ({
+  defaultValue,
+  ...field
+}: Prisma.OfferFieldGetPayload<{ select: typeof fieldSelect }>): OfferField =>
+  offerField.parse({
+    ...field,
+    ...(defaultValue === null ? {} : { defaultValue }),
+  });
+
+export async function loadFields(db: DatabaseReadClient, offerId: string) {
+  const fields = await db.offerField.findMany({
     where: { offerId },
     select: fieldSelect,
     orderBy: { position: "asc" },
   });
+  return fields.map(fieldView);
 }
 
 function reads(db: DatabaseReadClient): OfferFieldReads {
@@ -55,8 +68,15 @@ function store(tx: Prisma.TransactionClient): OfferFieldTransaction {
       const known = new Set(
         (await read.loadFields(offerId)).map(({ id }) => id),
       );
-      for (const [position, { id, ...field }] of fields.entries()) {
-        const data = { ...field, position };
+      for (const [
+        position,
+        { id, defaultValue, ...field },
+      ] of fields.entries()) {
+        const data = {
+          ...field,
+          position,
+          defaultValue: defaultValue ?? Prisma.DbNull,
+        };
         // An id of another offer's field fails as a duplicate.
         if (known.has(id)) await tx.offerField.update({ where: { id }, data });
         else await tx.offerField.create({ data: { ...data, id, offerId } });

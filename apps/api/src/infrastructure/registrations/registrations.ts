@@ -37,7 +37,7 @@ import { dateObject, dayOf } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { administrationReads, decisions } from "./administration";
 import { loadApplicants, loadVisibleApplicants } from "./applicants";
-import { fieldSelect } from "./offer-fields";
+import { fieldSelect, fieldView } from "./offer-fields";
 import { offerSelect, offerView, rolesByName } from "./offers";
 import {
   loadMembers,
@@ -79,7 +79,7 @@ function registrable({
 }: Prisma.OfferGetPayload<{
   select: typeof registrableSelect;
 }>): RegistrableOffer {
-  return { ...offerView(offer), group, fields };
+  return { ...offerView(offer), group, fields: fields.map(fieldView) };
 }
 
 export async function loadRegistrable(db: DatabaseReadClient, id: string) {

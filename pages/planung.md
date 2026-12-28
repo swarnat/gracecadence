@@ -51,6 +51,8 @@ Eine Anfrage kannst du mit dem Link aus der E-Mail einmal beantworten, solange d
 
 Unter **Verwaltung → Veranstaltungstypen** legst du fest, welche **Zusatzinfos der Veranstaltung** einmal pro Event erfasst werden. Wenn du wiederholbare Datensätze brauchst, etwa eine Teilnehmendenliste, aktiviere **Eintragsliste verwenden**. Dann kannst du die Liste benennen und **Felder pro Eintrag** festlegen.
 
+Mit **Vorbelegung** legst du fest, womit ein Feld startet, wenn jemand die Zusatzinfos zum ersten Mal ausfüllt oder einen neuen Eintrag anlegt. Der Wert lässt sich dort ändern oder leeren.
+
 Bei neuen Typen ist die Eintragsliste zunächst ausgeschaltet. Schalte sie für bestehende Typen aus, um den Bereich in deren Veranstaltungen auszublenden. Beim Wiedereinschalten sind bereits erfasste Einträge wieder sichtbar. Einen zugeordneten Veranstaltungstyp kannst du wechseln, solange für das Event weder Zusatzinfos noch Einträge gespeichert sind.
 
 Öffne das Event und wähle unter **Zusatzinfos** einen Veranstaltungstyp. Klicke auf **Typ übernehmen**. Anschließend kannst du **Zusatzinfos bearbeiten** und bei aktivierter Eintragsliste über **Eintrag hinzufügen** einen Datensatz erfassen. Für die Kalenderliste markierte Zusatzinfos erscheinen unter **Liste**, sofern du Zugriff auf die Eventdaten hast.

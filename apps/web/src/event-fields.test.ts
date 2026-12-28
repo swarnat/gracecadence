@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { i18n } from "./i18n";
-import { displayValue, fieldKinds } from "./event-fields";
+import {
+  blankField,
+  defaultValues,
+  displayValue,
+  fieldDefinition,
+  fieldDraft,
+  fieldKinds,
+} from "./event-fields";
 
 describe("event fields", () => {
   it("lists every field kind with a label in editor order", () => {
@@ -22,6 +29,33 @@ describe("event fields", () => {
       "Ja / Nein",
       "Auswahlliste",
     ]);
+  });
+
+  it("keeps the default value of a field through the editor", () => {
+    const food = {
+      ...fieldDefinition(blankField()),
+      kind: "CHOICE" as const,
+      options: ["normal", "vegan"],
+      defaultValue: "vegan",
+    };
+    expect(fieldDefinition(fieldDraft(food))).toEqual(food);
+    const cleared = { ...fieldDraft(food), defaults: { [food.id]: "" } };
+    expect(fieldDefinition(cleared)).not.toHaveProperty("defaultValue");
+  });
+
+  it("fills in new forms, also with no, but no hidden field", () => {
+    const field = (id: string, change: object) => ({
+      ...fieldDefinition(blankField()),
+      ...change,
+      id,
+    });
+    expect(
+      defaultValues([
+        field("a", { kind: "YES_NO", defaultValue: false }),
+        field("b", {}),
+        field("c", { defaultValue: "x", archived: true }),
+      ]),
+    ).toEqual({ a: false });
   });
 
   it("shows values in German", () => {

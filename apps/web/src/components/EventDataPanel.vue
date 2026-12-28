@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { api, result } from "../api";
-import { activeValues, displayFields } from "../event-fields";
+import { activeValues, defaultValues, displayFields } from "../event-fields";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import ArchivedValueChecks from "./ArchivedValueChecks.vue";
@@ -100,7 +100,11 @@ function assignType() {
 
 function editEventValues() {
   error.value = "";
-  values.value = { ...data.value?.values };
+  const saved = data.value?.values ?? {};
+  // Whatever was saved before counts, also fields that were left empty.
+  values.value = Object.keys(saved).length
+    ? { ...saved }
+    : defaultValues(eventFields.value);
   clearHidden.value = [];
   mode.value = "event";
 }
@@ -153,7 +157,9 @@ function editEntry(entry?: EventEntry) {
   error.value = "";
   focused.value = entry;
   title.value = entry?.title ?? "";
-  values.value = { ...entry?.values };
+  values.value = entry
+    ? { ...entry.values }
+    : defaultValues(type.value?.entryFields ?? []);
   clearHidden.value = [];
   mode.value = "entry";
 }

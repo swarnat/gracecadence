@@ -34,6 +34,7 @@ test("zeigt freie Felder und Teilnehmende eines Veranstaltungstyps in Liste und 
     await field.getByLabel("Feldtyp").selectOption(kind);
     await field.getByLabel("In der Liste anzeigen").setChecked(inList);
   }
+  await eventFields.getByLabel("Vorbelegung").first().fill("Am Bahnhof");
   await page.getByRole("button", { name: "Typ speichern" }).click();
   await expect(page.getByRole("status")).toHaveText("Gespeichert");
 
@@ -65,6 +66,7 @@ test("zeigt freie Felder und Teilnehmende eines Veranstaltungstyps in Liste und 
   await extras.getByRole("button", { name: "Typ übernehmen" }).click();
   await extras.getByRole("button", { name: "Zusatzinfos bearbeiten" }).click();
   const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Treffpunkt")).toHaveValue("Am Bahnhof");
   await dialog.getByLabel("Treffpunkt").fill("Am Haupteingang");
   await dialog.getByLabel("Interne Planung").fill("Ablaufplan intern");
   await dialog.getByRole("button", { name: "Speichern", exact: true }).click();

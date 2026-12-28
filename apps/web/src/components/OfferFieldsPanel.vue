@@ -4,6 +4,7 @@ import { computed, ref, watch } from "vue";
 import { api, result } from "../api";
 import {
   blankField,
+  displayValue,
   fieldDefinition,
   fieldDraft,
   type FieldDraft,
@@ -105,6 +106,7 @@ function save() {
               <th>{{ $t("events.fields.label") }}</th>
               <th>{{ $t("events.fields.kind") }}</th>
               <th>{{ $t("events.fields.required") }}</th>
+              <th>{{ $t("events.fields.defaultValue") }}</th>
               <th>{{ $t("offers.fields.level") }}</th>
             </tr>
           </thead>
@@ -118,6 +120,7 @@ function save() {
                 >
               </td>
               <td>{{ $t(field.required ? "common.yes" : "common.no") }}</td>
+              <td>{{ displayValue(field.kind, field.defaultValue) }}</td>
               <td>{{ $t(`access.levels.${field.level}`) }}</td>
             </tr>
           </tbody>
@@ -130,7 +133,7 @@ function save() {
     :persistent="busy"
     @update:model-value="drafts = undefined"
   >
-    <q-card v-if="drafts" class="dialog-panel">
+    <q-card v-if="drafts" class="dialog-panel dialog-panel--wide">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t("offers.fields.edit") }}</h2>
         <Feedback :busy="busy" :error="error" />

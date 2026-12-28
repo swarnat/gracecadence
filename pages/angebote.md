@@ -163,9 +163,14 @@ Mit Formularfeldern legst du fest, welche Angaben die Anmeldung zusätzlich abfr
 2. Wähle unter **Formularfelder** die Schaltfläche **Felder bearbeiten** und dann **Feld hinzufügen**.
 3. Gib den **Feldnamen** ein und wähle den **Feldtyp**: kurzer oder langer Text, Zahl, Datum, Ja / Nein oder Auswahlliste. Bei einer Auswahlliste gibst du jede Auswahloption in einer eigenen Zeile an.
 4. Setze bei Bedarf **Pflichtfeld**.
-5. Wähle unter **Antworten sichtbar ab** die Sicherheitsstufe. Für Allergien und andere Gesundheitsangaben passt **Leiterdetails**. Antworten sieht dann nur, wer Anmeldungen mindestens mit dieser Stufe sehen darf.
-6. Ordne die Felder mit **Nach oben** und **Nach unten** und klicke auf **Speichern**.
+5. Trage bei Bedarf eine **Vorbelegung** ein. Mit diesem Wert startet das Feld in jeder neuen Anmeldung, zum Beispiel „normal“ beim Essen. Er lässt sich dort ändern oder leeren.
+6. Wähle unter **Antworten sichtbar ab** die Sicherheitsstufe. Für Allergien und andere Gesundheitsangaben passt **Leiterdetails**. Antworten sieht dann nur, wer Anmeldungen mindestens mit dieser Stufe sehen darf.
+7. Ordne die Felder mit den Pfeilen und klicke auf **Speichern**.
 
 Vorname und Nachname, E-Mail-Adresse und Telefon der Kontaktperson fragt die Anmeldung ohnehin ab, bei Altersgrenzen auch das Geburtsdatum. Unter **Felder bearbeiten** steht dazu die Liste **Immer abgefragt**. Dafür brauchst du keine eigenen Felder.
 
-Es sind bis zu 30 Felder möglich. Den Feldtyp eines gespeicherten Feldes kannst du nicht mehr ändern. Ein nicht mehr benötigtes Feld blendest du über **Ausblenden** aus und später bei Bedarf **Wieder einblenden**. Die Sicherheitsstufe senken kann nur, wessen Recht **Anmeldungen und Warteliste bearbeiten** die bisherige Stufe umfasst.
+Es sind bis zu 30 Felder möglich. Den Feldtyp eines gespeicherten Feldes kannst du nicht mehr ändern. Ein nicht mehr benötigtes Feld blendest du über das Auge aus und später bei Bedarf wieder ein. Eine geänderte Vorbelegung wirkt nur auf neue Anmeldungen.
+
+Stehen mehrere Rollen zur Wahl, ist unter **Teilnahme als** schon die Rolle ausgewählt, deren Name mit „Teilnehme“ beginnt, zum Beispiel „Teilnehmer“ oder „Teilnehmende“.
+
+Die Sicherheitsstufe senken kann nur, wessen Recht **Anmeldungen und Warteliste bearbeiten** die bisherige Stufe umfasst.

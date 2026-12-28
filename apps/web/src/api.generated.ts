@@ -5707,6 +5707,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               level: number;
             }[];
           };
@@ -5736,6 +5737,7 @@ export interface operations {
             required: boolean;
             archived: boolean;
             options: string[];
+            defaultValue?: string | number | boolean;
             level: number;
           }[];
         };
@@ -5758,6 +5760,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               level: number;
             }[];
           };
@@ -5791,6 +5794,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               level: number;
             }[];
             freePlaces: number;
@@ -5959,6 +5963,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
             }[];
             minAge: number | null;
             maxAge: number | null;
@@ -6163,6 +6168,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
             }[];
           };
         };
@@ -6459,6 +6465,7 @@ export interface operations {
                 required: boolean;
                 archived: boolean;
                 options: string[];
+                defaultValue?: string | number | boolean;
               }[];
               registrations: {
                 /** Format: uuid */
@@ -10369,6 +10376,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               inList: boolean;
             }[];
             entryFields: {
@@ -10380,6 +10388,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               inList: boolean;
             }[];
             /** Format: uuid */
@@ -10424,6 +10433,7 @@ export interface operations {
             required: boolean;
             archived: boolean;
             options: string[];
+            defaultValue?: string | number | boolean;
             inList: boolean;
           }[];
           entryFields?: {
@@ -10435,6 +10445,7 @@ export interface operations {
             required: boolean;
             archived: boolean;
             options: string[];
+            defaultValue?: string | number | boolean;
             inList: boolean;
           }[];
         };
@@ -10471,6 +10482,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               inList: boolean;
             }[];
             entryFields: {
@@ -10482,6 +10494,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               inList: boolean;
             }[];
             /** Format: uuid */
@@ -10554,6 +10567,7 @@ export interface operations {
             required: boolean;
             archived: boolean;
             options: string[];
+            defaultValue?: string | number | boolean;
             inList: boolean;
           }[];
           entryFields?: {
@@ -10565,6 +10579,7 @@ export interface operations {
             required: boolean;
             archived: boolean;
             options: string[];
+            defaultValue?: string | number | boolean;
             inList: boolean;
           }[];
           revision: number;
@@ -10602,6 +10617,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               inList: boolean;
             }[];
             entryFields: {
@@ -10613,6 +10629,7 @@ export interface operations {
               required: boolean;
               archived: boolean;
               options: string[];
+              defaultValue?: string | number | boolean;
               inList: boolean;
             }[];
             /** Format: uuid */
@@ -10687,6 +10704,7 @@ export interface operations {
                 required: boolean;
                 archived: boolean;
                 options: string[];
+                defaultValue?: string | number | boolean;
                 inList: boolean;
               }[];
               entryFields: {
@@ -10698,6 +10716,7 @@ export interface operations {
                 required: boolean;
                 archived: boolean;
                 options: string[];
+                defaultValue?: string | number | boolean;
                 inList: boolean;
               }[];
               /** Format: uuid */
@@ -10762,6 +10781,7 @@ export interface operations {
                 required: boolean;
                 archived: boolean;
                 options: string[];
+                defaultValue?: string | number | boolean;
                 inList: boolean;
               }[];
               entryFields: {
@@ -10773,6 +10793,7 @@ export interface operations {
                 required: boolean;
                 archived: boolean;
                 options: string[];
+                defaultValue?: string | number | boolean;
                 inList: boolean;
               }[];
               /** Format: uuid */
@@ -10832,6 +10853,7 @@ export interface operations {
                 required: boolean;
                 archived: boolean;
                 options: string[];
+                defaultValue?: string | number | boolean;
                 inList: boolean;
               }[];
               entryFields: {
@@ -10843,6 +10865,7 @@ export interface operations {
                 required: boolean;
                 archived: boolean;
                 options: string[];
+                defaultValue?: string | number | boolean;
                 inList: boolean;
               }[];
               /** Format: uuid */

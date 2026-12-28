@@ -1,5 +1,8 @@
 <script setup lang="ts" generic="Draft extends FieldDraft">
-import { fieldKinds, type FieldDraft } from "../event-fields";
+import { useI18n } from "vue-i18n";
+import { draftOptions, fieldKinds, type FieldDraft } from "../event-fields";
+import EventFieldInputs from "./EventFieldInputs.vue";
+import IconButton from "./IconButton.vue";
 
 const props = defineProps<{
   title: string;
@@ -13,6 +16,17 @@ defineSlots<{
   flags(slot: { field: Draft }): unknown;
 }>();
 const fields = defineModel<Draft[]>({ required: true });
+
+const { t } = useI18n();
+/** The field itself, asked for its default value. */
+const defaultField = ({ id, kind, optionText }: FieldDraft) => ({
+  id,
+  kind,
+  label: t("events.fields.defaultValue"),
+  required: false,
+  archived: false,
+  options: draftOptions({ kind, optionText }),
+});
 
 function addField() {
   fields.value = [...fields.value, props.blank()];
@@ -42,8 +56,8 @@ function move(index: number, direction: number) {
       :key="field.id"
       class="field-definition stack"
     >
-      <div class="fields">
-        <label class="field"
+      <div class="field-row">
+        <label class="field field-name"
           >{{ $t("events.fields.label") }}
           <input
             v-model="field.label"
@@ -57,72 +71,75 @@ function move(index: number, direction: number) {
           <select
             v-model="field.kind"
             :disabled="!editable || savedFields.includes(field.id)"
+            @change="field.defaults = {}"
           >
             <option v-for="kind in fieldKinds" :key="kind" :value="kind">
               {{ $t("events.kinds." + kind) }}
             </option>
           </select>
         </label>
+        <template v-if="!field.archived">
+          <label class="check"
+            ><input
+              v-model="field.required"
+              type="checkbox"
+              :disabled="!editable"
+            />
+            {{ $t("events.fields.required") }}</label
+          >
+          <slot name="flags" :field="field" />
+        </template>
       </div>
-      <label v-if="field.kind === 'CHOICE'" class="field"
-        >{{ $t("events.fields.options") }}
-        <textarea
-          v-model="field.optionText"
-          required
-          rows="3"
-          maxlength="3029"
-          :disabled="!editable || field.archived"
-        ></textarea>
-      </label>
-      <p v-if="field.archived" class="muted">
-        {{ $t("events.fields.hiddenHint") }}
-      </p>
-      <div v-else class="actions field-flags">
-        <label class="check"
-          ><input
-            v-model="field.required"
-            type="checkbox"
-            :disabled="!editable"
+      <div class="field-row">
+        <p v-if="field.archived" class="muted field-name">
+          {{ $t("events.fields.hiddenHint") }}
+        </p>
+        <template v-else>
+          <label v-if="field.kind === 'CHOICE'" class="field field-name"
+            >{{ $t("events.fields.options") }}
+            <textarea
+              v-model="field.optionText"
+              required
+              rows="3"
+              maxlength="3029"
+              :disabled="!editable"
+            ></textarea>
+          </label>
+          <fieldset class="default-value" :disabled="!editable">
+            <EventFieldInputs
+              v-model="field.defaults"
+              :fields="[defaultField(field)]"
+            />
+          </fieldset>
+        </template>
+        <div v-if="editable" class="field-tools">
+          <IconButton
+            icon="up"
+            :label="$t('events.fields.up')"
+            :disabled="index === 0"
+            @click="move(index, -1)"
           />
-          {{ $t("events.fields.required") }}</label
-        >
-        <slot name="flags" :field="field" />
-      </div>
-      <div v-if="editable" class="actions">
-        <q-btn
-          flat
-          dense
-          no-caps
-          :label="$t('events.fields.up')"
-          :disable="index === 0"
-          @click="move(index, -1)"
-        />
-        <q-btn
-          flat
-          dense
-          no-caps
-          :label="$t('events.fields.down')"
-          :disable="index === fields.length - 1"
-          @click="move(index, 1)"
-        />
-        <q-btn
-          v-if="savedFields.includes(field.id)"
-          flat
-          dense
-          no-caps
-          :label="
-            $t(field.archived ? 'events.fields.show' : 'events.fields.hide')
-          "
-          @click="toggleArchived(field)"
-        />
-        <q-btn
-          v-else
-          flat
-          dense
-          no-caps
-          :label="$t('common.remove')"
-          @click="fields = fields.filter((entry) => entry.id !== field.id)"
-        />
+          <IconButton
+            icon="down"
+            :label="$t('events.fields.down')"
+            :disabled="index === fields.length - 1"
+            @click="move(index, 1)"
+          />
+          <IconButton
+            v-if="savedFields.includes(field.id)"
+            :icon="field.archived ? 'hidden' : 'visible'"
+            :label="
+              $t(field.archived ? 'events.fields.show' : 'events.fields.hide')
+            "
+            @click="toggleArchived(field)"
+          />
+          <IconButton
+            v-else
+            icon="remove"
+            :label="$t('common.remove')"
+            @click="fields = fields.filter((entry) => entry.id !== field.id)"
+          />
+        </div>
       </div>
     </div>
     <div v-if="editable">
@@ -152,7 +169,35 @@ function move(index: number, direction: number) {
   border-bottom: 1px solid var(--line);
   padding-bottom: var(--space-3);
 }
-.field-flags {
-  gap: var(--space-5);
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-4);
+}
+.field-row > .field,
+.default-value {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.field-row > .field-name {
+  flex: 2 1 220px;
+}
+
+/* In line with the inputs, which have their label above. */
+.field-row > .check,
+.field-row > :slotted(.check),
+.field-tools {
+  align-self: flex-end;
+  min-height: 40px;
+}
+.default-value {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.field-tools {
+  display: flex;
+  margin-left: auto;
 }
 </style>
