@@ -53,7 +53,7 @@ Wird ein Event mit **Erneute Bestätigung anfordern** verlegt, gilt dies auch f�
 
 ## Kalender abonnieren
 
-Unter **Meine Dienste → Kalenderabonnements** enthält ein persönliches Abonnement deine Dienste und Ablaufaufgaben. Klicke **Abonnement erstellen** und kopiere den **Abonnement-Link** in die Abonnement-Funktion deiner Kalender-App. Der Link wird beim Erstellen angezeigt. Über **Widerrufen** deaktivierst du ihn. Ein Passwort-Reset oder der Entzug deines Zugangs widerruft alle Abonnements automatisch. Behandle den Link wie einen privaten Zugang. Terminänderungen werden übernommen, sobald deine Kalender-App den Feed erneut abruft.
+Unter **Meine Dienste → Kalenderabonnements** enthält ein persönliches Abonnement deine Dienste, deine Ablaufaufgaben und die [Treffen deiner Gruppen](./verwaltung.md#treffen-einer-gruppe). Auch vorhandene Abonnements enthalten die Treffen. Nach einem Austritt verschwinden sie wieder. Klicke **Abonnement erstellen** und kopiere den **Abonnement-Link** in die Abonnement-Funktion deiner Kalender-App. Der Link wird beim Erstellen angezeigt. Über **Widerrufen** deaktivierst du ihn. Ein Passwort-Reset oder der Entzug deines Zugangs widerruft alle Abonnements automatisch. Behandle den Link wie einen privaten Zugang. Terminänderungen werden übernommen, sobald deine Kalender-App den Feed erneut abruft.
 
 ## Welche Bereiche sind verfügbar?
 

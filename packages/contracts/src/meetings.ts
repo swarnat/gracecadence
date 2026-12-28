@@ -37,6 +37,13 @@ export const meetingsFilter = z.object({
   period: z.enum(["upcoming", "past"]).default("upcoming"),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });
+export const meetingCalendarFilter = z.object({ from: instant, to: instant });
+export const calendarMeeting = meeting.extend({
+  group: z.object({ id, name }),
+  /** Whether the reader belongs to the group today. */
+  isMember: z.boolean(),
+  canEdit: z.boolean(),
+});
 export const meetingPage = z.object({
   /** False for people who neither belong to the group nor hold a right. */
   canRead: z.boolean(),
@@ -82,8 +89,20 @@ export const meetingsListQuery = z.object({
   groupId: id,
   filter: meetingsFilter,
 });
+/**
+ * Meetings of a period from all groups that the reader belongs to or holds a
+ * right for. Archived groups are left out.
+ */
+export const meetingsListCalendarQuery = z.object({
+  name: z.literal("meetings.list-calendar.v1"),
+  filter: meetingCalendarFilter,
+});
 
 export type Meeting = z.infer<typeof meeting>;
+export type CalendarMeeting = z.infer<typeof calendarMeeting>;
+export type MeetingsListCalendarQuery = z.infer<
+  typeof meetingsListCalendarQuery
+>;
 export type MeetingPage = z.infer<typeof meetingPage>;
 export type MeetingInput = z.infer<typeof meetingInput>;
 export type MeetingUpdateInput = z.infer<typeof meetingUpdateInput>;

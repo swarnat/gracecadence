@@ -2,15 +2,16 @@ import {
   archiveMeeting,
   createMeeting,
   extendMeetingSeries,
+  listCalendarMeetings,
   listMeetings,
   updateMeeting,
-  type MeetingReads,
   type MeetingTransaction,
 } from "@gemeinde/backend/meetings";
 import { recurrenceInput } from "@gemeinde/contracts/events";
 import type {
   MeetingsArchiveCommand,
   MeetingsCreateCommand,
+  MeetingsListCalendarQuery,
   MeetingsListQuery,
   MeetingsUpdateCommand,
 } from "@gemeinde/contracts/meetings";
@@ -18,45 +19,13 @@ import { systemClock } from "@gemeinde/foundation";
 import type { Meeting, MeetingSeries, Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
-import type { Database, DatabaseReadClient } from "../../database";
+import type { Database } from "../../database";
 import type { Mail } from "../../mail";
-import { activeMemberships, dateLabel, dateObject } from "../../primitives";
+import { dateLabel, dateObject } from "../../primitives";
 import { writeCheck, type WriteDeps } from "../write-transaction";
+import { eventSelect, linkedEvent, loadGroup, meetingReads } from "./reads";
 
 type Tx = Prisma.TransactionClient;
-
-const eventSelect = {
-  id: true,
-  eventGroupId: true,
-  appointment: { select: { title: true } },
-  eventGroup: { select: { campusId: true } },
-} satisfies Prisma.EventSelect;
-const linkedEvent = ({
-  id,
-  eventGroupId,
-  appointment,
-  eventGroup,
-}: Prisma.EventGetPayload<{ select: typeof eventSelect }>) => ({
-  id,
-  eventGroupId,
-  title: appointment.title,
-  campusId: eventGroup.campusId,
-});
-
-async function loadGroup(db: DatabaseReadClient, id: string) {
-  const group = await db.group.findUnique({
-    where: { id },
-    select: {
-      id: true,
-      campusId: true,
-      state: true,
-      type: { select: { purpose: true } },
-    },
-  });
-  if (!group) return null;
-  const { type, ...rest } = group;
-  return { ...rest, purpose: type.purpose };
-}
 
 const seriesMeeting = ({ occurrenceDate, archivedAt, ...row }: Meeting) => ({
   ...row,
@@ -180,55 +149,6 @@ function store(tx: Tx): MeetingTransaction {
   };
 }
 
-function reads(db: Database, personId: string): MeetingReads {
-  const client = db.readClient("meetings");
-  return {
-    async loadGroup(id) {
-      const group = await loadGroup(client, id);
-      if (!group) return null;
-      const membership = await client.membership.findFirst({
-        where: { ...activeMemberships(), groupId: id, personId },
-        select: { id: true },
-      });
-      return { ...group, isMember: membership !== null };
-    },
-    async listMeetings(groupId, { past, offset, limit }) {
-      const now = new Date();
-      const order = past ? "desc" : "asc";
-      const rows = await client.meeting.findMany({
-        where: {
-          groupId,
-          archivedAt: null,
-          endsAt: past ? { lte: now } : { gt: now },
-        },
-        select: {
-          id: true,
-          title: true,
-          location: true,
-          startsAt: true,
-          endsAt: true,
-          revision: true,
-          detached: true,
-          event: { select: eventSelect },
-          series: { select: { rule: true, archivedAt: true } },
-        },
-        orderBy: [{ startsAt: order }, { id: order }],
-        skip: offset,
-        take: limit,
-      });
-      return rows.map(({ event, series, detached, ...meeting }) => {
-        const active = series && !series.archivedAt;
-        return {
-          ...meeting,
-          event: event && linkedEvent(event),
-          rule: active ? recurrenceInput.parse(series.rule) : null,
-          detached: detached && !!active,
-        };
-      });
-    },
-  };
-}
-
 /** Extends every active series; one transaction each. */
 async function extendAll(db: Database) {
   const active = await db.readClient("meetings").meetingSeries.findMany({
@@ -267,7 +187,9 @@ export function createMeetingUseCases(
     archive: (actor: Actor, command: MeetingsArchiveCommand) =>
       archiveMeeting(principal(actor), command, writes(actor)),
     list: (actor: Actor, query: MeetingsListQuery) =>
-      listMeetings(principal(actor), query, reads(db, actor.personId)),
+      listMeetings(principal(actor), query, meetingReads(db, actor)),
+    listCalendar: (actor: Actor, query: MeetingsListCalendarQuery) =>
+      listCalendarMeetings(principal(actor), query, meetingReads(db, actor)),
   };
 }
 export type MeetingUseCases = ReturnType<typeof createMeetingUseCases>;

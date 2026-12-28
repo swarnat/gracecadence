@@ -1,19 +1,10 @@
 import {
-  calendarPermissions,
-  type Permission,
-} from "@gemeinde/contracts/access";
-import type { GroupInput, GroupTypeInput } from "@gemeinde/contracts/groups";
-import {
   meetingsArchiveCommand,
   meetingsCreateCommand,
-  meetingsListQuery,
   meetingsUpdateCommand,
-  type Meeting,
   type MeetingInput,
-  type MeetingPage,
   type MeetingsArchiveCommand,
   type MeetingsCreateCommand,
-  type MeetingsListQuery,
   type MeetingsUpdateCommand,
 } from "@gemeinde/contracts/meetings";
 import {
@@ -22,15 +13,12 @@ import {
   assertWritable,
   changedRule,
   dayDifference,
-  pageWindow,
   parishDay,
   parseInput,
   requireFound,
   requirePermission,
-  slicePage,
   UseCaseError,
   type Clock,
-  type Principal,
 } from "@gemeinde/foundation";
 import {
   planSeries,
@@ -39,31 +27,19 @@ import {
   type PlannedMeeting,
   type SeriesMeeting,
 } from "../domain/series-plan.js";
+import {
+  editMeetings,
+  maySeeEvent,
+  meetingTarget,
+  takesMeetings,
+  type LinkedEvent,
+  type MeetingActor,
+  type MeetingGroup,
+} from "./capabilities.js";
 
-const edit = "meeting.edit";
-const read = "meeting.read";
-const meetingPageSize = 20;
 /** Long enough for a camp or a course that runs for some weeks. */
 const maxMeetingDays = 31;
 
-type Target = {
-  groupIds?: string[];
-  campusId?: string | null;
-  eventGroupId?: string;
-};
-export type MeetingActor = Principal<Permission, Target>;
-export type MeetingGroup = {
-  id: string;
-  campusId: string | null;
-  state: GroupInput["state"];
-  purpose: GroupTypeInput["purpose"];
-};
-export type LinkedEvent = {
-  id: string;
-  title: string;
-  eventGroupId: string;
-  campusId: string;
-};
 type MeetingFields = Omit<MeetingInput, "rule" | "startsAt" | "endsAt"> & {
   startsAt: Date;
   endsAt: Date;
@@ -109,42 +85,12 @@ type SeriesTransaction = Pick<
 interface MeetingWrites extends Clock {
   inTransaction<T>(work: (tx: MeetingTransaction) => Promise<T>): Promise<T>;
 }
-export type ListedMeeting = Omit<Meeting, "event" | "startsAt" | "endsAt"> & {
-  startsAt: Date;
-  endsAt: Date;
-  event: LinkedEvent | null;
-};
-export interface MeetingReads {
-  /** `isMember` tells whether the actor belongs to the group today. */
-  loadGroup(id: string): Promise<(MeetingGroup & { isMember: boolean }) | null>;
-  listMeetings(
-    groupId: string,
-    selection: { past: boolean; offset: number; limit: number },
-  ): Promise<ListedMeeting[]>;
-}
-
-const target = ({ id, campusId }: MeetingGroup) => ({
-  groupIds: [id],
-  campusId,
-});
-/** Ended groups keep their meetings but get no new ones. */
-const takesMeetings = ({ state, purpose }: MeetingGroup) =>
-  purpose !== "USER" && (state === "DRAFT" || state === "ACTIVE");
-
 function assertTakesMeetings(group: MeetingGroup) {
   if (!takesMeetings(group))
     throw UseCaseError.invalid(
       "Treffen planst du nur für laufende Gruppen, nicht für Benutzergruppen.",
     );
 }
-
-const maySeeEvent = (actor: MeetingActor, event: LinkedEvent) =>
-  calendarPermissions.some((permission) =>
-    actor.allows(permission, {
-      eventGroupId: event.eventGroupId,
-      campusId: event.campusId,
-    }),
-  );
 
 async function assertEvent(
   actor: MeetingActor,
@@ -204,7 +150,7 @@ export async function createMeeting(
   const { groupId, input } = parseInput(meetingsCreateCommand, command);
   return port.inTransaction(async (tx) => {
     const group = requireFound(await tx.loadGroup(groupId));
-    requirePermission(actor, edit, target(group));
+    requirePermission(actor, editMeetings, meetingTarget(group));
     assertTakesMeetings(group);
     const { rule, title, location } = input;
     if (!rule) {
@@ -232,7 +178,7 @@ async function loadEditable(
 ) {
   const meeting = requireFound(await tx.loadMeeting(meetingId));
   const group = requireFound(await tx.loadGroup(meeting.groupId));
-  requirePermission(actor, edit, target(group));
+  requirePermission(actor, editMeetings, meetingTarget(group));
   return { meeting, group };
 }
 
@@ -322,41 +268,6 @@ export async function archiveMeeting(
         await tx.archive(item.id, item.detached);
   });
   return { ok: true as const };
-}
-
-export async function listMeetings(
-  actor: MeetingActor,
-  query: MeetingsListQuery,
-  port: MeetingReads,
-): Promise<MeetingPage> {
-  const { groupId, filter } = parseInput(meetingsListQuery, query);
-  const group = requireFound(await port.loadGroup(groupId));
-  const canEdit = actor.allows(edit, target(group));
-  const canRead =
-    canEdit || group.isMember || actor.allows(read, target(group));
-  if (!canRead)
-    return { canRead, canEdit: false, meetings: [], hasMore: false };
-  const { items, hasMore } = slicePage(
-    await port.listMeetings(groupId, {
-      past: filter.period === "past",
-      ...pageWindow((filter.page - 1) * meetingPageSize, meetingPageSize),
-    }),
-    meetingPageSize,
-  );
-  return {
-    canRead,
-    canEdit: canEdit && takesMeetings(group),
-    meetings: items.map(({ startsAt, endsAt, event, ...meeting }) => ({
-      ...meeting,
-      startsAt: startsAt.toISOString(),
-      endsAt: endsAt.toISOString(),
-      event: event && {
-        id: event.id,
-        title: maySeeEvent(actor, event) ? event.title : null,
-      },
-    })),
-    hasMore,
-  };
 }
 
 /** Daily: adds the meetings that came within reach of an active series. */

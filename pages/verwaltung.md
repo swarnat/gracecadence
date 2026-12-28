@@ -45,7 +45,7 @@ Die Mitglieder einer **Benutzergruppe** können die Rechte dieser Gruppe erhalte
 
 ### Treffen einer Gruppe
 
-Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel die Abende eines Hauskreises oder die Proben eines Teams. Alle aktiven Mitglieder der Gruppe sehen sie. Andere brauchen dafür das Recht **Gruppentreffen einsehen**, zum Planen das Recht **Gruppentreffen pflegen** für die Gruppe, ihren Standort oder global. Über **Vergangene** siehst du frühere Treffen. Im **Kalender** erscheinen Gruppentreffen nicht.
+Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel die Abende eines Hauskreises oder die Proben eines Teams. Alle aktiven Mitglieder der Gruppe sehen sie. Andere brauchen dafür das Recht **Gruppentreffen einsehen**, zum Planen das Recht **Gruppentreffen pflegen** für die Gruppe, ihren Standort oder global. Über **Vergangene** siehst du frühere Treffen.
 
 1. Wähle **Treffen anlegen**.
 2. Prüfe den **Titel**. Vorgeschlagen ist der Name der Gruppe.
@@ -61,6 +61,8 @@ Eine Serie plant Treffen für ein Jahr im Voraus und wird täglich ergänzt. Tre
 - **Die Serie beenden:** Öffne ein kommendes Treffen und wähle **Serie beenden**. Alle kommenden Treffen der Serie verschwinden, vergangene bleiben erhalten.
 
 Die Gruppe wird über Änderungen nicht benachrichtigt.
+
+Im [Kalender](./planung.md) siehst du die Treffen deiner Gruppen neben den anderen Terminen, auch ohne weitere Rechte. Unter **Kalenderauswahl** blendest du **Treffen meiner Gruppen** aus oder mit einem Recht für Gruppentreffen **Treffen anderer Gruppen** ein. Ist eine Eventgruppe als Filter gewählt, erscheinen keine Treffen. Wer Treffen pflegen darf, öffnet und verschiebt sie auch dort. Dein persönliches [Kalenderabonnement](./einstieg.md#kalender-abonnieren) enthält die Treffen der Gruppen, in denen du aktives Mitglied bist.
 
 Gehört ein einzelnes Treffen zu einer Veranstaltung, wählst du es unter **Gehört zu Event** aus. Zur Auswahl stehen die für dich sichtbaren Events des Tages. Beginn und Ende werden dabei vom Event übernommen. So planst du zum Beispiel zwei Kindergruppen während desselben Gottesdienstes, jede mit eigenem Treffen. Verschiebt sich das Event später, passt du die Treffen selbst an.
 

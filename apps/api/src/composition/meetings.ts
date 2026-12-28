@@ -1,6 +1,7 @@
 import {
   meetingsArchiveCommand,
   meetingsCreateCommand,
+  meetingsListCalendarQuery,
   meetingsListQuery,
   meetingsUpdateCommand,
 } from "@gemeinde/contracts/meetings";
@@ -26,7 +27,10 @@ function meetingOperations({ meetings }: { meetings: MeetingUseCases }) {
       operation(meetingsUpdateCommand, meetings.update),
       operation(meetingsArchiveCommand, meetings.archive),
     ],
-    queries: [operation(meetingsListQuery, meetings.list)],
+    queries: [
+      operation(meetingsListQuery, meetings.list),
+      operation(meetingsListCalendarQuery, meetings.listCalendar),
+    ],
   };
 }
 export type MeetingOperations = ReturnType<typeof meetingOperations>;

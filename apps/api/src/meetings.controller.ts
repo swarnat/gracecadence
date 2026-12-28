@@ -1,5 +1,7 @@
 import {
+  calendarMeeting,
   meetingArchiveInput,
+  meetingCalendarFilter,
   meetingInput,
   meetingPage,
   meetingsFilter,
@@ -58,6 +60,22 @@ export class MeetingsController {
       name: "meetings.create.v1",
       groupId: id,
       input,
+    });
+  }
+
+  @Get("meetings")
+  @Contract({
+    query: meetingCalendarFilter,
+    response: calendarMeeting.array(),
+    summary: "Sichtbare Gruppentreffen eines Zeitraums auflisten",
+  })
+  calendar(
+    @Current() actor: Actor,
+    @Input("query") filter: Input<typeof meetingCalendarFilter>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "meetings.list-calendar.v1",
+      filter,
     });
   }
 

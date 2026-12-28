@@ -5,15 +5,20 @@ import {
   archiveMeeting,
   createMeeting,
   extendMeetingSeries,
-  listMeetings,
   updateMeeting,
-  type LinkedEvent,
-  type ListedMeeting,
-  type MeetingActor,
-  type MeetingGroup,
   type MeetingTransaction,
   type StoredMeeting,
 } from "./meetings.js";
+import type {
+  LinkedEvent,
+  MeetingActor,
+  MeetingGroup,
+} from "./capabilities.js";
+import {
+  listCalendarMeetings,
+  listMeetings,
+  type ListedMeeting,
+} from "./meeting-queries.js";
 
 const uuid = (number: number) => `00000000-0000-4000-8000-00000000000${number}`;
 const now = new Date("2027-01-06T12:00:00Z");
@@ -289,5 +294,34 @@ describe("listMeetings", () => {
       reads(true),
     );
     expect(seen.meetings[0]?.event?.title).toBe(event.title);
+  });
+
+  it("marks own groups in the calendar and drops hidden ones", async () => {
+    const calendar = (reader: MeetingActor, isMember: boolean) =>
+      listCalendarMeetings(
+        reader,
+        {
+          name: "meetings.list-calendar.v1",
+          filter: { from: "2027-01-01T00:00:00Z", to: "2027-02-01T00:00:00Z" },
+        },
+        {
+          listCalendar: () =>
+            Promise.resolve([
+              { ...listed, group: { ...group, name: "Hauskreis", isMember } },
+            ]),
+        },
+      );
+    expect(await calendar(actor([]), false)).toEqual([]);
+    expect(await calendar(actor([]), true)).toMatchObject([
+      {
+        group: { id: group.id, name: "Hauskreis" },
+        isMember: true,
+        canEdit: false,
+        event: { title: null },
+      },
+    ]);
+    expect(await calendar(editor, false)).toMatchObject([
+      { isMember: false, canEdit: true },
+    ]);
   });
 });

@@ -15,6 +15,7 @@ export {
 } from "./principal.js";
 export {
   assertPeriod,
+  calendarPeriod,
   day,
   days,
   hour,

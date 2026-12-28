@@ -4,7 +4,8 @@ import {
 } from "@gemeinde/contracts/access";
 import { recurrenceInput } from "@gemeinde/contracts/events";
 import type { DatabaseReadClient } from "./database";
-import { calendarPeriod, eventCapabilities } from "@gemeinde/backend/events";
+import { eventCapabilities } from "@gemeinde/backend/events";
+import { calendarPeriod } from "@gemeinde/foundation";
 import type { Prisma } from "@prisma/client";
 import { allows, principal, type Actor } from "./access";
 import { personLabel } from "./primitives";

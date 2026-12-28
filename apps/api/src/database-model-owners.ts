@@ -156,6 +156,7 @@ const crossModuleReads: Partial<
     "Position",
     "AssignmentAttempt",
     "Service",
+    "Meeting",
   ],
   administration: ["Group", "EventGroup"],
   agenda: [

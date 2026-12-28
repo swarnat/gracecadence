@@ -1,10 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { Appointment, EventItem } from "../../types";
+import type { Appointment, CalendarMeeting, EventItem } from "../../types";
 import {
   buildTiles,
-  movedSchedule,
+  movedTimes,
   shiftAnchor,
+  tileGroup,
+  tilePlace,
   tilesForDay,
+  tileSeries,
   type Tile,
 } from "./calendar-tiles";
 
@@ -27,7 +30,49 @@ const event = (id: string, eventGroupId: string, startsAt: string) =>
     appointment: appointment(id, startsAt, startsAt),
   }) as unknown as EventItem;
 
+const everything = {
+  filter: "",
+  visibleGroups: [],
+  showAppointments: true,
+  showOwnMeetings: true,
+  showOtherMeetings: true,
+};
+
 describe("calendar tiles", () => {
+  it("shows meetings of own and other groups on request", () => {
+    const meeting = (id: string, isMember: boolean) =>
+      ({
+        id,
+        title: "Hauskreis",
+        location: "",
+        startsAt: "2027-02-14T18:00:00Z",
+        endsAt: "2027-02-14T20:00:00Z",
+        group: { id: "g", name: "Hauskreis Nord" },
+        rule: { frequency: "weekly" },
+        detached: false,
+        isMember,
+        canEdit: false,
+      }) as unknown as CalendarMeeting;
+    const entries = {
+      events: [],
+      appointments: [],
+      meetings: [meeting("own", true), meeting("other", false)],
+    };
+    const shown = (view: Partial<typeof everything>) =>
+      buildTiles(entries, { ...everything, ...view });
+    expect(shown({}).map(({ id }) => id)).toEqual(["own", "other"]);
+    const own = shown({ showOtherMeetings: false });
+    expect(own.map(({ id }) => id)).toEqual(["own"]);
+    expect(shown({ showOwnMeetings: false }).map(({ id }) => id)).toEqual([
+      "other",
+    ]);
+    // A chosen event group leaves out everything outside of it.
+    expect(shown({ filter: "g1" })).toEqual([]);
+    expect(own.map(tileGroup)).toEqual(["Hauskreis Nord"]);
+    expect(own.map(tilePlace)).toEqual([""]);
+    expect(own.map(tileSeries)).toEqual(["series.label"]);
+  });
+
   it("filters by group, hides appointments on request and sorts by start", () => {
     const events = [
       event("e2", "g1", "2027-02-14T09:00:00Z"),
@@ -36,17 +81,21 @@ describe("calendar tiles", () => {
     const singles = [
       appointment("a1", "2027-02-14T07:00:00Z", "2027-02-14T08:00:00Z"),
     ];
-    const view = { filter: "", visibleGroups: ["g1"], showAppointments: true };
-    expect(buildTiles(events, singles, view).map(({ id }) => id)).toEqual([
-      "a1",
-      "e2",
-    ]);
+    const view = { ...everything, visibleGroups: ["g1"] };
     expect(
-      buildTiles(events, singles, {
-        ...view,
-        filter: "g2",
-        showAppointments: false,
-      }).map(({ id }) => id),
+      buildTiles({ events, appointments: singles, meetings: [] }, view).map(
+        ({ id }) => id,
+      ),
+    ).toEqual(["a1", "e2"]);
+    expect(
+      buildTiles(
+        { events, appointments: singles, meetings: [] },
+        {
+          ...view,
+          filter: "g2",
+          showAppointments: false,
+        },
+      ).map(({ id }) => id),
     ).toEqual(["e3"]);
   });
 
@@ -74,9 +123,7 @@ describe("calendar tiles", () => {
       ),
       canEdit: true,
     };
-    expect(movedSchedule(tile, "2027-03-29")).toEqual({
-      title: "Termin a",
-      venueId: "v1",
+    expect(movedTimes(tile, "2027-03-29")).toEqual({
       startsAt: "2027-03-29T08:00:00.000Z",
       endsAt: "2027-03-29T09:00:00.000Z",
     });
@@ -89,7 +136,7 @@ describe("calendar tiles", () => {
       ),
       canEdit: true,
     };
-    expect(movedSchedule(night, "2027-03-28")).toBeNull();
+    expect(movedTimes(night, "2027-03-28")).toBeNull();
   });
 
   it("steps weeks and months", () => {

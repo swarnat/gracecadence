@@ -641,6 +641,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/meetings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sichtbare Gruppentreffen eines Zeitraums auflisten */
+    get: operations["MeetingsController_calendar"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/meetings/{id}": {
     parameters: {
       query?: never;
@@ -5629,6 +5646,65 @@ export interface operations {
             /** Format: uuid */
             id: string;
           };
+        };
+      };
+    };
+  };
+  MeetingsController_calendar: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            title: string;
+            location: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            revision: number;
+            event: {
+              /** Format: uuid */
+              id: string;
+              title: string | null;
+            } | null;
+            rule: {
+              /** @enum {string} */
+              frequency: "weekly" | "monthly";
+              interval: number;
+              weekdays: number[];
+              ordinals?: (-1 | number)[];
+              /** Format: date */
+              startDate: string;
+              localTime: string;
+              durationMinutes: number;
+              /** Format: date */
+              until?: string;
+              count?: number;
+            } | null;
+            detached: boolean;
+            group: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            isMember: boolean;
+            canEdit: boolean;
+          }[];
         };
       };
     };

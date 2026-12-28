@@ -1,7 +1,6 @@
 import {
   announcementPermissions,
   offerPermissions,
-  calendarPermissions,
   documentPermissions,
   eventGroupPermissions,
   type Permission,
@@ -39,7 +38,8 @@ export const navLinks: readonly NavLink[] = [
     group: "plan",
     label: "nav.calendar",
     glyph: "▦",
-    show: (session) => session.hasAny(calendarPermissions),
+    // Members find the meetings of their groups here without any right.
+    show: () => true,
   },
   {
     to: "/eventgruppen",

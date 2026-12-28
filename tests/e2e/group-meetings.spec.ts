@@ -1,6 +1,8 @@
 import { dayAfter } from "../../apps/api/test/support/dates";
-import { expect, test, url } from "./fixtures";
-import { fixtures } from "./support/api";
+import { expect, signIn, test, url } from "./fixtures";
+import { addDays, fromBerlin } from "../../apps/web/src/date";
+import { fixtures, invite, post, role } from "./support/api";
+import { dragTileToDay, nextSunday, showWeekOf } from "./support/calendar";
 
 test("plant Gruppentreffen einzeln und als Serie", async ({
   adminPage: page,
@@ -64,4 +66,79 @@ test("plant Gruppentreffen einzeln und als Serie", async ({
     .getByRole("button", { name: "Serie beenden" })
     .click();
   await expect(meetings).toContainText("Es sind keine Treffen geplant.");
+});
+
+test("zeigt Gruppentreffen im Kalender und verschiebt sie dort", async ({
+  adminPage: page,
+  api,
+}) => {
+  const group = await fixtures(api).group("Bibelkreis E2E");
+  const [day, next] = [nextSunday(), addDays(nextSunday(), -1)];
+  await post(api, `/api/groups/${group.id}/meetings`, {
+    title: "Bibelabend",
+    location: "Gemeindehaus",
+    startsAt: fromBerlin(day + "T19:00"),
+    endsAt: fromBerlin(day + "T21:00"),
+    eventId: null,
+  });
+  await page.goto(url() + "/kalender");
+  await showWeekOf(page, day);
+  const tile = (date: string) =>
+    page.locator(`[data-date="${date}"]`).getByText("Bibelabend");
+  // The administrator does not belong to the group.
+  await page.getByText("Kalenderauswahl", { exact: true }).click();
+  const others = page.getByLabel("Treffen anderer Gruppen");
+  await expect(others).not.toBeChecked();
+  await expect(tile(day)).toHaveCount(0);
+  await others.check();
+  await expect(tile(day)).toBeVisible();
+  await expect(page.locator(`[data-date="${day}"]`)).toContainText(
+    "Bibelkreis E2E",
+  );
+
+  await dragTileToDay(
+    page.locator(".calendar-event", { hasText: "Bibelabend" }),
+    page,
+    next,
+  );
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Beginn")).toHaveValue(next + "T19:00");
+  await expect(dialog.getByLabel("Ende", { exact: true })).toHaveValue(
+    next + "T21:00",
+  );
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(tile(next)).toBeVisible();
+  await expect(tile(day)).toHaveCount(0);
+});
+
+test("zeigt Mitgliedern ohne Rechte die Treffen ihrer Gruppe im Kalender", async ({
+  api,
+  page,
+}) => {
+  const { group, person, member } = fixtures(api);
+  const circle = await group("Hauskreis Mitglied E2E");
+  const reader = await person("Hanna", "Hauskreis");
+  await member(circle.id, reader.id, role(circle, circle.roles[0]?.name));
+  const day = nextSunday();
+  await post(api, `/api/groups/${circle.id}/meetings`, {
+    title: "Hauskreisabend",
+    location: "",
+    startsAt: fromBerlin(day + "T18:00"),
+    endsAt: fromBerlin(day + "T20:00"),
+    eventId: null,
+  });
+  await invite(api, page, reader);
+  await signIn(page, reader.email, "/meine-dienste");
+  await page.getByRole("link", { name: "Kalender", exact: true }).click();
+  await showWeekOf(page, day);
+  await expect(page.locator(`[data-date="${day}"]`)).toContainText(
+    "Hauskreisabend",
+  );
+  // Without a right there is nothing to open and no other group to offer.
+  await expect(
+    page.getByRole("button", { name: "Hauskreisabend" }),
+  ).toHaveCount(0);
+  await page.getByText("Kalenderauswahl", { exact: true }).click();
+  await expect(page.getByLabel("Treffen meiner Gruppen")).toBeChecked();
+  await expect(page.getByLabel("Treffen anderer Gruppen")).toHaveCount(0);
 });

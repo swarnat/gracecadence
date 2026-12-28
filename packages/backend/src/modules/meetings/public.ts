@@ -2,8 +2,11 @@ export {
   archiveMeeting,
   createMeeting,
   extendMeetingSeries,
-  listMeetings,
   updateMeeting,
-  type MeetingReads,
   type MeetingTransaction,
 } from "./application/meetings.js";
+export {
+  listCalendarMeetings,
+  listMeetings,
+  type MeetingReads,
+} from "./application/meeting-queries.js";

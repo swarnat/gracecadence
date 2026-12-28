@@ -20,6 +20,8 @@ export const calendar = {
   askForVenue: "Bitte wende dich an die Verwaltung.",
   timeInvalid: "Wähle eine gültige Uhrzeit in Europe/Berlin.",
   appointments: "Einzeltermine",
+  ownMeetings: "Treffen meiner Gruppen",
+  otherMeetings: "Treffen anderer Gruppen",
   event: "Event",
   moved: "Termin verschoben",
   listView: "Liste",

@@ -29,6 +29,8 @@ const props = defineProps<{
   group: { id: string; name: string };
   /** The meeting to change; a new one without it. */
   meeting?: Meeting;
+  /** Times to suggest, for example after moving the meeting in the calendar. */
+  proposed?: { startsAt: string; endsAt: string };
 }>();
 const emit = defineEmits<{ saved: []; close: [] }>();
 const { t } = useI18n();
@@ -39,15 +41,12 @@ const { run, busy, error } = useTask();
 const eveningStart = "T19:00";
 const eveningEnd = "T21:00";
 const existingRule = props.meeting?.rule ?? null;
+const times = props.proposed ?? props.meeting;
 const draft = reactive({
   title: props.meeting?.title ?? props.group.name,
   location: props.meeting?.location ?? "",
-  starts: props.meeting
-    ? berlinInput(props.meeting.startsAt)
-    : berlinDay() + eveningStart,
-  ends: props.meeting
-    ? berlinInput(props.meeting.endsAt)
-    : berlinDay() + eveningEnd,
+  starts: times ? berlinInput(times.startsAt) : berlinDay() + eveningStart,
+  ends: times ? berlinInput(times.endsAt) : berlinDay() + eveningEnd,
   eventId: props.meeting?.event?.id ?? "",
 });
 const repeat = ref(false);

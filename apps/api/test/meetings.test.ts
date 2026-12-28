@@ -1,4 +1,8 @@
-import type { Meeting, MeetingPage } from "@gemeinde/contracts/meetings";
+import type {
+  CalendarMeeting,
+  Meeting,
+  MeetingPage,
+} from "@gemeinde/contracts/meetings";
 import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
 import { berlinDay, dayIndex } from "../../web/src/date";
@@ -167,5 +171,56 @@ describe("Gruppentreffen", () => {
     ).toBe(200);
     await runDailyJob(env.databaseUrl, queue);
     expect((await list(office, circle.id)).meetings).toEqual([]);
+  });
+
+  it("bringt Treffen eigener Gruppen in Kalender und Abonnement", async () => {
+    const own = await group("Chor Kalender");
+    const foreign = await group("Band Kalender");
+    const reader = await person("Kalendermitglied");
+    const role = requireFixture(own.roles[0]).id;
+    await member(own.id, reader.id, role, dayAfter(-7));
+    await invite(reader.id, "kalendermitglied@example.test");
+    const client = await login("kalendermitglied@example.test");
+    const rehearsal = await office.add(path(own.id), {
+      ...single,
+      title: "Chorprobe",
+    });
+    await office.add(path(foreign.id), single);
+
+    const from = berlinAt(0, "00:00").toISOString();
+    const to = berlinAt(7, "00:00").toISOString();
+    const calendar = (reads: Client) =>
+      reads.json<CalendarMeeting[]>(`/api/meetings?from=${from}&to=${to}`);
+    expect(await calendar(client)).toMatchObject([
+      {
+        id: rehearsal.id,
+        group: { id: own.id, name: "Chor Kalender" },
+        isMember: true,
+        canEdit: false,
+      },
+    ]);
+    const all = await calendar(office);
+    for (const { id } of [own, foreign])
+      expect(all.find(({ group }) => group.id === id)).toMatchObject({
+        isMember: false,
+        canEdit: true,
+      });
+
+    const feed = await client.add<{ id: string; url: string }>(
+      "/api/calendar/feeds",
+      { eventGroupId: null },
+    );
+    const read = async () =>
+      (await office.call(new URL(feed.url).pathname)).text();
+    const before = await read();
+    expect(before.match(/SUMMARY:/g)).toHaveLength(1);
+    expect(before).toContain(`UID:${rehearsal.id}@`);
+    expect(before).toContain("SUMMARY:Chorprobe");
+    expect(before).toContain("DESCRIPTION:Chor Kalender");
+
+    // Whoever leaves the group loses its meetings in both places.
+    await member(own.id, reader.id, role, dayAfter(0), "LEFT");
+    expect(await calendar(client)).toEqual([]);
+    expect(await read()).not.toContain("Chorprobe");
   });
 });
