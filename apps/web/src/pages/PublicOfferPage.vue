@@ -74,10 +74,13 @@ async function send(
       <GuestRegistrationForm
         v-if="registering"
         class="panel"
-        :offer="offer"
+        :aria-label="$t('guest.title')"
+        :questions="offer"
         :send="send"
         @cancel="registering = false"
-      />
+      >
+        <h2>{{ $t("guest.title") }}</h2>
+      </GuestRegistrationForm>
       <section
         v-if="sentTo"
         class="panel stack"

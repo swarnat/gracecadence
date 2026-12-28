@@ -59,16 +59,22 @@ test("verwaltet Teilnehmer und Mitarbeitende eines Angebots", async ({
   const guests = page.getByRole("region", { name: "Teilnehmer" });
   const staff = page.getByRole("region", { name: "Mitarbeit" });
   const dialog = page.getByRole("dialog");
-  for (const [section, button, label] of [
-    [guests, "Teilnehmer hinzufügen", "Tina Festivalgast"],
-    [staff, "Mitarbeit hinzufügen", "Mia Festivalteam"],
-  ] as const) {
-    await section.getByRole("button", { name: button }).click();
-    await dialog.getByLabel("Person").selectOption({ label });
-    await dialog.getByRole("button", { name: "Speichern" }).click();
-    await expect(dialog).toBeHidden();
-    await expect(section).toContainText(label);
-  }
+  // Whoever takes a place is registered; there is no second way beside it.
+  await expect(
+    guests.getByRole("button", { name: "Teilnehmer hinzufügen" }),
+  ).toHaveCount(0);
+  await guests.getByRole("button", { name: "Person anmelden" }).click();
+  await dialog
+    .getByLabel("Kontaktperson")
+    .selectOption({ label: "Tina Festivalgast" });
+  await dialog.getByRole("button", { name: "Verbindlich anmelden" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(guests).toContainText("Tina Festivalgast");
+  await staff.getByRole("button", { name: "Mitarbeit hinzufügen" }).click();
+  await dialog.getByLabel("Person").selectOption({ label: "Mia Festivalteam" });
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(staff).toContainText("Mia Festivalteam");
   // Staff takes no place.
   await expect(overview).toContainText("1 von 1");
   await expect(overview.getByRole("alert")).toBeHidden();
@@ -257,7 +263,7 @@ test("veröffentlicht ein Angebot auf einer Seite ohne Anmeldung", async ({
   await contact
     .getByRole("checkbox", { name: "Ich nehme selbst teil" })
     .uncheck();
-  await form.getByRole("button", { name: "Weitere Person anmelden" }).click();
+  // Without the contact the form asks who takes part instead.
   const child = form.getByRole("group", { name: "Person 1" });
   await child.getByLabel("Vorname").fill("Gustav");
   await child.getByLabel("Nachname").fill("Besuch");

@@ -11,12 +11,10 @@ export const guest = {
   birthDate: "Geburtsdatum",
   website: "Dieses Feld bitte leer lassen",
   self: "Ich nehme selbst teil",
-  you: "Du selbst",
-  person: "Person {number}",
+  person: "Teilnehmende Person {number}",
   addPerson: "Weitere Person anmelden",
   removePerson: "Entfernen",
   removeLabel: "Person {number} entfernen",
-  choose: "Melde mindestens eine Person an.",
   privacy:
     "Wir verwenden die Angaben nur für diese Anmeldung. Bestätigst du sie nicht, löschen wir sie wieder.",
   submit: "Bestätigungslink anfordern",
@@ -32,16 +30,13 @@ export const guest = {
     "Bewahre die E-Mail mit dem Link auf. Damit kommst du jederzeit wieder auf diese Seite.",
   none: "Zu diesem Link gibt es keine Anmeldung mehr.",
   staff: {
-    open: "Gast anmelden",
-    title: "Gast anmelden",
     contact: "Kontaktperson",
     contactHint:
-      "Mit E-Mail-Adresse bekommt die Person spätere Nachrichten zur Anmeldung, zum Beispiel beim Nachrücken.",
+      "Über die Kontaktperson läuft die Kommunikation, bei Kindern also über ein Elternteil. Nachrichten zur Anmeldung gehen an diese E-Mail-Adresse.",
     email: "E-Mail (freiwillig)",
-    self: "Nimmt selbst teil",
-    you: "Kontaktperson",
+    self: "Kontaktperson nimmt selbst teil",
     privacy:
-      "Alle eingetragenen Personen werden neu mit dem Status Gast angelegt. Ist jemand schon erfasst, nutze „Person anmelden“.",
+      "Alle eingetragenen Personen werden unter „Personen“ neu mit dem Status Gast angelegt.",
     submit: "Verbindlich anmelden",
   },
   notice: "Ohne Konto angemeldet",

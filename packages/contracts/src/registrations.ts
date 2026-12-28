@@ -226,6 +226,8 @@ export const openOffer = offerInput
     type: name,
     /** Whether the actor may register somebody today. */
     open: z.boolean(),
+    /** Whether the actor may also register others, with or without a record. */
+    manageable: z.boolean(),
     /** Whether the actor may still cancel the registrations below. */
     cancellable: z.boolean(),
     freePlaces: z.number().int().min(0),

@@ -8,21 +8,18 @@ import OfferFacts from "../components/OfferFacts.vue";
 import PageHeading from "../components/PageHeading.vue";
 import RegistrationDialog from "../components/RegistrationDialog.vue";
 import { useLatest } from "../latest";
+import type { RegistrationTarget } from "../registration-entries";
+import { outcomeOf } from "../registration-sections";
 import { useSession } from "../session";
 import { useTask } from "../task";
-import type {
-  OpenOffer,
-  OwnRegistrations,
-  Registration,
-  RegistrationInput,
-} from "../types";
+import type { OpenOffer, OwnRegistrations, Registration } from "../types";
 
 const { t } = useI18n();
 const session = useSession();
 const confirm = useConfirm();
 const { run, error, busy, notice } = useTask();
 const own = ref<OwnRegistrations>();
-const registering = ref<OpenOffer>();
+const registering = ref<RegistrationTarget>();
 
 const latest = useLatest((signal) =>
   result(api.GET("/api/registrations/own", { signal })),
@@ -38,11 +35,14 @@ function canRegister(offer: OpenOffer) {
   return (
     offer.open &&
     !session.readOnly &&
-    !!own.value?.people.some(({ id }) => !registered.includes(id))
+    (offer.manageable ||
+      !!own.value?.people.some(({ id }) => !registered.includes(id)))
   );
 }
-const send = (body: RegistrationInput) =>
-  result(api.POST("/api/registrations", { body }));
+function register(offer: OpenOffer) {
+  const people = own.value?.people ?? [];
+  registering.value = { ...offer, own: { ...offer, people } };
+}
 async function cancel(offer: OpenOffer, { id, person, state }: Registration) {
   const names = {
     person: `${person.firstName} ${person.lastName}`,
@@ -98,7 +98,7 @@ async function cancel(offer: OpenOffer, { id, person, state }: Registration) {
           no-caps
           :label="$t('registrations.register')"
           :aria-label="$t('registrations.registerLabel', { name: offer.name })"
-          @click="registering = offer"
+          @click="register(offer)"
         />
       </div>
       <OfferFacts :offer="offer" />
@@ -139,8 +139,14 @@ async function cancel(offer: OpenOffer, { id, person, state }: Registration) {
   </div>
   <RegistrationDialog
     v-model="registering"
-    :people="own?.people ?? []"
-    :send="send"
-    @saved="run(load, 'registrations.submitted')"
+    @saved="
+      (saved, mode) =>
+        run(
+          load,
+          mode === 'own'
+            ? 'registrations.submitted'
+            : 'offers.registrations.registered.' + outcomeOf(saved),
+        )
+    "
   />
 </template>

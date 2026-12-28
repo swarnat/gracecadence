@@ -9,13 +9,11 @@ import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
 import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
 import OfferPublication from "../components/OfferPublication.vue";
 import OfferRegistrationsPanel from "../components/OfferRegistrationsPanel.vue";
-import OfferGuestDialog from "../components/OfferGuestDialog.vue";
 import OfferFieldsPanel from "../components/OfferFieldsPanel.vue";
 import OfferDialog from "../components/OfferDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { berlinDay, formatDay, formatDayRange } from "../date";
 import { useLatest } from "../latest";
-import { outcomeOf } from "../registration-sections";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { Group, Member, OfferGroup } from "../types";
@@ -50,10 +48,14 @@ const registrable = computed(
     offerGroup.value?.state === "ACTIVE" &&
     berlinDay() <= offer.value.endsOn,
 );
-const canAddGuest = computed(
-  () => registrable.value && !!offerGroup.value?.canManage && !session.readOnly,
-);
-const addingGuest = ref(false);
+const registrationsPanel = ref<InstanceType<typeof OfferRegistrationsPanel>>();
+/** Whoever takes a place is registered, so that the answers are asked for. */
+const registers = (roleId: string) =>
+  registrable.value &&
+  !session.readOnly &&
+  !!offerGroup.value?.canManage &&
+  offerGroup.value.canRead &&
+  !!offer.value?.occupyingRoleIds.includes(roleId);
 const canAdd = computed(() => manageable.value && session.has("person.read"));
 /** Members by role; roles that take a place come first. */
 const sections = computed(() => {
@@ -173,12 +175,12 @@ watch(
       />
       <OfferRegistrationsPanel
         v-if="offer && offerGroup.canRead"
+        ref="registrationsPanel"
         :offer-id="offer.id"
         :name="offerGroup.name"
         :version="version"
         :manageable="offerGroup.canManage && !session.readOnly"
         :registrable="registrable"
-        @guest="addingGuest = true"
         @changed="run(load)"
       />
       <OfferFieldsPanel
@@ -200,24 +202,22 @@ watch(
         >
           <div class="toolbar">
             <h2>{{ role.name }} ({{ role.members.length }})</h2>
-            <div class="actions">
-              <q-btn
-                v-if="canAdd"
-                color="primary"
-                outline
-                no-caps
-                :label="$t('offers.addMember', { role: role.name })"
-                @click="memberDialog?.edit(undefined, false, role.id)"
-              />
-              <q-btn
-                v-if="canAddGuest && offer?.occupyingRoleIds.includes(role.id)"
-                color="primary"
-                outline
-                no-caps
-                :label="$t('guest.staff.open')"
-                @click="addingGuest = true"
-              />
-            </div>
+            <q-btn
+              v-if="registers(role.id)"
+              color="primary"
+              outline
+              no-caps
+              :label="$t('offers.registrations.register')"
+              @click="registrationsPanel?.register()"
+            />
+            <q-btn
+              v-else-if="canAdd"
+              color="primary"
+              outline
+              no-caps
+              :label="$t('offers.addMember', { role: role.name })"
+              @click="memberDialog?.edit(undefined, false, role.id)"
+            />
           </div>
           <p v-if="!role.members.length" class="muted">
             {{ $t("offers.noMembers") }}
@@ -233,15 +233,6 @@ watch(
       </template>
     </div>
   </template>
-  <OfferGuestDialog
-    v-if="offer"
-    v-model="addingGuest"
-    :offer-id="offer.id"
-    @saved="
-      (saved) =>
-        run(load, 'offers.registrations.registered.' + outcomeOf(saved))
-    "
-  />
   <OfferDialog v-model="editing" @saved="run(load, 'common.saved')" />
   <GroupMemberDialog
     v-if="group"

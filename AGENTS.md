@@ -39,6 +39,7 @@ Kanonische Bausteine:
 | Bestätigung vor einer Aktion                    | `useConfirm()`, nie `window.confirm` (ESLint `no-alert`)                              |
 | Anlegen und Bearbeiten in Verwaltungslisten     | `useEntityForm()`                                                                     |
 | Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                     |
+| Jemanden für ein Angebot anmelden               | `RegistrationDialog.vue`, Fragen je Person mit `RegistrationAnswers.vue`              |
 
 Pflege diese Tabelle, wenn ein neuer gemeinsamer Baustein entsteht.
 

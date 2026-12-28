@@ -109,19 +109,50 @@ test("meldet einen Gast an, der noch nicht erfasst ist", async ({
     approval: "AUTOMATIC",
     strictOrder: false,
     minAge: null,
-    maxAge: null,
+    maxAge: 99,
   });
   await page.goto(url() + "/angebote/" + camp.id);
   const members = page.getByRole("region", { name: "Teilnehmer" });
-  await members.getByRole("button", { name: "Gast anmelden" }).click();
+  await members.getByRole("button", { name: "Person anmelden" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Vorname").fill("Gunther");
-  await dialog.getByLabel("Nachname").fill("Neuling");
+  const guest = dialog.getByRole("radio", { name: "Für einen Gast" });
+  await guest.check();
+  const contact = dialog.getByRole("group", { name: "Kontaktperson" });
+  await contact.getByLabel("Vorname").fill("Gunther");
+  await contact.getByLabel("Nachname").fill("Neuling");
+  // Only without the contact the form needs the name of somebody else.
+  const other = dialog.getByRole("group", { name: "Teilnehmende Person 1" });
+  const self = contact.getByRole("checkbox", { name: "nimmt selbst teil" });
+  await expect(self).toBeChecked();
+  await expect(contact.getByLabel("Geburtsdatum")).toBeVisible();
+  await expect(other).toHaveCount(0);
+  await self.uncheck();
+  await expect(contact.getByLabel("Geburtsdatum")).toHaveCount(0);
+  await expect(other).toBeVisible();
+  await self.check();
+  await expect(other).toHaveCount(0);
+  await self.uncheck();
+  await other.getByLabel("Vorname").fill("Gitta");
+  await other.getByLabel("Nachname").fill("Neuling");
+  await other.getByLabel("Geburtsdatum").fill("2027-01-02");
   await dialog.getByRole("button", { name: "Verbindlich anmelden" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText("Der Platz ist bestätigt.")).toBeVisible();
-  await expect(members).toContainText("Gunther Neuling");
-  await expect(
-    page.getByRole("region", { name: "Anmeldungen", exact: true }),
-  ).toContainText("Gunther Neuling");
+  await expect(members).toContainText("Gitta Neuling");
+  await expect(members).not.toContainText("Gunther Neuling");
+
+  // The same dialog is available where people register themselves.
+  await page.goto(url() + "/anmeldungen");
+  await page
+    .getByRole("button", { name: "Für Gästelager 2037 anmelden" })
+    .click();
+  await guest.check();
+  await contact.getByLabel("Vorname").fill("Gesine");
+  await contact.getByLabel("Nachname").fill("Neuling");
+  await contact.getByLabel("Geburtsdatum").fill("2027-01-02");
+  await dialog.getByRole("button", { name: "Verbindlich anmelden" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Der Platz ist bestätigt.")).toBeVisible();
+  await page.goto(url() + "/angebote/" + camp.id);
+  await expect(members).toContainText("Gesine Neuling");
 });

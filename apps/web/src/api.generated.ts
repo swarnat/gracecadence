@@ -6441,6 +6441,7 @@ export interface operations {
               name: string;
               type: string;
               open: boolean;
+              manageable: boolean;
               cancellable: boolean;
               freePlaces: number;
               roles: {

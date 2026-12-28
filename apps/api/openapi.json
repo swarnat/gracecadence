@@ -8289,6 +8289,9 @@
                           "open": {
                             "type": "boolean"
                           },
+                          "manageable": {
+                            "type": "boolean"
+                          },
                           "cancellable": {
                             "type": "boolean"
                           },
@@ -8439,6 +8442,7 @@
                           "name",
                           "type",
                           "open",
+                          "manageable",
                           "cancellable",
                           "freePlaces",
                           "roles",

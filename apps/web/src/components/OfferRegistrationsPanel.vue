@@ -13,6 +13,7 @@ import {
   outcomeOf,
   type RegistrationGroup,
 } from "../registration-sections";
+import type { RegistrationTarget } from "../registration-entries";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
@@ -23,7 +24,7 @@ import type {
 import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
 import GuestHint from "./GuestHint.vue";
-import OfferRegistrationDialog from "./OfferRegistrationDialog.vue";
+import RegistrationDialog from "./RegistrationDialog.vue";
 
 const props = defineProps<{
   offerId: string;
@@ -35,7 +36,7 @@ const props = defineProps<{
   /** Whether the offer still takes registrations by the staff. */
   registrable: boolean;
 }>();
-const emit = defineEmits<{ changed: []; guest: [] }>();
+const emit = defineEmits<{ changed: [] }>();
 const { t } = useI18n();
 const router = useRouter();
 const session = useSession();
@@ -48,15 +49,20 @@ const sections = computed(() =>
 );
 const canWrite = computed(() => session.has("mail.send") && !session.readOnly);
 
-const canRegister = computed(
-  () => props.manageable && props.registrable && session.has("person.read"),
-);
-const registering = ref(false);
-const current = computed(() =>
-  sections.value.flatMap(({ key, groups }) =>
-    key === "ended" ? [] : groups.flatMap(({ registrations }) => registrations),
-  ),
-);
+const registering = ref<RegistrationTarget>();
+function register() {
+  registering.value = {
+    id: props.offerId,
+    name: props.name,
+    manageable: true,
+    registrations: sections.value.flatMap(({ key, groups }) =>
+      key === "ended"
+        ? []
+        : groups.flatMap(({ registrations }) => registrations),
+    ),
+  };
+}
+defineExpose({ register });
 
 const latest = useLatest((signal, id: string) =>
   result(
@@ -172,21 +178,12 @@ async function write(groups: RegistrationGroup[]) {
       <h2>{{ $t("offers.registrations.title") }}</h2>
       <div class="actions">
         <q-btn
-          v-if="canRegister"
+          v-if="manageable && registrable"
           color="primary"
           no-caps
           :label="$t('offers.registrations.register')"
           :disable="busy || !loaded"
-          @click="registering = true"
-        />
-        <q-btn
-          v-if="manageable && registrable"
-          outline
-          no-caps
-          color="primary"
-          :label="$t('guest.staff.open')"
-          :disable="busy || !loaded"
-          @click="emit('guest')"
+          @click="register"
         />
         <q-btn
           v-if="sections.length"
@@ -322,13 +319,7 @@ async function write(groups: RegistrationGroup[]) {
         </article>
       </section>
     </template>
-    <OfferRegistrationDialog
-      v-model="registering"
-      :offer-id="offerId"
-      :name="name"
-      :registrations="current"
-      @saved="registered"
-    />
+    <RegistrationDialog v-model="registering" @saved="registered" />
   </section>
 </template>
 

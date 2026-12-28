@@ -1,0 +1,9 @@
+fieldset {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+p {
+  margin: 0;
+}

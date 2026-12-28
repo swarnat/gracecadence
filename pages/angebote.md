@@ -34,28 +34,38 @@ Zum Bearbeiten brauchst du das Recht **Anmeldungen und Warteliste bearbeiten**.
 
 ### Jemanden anmelden
 
-Meldet sich jemand telefonisch oder auf Papier, trägst du die Anmeldung selbst ein. Die Angemeldeten brauchen kein Konto, müssen aber unter **Personen** erfasst sein. Für alle anderen gibt es [Gast anmelden](#gaste-anmelden). Kinder müssen dort unter **Familie und Beziehungen** mit dem Elternteil verknüpft sein.
+Meldet sich jemand telefonisch oder auf Papier, trägst du die Anmeldung selbst ein. Die Angemeldeten brauchen kein Konto. **Person anmelden** steht unter **Anmeldungen** und bei den Rollen, die einen Platz belegen, zum Beispiel **Teilnehmer**. Denselben Dialog öffnest du auch im Menü **Anmeldungen** über **Anmelden**, solange du dort für das Angebot anmelden kannst.
 
-1. Klicke unter **Anmeldungen** auf **Person anmelden**.
-2. Wähle die **Kontaktperson**, bei Kindern also ein Elternteil. Sie bekommt später die E-Mails zur Anmeldung und kann sie mit einem eigenen Konto selbst zurückziehen.
-3. Wähle, wer angemeldet wird: die Kontaktperson, ihre Kinder oder beide.
-4. Beantworte die Fragen des Angebots und klicke auf **Verbindlich anmelden**.
+Wähle zuerst, für wen die Anmeldung ist:
 
-Eine solche Anmeldung gilt als freigegeben, auch bei manueller Freigabe. Sind nicht genug Plätze frei, kommt sie auf die Warteliste. Du kannst sie auch nach dem letzten Anmeldetag eintragen, bis das Angebot endet. Altersgrenzen gelten weiterhin. Beim Eintragen wird keine E-Mail verschickt. Rückt die Anmeldung später nach, bekommt die Kontaktperson eine Nachricht.
+- **Für mich oder meine Kinder** gibt es nur im Menü **Anmeldungen**, siehe [Dich oder deine Kinder anmelden](./anmeldung.md#dich-oder-deine-kinder-anmelden).
+- **Für jemanden, der unter „Personen“ erfasst ist**
+- **Für einen Gast, der noch nicht erfasst ist**
 
-Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten** und das Recht, die Personen zu sehen. Damit Kinder zur Auswahl stehen, musst du auch die Beziehungen der Kontaktperson sehen dürfen.
+Hast du nur eine dieser Möglichkeiten, entfällt die Auswahl.
 
-### Gäste anmelden
+Die **Kontaktperson** ist die Person, über die die Kommunikation läuft, bei Kindern also ein Elternteil. Sie bekommt später die E-Mails zur Anmeldung, muss aber nicht selbst teilnehmen.
 
-Ist jemand noch nicht unter **Personen** erfasst, trägst du die Anmeldung über **Gast anmelden** ein. Die Schaltfläche steht unter **Anmeldungen** und bei den Rollen, die einen Platz belegen, zum Beispiel **Teilnehmer**.
+Jede Anmeldung durch das Büro gilt als freigegeben, auch bei manueller Freigabe. Sind nicht genug Plätze frei, kommt sie auf die Warteliste. Auf der Seite des Angebots kannst du sie auch nach dem letzten Anmeldetag eintragen, bis das Angebot endet. Altersgrenzen gelten weiterhin. Beim Eintragen wird keine E-Mail verschickt. Rückt die Anmeldung später nach, bekommt die Kontaktperson eine Nachricht.
 
-1. Klicke auf **Gast anmelden** und trage die **Kontaktperson** ein. Vor- und Nachname genügen, E-Mail-Adresse und Telefon sind freiwillig.
-2. Lass **Nimmt selbst teil** nur angehakt, wenn die Kontaktperson mitkommt. Über **Weitere Person anmelden** ergänzt du zum Beispiel ihre Kinder.
+Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten**.
+
+#### Erfasste Personen
+
+1. Wähle die **Kontaktperson**. Mit einem eigenen Konto kann sie die Anmeldung selbst zurückziehen.
+2. Wähle, wer angemeldet wird: die Kontaktperson, ihre Kinder oder beide.
 3. Beantworte die Fragen des Angebots und klicke auf **Verbindlich anmelden**.
 
-Alle eingetragenen Personen werden mit dem Status **Gast** angelegt. Die Anmeldung gilt sofort, eine Bestätigung per E-Mail ist nicht nötig. Sonst gelten dieselben Regeln wie bei **Person anmelden**. Mit E-Mail-Adresse bekommt die Kontaktperson beim Nachrücken eine Nachricht. Darin steht ein Link, über den sie den Stand sieht und die Anmeldung zurückziehen kann.
+Kinder müssen unter **Familie und Beziehungen** mit dem Elternteil verknüpft sein. Du brauchst zusätzlich das Recht, die Personen und die Beziehungen der Kontaktperson zu sehen.
 
-Du brauchst dafür nur das Recht **Anmeldungen und Warteliste bearbeiten**.
+#### Gäste
+
+1. Trage die **Kontaktperson** ein. Vor- und Nachname genügen, E-Mail-Adresse und Telefon sind freiwillig.
+2. Nimmt die Kontaktperson teil, lass **Kontaktperson nimmt selbst teil** angehakt und ergänze darunter ihre Angaben. Kommt sie nicht mit, nimm den Haken heraus. Dann trägst du darunter ein, wer stattdessen teilnimmt.
+3. Über **Weitere Person anmelden** ergänzt du alle Übrigen.
+4. Klicke auf **Verbindlich anmelden**.
+
+Alle eingetragenen Personen werden unter **Personen** mit dem Status **Gast** angelegt. Mit E-Mail-Adresse bekommt die Kontaktperson beim Nachrücken eine Nachricht. Darin steht ein Link, über den sie den Stand sieht und die Anmeldung zurückziehen kann.
 
 ### Anmeldungen ohne Konto
 
@@ -79,12 +89,14 @@ Die Antworten auf die Formularfelder siehst du nur mit dem Recht **Anmeldungen s
 
 Klicke unter **Angebote** auf den Namen eines Angebots. Die Seite zeigt den Zeitraum, **Anmeldung bis** und die belegten Plätze. Darunter stehen die Mitglieder nach Rollen getrennt, zuerst die Rollen, die einen Platz belegen.
 
-1. Wähle bei der passenden Rolle **Teilnehmer hinzufügen** oder **Mitarbeit hinzufügen**.
+Für Rollen, die einen Platz belegen, öffnet **Person anmelden** die [Anmeldung](#jemanden-anmelden). Für alle anderen Rollen, zum Beispiel **Mitarbeit**, gehst du so vor:
+
+1. Klicke bei der Rolle auf **Mitarbeit hinzufügen**.
 2. Wähle die Person und den Beginn der Mitgliedschaft und klicke auf **Speichern**.
 
 Über **Austritt erfassen** trägst du jemanden wieder aus. Der Platz geht dann an die Warteliste. **Bearbeiten** ändert die Angaben zur Anmeldung.
 
-Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Von Hand kannst du mehr Personen eintragen, als Plätze vorhanden sind. Die Seite zeigt dann einen Hinweis. Von Hand Eingetragene zählen auch bei der Anmeldung mit. Für sie gibt es aber keine Antworten auf die Formularfelder und keinen Eintrag unter **Anmeldungen**. Teilnehmende trägst du deshalb besser über [Person anmelden](#jemanden-anmelden) ein.
+Vor dem Beginn zählt, wer am ersten Tag dabei ist. Während des Angebots zählt der heutige Tag, danach der letzte. Der **Stand der Mitglieder** nennt den Tag. Willst du bewusst mehr Personen aufnehmen, als Plätze vorhanden sind, trage sie unter **Gruppen** als Mitglied ein. Die Seite des Angebots zeigt dann einen Hinweis. So Eingetragene zählen auch bei der Anmeldung mit, haben aber keine Antworten auf die Formularfelder und keinen Eintrag unter **Anmeldungen**.
 
 Um die Mitglieder zu sehen, brauchst du das Recht, die Gruppe zu sehen. Zum Hinzufügen brauchst du außerdem Rechte für Mitgliedschaften und Personen. Die Mitglieder sind dieselben wie unter **Gruppen**.
 
