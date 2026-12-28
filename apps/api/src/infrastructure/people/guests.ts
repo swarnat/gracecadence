@@ -2,6 +2,7 @@ import { createGuests } from "@gemeinde/backend/people";
 import type { Database } from "../../database";
 import type { GuestCreation, GuestStatus } from "../../people-use-cases";
 import { dateObject } from "../../primitives";
+import { relationships } from "./transactions";
 
 export function createGuestCreation(
   db: Database,
@@ -23,6 +24,7 @@ export function createGuestCreation(
             });
             return id;
           },
+          relate: (key) => relationships(tx).save(key),
         },
       ),
     );

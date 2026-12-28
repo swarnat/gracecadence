@@ -19,6 +19,8 @@ type Entry = {
   key: string;
   firstName: string;
   lastName: string;
+  /** Whether they are a child of the contact. */
+  child: boolean;
   answers: Answers;
 };
 
@@ -47,6 +49,7 @@ const blank = (): Entry => ({
   key: crypto.randomUUID(),
   firstName: "",
   lastName: "",
+  child: false,
   answers: blankAnswers(props.questions),
 });
 /** Everybody else who takes part. */
@@ -78,9 +81,10 @@ function submit() {
         contact: { ...person, email: email || null, phone: phone || null },
         entries: [
           ...(self.value ? [entryInput(null, own.value)] : []),
-          ...others.value.map(({ firstName, lastName, answers }) =>
-            entryInput({ firstName, lastName }, answers),
-          ),
+          ...others.value.map(({ firstName, lastName, child, answers }) => ({
+            ...entryInput({ firstName, lastName }, answers),
+            ...(child ? { child } : {}),
+          })),
         ],
       },
       website.value,
@@ -164,6 +168,10 @@ function submit() {
         >{{ $t("guest.lastName") }}
         <input v-model="entry.lastName" maxlength="150" required />
       </label>
+      <label v-if="staff" class="check"
+        ><input v-model="entry.child" type="checkbox" />
+        {{ $t("guest.staff.child") }}</label
+      >
       <RegistrationAnswers
         v-model="entry.answers"
         :questions="questions"
@@ -190,6 +198,7 @@ function submit() {
         @click="others.push(blank())"
       />
     </div>
+    <p v-if="staff" class="muted">{{ $t("guest.staff.addHint") }}</p>
     <p v-if="count > 1" class="muted">
       {{ $t("registrations.together") }}
     </p>

@@ -135,11 +135,31 @@ test("meldet einen Gast an, der noch nicht erfasst ist", async ({
   await other.getByLabel("Vorname").fill("Gitta");
   await other.getByLabel("Nachname").fill("Neuling");
   await other.getByLabel("Geburtsdatum").fill("2027-01-02");
+  const child = other.getByRole("checkbox", {
+    name: "Ist ein Kind der Kontaktperson",
+  });
+  await expect(child).not.toBeChecked();
+  await child.check();
   await dialog.getByRole("button", { name: "Verbindlich anmelden" }).click();
   await expect(dialog).toBeHidden();
   await expect(page.getByText("Der Platz ist bestätigt.")).toBeVisible();
   await expect(members).toContainText("Gitta Neuling");
   await expect(members).not.toContainText("Gunther Neuling");
+
+  // The contact is on record now and can be chosen.
+  await members.getByRole("button", { name: "Person anmelden" }).click();
+  await dialog
+    .getByLabel("Kontaktperson")
+    .selectOption({ label: "Gunther Neuling" });
+  await expect(
+    dialog.getByRole("checkbox", { name: "Gunther Neuling" }),
+  ).toBeVisible();
+  await dialog.getByRole("button", { name: "Abbrechen" }).click();
+  await page.getByRole("button", { name: "Felder bearbeiten" }).click();
+  const standard = dialog.getByRole("region", { name: "Immer abgefragt" });
+  await expect(standard).toContainText("Vorname und Nachname");
+  await expect(standard).toContainText("wegen der Altersgrenze");
+  await dialog.getByRole("button", { name: "Abbrechen" }).click();
 
   // The same dialog is available where people register themselves.
   await page.goto(url() + "/anmeldungen");

@@ -6,23 +6,19 @@ import { date, email, id, name, shortText, token } from "./scalars.js";
 export const guestEntryLimit = 10;
 
 const guestName = z.object({ firstName: name, lastName: name });
+const guestEntry = z.object({
+  /** Null for the contact themselves. */
+  person: guestName.nullable(),
+  /** Needed if the offer has age limits. */
+  birthDate: date.nullable(),
+  roleId: id,
+  values: customValues,
+});
 /** What a guest enters. */
 export const guestDetails = z.object({
   /** Gets the mails and manages the registration. */
   contact: guestName.extend({ email, phone: shortText.nullable() }),
-  entries: z
-    .array(
-      z.object({
-        /** Null for the contact themselves. */
-        person: guestName.nullable(),
-        /** Needed if the offer has age limits. */
-        birthDate: date.nullable(),
-        roleId: id,
-        values: customValues,
-      }),
-    )
-    .min(1)
-    .max(guestEntryLimit),
+  entries: z.array(guestEntry).min(1).max(guestEntryLimit),
 });
 /** `id` names the request, so that repeating it sends one mail only. */
 export const guestRegistrationInput = guestDetails.extend({
@@ -104,6 +100,23 @@ export const registrationsCancelGuestCommand = z.object({
 /** What a guest or the staff entered; the staff may not know the address. */
 export const enteredDetails = guestDetails.extend({
   contact: guestDetails.shape.contact.extend({ email: email.nullable() }),
+  entries: z
+    .array(
+      guestEntry
+        .extend({
+          /**
+           * Links them as a child of the contact. Only the staff can say so,
+           * because nobody checks what guests enter.
+           */
+          child: z.boolean().optional(),
+        })
+        .refine(({ person, child }) => person || !child, {
+          path: ["child"],
+          error: "Die Kontaktperson kann nicht ihr eigenes Kind sein.",
+        }),
+    )
+    .min(1)
+    .max(guestEntryLimit),
 });
 export const staffGuestInput = enteredDetails.extend({ id });
 /**

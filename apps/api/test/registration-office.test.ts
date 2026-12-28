@@ -146,6 +146,30 @@ describe("Anmeldung durch das Büro", () => {
     });
     expect(status?.name).toBe("Gast");
 
+    const family = {
+      ...guests("Gerlinde", null),
+      entries: [
+        ...["Gina", "Gero"].map((firstName) => ({
+          person: { firstName, lastName: "Papier" },
+          birthDate: null,
+          roleId: offer.guest,
+          values: {},
+          ...(firstName === "Gina" ? { child: true } : {}),
+        })),
+      ],
+    };
+    const together = await leader.json<Registration[]>(url, "POST", family);
+    expect(together).toHaveLength(2);
+    const relations = await env.db.relationship.findMany({
+      where: { target: { firstName: "Gerlinde", lastName: "Papier" } },
+      select: { kind: true, source: { select: { firstName: true } } },
+    });
+    expect(relations).toEqual([
+      { kind: "PARENT", source: { firstName: "Gina" } },
+    ]);
+    for (const { id: waitingId } of together)
+      await leader.json(`/api/registrations/${waitingId}/cancel`, "POST");
+
     // Somebody who moves up later can manage the registration with a link.
     const waiting = "gudrun.papier@example.test";
     expect(

@@ -62,10 +62,10 @@ Kinder müssen unter **Familie und Beziehungen** mit dem Elternteil verknüpft s
 
 1. Trage die **Kontaktperson** ein. Vor- und Nachname genügen, E-Mail-Adresse und Telefon sind freiwillig.
 2. Nimmt die Kontaktperson teil, lass **Kontaktperson nimmt selbst teil** angehakt und ergänze darunter ihre Angaben. Kommt sie nicht mit, nimm den Haken heraus. Dann trägst du darunter ein, wer stattdessen teilnimmt.
-3. Über **Weitere Person anmelden** ergänzt du alle Übrigen.
+3. Über **Weitere Person anmelden** ergänzt du alle Übrigen. Bei Kindern setzt du **Ist ein Kind der Kontaktperson**, wenn beide unter **Familie und Beziehungen** verknüpft werden sollen. Dann stehen die Kinder beim nächsten Mal über den Elternteil zur Auswahl.
 4. Klicke auf **Verbindlich anmelden**.
 
-Alle eingetragenen Personen werden unter **Personen** mit dem Status **Gast** angelegt. Mit E-Mail-Adresse bekommt die Kontaktperson beim Nachrücken eine Nachricht. Darin steht ein Link, über den sie den Stand sieht und die Anmeldung zurückziehen kann.
+Jede eingetragene Person wird einzeln unter **Personen** mit dem Status **Gast** angelegt. Gemeinsam Angemeldete bleiben zusammen: Sie bekommen gleichzeitig Plätze oder warten gemeinsam. Mit E-Mail-Adresse bekommt die Kontaktperson beim Nachrücken eine Nachricht. Darin steht ein Link, über den sie den Stand sieht und die Anmeldung zurückziehen kann.
 
 ### Anmeldungen ohne Konto
 
@@ -165,5 +165,7 @@ Mit Formularfeldern legst du fest, welche Angaben die Anmeldung zusätzlich abfr
 4. Setze bei Bedarf **Pflichtfeld**.
 5. Wähle unter **Antworten sichtbar ab** die Sicherheitsstufe. Für Allergien und andere Gesundheitsangaben passt **Leiterdetails**. Antworten sieht dann nur, wer Anmeldungen mindestens mit dieser Stufe sehen darf.
 6. Ordne die Felder mit **Nach oben** und **Nach unten** und klicke auf **Speichern**.
+
+Vorname und Nachname, E-Mail-Adresse und Telefon der Kontaktperson fragt die Anmeldung ohnehin ab, bei Altersgrenzen auch das Geburtsdatum. Unter **Felder bearbeiten** steht dazu die Liste **Immer abgefragt**. Dafür brauchst du keine eigenen Felder.
 
 Es sind bis zu 30 Felder möglich. Den Feldtyp eines gespeicherten Feldes kannst du nicht mehr ändern. Ein nicht mehr benötigtes Feld blendest du über **Ausblenden** aus und später bei Bedarf **Wieder einblenden**. Die Sicherheitsstufe senken kann nur, wessen Recht **Anmeldungen und Warteliste bearbeiten** die bisherige Stufe umfasst.

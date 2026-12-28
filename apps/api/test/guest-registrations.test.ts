@@ -55,7 +55,12 @@ describe("Anmeldung ohne Konto", () => {
   it("belegt erst nach der Bestätigung einen Platz", async () => {
     const offer = await publicCamp("Gastfreizeit", 1);
     const email = "gisela.neu@example.test";
-    const input = form(offer, email, ["Gabi"]);
+    const plain = form(offer, email, ["Gabi"]);
+    // Only the staff can link families.
+    const input = {
+      ...plain,
+      entries: plain.entries.map((entry) => ({ ...entry, child: true })),
+    };
     for (const time of ["first", "again"])
       expect((await send(offer, input)).status, time).toBe(200);
     const token = await tokenOf(offer, email);
@@ -78,6 +83,9 @@ describe("Anmeldung ohne Konto", () => {
       include: { status: true },
     });
     expect(contact.status?.name).toBe("Gast");
+    expect(
+      await env.db.relationship.count({ where: { targetId: contact.id } }),
+    ).toBe(0);
     const audited = await env.db.auditLog.findMany({
       where: {
         model: "Registration",

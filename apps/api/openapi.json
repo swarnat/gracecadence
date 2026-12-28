@@ -6979,6 +6979,9 @@
                               }
                             ]
                           }
+                        },
+                        "child": {
+                          "type": "boolean"
                         }
                       },
                       "required": ["person", "birthDate", "roleId", "values"]

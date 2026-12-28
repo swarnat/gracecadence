@@ -187,6 +187,8 @@ watch(
         v-if="offer && offerGroup.canManage"
         :offer-id="offer.id"
         :revision="offer.revision"
+        :aged="offer.minAge !== null || offer.maxAge !== null"
+        :chooses-role="offer.occupyingRoleIds.length > 1"
         @saved="run(load, 'common.saved')"
       />
       <p v-if="!group" class="panel muted">

@@ -104,8 +104,8 @@ async function createPeople(
   { contact, entries }: EnteredDetails,
 ) {
   const own = entries.find(({ person }) => !person);
-  const others = entries.flatMap(({ person, birthDate }) =>
-    person ? [{ ...person, birthDate, email: null, phone: null }] : [],
+  const others = entries.flatMap(({ person, birthDate, child }) =>
+    person ? [{ ...person, birthDate, child, email: null, phone: null }] : [],
   );
   const [contactId, ...ids] = await tx.createGuests([
     { ...contact, birthDate: own?.birthDate ?? null },

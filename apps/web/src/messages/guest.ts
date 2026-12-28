@@ -35,8 +35,11 @@ export const guest = {
       "Über die Kontaktperson läuft die Kommunikation, bei Kindern also über ein Elternteil. Nachrichten zur Anmeldung gehen an diese E-Mail-Adresse.",
     email: "E-Mail (freiwillig)",
     self: "Kontaktperson nimmt selbst teil",
+    child: "Ist ein Kind der Kontaktperson",
+    addHint:
+      "Weitere Personen werden gemeinsam mit den anderen angemeldet. Nachrichten gehen an die Kontaktperson.",
     privacy:
-      "Alle eingetragenen Personen werden unter „Personen“ neu mit dem Status Gast angelegt.",
+      "Jede eingetragene Person wird unter „Personen“ einzeln mit dem Status Gast angelegt.",
     submit: "Verbindlich anmelden",
   },
   notice: "Ohne Konto angemeldet",

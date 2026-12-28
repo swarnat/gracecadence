@@ -5996,6 +5996,7 @@ export interface operations {
             values: {
               [key: string]: string | number | boolean;
             };
+            child?: boolean;
           }[];
           /** Format: uuid */
           id: string;
