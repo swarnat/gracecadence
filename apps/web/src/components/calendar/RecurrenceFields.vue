@@ -2,9 +2,12 @@
 import type { EventTemplateView } from "../../types";
 import type { RuleState } from "./schedule-rule";
 
-defineProps<{ templates: EventTemplateView[]; startDate: string }>();
+withDefaults(
+  defineProps<{ templates?: EventTemplateView[]; startDate: string }>(),
+  { templates: () => [] },
+);
 const rule = defineModel<RuleState>({ required: true });
-const templateId = defineModel<string>("templateId", { required: true });
+const templateId = defineModel<string>("templateId");
 const emit = defineEmits<{ template: [] }>();
 const weekdayNames = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
 const ordinals = [1, 2, 3, 4, 5, -1];

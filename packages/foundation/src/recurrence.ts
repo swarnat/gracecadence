@@ -1,10 +1,5 @@
-import {
-  days,
-  hours,
-  minutes,
-  parishTimeZone,
-  UseCaseError,
-} from "@gemeinde/foundation";
+import { UseCaseError } from "./errors.js";
+import { days, hours, minutes, parishTimeZone } from "./time.js";
 
 export type RecurrenceFields = {
   frequency: "weekly" | "monthly";

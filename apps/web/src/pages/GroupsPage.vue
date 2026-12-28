@@ -9,6 +9,7 @@ import { useTypeFilter } from "../type-filter";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import GroupFormDialog from "../components/groups/GroupFormDialog.vue";
+import GroupMeetings from "../components/groups/GroupMeetings.vue";
 import GroupHistory from "../components/groups/GroupHistory.vue";
 import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
 import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
@@ -206,6 +207,7 @@ function print() {
           />
         </div>
       </section>
+      <GroupMeetings :group="group" />
       <GroupHistory
         :group-id="group.id"
         :manageable="manageable"

@@ -56,7 +56,11 @@ export function ruleFingerprint(state: RuleState) {
 export function buildRule(
   state: RuleState,
   times: { starts: string; startsAt: string; endsAt: string },
-  series?: { item: Schedule; rule: RecurrenceInput; scope: SeriesScope },
+  series?: {
+    item: Pick<Schedule, "startsAt">;
+    rule: RecurrenceInput;
+    scope: SeriesScope;
+  },
 ): RecurrenceInput {
   const startDate = times.starts.slice(0, 10);
   const shifted =

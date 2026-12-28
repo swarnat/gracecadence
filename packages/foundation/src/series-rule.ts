@@ -1,10 +1,9 @@
-import { days, minutes, parishDay } from "@gemeinde/foundation";
 import {
   berlinWallTime,
   Recurrence,
   type RecurrenceFields,
 } from "./recurrence.js";
-import type { EventSchedule } from "./schedule.js";
+import { days, minutes, parishDay } from "./time.js";
 
 const dayMillis = (date: string) => Date.parse(date + "T00:00:00Z");
 
@@ -52,7 +51,7 @@ type RuleChange = {
   /** The date of the occurrence the person edited. */
   date: string;
   /** The new schedule of that occurrence. */
-  next: EventSchedule;
+  next: { startsAt: Date; endsAt: Date };
   scope: "all" | "following";
   /** A rule the person set explicitly; it replaces the derived one. */
   explicit?: RecurrenceFields;

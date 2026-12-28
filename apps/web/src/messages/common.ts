@@ -24,4 +24,7 @@ export const common = {
   print: "Drucken",
   choose: "Bitte wählen",
   refresh: "Aktualisieren",
+  previousPage: "Vorherige Seite",
+  nextPage: "Nächste Seite",
+  page: "Seite {page}",
 };

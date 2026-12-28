@@ -202,6 +202,9 @@ test("keeps packages/foundation free of domain concepts", async () => {
     "objects.ts",
     "pagination.ts",
     "principal.ts",
+    // Calendar arithmetic for repeating dates; events and group meetings use it.
+    "recurrence.ts",
+    "series-rule.ts",
     "time.ts",
   ]);
 });

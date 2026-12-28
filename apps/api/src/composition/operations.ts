@@ -13,6 +13,7 @@ import { DOCUMENT_OPERATIONS, type DocumentOperations } from "./documents";
 import { EVENT_DATA_OPERATIONS, type EventDataOperations } from "./event-data";
 import { EVENT_OPERATIONS, type EventOperations } from "./events";
 import { GROUP_OPERATIONS, type GroupOperations } from "./groups";
+import { MEETING_OPERATIONS, type MeetingOperations } from "./meetings";
 import { MESSAGING_OPERATIONS, type MessagingOperations } from "./messaging";
 import { PEOPLE_OPERATIONS, type PeopleOperations } from "./people";
 import {
@@ -37,6 +38,7 @@ export type ModuleOperations = {
   eventData: EventDataOperations;
   events: EventOperations;
   groups: GroupOperations;
+  meetings: MeetingOperations;
   messaging: MessagingOperations;
   people: PeopleOperations;
   registrations: RegistrationOperations;
@@ -56,6 +58,7 @@ export const moduleOperations = {
   eventData: EVENT_DATA_OPERATIONS,
   events: EVENT_OPERATIONS,
   groups: GROUP_OPERATIONS,
+  meetings: MEETING_OPERATIONS,
   messaging: MESSAGING_OPERATIONS,
   people: PEOPLE_OPERATIONS,
   registrations: REGISTRATION_OPERATIONS,

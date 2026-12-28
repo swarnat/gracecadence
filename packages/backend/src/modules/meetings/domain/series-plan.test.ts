@@ -1,0 +1,130 @@
+import { shiftDay } from "@gemeinde/foundation";
+import { describe, expect, it } from "vitest";
+import {
+  planSeries,
+  upcomingMeetings,
+  type MeetingSeries,
+  type SeriesMeeting,
+} from "./series-plan.js";
+
+const now = new Date("2027-01-06T12:00:00Z");
+/** Wednesdays at 18:00; the first one is today and still ahead. */
+const series: MeetingSeries = {
+  title: "Hauskreis",
+  location: "Bei Familie Beispiel",
+  rule: {
+    frequency: "weekly",
+    interval: 1,
+    weekdays: [3],
+    startDate: "2027-01-06",
+    localTime: "18:00",
+    durationMinutes: 120,
+    count: 4,
+  },
+};
+const [first, second, third, fourth] = [
+  "2027-01-06",
+  "2027-01-13",
+  "2027-01-20",
+  "2027-01-27",
+] as const;
+const stored = (overrides: Record<string, Partial<SeriesMeeting>> = {}) =>
+  upcomingMeetings(series, now).map((entry): SeriesMeeting => ({
+    ...entry,
+    id: entry.date,
+    detached: false,
+    archived: false,
+    ...overrides[entry.date],
+  }));
+const thursdays = {
+  ...series,
+  rule: { ...series.rule, weekdays: [4], startDate: "2027-01-07" },
+};
+
+describe("planSeries", () => {
+  it("plans every date once and changes nothing when it runs again", () => {
+    const { added, changed } = planSeries(series, [], now);
+    expect(added.map(({ date }) => date)).toEqual([
+      first,
+      second,
+      third,
+      fourth,
+    ]);
+    expect(changed).toEqual([]);
+    expect(planSeries(series, stored(), now)).toEqual({
+      added: [],
+      changed: [],
+    });
+  });
+
+  it("never plans a meeting that would already have started", () => {
+    const later = new Date("2027-01-06T17:30:00Z");
+    expect(planSeries(series, [], later).added.map(({ date }) => date)).toEqual(
+      [second, third, fourth],
+    );
+  });
+
+  it("keeps started meetings and those changed or removed on their own", () => {
+    const meetings = stored({
+      [second]: { detached: true, title: "Ausflug" },
+      [third]: { detached: true, archived: true },
+    });
+    const later = new Date("2027-01-07T12:00:00Z");
+    const { added, changed } = planSeries(
+      { ...series, title: "Bibelkreis" },
+      meetings,
+      later,
+    );
+    expect(added).toEqual([]);
+    expect(changed).toEqual([
+      expect.objectContaining({ id: fourth, title: "Bibelkreis" }),
+    ]);
+  });
+
+  it.each([1, -1])("moves the slots of all meetings by %i day", (moved) => {
+    const target = {
+      ...series,
+      rule: {
+        ...series.rule,
+        weekdays: [3 + moved],
+        startDate: shiftDay(first, moved),
+      },
+    };
+    const meetings = stored({ [third]: { detached: true, archived: true } });
+    const { added, changed } = planSeries(target, meetings, now, moved);
+    expect(added).toEqual([]);
+    const slots = new Map(changed.map(({ id, date }) => [id, date]));
+    // The removed week stays removed on its new day.
+    expect(slots.get(third)).toBe(shiftDay(third, moved));
+    expect(changed.find(({ id }) => id === third)?.archived).toBe(true);
+    expect(changed.find(({ id }) => id === second)?.startsAt).toEqual(
+      new Date(shiftDay(second, moved) + "T17:00:00Z"),
+    );
+  });
+
+  it("gives up the slot of a started meeting instead of using it twice", () => {
+    const later = new Date("2027-01-07T12:00:00Z");
+    const { changed } = planSeries(series, stored(), later, -7);
+    expect(changed.find(({ id }) => id === second)).toMatchObject({
+      date: null,
+      archived: true,
+    });
+    // Each change finds its slot free when they are applied in order.
+    const slots = new Map<string, string | null>(
+      stored().map(({ id, date }) => [id, date]),
+    );
+    for (const { id, date } of changed) {
+      if (date) expect([...slots.values()]).not.toContain(date);
+      slots.set(id, date);
+    }
+  });
+
+  it("removes dates that an explicit rule drops and brings them back", () => {
+    const dropped = planSeries(thursdays, stored(), now);
+    expect(dropped.changed.every(({ archived }) => archived)).toBe(true);
+    expect(dropped.added).toHaveLength(4);
+    const back = planSeries(series, dropped.changed, now);
+    expect(back.added).toEqual([]);
+    expect(back.changed.every(({ archived }) => !archived)).toBe(true);
+  });
+});

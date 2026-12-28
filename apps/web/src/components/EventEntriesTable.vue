@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { displayValue } from "../event-fields";
 import type { EventEntry, EventField } from "../types";
+import PageButtons from "./PageButtons.vue";
 
 /** Paged list of the entries of an event, for example participants. */
 defineProps<{
@@ -78,25 +79,12 @@ const emit = defineEmits<{
         $t(archived ? "events.data.noArchivedEntries" : "events.data.noEntries")
       }}
     </p>
-    <div v-if="page > 1 || hasMore" class="actions">
-      <q-btn
-        flat
-        no-caps
-        :label="$t('events.data.previousPage')"
-        :disable="busy || page === 1"
-        @click="emit('page', page - 1)"
-      />
-      <span class="small" aria-live="polite">{{
-        $t("events.data.page", { page })
-      }}</span>
-      <q-btn
-        flat
-        no-caps
-        :label="$t('events.data.nextPage')"
-        :disable="busy || !hasMore"
-        @click="emit('page', page + 1)"
-      />
-    </div>
+    <PageButtons
+      :page="page"
+      :has-more="hasMore"
+      :busy="busy"
+      @page="(next) => emit('page', next)"
+    />
   </section>
 </template>
 

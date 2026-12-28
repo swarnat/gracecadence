@@ -1,0 +1,93 @@
+import { z } from "zod";
+import { recurrenceInput } from "./events.js";
+import { id, instant, name, revision, shortText } from "./scalars.js";
+
+const meetingDetails = z.object({
+  title: name,
+  /** Free text, because small groups also meet in private homes. */
+  location: shortText,
+  startsAt: instant,
+  endsAt: instant,
+  /** Event that the meeting belongs to, such as a service. */
+  eventId: id.nullable(),
+});
+/** With a rule, the date and time of all meetings come from the rule. */
+export const meetingInput = meetingDetails.extend({
+  rule: recurrenceInput.optional(),
+});
+/** `all` means every upcoming meeting of the series. */
+export const meetingScope = z.enum(["single", "all"]);
+export const meetingUpdateInput = meetingInput.extend({
+  scope: meetingScope,
+  revision,
+});
+export const meetingArchiveInput = z.object({ scope: meetingScope });
+
+export const meeting = meetingDetails.omit({ eventId: true }).extend({
+  id,
+  revision,
+  /** The title is null when the reader may not see the event. */
+  event: z.object({ id, title: name.nullable() }).nullable(),
+  /** Rule of the active series that the meeting belongs to. */
+  rule: recurrenceInput.nullable(),
+  /** Whether the meeting was changed on its own and left its series. */
+  detached: z.boolean(),
+});
+export const meetingsFilter = z.object({
+  period: z.enum(["upcoming", "past"]).default("upcoming"),
+  page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+export const meetingPage = z.object({
+  /** False for people who neither belong to the group nor hold a right. */
+  canRead: z.boolean(),
+  canEdit: z.boolean(),
+  meetings: meeting.array(),
+  hasMore: z.boolean(),
+});
+
+/**
+ * Plans one meeting of a group or, with a rule, a series up to one year ahead.
+ * Needs `meeting.edit` for the group. Fails with `invalid` for ended groups,
+ * for user groups and for rules without a meeting in the next year, and with
+ * `not_found` for events the actor may not see. One transaction.
+ */
+export const meetingsCreateCommand = z.object({
+  name: z.literal("meetings.create.v1"),
+  groupId: id,
+  input: meetingInput,
+});
+/**
+ * Changes one meeting or all upcoming meetings of its series. Meetings that
+ * were changed or removed on their own keep that state. Needs `meeting.edit`
+ * for the group. Fails with `conflict` for an outdated revision or when the
+ * meeting no longer stands for its series. One transaction.
+ */
+export const meetingsUpdateCommand = z.object({
+  name: z.literal("meetings.update.v1"),
+  meetingId: id,
+  input: meetingUpdateInput,
+});
+/**
+ * Removes one meeting, or ends its series and removes all upcoming meetings.
+ * Needs `meeting.edit` for the group. One transaction.
+ */
+export const meetingsArchiveCommand = z.object({
+  name: z.literal("meetings.archive.v1"),
+  meetingId: id,
+  scope: meetingScope,
+});
+/** Active members of the group may read its meetings without a right. */
+export const meetingsListQuery = z.object({
+  name: z.literal("meetings.list.v1"),
+  groupId: id,
+  filter: meetingsFilter,
+});
+
+export type Meeting = z.infer<typeof meeting>;
+export type MeetingPage = z.infer<typeof meetingPage>;
+export type MeetingInput = z.infer<typeof meetingInput>;
+export type MeetingUpdateInput = z.infer<typeof meetingUpdateInput>;
+export type MeetingsCreateCommand = z.infer<typeof meetingsCreateCommand>;
+export type MeetingsUpdateCommand = z.infer<typeof meetingsUpdateCommand>;
+export type MeetingsArchiveCommand = z.infer<typeof meetingsArchiveCommand>;
+export type MeetingsListQuery = z.infer<typeof meetingsListQuery>;

@@ -27,6 +27,18 @@ export {
   systemClock,
   type Clock,
 } from "./time.js";
+
+export {
+  berlinWallTime,
+  Recurrence,
+  type RecurrenceFields,
+} from "./recurrence.js";
+export {
+  changedRule,
+  dayDifference,
+  seriesHorizon,
+  shiftDay,
+} from "./series-rule.js";
 export { pageWindow, slicePage } from "./pagination.js";
 export {
   updateFields,

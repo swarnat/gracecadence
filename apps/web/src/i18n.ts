@@ -4,6 +4,7 @@ import { setDateLocale } from "./date";
 import { nav } from "./messages/nav";
 import { common } from "./messages/common";
 import { auth } from "./messages/auth";
+import { meetings } from "./messages/meetings";
 import { series } from "./messages/series";
 import { templates } from "./messages/templates";
 import { resources } from "./messages/resources";
@@ -38,6 +39,7 @@ const de = {
   common,
   auth,
   series,
+  meetings,
   templates,
   resources,
   availability,

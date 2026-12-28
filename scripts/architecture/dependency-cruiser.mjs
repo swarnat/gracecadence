@@ -53,6 +53,9 @@ const transitions = {
     "primitives",
     "registrations-use-cases",
   ],
+  // Same helpers as for registrations; `mail` runs the daily job. Remove the
+  // entry once the composition root passes them in as ports.
+  meetings: ["access", "auth", "database", "mail", "primitives"],
   messaging: ["access", "auth", "database", "mail", "people-query", "security"],
   administration: [
     "audit-reads",
