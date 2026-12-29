@@ -1,12 +1,13 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Injectable, OnApplicationShutdown } from "@nestjs/common";
 import { Prisma, PrismaClient } from "@prisma/client";
-import { auditWrite, modelDelegate } from "./database-audit";
+import { auditWrite, eraseHistory, modelDelegate } from "./database-audit";
 import { isAudited } from "./database-audit-policy";
 import {
   assertModelDelete,
   assertModelRead,
   assertModelWrite,
+  isErasable,
   modelDelegates,
   type DatabaseReadOwner,
   type DatabaseWriteOwner,
@@ -160,12 +161,32 @@ export class Database implements OnApplicationShutdown {
       operation,
       args,
       query,
-      // Await inside the scope: Prisma queries start lazily on await.
-      asAuditOwner: (callback) =>
-        this.writeOwner.run("audit", async () => await callback()),
+      asAuditOwner: (callback) => this.asAuditOwner(callback),
     });
     context.changes ||= changed;
     return result;
+  }
+
+  /** Awaits inside the scope: Prisma queries start lazily on await. */
+  private asAuditOwner<T>(callback: () => Promise<T>) {
+    return this.writeOwner.run("audit", async () => await callback());
+  }
+
+  /**
+   * Removes the contents of all audit entries about records that stay but
+   * lost personal data, also those of the current transaction.
+   */
+  async forgetHistory(model: Prisma.ModelName, recordIds: string[]) {
+    if (!isErasable(model))
+      throw new Error("The audit log keeps the contents of " + model);
+    await eraseHistory(
+      {
+        tx: this.requireWriteTransaction(),
+        model,
+        asAuditOwner: (callback) => this.asAuditOwner(callback),
+      },
+      recordIds,
+    );
   }
 
   async readOwned<T>(

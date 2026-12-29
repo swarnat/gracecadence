@@ -34,12 +34,19 @@ import {
   type PeopleCommands,
 } from "../infrastructure/people/commands";
 import type { PersonErasures } from "../infrastructure/people/erasure";
-import { createGuestCreation } from "../infrastructure/people/guests";
+import {
+  createGuestCreation,
+  createGuestReduction,
+} from "../infrastructure/people/guests";
 import {
   createPeopleQueries,
   type PeopleQueries,
 } from "../infrastructure/people/queries";
-import { GUEST_CREATION, GUEST_STATUS } from "../people-use-cases";
+import {
+  GUEST_CREATION,
+  GUEST_REDUCTION,
+  GUEST_STATUS,
+} from "../people-use-cases";
 import {
   PLACE_ASSIGNMENT,
   REGISTRATION_TRANSFERS,
@@ -119,6 +126,11 @@ export const peopleProviders: Provider[] = [
     provide: GUEST_CREATION,
     inject: [Database, GUEST_STATUS],
     useFactory: createGuestCreation,
+  },
+  {
+    provide: GUEST_REDUCTION,
+    inject: [Database, ACCOUNT_READS],
+    useFactory: createGuestReduction,
   },
   recordProvider(
     PEOPLE_OPERATIONS,

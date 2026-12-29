@@ -55,13 +55,13 @@ async function recordsBefore(write: AuditedWrite, reads: AuditReads) {
 }
 
 /** Removes the contents of all earlier entries about the records. */
-async function eraseHistory(write: AuditedWrite, records: Row[]) {
+export async function eraseHistory(
+  write: Pick<AuditedWrite, "tx" | "model" | "asAuditOwner">,
+  recordIds: string[],
+) {
   await write.asAuditOwner(() =>
     write.tx.auditLog.updateMany({
-      where: {
-        model: write.model,
-        recordId: { in: records.map(({ id }) => id) },
-      },
+      where: { model: write.model, recordId: { in: recordIds } },
       data: { before: Prisma.DbNull, after: Prisma.DbNull },
     }),
   );
@@ -70,7 +70,11 @@ async function eraseHistory(write: AuditedWrite, records: Row[]) {
 /** Logs that the records are gone; personal data leaves no contents behind. */
 async function logDeletion(write: AuditedWrite, records: Row[]) {
   const erasable = isErasable(write.model);
-  if (erasable && records.length) await eraseHistory(write, records);
+  if (erasable && records.length)
+    await eraseHistory(
+      write,
+      records.map(({ id }) => id),
+    );
   for (const row of records)
     await logChange(write, {
       id: row.id,

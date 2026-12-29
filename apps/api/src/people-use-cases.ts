@@ -9,3 +9,7 @@ export const GUEST_CREATION = Symbol("guest creation");
 export type GuestCreation = (
   people: CreateGuestsCommand["people"],
 ) => Promise<string[]>;
+
+export const GUEST_REDUCTION = Symbol("guest reduction");
+/** Shortens the names of those who are only guests, in the caller's transaction. */
+export type GuestReduction = (personIds: string[]) => Promise<void>;

@@ -65,7 +65,7 @@ import {
   type PublicOffers,
 } from "../infrastructure/registrations/public-offers";
 import { Mail } from "../mail";
-import { GUEST_CREATION } from "../people-use-cases";
+import { GUEST_CREATION, GUEST_REDUCTION } from "../people-use-cases";
 import { limited, limitMails, rateLimits } from "../rate-limits";
 import {
   PLACE_ASSIGNMENT,
@@ -193,11 +193,17 @@ export const registrationProviders: Provider[] = [
     inject: [Database, Auth, Access],
     useFactory: createOfferFieldUseCases,
   },
-  {
-    provide: REGISTRATION_USE_CASES,
-    inject: [Database, Auth, Access, PLACEMENT_EFFECTS],
-    useFactory: createRegistrationUseCases,
-  },
+  recordProvider(
+    REGISTRATION_USE_CASES,
+    {
+      db: Database,
+      auth: Auth,
+      access: Access,
+      effects: PLACEMENT_EFFECTS,
+      shortenGuests: GUEST_REDUCTION,
+    },
+    createRegistrationUseCases,
+  ),
   {
     provide: PERSON_ERASURE.registrations,
     inject: [Database],

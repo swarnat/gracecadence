@@ -32,9 +32,9 @@ import type {
   RegistrationsSubmitCommand,
 } from "@gemeinde/contracts/registrations";
 import type { Prisma } from "@prisma/client";
-import { principal, type Access, type Actor } from "../../access";
-import type { Auth } from "../../auth";
-import type { Database, DatabaseReadClient } from "../../database";
+import { principal, type Actor } from "../../access";
+import type { DatabaseReadClient } from "../../database";
+import type { GuestReduction } from "../../people-use-cases";
 import { dateObject, dayOf } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { administrationReads, decisions } from "./administration";
@@ -43,7 +43,7 @@ import {
   loadVisibleApplicants,
   seesBirthDate,
 } from "./applicants";
-import { removeRegistrations } from "./erasure";
+import { guestsWithoutRegistration, removeRegistrations } from "./erasure";
 import { fieldSelect, fieldView } from "./offer-fields";
 import { offerSelect, offerView, rolesByName } from "./offers";
 import {
@@ -202,7 +202,7 @@ export function store(
   tx: Prisma.TransactionClient,
   effects: PlacementEffects,
 ): RegistrationTransaction &
-  RegistrationDeletionTransaction &
+  Omit<RegistrationDeletionTransaction, "shortenGuests"> &
   DecisionTransaction {
   return {
     ...placement(tx, effects),
@@ -295,13 +295,18 @@ function staffCommands(
   };
 }
 
-export function createRegistrationUseCases(
-  db: Database,
-  auth: Auth,
-  access: Access,
-  effects: PlacementEffects,
-) {
-  const deps: WriteDeps = { db, auth, access };
+interface RegistrationDeps extends WriteDeps {
+  readonly effects: PlacementEffects;
+  readonly shortenGuests: GuestReduction;
+}
+
+const unneededGuests =
+  (db: DatabaseReadClient, { shortenGuests }: RegistrationDeps) =>
+  async (personIds: string[]) =>
+    shortenGuests(await guestsWithoutRegistration(db, personIds));
+
+export function createRegistrationUseCases(deps: RegistrationDeps) {
+  const { db, effects } = deps;
   const today = () => dayOf();
   const client = db.readClient("registrations");
   const applicant = (actor: Actor) => ({
@@ -320,7 +325,7 @@ export function createRegistrationUseCases(
   const changeExisting = async <T>(
     actor: Actor,
     of: Affected,
-    work: (tx: Store) => Promise<T>,
+    work: (tx: Store, client: Prisma.TransactionClient) => Promise<T>,
   ) => change(actor, (await offerOf(client, of)) ?? "", work);
   const staffReads = { ...administrationReads(client), today };
   return {
@@ -360,7 +365,9 @@ export function createRegistrationUseCases(
       deleteRegistration(principal(actor), command, {
         today,
         inTransaction: (registrationId, work) =>
-          changeExisting(actor, { registrationId }, work),
+          changeExisting(actor, { registrationId }, (tx, client) =>
+            work({ ...tx, shortenGuests: unneededGuests(client, deps) }),
+          ),
       }),
     listOwn: (actor: Actor, query: RegistrationsListOwnQuery) =>
       listOwnRegistrations(applicant(actor), query, {

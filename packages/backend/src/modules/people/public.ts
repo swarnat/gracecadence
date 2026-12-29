@@ -1,4 +1,5 @@
 export { createGuests } from "./application/create-guests.js";
+export { shortenGuests } from "./application/shorten-guests.js";
 export {
   changePerson,
   changeRelationship,

@@ -17,6 +17,8 @@ import { manage, target, type RegistrationActor } from "./offers.js";
 export interface RegistrationDeletionTransaction extends CancellationTransaction {
   /** Removes the registration and a submission that is empty then. */
   remove(registrationId: string): Promise<void>;
+  /** Shortens the names of guests whom no other registration needs. */
+  shortenGuests(personIds: string[]): Promise<void>;
 }
 
 export async function deleteRegistration(
@@ -43,6 +45,7 @@ export async function deleteRegistration(
     if (!ended && today <= offer.endsOn)
       await endRegistration(tx, found, { manages: true, today });
     await tx.remove(registrationId);
+    await tx.shortenGuests([registration.person.id, found.submittedById]);
     return { ok: true } as const;
   });
 }

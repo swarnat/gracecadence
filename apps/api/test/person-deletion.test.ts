@@ -358,4 +358,85 @@ describe("Personendaten endgültig löschen", () => {
       firstName: "Zweitling",
     });
   });
+
+  it("kürzt Gäste nach ihrer letzten Anmeldung, aber sonst niemanden", async () => {
+    const offer = await camp("Kürzfreizeit", 5);
+    const answers = {
+      birthDate: "2015-03-02",
+      roleId: offer.guest,
+      values: {},
+    };
+    const add = (lastName: string, children: string[]) =>
+      office.json(`/api/offers/${offer.id}/registrations/guests`, "POST", {
+        id: randomUUID(),
+        contact: {
+          firstName: "Anna",
+          lastName,
+          email: "anna.kurz@example.test",
+          phone: "+49 30 998877",
+        },
+        entries: children.map((firstName) => ({
+          person: { firstName, lastName },
+          child: true,
+          ...answers,
+        })),
+      });
+    await add("Kürzling", ["Kai", "Kira"]);
+    // Also a guest whom a team knows apart from the offer.
+    const known = await person("Stammgast");
+    const { id: statusId } = await env.db.personStatus.findUniqueOrThrow({
+      where: { name: "Gast" },
+    });
+    await env.db.person.update({
+      where: { id: known.id },
+      data: { statusId },
+    });
+    const team = await group("Kürzteam", "TEAM");
+    await member(team.id, known.id, requireFixture(team.roles[0]).id);
+    await office.add(`/api/offers/${offer.id}/registrations`, {
+      ...body(offer, [known.id]),
+      contactId: known.id,
+    });
+    const { registrations } = await office.json<OfferRegistrations>(
+      `/api/offers/${offer.id}/registrations`,
+    );
+    const drop = async (firstName: string) => {
+      const { id, person } = requireFixture(
+        registrations.find((item) => item.person.firstName === firstName),
+      );
+      expect((await office.call(`${path}/${id}`, "DELETE")).status).toBe(200);
+      return env.db.person.findUniqueOrThrow({ where: { id: person.id } });
+    };
+    const empty = {
+      email: null,
+      phone: null,
+      address: null,
+      birthDate: null,
+      leaderNote: null,
+      officeNote: null,
+    };
+
+    expect(await drop("Kai")).toMatchObject({ ...empty, lastName: "K." });
+    // The contact stays reachable while the other child is registered.
+    const contact = await env.db.person.findFirstOrThrow({
+      where: { firstName: "Anna", lastName: "Kürzling" },
+    });
+    expect(contact.phone).toBe("+49 30 998877");
+    expect(await drop("Kira")).toMatchObject({ ...empty, lastName: "K." });
+    expect(
+      await env.db.person.findUniqueOrThrow({ where: { id: contact.id } }),
+    ).toMatchObject({ ...empty, firstName: "Anna", lastName: "K." });
+    for (const text of ["Kürzling", "anna.kurz", "998877", "2015-03-02"])
+      expect(await tablesWith(text), text).toEqual([]);
+    expect(
+      await env.db.membership.count({
+        where: { groupId: offer.groupId, person: { lastName: "K." } },
+      }),
+    ).toBe(2);
+
+    const before = await env.db.person.findUniqueOrThrow({
+      where: { id: known.id },
+    });
+    expect(await drop("Stammgast")).toEqual(before);
+  });
 });

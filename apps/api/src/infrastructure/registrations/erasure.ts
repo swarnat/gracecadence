@@ -1,6 +1,7 @@
+import { guestStatusName } from "@gemeinde/contracts/people";
 import type { RegistrationState } from "@gemeinde/contracts/registrations";
-import type { Prisma } from "@prisma/client";
-import type { Database } from "../../database";
+import { Prisma } from "@prisma/client";
+import type { Database, DatabaseReadClient } from "../../database";
 
 type Tx = Prisma.TransactionClient;
 
@@ -23,7 +24,36 @@ export async function removeRegistrations(
     registrations: { none: {} },
   };
   await tx.guestRegistration.deleteMany({ where: { submission: empty } });
+  // What the staff entered for everybody in the submission.
+  await tx.guestRegistration.updateMany({
+    where: {
+      submissionId: { in: found.map(({ bundleId }) => bundleId) },
+      details: { not: Prisma.DbNull },
+    },
+    data: { details: Prisma.DbNull },
+  });
   await tx.registrationBundle.deleteMany({ where: empty });
+}
+
+/**
+ * Those of the guests whom nothing but a deleted registration made known: no
+ * registration is left and all their groups are offers.
+ */
+export async function guestsWithoutRegistration(
+  { person }: DatabaseReadClient,
+  personIds: string[],
+) {
+  const guests = await person.findMany({
+    where: {
+      id: { in: personIds },
+      status: { is: { name: guestStatusName } },
+      registrations: { none: {} },
+      submittedRegistrations: { none: {} },
+      memberships: { none: { group: { is: { offer: { is: null } } } } },
+    },
+    select: { id: true },
+  });
+  return guests.map(({ id }) => id);
 }
 
 type Remaining = {

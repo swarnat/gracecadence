@@ -62,6 +62,7 @@ async function run(
     cancel: () => note("cancel"),
     withdraw: () => note("withdraw"),
     remove: () => note("remove"),
+    shortenGuests: () => note("shorten"),
   };
   const result = deleteRegistration(
     { simulation, allows: (wanted) => wanted === right },
@@ -80,15 +81,22 @@ describe("deleting a registration", () => {
   it("frees a place that is still taken", async () => {
     expect(await run("CONFIRMED")).toEqual({
       code: "ok",
-      log: ["cancel", "withdraw", "remove"],
+      log: ["cancel", "withdraw", "remove", "shorten"],
     });
-    expect((await run("WAITLISTED")).log).toEqual(["cancel", "remove"]);
+    expect((await run("WAITLISTED")).log).toEqual([
+      "cancel",
+      "remove",
+      "shorten",
+    ]);
   });
 
   it("only removes it once it ended or the offer is over", async () => {
-    expect((await run("REJECTED")).log).toEqual(["remove"]);
-    expect((await run("CANCELLED")).log).toEqual(["remove"]);
-    expect((await run("CONFIRMED", "2027-07-18")).log).toEqual(["remove"]);
+    expect((await run("REJECTED")).log).toEqual(["remove", "shorten"]);
+    expect((await run("CANCELLED")).log).toEqual(["remove", "shorten"]);
+    expect((await run("CONFIRMED", "2027-07-18")).log).toEqual([
+      "remove",
+      "shorten",
+    ]);
   });
 
   it("requires the right to manage and no simulation", async () => {

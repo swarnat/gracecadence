@@ -444,7 +444,9 @@ export const registrationsRejectCommand = z.object({
 /**
  * Deletes one registration with its answers for good. Before the offer ends,
  * an active one is cancelled first, so that its place goes to the waiting
- * list. The person stays.
+ * list. The membership and the person stay. A guest without other
+ * registrations keeps only the first name and an initial; the same goes for
+ * the guest who submitted it.
  *
  * Right: `registration.manage` for the group. Error: `not_found`. One write
  * transaction.
