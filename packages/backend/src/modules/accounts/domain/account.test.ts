@@ -35,9 +35,13 @@ const account: Account = {
 
 describe("second factor", () => {
   it("is required to manage access and optional otherwise", () => {
-    expect(needsSecondFactor([{ permission: "access.manage" }])).toBe(true);
-    expect(needsSecondFactor([{ permission: "person.edit" }])).toBe(false);
-    expect(needsSecondFactor([])).toBe(false);
+    const needed = (permission: string, level: number) =>
+      needsSecondFactor([{ permission, level }], 5);
+    expect(needed("access.manage", 5)).toBe(true);
+    // Below its level, the right does not let anyone manage access.
+    expect(needed("access.manage", 4)).toBe(false);
+    expect(needed("person.edit", 5)).toBe(false);
+    expect(needsSecondFactor([], 5)).toBe(false);
   });
 });
 
