@@ -33,9 +33,11 @@ export const meetingTarget = ({
   groupIds: [id],
   campusId,
 });
+/** User groups only hand out rights, so they never have meetings. */
+const hasMeetings = ({ purpose }: MeetingGroup) => purpose !== "USER";
 /** Ended groups keep their meetings but get no new ones. */
-export const takesMeetings = ({ state, purpose }: MeetingGroup) =>
-  purpose !== "USER" && (state === "DRAFT" || state === "ACTIVE");
+export const takesMeetings = (group: MeetingGroup) =>
+  hasMeetings(group) && (group.state === "DRAFT" || group.state === "ACTIVE");
 
 export const maySeeEvent = (actor: MeetingActor, event: LinkedEvent) =>
   calendarPermissions.some((permission) =>
@@ -53,9 +55,10 @@ export function meetingCapabilities(
   const mayEdit = actor.allows(editMeetings, meetingTarget(group));
   return {
     canRead:
-      mayEdit ||
-      group.isMember ||
-      actor.allows(readMeetings, meetingTarget(group)),
+      hasMeetings(group) &&
+      (mayEdit ||
+        group.isMember ||
+        actor.allows(readMeetings, meetingTarget(group))),
     canEdit: mayEdit && takesMeetings(group),
   };
 }

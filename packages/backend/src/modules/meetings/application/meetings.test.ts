@@ -285,6 +285,20 @@ describe("listMeetings", () => {
     });
   });
 
+  it("offers no meetings for groups that only hand out rights", async () => {
+    const port = {
+      ...reads(true),
+      loadGroup: () =>
+        Promise.resolve({ ...group, purpose: "USER" as const, isMember: true }),
+    };
+    expect(await listMeetings(editor, query, port)).toEqual({
+      canRead: false,
+      canEdit: false,
+      meetings: [],
+      hasMore: false,
+    });
+  });
+
   it("hides the title of an event that the reader may not see", async () => {
     const hidden = await listMeetings(actor([]), query, reads(true));
     expect(hidden.meetings[0]?.event).toEqual({ id: event.id, title: null });

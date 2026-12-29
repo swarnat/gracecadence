@@ -45,7 +45,7 @@ Die Mitglieder einer **Benutzergruppe** können die Rechte dieser Gruppe erhalte
 
 ### Treffen einer Gruppe
 
-Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel die Abende eines Hauskreises oder die Proben eines Teams. Alle aktiven Mitglieder der Gruppe sehen sie. Andere brauchen dafür das Recht **Gruppentreffen einsehen**, zum Planen das Recht **Gruppentreffen pflegen** für die Gruppe, ihren Standort oder global. Über **Vergangene** siehst du frühere Treffen.
+Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel die Abende eines Hauskreises oder die Proben eines Teams. Alle aktiven Mitglieder der Gruppe sehen sie. Andere brauchen dafür das Recht **Gruppentreffen einsehen**, zum Planen das Recht **Gruppentreffen pflegen** für die Gruppe, ihren Standort oder global. Über **Vergangene** siehst du frühere Treffen. Benutzergruppen vergeben nur Rechte und haben deshalb keinen Abschnitt **Treffen**.
 
 1. Wähle **Treffen anlegen**.
 2. Prüfe den **Titel**. Vorgeschlagen ist der Name der Gruppe.
