@@ -1,5 +1,6 @@
 import type { GroupInput, GroupTypeInput } from "@gemeinde/contracts/groups";
 import type { BookingView } from "@gemeinde/contracts/resources";
+import { mayAnnotate, takesNote, type NoteEditor } from "../domain/note.js";
 
 /** The event, appointment or meeting that needs a booking. */
 export type BookingOccasion = { title: string } & (
@@ -72,24 +73,10 @@ export function visibleOccasion(
   };
 }
 
-type Editor = { personId: string; books: boolean; manages: boolean };
-
-/** Bookings by hand carry a note as long as they count. */
-export const takesNote = ({
-  occasion,
-  status,
-}: Pick<OccasionSource, "occasion"> & Pick<BookingView, "status">) =>
-  !occasion && (status === "REQUESTED" || status === "CONFIRMED");
-
-export const mayAnnotate = (
-  { requestedById }: Pick<OccasionSource, "requestedById">,
-  { personId, books, manages }: Editor,
-) => manages || (books && requestedById === personId);
-
 /** The note for the form of those who may change it. */
 export const editableNote = (
   booking: OccasionSource & Pick<BookingView, "status">,
-  editor: Editor,
+  editor: NoteEditor,
 ): BookingView["note"] =>
   takesNote(booking) && mayAnnotate(booking, editor)
     ? { purpose: booking.purpose ?? "", contactId: booking.contactId }

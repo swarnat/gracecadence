@@ -9,7 +9,7 @@ import {
   requireFound,
   UseCaseError,
 } from "@gemeinde/foundation";
-import { mayAnnotate, takesNote } from "./occasion.js";
+import { mayAnnotate, takesNote } from "../domain/note.js";
 import {
   bookingRights,
   requireContact,
