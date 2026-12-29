@@ -103,6 +103,10 @@ export function invitationOutdated(
   return !link.issuedByAccessManager || account.archivedAt !== null;
 }
 
+/** Whoever hands out rights can reach all data, so a password is not enough. */
+export const needsSecondFactor = (rights: readonly { permission: string }[]) =>
+  rights.some(({ permission }) => permission === "access.manage");
+
 /** Limits repeated sign-ins from an address and from a larger network. */
 export const signInLimits = { address: 40, network: 160, account: 12 } as const;
 

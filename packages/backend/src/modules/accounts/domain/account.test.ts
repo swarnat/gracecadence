@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   activeLink,
   invitationOutdated,
+  needsSecondFactor,
   usesFormerAddress,
   wideNetwork,
   type Account,
@@ -31,6 +32,14 @@ const account: Account = {
   totpPending: null,
   totpStep: null,
 };
+
+describe("second factor", () => {
+  it("is required to manage access and optional otherwise", () => {
+    expect(needsSecondFactor([{ permission: "access.manage" }])).toBe(true);
+    expect(needsSecondFactor([{ permission: "person.edit" }])).toBe(false);
+    expect(needsSecondFactor([])).toBe(false);
+  });
+});
 
 describe("account links", () => {
   it("accepts only unused, unrevoked and unexpired links", () => {

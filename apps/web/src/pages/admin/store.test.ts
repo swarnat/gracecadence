@@ -18,6 +18,7 @@ function signIn(personId: string, permissions: Permission[]) {
     name: "Anna",
     simulation: false,
     totpEnabled: false,
+    secondFactorMissing: false,
     rights: permissions.map((permission) => ({
       permission,
       level: 5,

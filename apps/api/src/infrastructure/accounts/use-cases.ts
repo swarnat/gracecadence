@@ -137,6 +137,7 @@ function accountPorts(
       mail.failed(accountLinkMail.key({ tokenId: id })),
     rateLimit,
     passwordMinimum: () => config.env.PASSWORD_MIN_LENGTH,
+    secondFactorEnforced: () => config.enforcesSecondFactor,
     ...passwords(),
     token: newToken,
     digest,

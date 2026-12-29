@@ -3196,6 +3196,7 @@ export interface operations {
             name: string;
             simulation: boolean;
             totpEnabled: boolean;
+            secondFactorMissing: boolean;
             rights: {
               /** @enum {string} */
               permission:

@@ -11,6 +11,8 @@ export const actor = z.object({
   name: z.string(),
   simulation: z.boolean(),
   totpEnabled: z.boolean(),
+  /** The rights require a second factor; until it is set up nothing else works. */
+  secondFactorMissing: z.boolean(),
   rights: z.array(effective),
 });
 export const credentials = z.object({

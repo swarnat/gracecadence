@@ -9,7 +9,7 @@ import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import { features } from "./config";
 import { enabledModules } from "./plugin-api";
-import { Contract, Current, Input, ApiSession } from "./http";
+import { AccountSetup, Contract, Current, Input, ApiSession } from "./http";
 @ApiSession()
 @Controller("api")
 export class ExtensionsController {
@@ -17,6 +17,7 @@ export class ExtensionsController {
     @Inject(COMMAND_REGISTRY) private readonly registry: CommandRegistry,
   ) {}
   @Get("features")
+  @AccountSetup()
   @Contract({ response: enabledModules, summary: "Aktive Funktionsbereiche" })
   modules() {
     return features.modules;

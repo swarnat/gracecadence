@@ -16,7 +16,7 @@ const drawer = ref(false);
 const parish = computed(() => session.parishName);
 const { run, error } = useTask();
 const groups = computed(() =>
-  session.bootstrap !== "ready"
+  session.bootstrap !== "ready" || session.actor?.secondFactorMissing
     ? []
     : navGroups
         .map((group) => ({
@@ -51,7 +51,7 @@ const parishName = useLatest((signal) =>
     .catch(() => ""),
 );
 watch(
-  () => session.actor?.personId,
+  () => !session.actor?.secondFactorMissing && session.actor?.personId,
   async (id) => {
     if (!id) {
       parishName.abort();

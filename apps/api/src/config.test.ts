@@ -29,6 +29,13 @@ describe("secure connection settings", () => {
     expect(app.sessionCookie).toBe("__Host-gemeinde_session");
   });
 
+  it("enforces the second factor in operation and locally on request", () => {
+    expect(config("https://gemeinde.example.test").enforcesSecondFactor).toBe(
+      true,
+    );
+    expect(config("http://localhost:5173").enforcesSecondFactor).toBe(false);
+  });
+
   it("allows HTTP for local browsers and requires HTTPS otherwise", () => {
     expect(config("http://localhost:5173").sessionCookie).toBe(
       "gemeinde_session",

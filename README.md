@@ -96,7 +96,24 @@ HTTP ist nur für lokale Browser-Adressen zulässig. Für den Betrieb hinter ein
 
 Auch bei einem Reverse Proxy auf demselben Rechner muss `TRUST_PROXY` korrekt gesetzt sein. Andernfalls zählt jede Anfrage zum IP-Limit des Proxys. Dann sperren wenige Fehlversuche die Anmeldung für alle. Bei HTTPS ohne gesetztes `TRUST_PROXY` protokolliert die Anwendung beim Start eine Warnung. Die Swagger-Oberfläche unter `/api/docs` ist standardmäßig nur in der lokalen Entwicklung aktiv. `ENABLE_API_DOCS=true` schaltet sie ausdrücklich frei.
 
-Beim Wechsel auf die HTTPS-Cookies ist eine erneute Anmeldung nötig. Die 2FA-Einrichtung verlangt das aktuelle Passwort und muss innerhalb von zehn Minuten in derselben Sitzung abgeschlossen werden. Offene Einladungen für Personen mit Benutzergruppenrollen aus einer früheren Version werden von der Rechteverwaltung erneut ausgestellt.
+Beim Wechsel auf die HTTPS-Cookies ist eine erneute Anmeldung nötig. Die 2FA-Einrichtung verlangt das aktuelle Passwort und muss innerhalb von zehn Minuten in derselben Sitzung abgeschlossen werden.
+
+Konten mit dem Recht **Rollen und Rechte verwalten** brauchen einen zweiten Faktor. Ohne ihn erreichen sie nur **Mein Konto**. Bei einer `APP_URL` mit HTTPS gilt das immer. Lokal schaltest du es mit `REQUIRE_SECOND_FACTOR=true` ein. Verliert die einzige Person mit diesem Recht ihr Gerät und alle Wiederherstellungscodes, setzt der Betrieb den Faktor in der Datenbank zurück und beendet dabei alle Sitzungen des Kontos:
+
+```sql
+BEGIN;
+UPDATE "UserAccount" SET "totpSecret" = NULL, "totpPending" = NULL, "totpStep" = NULL
+  WHERE email = 'adresse@example.org';
+UPDATE "Session" SET "revokedAt" = now()
+  WHERE "revokedAt" IS NULL AND "accountId" =
+    (SELECT id FROM "UserAccount" WHERE email = 'adresse@example.org');
+UPDATE "RecoveryCode" SET "usedAt" = now()
+  WHERE "usedAt" IS NULL AND "personId" =
+    (SELECT "personId" FROM "UserAccount" WHERE email = 'adresse@example.org');
+COMMIT;
+```
+
+Offene Einladungen für Personen mit Benutzergruppenrollen aus einer früheren Version werden von der Rechteverwaltung erneut ausgestellt.
 
 ## Fachliche Konventionen
 
