@@ -232,7 +232,6 @@ export class PeopleController {
   }
 
   @Delete(":id")
-  @Require("person.delete")
   @Contract({
     params: idParam,
     response: ok,
