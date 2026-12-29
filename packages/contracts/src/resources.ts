@@ -123,6 +123,7 @@ export type BookingDecision = z.infer<typeof bookingDecisionInput>;
 export type BookingListFilter = z.infer<typeof bookingListFilter>;
 export type ResourcesFilter = z.infer<typeof resourcesFilter>;
 export type ResourceView = z.infer<typeof resourceView>;
+export type DecideSeriesCommand = z.infer<typeof resourceCommands.decideSeries>;
 export type SeriesDecision = z.infer<typeof seriesDecision>;
 export type BookingView = z.infer<typeof bookingView>;
 export type ResourceOptions = z.infer<typeof resourceOptions>;

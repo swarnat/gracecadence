@@ -58,6 +58,7 @@ describe("booking filters", () => {
             reason: null,
             requestedById: "requester",
             seriesId: null,
+            decidedAt: null,
           })),
         );
       },

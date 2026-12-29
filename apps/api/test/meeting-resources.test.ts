@@ -183,16 +183,22 @@ describe("Ressourcen für Gruppentreffen", () => {
       ...Array<string>(3).fill("CONFIRMED"),
       ...Array<string>(3).fill("REJECTED"),
     ]);
-    // One mail for each decided series instead of one for each booking.
+    // Requests that open again get a mail of their own when decided again.
+    await env.db.booking.updateMany({
+      where: { resourceId: room.id, status: "CONFIRMED" },
+      data: { status: "REQUESTED" },
+    });
+    await decide(requireFixture(first), { status: "CONFIRMED" });
+    // One mail for each decision instead of one for each booking.
     expect(
       await env.db.outboundMail.count({
         where: {
           OR: [first, second].map((id) => ({
-            key: { startsWith: `booking-series:${id}:` },
+            key: { startsWith: `booking:series:${id}:` },
           })),
         },
       }),
-    ).toBe(2);
+    ).toBe(3);
   });
 
   it("fragt an, wenn der Raum während des Speicherns belegt wird", async () => {

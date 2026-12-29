@@ -10,6 +10,8 @@ import type {
 import { decideBookingSeries } from "./series-decision.js";
 
 const now = new Date("2027-01-04T00:00:00Z");
+/** The booking that the decisions name. */
+const named = "22222222-2222-4222-8222-222222222222";
 const day = (date: number) => ({
   startsAt: new Date(Date.UTC(2027, 0, date, 10)),
   endsAt: new Date(Date.UTC(2027, 0, date, 11)),
@@ -22,6 +24,7 @@ const request = (id: string, date: number, extra: Partial<Booking> = {}) => ({
   reason: null,
   requestedById: "requester",
   seriesId: "series",
+  decidedAt: null,
   ...day(date),
   ...extra,
 });
@@ -99,14 +102,19 @@ const decide = (
   store: ResourceStore,
   decision: BookingDecision,
   actor = approver,
-) => decideBookingSeries(store, actor, { id: "b", decision }, now);
+) =>
+  decideBookingSeries(
+    actor,
+    { name: "resources.decide-series.v1", bookingId: named, input: decision },
+    { ...store, now: () => now },
+  );
 
 describe("decisions about a series", () => {
   it("confirms the free times and leaves occupied ones open", async () => {
     const { store, states, notified } = memory([
       request("past", 1),
       request("a", 5),
-      request("b", 12),
+      request(named, 12),
       request("c", 19),
       request("taken", 12, { status: "CONFIRMED", seriesId: null }),
       request("other series", 19, { seriesId: "other" }),
@@ -122,7 +130,7 @@ describe("decisions about a series", () => {
     expect(states()).toEqual({
       past: "REQUESTED",
       a: "CONFIRMED",
-      b: "REQUESTED",
+      [named]: "REQUESTED",
       c: "CONFIRMED",
       taken: "CONFIRMED",
       "other series": "REQUESTED",
@@ -132,7 +140,7 @@ describe("decisions about a series", () => {
   });
 
   it("confirms only one of two overlapping requests in the series", async () => {
-    const { store } = memory([request("a", 12), request("b", 12)]);
+    const { store } = memory([request("a", 12), request(named, 12)]);
     expect(await decide(store, { status: "CONFIRMED" })).toMatchObject({
       decided: 1,
       occupied: [{}],
@@ -140,18 +148,26 @@ describe("decisions about a series", () => {
   });
 
   it("rejects every open request with one reason", async () => {
-    const { store, states } = memory([request("a", 5), request("b", 12)]);
+    const { store, states } = memory([request("a", 5), request(named, 12)]);
     await expect(
       decide(store, { status: "REJECTED", reason: " " }),
     ).rejects.toMatchObject({ code: "invalid" });
     expect(
       await decide(store, { status: "REJECTED", reason: "Umbau" }),
     ).toEqual({ decided: 2, occupied: [] });
-    expect(states()).toEqual({ a: "REJECTED", b: "REJECTED" });
+    expect(states()).toEqual({ a: "REJECTED", [named]: "REJECTED" });
+  });
+
+  it("checks the command itself", async () => {
+    const { store, states } = memory([request(named, 12)]);
+    await expect(
+      decide(store, { status: "CANCELED" } as unknown as BookingDecision),
+    ).rejects.toMatchObject({ code: "invalid" });
+    expect(states()).toEqual({ [named]: "REQUESTED" });
   });
 
   it("refuses without the right, in a simulation and without open requests", async () => {
-    const { store, states } = memory([request("b", 12)]);
+    const { store, states } = memory([request(named, 12)]);
     const confirm = { status: "CONFIRMED" as const };
     await expect(
       decide(store, confirm, { ...approver, can: () => false }),
@@ -159,8 +175,8 @@ describe("decisions about a series", () => {
     await expect(
       decide(store, confirm, { ...approver, simulation: true }),
     ).rejects.toMatchObject({ code: "forbidden" });
-    expect(states()).toEqual({ b: "REQUESTED" });
-    const single = memory([request("b", 12, { seriesId: null })]);
+    expect(states()).toEqual({ [named]: "REQUESTED" });
+    const single = memory([request(named, 12, { seriesId: null })]);
     await expect(decide(single.store, confirm)).rejects.toMatchObject({
       code: "conflict",
     });
@@ -170,7 +186,7 @@ describe("decisions about a series", () => {
     const { store } = memory([
       request("past", 1),
       request("a", 5),
-      request("b", 12),
+      request(named, 12),
       request("alone", 6, { seriesId: null }),
     ]);
     const filter = {

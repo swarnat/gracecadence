@@ -27,6 +27,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- Wird eine Buchungsanfrage nach dem Verlegen eines Events erneut bestätigt, bekommt die anfragende Person wieder eine E-Mail. Bisher blieb sie aus.
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.

@@ -154,7 +154,12 @@ describe("Ressourcen und Raumbuchungen", () => {
       },
       select: { key: true },
     });
-    expect(notifications.map(({ key }) => key).sort()).toEqual(
+    // The time of the decision ends each key.
+    expect(
+      notifications
+        .map(({ key }) => key.split(":").slice(0, 3).join(":"))
+        .sort(),
+    ).toEqual(
       [`booking:${winner.id}:CONFIRMED`, `booking:${loser.id}:REJECTED`].sort(),
     );
     const query = new URLSearchParams({ ...time, resourceId: resource.id });
@@ -289,7 +294,6 @@ describe("Ressourcen und Raumbuchungen", () => {
         approvalGroupId: approvers.id,
         venueId: null,
       });
-      const notices: string[] = [];
       const rejections = Array.from({ length: requests - 1 });
       for (let iteration = 0; iteration < rounds; iteration++) {
         const startsAt = new Date(+new Date(futureStart) + iteration * 3600000);
@@ -302,7 +306,6 @@ describe("Ressourcen und Raumbuchungen", () => {
             endsAt,
           });
           ids.push(id);
-          notices.push("booking:" + id + ":CONFIRMED");
         }
         const decisions = await Promise.all(
           ids.map((id) =>
@@ -331,7 +334,17 @@ describe("Ressourcen und Raumbuchungen", () => {
           ...rejections.map(() => "REQUESTED"),
         ]);
       }
-      await discardQueuedMail(env.db, notices);
+      const bookings = await env.db.booking.findMany({
+        where: { resourceId: resource.id, status: "CONFIRMED" },
+        select: { id: true, decidedAt: true },
+      });
+      await discardQueuedMail(
+        env.db,
+        bookings.map(
+          ({ id, decidedAt }) =>
+            `booking:${id}:CONFIRMED:${decidedAt?.toISOString()}`,
+        ),
+      );
     },
   );
 });

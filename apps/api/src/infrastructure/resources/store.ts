@@ -220,6 +220,9 @@ const bookingTime = new Intl.DateTimeFormat("de-DE", {
 });
 const decisionText = ({ status }: Notified[0]) =>
   status === "CONFIRMED" ? "bestätigt" : "abgelehnt";
+/** A request can open again after a move; its next decision is a new mail. */
+const decisionKey = ({ status, decidedAt }: Notified[0]) =>
+  status + ":" + (decidedAt?.toISOString() ?? "");
 const reasonText = ({ reason }: Notified[0]) => (reason ? "\n\n" + reason : "");
 
 /** Sends a decision to the requester, if there is an address. */
@@ -250,7 +253,7 @@ function notices(
   return {
     notify: (booking, { name }) =>
       notifyRequester(tx, ports, booking.requestedById, {
-        key: "booking:" + booking.id + ":" + booking.status,
+        key: `booking:${booking.id}:${decisionKey(booking)}`,
         subject: `Buchung ${decisionText(booking)}: ${name}`,
         text: `Deine Buchungsanfrage für „${name}“ wurde ${decisionText(booking)}.${reasonText(booking)}`,
       }),
@@ -266,7 +269,7 @@ function notices(
         if (!first) continue;
         const times = own.map(({ startsAt }) => bookingTime.format(startsAt));
         await notifyRequester(tx, ports, personId, {
-          key: "booking-series:" + first.id + ":" + first.status,
+          key: `booking:series:${first.id}:${decisionKey(first)}`,
           subject: `Buchungen ${decisionText(first)}: ${name}`,
           text: `Deine Buchungsanfragen für „${name}“ wurden ${decisionText(first)}.${reasonText(first)}\n\nTermine:\n${times.join("\n")}`,
         });

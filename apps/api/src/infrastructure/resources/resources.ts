@@ -1,5 +1,5 @@
 import type { AccountActor } from "@gemeinde/contracts/accounts";
-import { UseCaseError } from "@gemeinde/foundation";
+import { systemClock, UseCaseError } from "@gemeinde/foundation";
 import {
   archiveResource,
   bookResource,
@@ -134,17 +134,9 @@ export function createResources(db: Database, ports: Ports) {
       write(deps, actor, (repo, who) =>
         decideBooking(repo, who, bookingId, input),
       ),
-    decideSeries: (
-      actor: AccountActor,
-      { bookingId, input }: Command<"decideSeries">,
-    ) =>
+    decideSeries: (actor: AccountActor, command: Command<"decideSeries">) =>
       write(deps, actor, (repo, who) =>
-        decideBookingSeries(
-          repo,
-          who,
-          { id: bookingId, decision: input },
-          new Date(),
-        ),
+        decideBookingSeries(who, command, { ...repo, ...systemClock }),
       ),
   };
 }

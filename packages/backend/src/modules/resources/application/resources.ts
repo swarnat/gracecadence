@@ -28,6 +28,7 @@ export type Booking = Omit<BookingView, "startsAt" | "endsAt" | "series"> & {
   requestedById: string | null;
   /** Series of the meeting or event that needs the booking. */
   seriesId: string | null;
+  decidedAt: Date | null;
 };
 export type BookingPeriod = Pick<Booking, "startsAt" | "endsAt">;
 export type ResourceRight =

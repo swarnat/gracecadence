@@ -1,8 +1,14 @@
-import type {
-  BookingDecision,
-  SeriesDecision,
+import {
+  resourceCommands,
+  type DecideSeriesCommand,
+  type SeriesDecision,
 } from "@gemeinde/contracts/resources";
-import { requireFound, UseCaseError } from "@gemeinde/foundation";
+import {
+  parseInput,
+  requireFound,
+  UseCaseError,
+  type Clock,
+} from "@gemeinde/foundation";
 import { assertReason } from "../domain/booking.js";
 import {
   requireWritable,
@@ -13,21 +19,38 @@ import {
   type ResourceStore,
 } from "./resources.js";
 
+type SeriesDecisions = Clock &
+  Pick<
+    ResourceStore,
+    | "loadBooking"
+    | "lockBookings"
+    | "openSeriesRequests"
+    | "conflicts"
+    | "recordDecision"
+    | "notifySeries"
+  >;
+
 /** Decides all open requests of a series that one of its bookings names. */
 export async function decideBookingSeries(
-  store: ResourceStore,
   actor: ResourceActor,
-  { id, decision }: { id: string; decision: BookingDecision },
-  now: Date,
+  command: DecideSeriesCommand,
+  port: SeriesDecisions,
 ): Promise<SeriesDecision> {
-  const booking = requireFound(await store.loadBooking(id), resourceMissing);
+  const { bookingId, input: decision } = parseInput(
+    resourceCommands.decideSeries,
+    command,
+  );
+  const booking = requireFound(
+    await port.loadBooking(bookingId),
+    resourceMissing,
+  );
   const { resource, resourceId, seriesId } = booking;
   requireWritable(actor, resourceApprove, resource);
   assertReason(decision.status, decision.reason ?? "");
   const confirms = decision.status === "CONFIRMED";
-  if (confirms) await store.lockBookings(resourceId);
+  if (confirms) await port.lockBookings(resourceId);
   const requests = seriesId
-    ? await store.openSeriesRequests([resourceId], [seriesId], now)
+    ? await port.openSeriesRequests([resourceId], [seriesId], port.now())
     : [];
   if (!requests.length)
     throw UseCaseError.conflict(
@@ -39,14 +62,14 @@ export async function decideBookingSeries(
     // Read one by one: a confirmed request takes its time from the next ones.
     const taken =
       confirms &&
-      (await store.conflicts(resourceId, request, request.id)).length > 0;
+      (await port.conflicts(resourceId, request, request.id)).length > 0;
     if (taken) occupied.push(request);
     else
       decided.push(
-        await store.recordDecision(request.id, decision, actor.personId),
+        await port.recordDecision(request.id, decision, actor.personId),
       );
   }
-  await store.notifySeries(decided, resource);
+  await port.notifySeries(decided, resource);
   return {
     decided: decided.length,
     occupied: occupied.map(({ startsAt, endsAt }) => ({
