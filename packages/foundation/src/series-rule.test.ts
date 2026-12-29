@@ -132,6 +132,13 @@ describe("slotMover", () => {
     expect(old.map(slotMover(rule, startDate, newDay))).toEqual(expected);
   });
 
+  it("follows the last week when the numbered one has no counterpart", () => {
+    const rule = monthly(4, [4, -1], "2027-01-28");
+    const move = slotMover(rule, "2027-01-28", "2027-01-29");
+    // February 2027 has no fifth Friday, but a last one.
+    expect(move("2027-02-25")).toBe("2027-02-26");
+  });
+
   it("has no counterpart for days outside of the rule or a fifth week", () => {
     const rule = monthly(1, [4], "2027-03-22");
     const move = slotMover(rule, "2027-03-22", "2027-03-31");

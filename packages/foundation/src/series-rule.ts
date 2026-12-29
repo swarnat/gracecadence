@@ -79,13 +79,15 @@ export function slotMover(
     Number(newDay.slice(5, 7)) -
     Number(date.slice(5, 7));
   return (day) => {
-    const value = ordinals.find((nth) => matchesOrdinal(nth, day));
-    if (value === undefined) return null;
-    return nthWeekday(
-      monthStart(day, months),
-      shiftWeekday(weekdayOf(day), moved),
-      shiftOrdinal(value, date, newDay),
-    );
+    const first = monthStart(day, months);
+    const weekday = shiftWeekday(weekdayOf(day), moved);
+    // A day can be the fourth and the last one; either may lead on.
+    const found = ordinals
+      .filter((nth) => matchesOrdinal(nth, day))
+      .map((nth) =>
+        nthWeekday(first, weekday, shiftOrdinal(nth, date, newDay)),
+      );
+    return found.find((next) => next !== null) ?? null;
   };
 }
 
