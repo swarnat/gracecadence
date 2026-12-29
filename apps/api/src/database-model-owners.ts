@@ -234,6 +234,7 @@ const crossModuleReads: Partial<
   resources: [
     "Campus",
     "Group",
+    "GroupType",
     "Venue",
     "Event",
     "EventGroup",

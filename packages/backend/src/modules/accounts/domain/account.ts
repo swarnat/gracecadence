@@ -83,8 +83,15 @@ export function activeLink(link: AccountLink, now: Date): boolean {
 }
 
 /**
+ * Whether the account still signs in with a former address of the person.
+ * Whoever reads that mailbox now must not get links to the account.
+ */
+export const usesFormerAddress = ({ email, person }: LinkedAccount) =>
+  email !== person.email;
+
+/**
  * Whether an invitation no longer fits its person: the address changed, or
- * an account exists that only an access manager's invitation may verify.
+ * an account exists that only an access manager's invitation may renew.
  */
 export function invitationOutdated(
   link: Pick<AccountLink, "email" | "issuedByAccessManager">,
@@ -93,11 +100,19 @@ export function invitationOutdated(
   const { account } = person;
   if (person.email !== link.email) return true;
   if (!account) return false;
-  return (
-    !link.issuedByAccessManager ||
-    account.verifiedForAccess ||
-    account.archivedAt !== null
-  );
+  return !link.issuedByAccessManager || account.archivedAt !== null;
+}
+
+/** Limits repeated sign-ins from an address and from a larger network. */
+export const signInLimits = { address: 40, network: 160, account: 12 } as const;
+
+/**
+ * The /48 network of an IPv6 client, which one customer may control as a
+ * whole. The address is the /64 key of the client; IPv4 has no such network.
+ */
+export function wideNetwork(address: string) {
+  const parts = /^(.+):[^:]+::\/64$/.exec(address);
+  return parts?.[1] ? parts[1] + "::/48" : null;
 }
 
 export function denied(): never {

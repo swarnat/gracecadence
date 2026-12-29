@@ -12237,6 +12237,12 @@
                         "requiresVerification": {
                           "type": "boolean"
                         },
+                        "hasAccount": {
+                          "type": "boolean"
+                        },
+                        "loginEmail": {
+                          "type": ["string", "null"]
+                        },
                         "createdAt": {
                           "anyOf": [
                             {
@@ -12262,7 +12268,14 @@
                           ]
                         }
                       },
-                      "required": ["email", "state", "createdAt", "expiresAt"],
+                      "required": [
+                        "email",
+                        "state",
+                        "hasAccount",
+                        "loginEmail",
+                        "createdAt",
+                        "expiresAt"
+                      ],
                       "additionalProperties": false
                     },
                     {
@@ -12320,6 +12333,12 @@
                     "requiresVerification": {
                       "type": "boolean"
                     },
+                    "hasAccount": {
+                      "type": "boolean"
+                    },
+                    "loginEmail": {
+                      "type": ["string", "null"]
+                    },
                     "createdAt": {
                       "anyOf": [
                         {
@@ -12345,7 +12364,14 @@
                       ]
                     }
                   },
-                  "required": ["email", "state", "createdAt", "expiresAt"],
+                  "required": [
+                    "email",
+                    "state",
+                    "hasAccount",
+                    "loginEmail",
+                    "createdAt",
+                    "expiresAt"
+                  ],
                   "additionalProperties": false
                 }
               }

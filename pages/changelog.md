@@ -27,6 +27,10 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- **Sicherheit:** Ändert das Büro die E-Mail-Adresse einer Person, gehen keine Passwort-Links mehr an die frühere Adresse. Mit **Zugang neu einrichten** stellt die Rechteverwaltung das Konto auf die neue Adresse um. Das hilft auch, wenn der zweite Faktor verloren ist. Mehr dazu unter [Zugang neu einrichten](./verwaltung.md#zugang-neu-einrichten).
+- **Sicherheit:** Wer Anmeldungen verwaltet, kann niemanden mehr anmelden, um dadurch mehr Personendaten zu sehen, und erfährt aus Altersgrenzen kein verborgenes Geburtsdatum.
+- **Sicherheit:** Im Personenprofil und in der Personensuche sind Benutzergruppen nur noch für die Rechteverwaltung sichtbar.
+- **Sicherheit:** Fremde können die Anmeldung ohne Konto nicht mehr mit erfundenen Angeboten für eine E-Mail-Adresse sperren. Anmeldeversuche aus großen Netzen sind stärker begrenzt.
 - Wird eine Buchungsanfrage nach dem Verlegen eines Events erneut bestätigt, bekommt die anfragende Person wieder eine E-Mail. Bisher blieb sie aus.
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
@@ -36,6 +40,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Andere Themen
 
+- Beim Start hinter HTTPS warnt die Anwendung immer, wenn `TRUST_PROXY` leer ist. Dann könnten wenige Fehlversuche die Anmeldung für alle sperren.
 - Neue Installationen geben dem Rollenbündel **Mitglied** das Recht **Anmeldungen abgeben**. In bestehenden Installationen ergänzt du es unter **Rollen und Rechte**.
 - Neue Installationen geben dem Rollenbündel **Büro** zusätzlich die Rechte **Anmeldungen sehen** und **Anmeldeangebote veröffentlichen**. In bestehenden Installationen ergänzt du sie unter **Rollen und Rechte**, damit das Büro die Antworten auf Formularfelder sieht und Angebote veröffentlichen kann.
 - Der Menüpunkt **Anmeldungen** erscheint für alle mit Konto.

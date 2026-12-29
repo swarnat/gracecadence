@@ -58,7 +58,10 @@ export const person = {
   showArchive: "Archiv anzeigen",
   archiveTitle: "Person archivieren",
   archiveMessage: "Diese Person archivieren?",
-  verifyTitle: "E-Mail-Adresse prüfen",
-  verifyMessage:
-    "Hast du geprüft, dass diese E-Mail-Adresse der Person gehört?",
+  renewAccount: "Zugang neu einrichten",
+  renewMessage:
+    "Hast du geprüft, dass {email} der Person gehört? Sie bekommt eine neue Einladung. Nimmt sie an, gelten diese Adresse und ein neues Passwort. Alle Anmeldungen, Kalenderabonnements und der zweite Faktor werden dann zurückgesetzt.",
+  formerLogin:
+    "Das Konto verwendet noch die frühere Adresse {email}. Dorthin verschicken wir keine Links mehr. Die Rechteverwaltung kann den Zugang neu einrichten.",
+  invitationNeedsEmail: "Zum Einladen fehlt die E-Mail-Adresse.",
 };

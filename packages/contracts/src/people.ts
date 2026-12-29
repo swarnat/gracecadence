@@ -52,6 +52,9 @@ export const invitation = z.object({
     "VERIFICATION_REQUIRED",
   ]),
   requiresVerification: z.boolean().optional(),
+  hasAccount: z.boolean(),
+  /** The address the account signs in with, if the person has another one. */
+  loginEmail: z.string().nullable(),
   createdAt: instant.nullable(),
   expiresAt: instant.nullable(),
 });

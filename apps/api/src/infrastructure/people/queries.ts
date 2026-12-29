@@ -14,6 +14,7 @@ import {
   groupWhere,
   hasUserMembership,
   personWhere,
+  withoutHiddenUserGroups,
   type Actor,
 } from "../../access";
 import type { AuditReads } from "../../audit-reads";
@@ -105,7 +106,9 @@ function people(
 function searchable(db: DatabaseReadClient, actor: Actor) {
   return {
     async loadGroup(id: string) {
-      const group = await db.group.findUnique({ where: { id } });
+      const group = await db.group.findFirst({
+        where: { id, AND: [withoutHiddenUserGroups(actor)] },
+      });
       return group && groupTarget(group);
     },
     async search(
@@ -146,24 +149,29 @@ async function relationships(db: DatabaseReadClient, actor: Actor, id: string) {
   }));
 }
 
+const visibleMemberships = (db: DatabaseReadClient, actor: Actor, id: string) =>
+  db.membership.findMany({
+    where: {
+      personId: id,
+      archivedAt: null,
+      group: {
+        AND: [groupWhere(actor, "group.read"), withoutHiddenUserGroups(actor)],
+      },
+    },
+    select: {
+      id: true,
+      state: true,
+      validFrom: true,
+      validTo: true,
+      group: { select: { name: true } },
+      role: { select: { name: true } },
+    },
+    orderBy: [{ group: { name: "asc" } }, { validFrom: "desc" }],
+  });
+
 async function activity(db: DatabaseReadClient, actor: Actor, id: string) {
   const [memberships, assignments] = await Promise.all([
-    db.membership.findMany({
-      where: {
-        personId: id,
-        archivedAt: null,
-        group: groupWhere(actor, "group.read"),
-      },
-      select: {
-        id: true,
-        state: true,
-        validFrom: true,
-        validTo: true,
-        group: { select: { name: true } },
-        role: { select: { name: true } },
-      },
-      orderBy: [{ group: { name: "asc" } }, { validFrom: "desc" }],
-    }),
+    visibleMemberships(db, actor, id),
     db.assignmentAttempt.findMany({
       where: {
         personId: id,

@@ -10,6 +10,16 @@ Unter **Personen** suchst du nach Namen oder freigegebenen Kontaktdaten. Passe d
 
 Über **Bearbeiten** änderst du die Felder, für die du Schreibrechte hast. Bei einem Standortwechsel brauchst du die Berechtigung am bisherigen und am neuen Standort. Nach einer Änderung der E-Mail-Adresse kannst du unter **Kontoeinladung** eine neue Einladung versenden, solange noch kein Konto besteht.
 
+### Zugang neu einrichten
+
+Hat die Person schon ein Konto, gilt eine geänderte E-Mail-Adresse nicht sofort für die Anmeldung. Unter **Kontoeinladung** steht dann, dass das Konto noch die frühere Adresse verwendet. An diese Adresse verschickt die Anwendung keine Links zum Zurücksetzen des Passworts mehr. Die Person kann sich mit der früheren Adresse und ihrem Passwort weiter anmelden, bis der Zugang neu eingerichtet ist.
+
+1. Prüfe, ob die neue E-Mail-Adresse wirklich der Person gehört.
+2. Wähle **Zugang neu einrichten** und bestätige die Rückfrage. Dafür brauchst du das Recht **Rollen und Rechte verwalten**.
+3. Die Person öffnet den Link aus der E-Mail und legt ein neues Passwort fest.
+
+Danach gilt die neue Adresse. Alle Anmeldungen, Kalenderabonnements und der zweite Faktor werden zurückgesetzt. Den gleichen Weg nutzt du, wenn jemand den zweiten Faktor und die Wiederherstellungscodes verloren hat.
+
 Wenn du eine Person archivierst und die Rückfrage mit **Archivieren** bestätigst, werden ihre laufenden Anmeldungen beendet und künftige Dienstpositionen wieder freigegeben. Nach dem Reaktivieren kann sich die Person erneut anmelden.
 
 Unter **Familie und Beziehungen** kannst du über **Beziehung hinzufügen** eine Beziehung eintragen. Du brauchst Bearbeitungsrechte für beide Personen.
@@ -51,7 +61,7 @@ Benutzergruppen legen fest, wer welche Rechte in der Anwendung hat, zum Beispiel
 2. Trage über **Mitglied hinzufügen** die Personen ein. Das funktioniert wie bei den anderen Gruppen.
 3. Gib der Benutzergruppe unter **Rollen und Rechte** ihre [Rechte](#rechte-vergeben-und-prufen).
 
-Die Mitglieder erhalten die Rechte, solange ihre Mitgliedschaft und die Gruppe aktiv sind. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Vor dem Versand fragt die Anwendung im Dialog **E-Mail-Adresse prüfen** nach; du bestätigst mit **Erneut senden**. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
+Die Mitglieder erhalten die Rechte, solange ihre Mitgliedschaft und die Gruppe aktiv sind. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Vor dem Versand fragt die Anwendung im Dialog **Zugang neu einrichten** nach. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
 
 ### Treffen einer Gruppe
 

@@ -40,6 +40,34 @@ export async function loadManaged(
   return offer;
 }
 
+interface ContactTransaction extends RegistrationTransaction, ContactReads {
+  /** Whether the actor already has every right a place would give them. */
+  mayEnroll(personId: string, groupId: string): Promise<boolean>;
+  seesBirthDate(personId: string): Promise<boolean>;
+}
+
+/**
+ * A place in the group must not open data to the actor that they could not
+ * see before, and the check of the age must not tell them a birth date.
+ */
+async function assertReachable(
+  tx: ContactTransaction,
+  offer: RegistrableOffer,
+  personIds: string[],
+) {
+  const aged = offer.minAge !== null || offer.maxAge !== null;
+  for (const id of personIds) {
+    if (!(await tx.mayEnroll(id, offer.group.id)))
+      throw UseCaseError.forbidden(
+        "Für diese Person fehlt dir die Berechtigung. Durch die Anmeldung könntest du mehr über sie sehen als bisher.",
+      );
+    if (aged && !(await tx.seesBirthDate(id)))
+      throw UseCaseError.forbidden(
+        "Bei Angeboten mit Altersgrenze kannst du nur Personen anmelden, deren Geburtsdatum du sehen darfst.",
+      );
+  }
+}
+
 async function loadFamily(reads: ContactReads, contactId: string) {
   const people = await reads.loadApplicants(contactId);
   requireFound(people.find(({ id }) => id === contactId));
@@ -75,7 +103,7 @@ export async function registerContact(
     /** Runs the changes to one offer one after another. */
     inTransaction<T>(
       offerId: string,
-      work: (tx: RegistrationTransaction & ContactReads) => Promise<T>,
+      work: (tx: ContactTransaction) => Promise<T>,
     ): Promise<T>;
   },
 ): Promise<Registration[]> {
@@ -93,6 +121,14 @@ export async function registerContact(
       throw UseCaseError.invalid(
         "Anmelden kannst du nur für aktive Gruppen und bis zum Ende des Angebots.",
       );
+    await assertReachable(
+      tx,
+      offer,
+      // Anybody else is refused below, without telling whether they exist.
+      people
+        .map(({ id }) => id)
+        .filter((id) => entries.some(({ personId }) => personId === id)),
+    );
     return enterSubmission(tx, offer, {
       submission,
       today,

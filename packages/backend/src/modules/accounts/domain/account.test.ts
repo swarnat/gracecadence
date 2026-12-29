@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   activeLink,
   invitationOutdated,
+  usesFormerAddress,
+  wideNetwork,
   type Account,
   type AccountLink,
 } from "./account.js";
@@ -46,7 +48,7 @@ describe("account links", () => {
     ).toBe(true);
   });
 
-  it("lets only access managers verify an existing unverified account", () => {
+  it("lets only access managers renew an existing account", () => {
     const person = { email: link.email, account };
     expect(invitationOutdated(link, person)).toBe(true);
     const managed = { ...link, issuedByAccessManager: true };
@@ -56,7 +58,7 @@ describe("account links", () => {
         ...person,
         account: { ...account, verifiedForAccess: true },
       }),
-    ).toBe(true);
+    ).toBe(false);
     expect(
       invitationOutdated(managed, {
         ...person,
@@ -64,4 +66,25 @@ describe("account links", () => {
       }),
     ).toBe(true);
   });
+});
+
+it("notices that the address of the person changed", () => {
+  const person = {
+    id: "person",
+    firstName: "Anna",
+    lastName: "Test",
+    email: account.email,
+    archivedAt: null,
+  };
+  expect(usesFormerAddress({ ...account, person })).toBe(false);
+  for (const email of ["neu@example.org", null])
+    expect(
+      usesFormerAddress({ ...account, person: { ...person, email } }),
+    ).toBe(true);
+});
+
+it("derives the /48 network of IPv6 clients only", () => {
+  expect(wideNetwork("2001:db8:1:2::/64")).toBe("2001:db8:1::/48");
+  expect(wideNetwork("2001:db8:1:3::/64")).toBe("2001:db8:1::/48");
+  expect(wideNetwork("192.0.2.1")).toBeNull();
 });

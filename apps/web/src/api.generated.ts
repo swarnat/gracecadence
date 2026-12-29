@@ -7815,6 +7815,8 @@ export interface operations {
               | "FAILED"
               | "VERIFICATION_REQUIRED";
             requiresVerification?: boolean;
+            hasAccount: boolean;
+            loginEmail: string | null;
             createdAt: string | null;
             expiresAt: string | null;
           } | null;
@@ -7848,6 +7850,8 @@ export interface operations {
               | "FAILED"
               | "VERIFICATION_REQUIRED";
             requiresVerification?: boolean;
+            hasAccount: boolean;
+            loginEmail: string | null;
             createdAt: string | null;
             expiresAt: string | null;
           };

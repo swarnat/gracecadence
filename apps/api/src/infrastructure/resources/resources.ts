@@ -95,6 +95,15 @@ async function options({ ports }: Deps, tx: Tx, actor: AccountActor) {
       where: {
         state: "ACTIVE",
         OR: [{ campusId: { in: ids } }, { campusId: null }],
+        // Groups that grant rights stay hidden, unless one approves already.
+        AND: [
+          {
+            OR: [
+              ports.visibleGroups(actor),
+              { approvingResources: { some: { campusId: { in: ids } } } },
+            ],
+          },
+        ],
       },
       select: fields,
       orderBy: { name: "asc" },
