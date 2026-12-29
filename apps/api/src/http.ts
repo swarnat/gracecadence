@@ -94,6 +94,9 @@ export const REQUIREMENT = Symbol("requirement");
 export const ApiSession = () => ApiCookieAuth(COOKIE);
 export const Public = () =>
   applyDecorators(SetMetadata(PUBLIC, true), ApiSecurity({}));
+export const ACCOUNT_SETUP = Symbol("account setup");
+/** Stays reachable while an account still has to set up its second factor. */
+export const AccountSetup = () => SetMetadata(ACCOUNT_SETUP, true);
 /** Route-level permission gate; use cases still check their targets. */
 export type Requirement = { permission: Permission | readonly Permission[] };
 export const Require = (permission: Requirement["permission"]) =>

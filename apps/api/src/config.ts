@@ -68,6 +68,7 @@ const environmentShape = {
   SMTP_PASSWORD: z.string().optional(),
   MAIL_FROM: z.email().default("gemeinde@example.test"),
   ENABLE_API_DOCS: z.enum(["true", "false"]).optional(),
+  REQUIRE_SECOND_FACTOR: z.enum(["true", "false"]).optional(),
   NODE_ENV: z.string().optional(),
 };
 
@@ -97,6 +98,11 @@ export class AppConfig {
     const { ENABLE_API_DOCS, NODE_ENV } = this.env;
     if (ENABLE_API_DOCS) return ENABLE_API_DOCS === "true";
     return !this.secureCookies && NODE_ENV !== "production";
+  }
+
+  /** Always in operation; a local installation can ask for it. */
+  get enforcesSecondFactor() {
+    return this.secureCookies || this.env.REQUIRE_SECOND_FACTOR === "true";
   }
 
   get sessionCookie() {

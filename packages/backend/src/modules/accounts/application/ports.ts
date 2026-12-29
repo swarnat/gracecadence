@@ -92,6 +92,8 @@ export interface AccountPorts {
   invitationDeliveryFailed(id: string): Promise<boolean>;
   rateLimit(key: string, limit: number, windowMs: number): Promise<void>;
   passwordMinimum(): number;
+  /** Whether powerful accounts must have a second factor. */
+  secondFactorEnforced(): boolean;
   hashPassword(password: string): Promise<string>;
   verifyPassword(hash: string | undefined, password: string): Promise<boolean>;
   token(): string;

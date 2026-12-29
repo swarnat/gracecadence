@@ -31,6 +31,7 @@ function signIn(rights: Actor["rights"], simulation = false) {
     name: "Anna",
     simulation,
     totpEnabled: false,
+    secondFactorMissing: false,
     rights,
   };
   return session;

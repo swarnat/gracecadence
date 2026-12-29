@@ -43,6 +43,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Andere Themen
 
+- **Zweiter Faktor als Pflicht:** Wer **Rollen und Rechte** verwaltet, braucht jetzt die Zwei-Faktor-Anmeldung. Ohne sie ist nach der Anmeldung nur **Mein Konto** erreichbar, bis sie eingerichtet ist. Das gilt auch für bestehende Konten. Mehr dazu unter [Zwei-Faktor-Anmeldung einrichten](./einstieg.md#zwei-faktor-anmeldung-einrichten).
 - Neue Formularfelder zeigen ihre Antworten erst ab der Sicherheitsstufe **Leiterdetails**. Bisher war **Kontaktdetails** vorgewählt.
 - Beim Start hinter HTTPS warnt die Anwendung immer, wenn `TRUST_PROXY` leer ist. Dann könnten wenige Fehlversuche die Anmeldung für alle sperren.
 - Neue Installationen geben dem Rollenbündel **Mitglied** das Recht **Anmeldungen abgeben**. In bestehenden Installationen ergänzt du es unter **Rollen und Rechte**.

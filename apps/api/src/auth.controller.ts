@@ -28,6 +28,7 @@ import type { Response } from "express";
 import type { z } from "zod";
 import { type Actor } from "./access";
 import {
+  AccountSetup,
   clientAddress,
   Contract,
   Current,
@@ -163,6 +164,7 @@ export class AuthController {
 }
 
 /** The signed-in account: identity, password policy and second factor. */
+@AccountSetup()
 @ApiTags("Konto")
 @ApiSession()
 @Controller("api/auth")

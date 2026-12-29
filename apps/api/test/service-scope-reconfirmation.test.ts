@@ -125,6 +125,7 @@ it("excludes hidden event-group commitments from both workload indicators", asyn
     name: "Planner A",
     simulation: false,
     totpEnabled: false,
+    secondFactorMissing: false,
     rights: [
       {
         permission: "service.assign",

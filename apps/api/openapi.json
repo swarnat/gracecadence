@@ -319,6 +319,9 @@
                     "totpEnabled": {
                       "type": "boolean"
                     },
+                    "secondFactorMissing": {
+                      "type": "boolean"
+                    },
                     "rights": {
                       "type": "array",
                       "items": {
@@ -482,6 +485,7 @@
                     "name",
                     "simulation",
                     "totpEnabled",
+                    "secondFactorMissing",
                     "rights"
                   ],
                   "additionalProperties": false

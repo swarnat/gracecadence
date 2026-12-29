@@ -20,6 +20,10 @@ Erscheint bei der Anmeldung **Zu viele Versuche. Bitte warte einen Moment.**, wa
 
 ## Zwei-Faktor-Anmeldung einrichten
 
+Mit der Zwei-Faktor-Anmeldung reicht dein Passwort allein nicht mehr zum Anmelden. Du brauchst zusätzlich einen Code aus einer Authenticator-App.
+
+Verwaltest du **Rollen und Rechte**, ist der zweite Faktor Pflicht. Bis du ihn eingerichtet hast, siehst du nur **Mein Konto**. Danach öffnen sich alle Bereiche. Für alle anderen Konten ist er freiwillig, aber empfohlen.
+
 1. Öffne **Mein Konto** (unten in der Navigation über deinen Namen), gib dein aktuelles Passwort ein und wähle **Zweiten Faktor einrichten**.
 2. Füge den Einrichtungsschlüssel in deiner Authenticator-App hinzu oder verwende **In Authenticator öffnen**.
 3. Gib innerhalb von zehn Minuten in derselben Sitzung den sechsstelligen Code ein und klicke auf **Aktivieren**.
@@ -27,7 +31,7 @@ Erscheint bei der Anmeldung **Zu viele Versuche. Bitte warte einen Moment.**, wa
 
 Nach zwölf Anmeldeversuchen mit richtigem Passwort innerhalb von 15 Minuten sperrt die Anwendung weitere Versuche für dein Konto bis zum Ende dieses Zeitraums. Während der Sperre erscheint auch mit einem gültigen Code **Anmeldung fehlgeschlagen. Prüfe E-Mail, Passwort und gegebenenfalls den zweiten Faktor.** Wenn du es mehrfach versucht hast, warte bis zu 15 Minuten und melde dich erneut an.
 
-Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und einen Authenticator- oder Wiederherstellungscode ein und wählst **Deaktivieren**. Dadurch enden deine anderen Anmeldesitzungen und die übrigen Wiederherstellungscodes verfallen.
+Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und einen Authenticator- oder Wiederherstellungscode ein und wählst **Deaktivieren**. Dadurch enden deine anderen Anmeldesitzungen und die übrigen Wiederherstellungscodes verfallen. Verwaltest du Rollen und Rechte, richtest du den zweiten Faktor danach gleich neu ein, zum Beispiel auf einem neuen Gerät.
 
 Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder übertrage den Einrichtungsschlüssel. Beim Bestätigen akzeptiert der Bestätigungscode auch eine Schreibweise mit Leerzeichen. Mit **Abbrechen** schließt du die Einrichtung. Nach dem Aktivieren kannst du die einmalig angezeigten Wiederherstellungscodes über **Codes herunterladen** sichern. Verlässt du **Mein Konto**, solange die Codes angezeigt werden, fragt die Anwendung nach: Mit **Abbrechen** bleibst du auf der Seite, mit **Seite verlassen** gehst du weiter. Die Codes lassen sich danach nicht erneut anzeigen.
 

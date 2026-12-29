@@ -29,6 +29,7 @@ function writeAuthorization(
     simulation: false,
     name: "Leitung",
     totpEnabled: true,
+    secondFactorMissing: false,
     rights: [right],
   };
   let checkWrite!: () => Promise<void>;

@@ -19,6 +19,7 @@ import { Auth } from "./auth";
 import { AppConfig } from "./config";
 import { Database } from "./database";
 import {
+  ACCOUNT_SETUP,
   type AppRequest,
   getContract,
   PUBLIC,
@@ -44,7 +45,13 @@ export class Security implements CanActivate {
     if (!isRead(req))
       verifyWriteRequest(req, contract.formFiles, this.config.env.APP_URL);
     if (!this.reflector.get(PUBLIC, context.getHandler()))
-      req.actor = await this.authenticate(req);
+      req.actor = await this.authenticate(
+        req,
+        !!this.reflector.getAllAndOverride<true | undefined>(ACCOUNT_SETUP, [
+          context.getHandler(),
+          context.getClass(),
+        ]),
+      );
     if (contract.formFiles && !req.is("multipart/form-data"))
       throw new UseCaseError(
         "unsupported_media_type",
@@ -59,11 +66,15 @@ export class Security implements CanActivate {
     return true;
   }
 
-  private async authenticate(req: AppRequest) {
+  private async authenticate(req: AppRequest, setsUpAccount: boolean) {
     const actor = await this.auth.resolveSession(
       sessionCookie(req, this.config.sessionCookie),
     );
     if (!actor) throw UseCaseError.unauthorized();
+    if (actor.secondFactorMissing && !setsUpAccount)
+      throw UseCaseError.forbidden(
+        "Richte unter „Mein Konto“ zuerst den zweiten Faktor ein. Er ist für die Rechteverwaltung Pflicht.",
+      );
     const simulation = req.get("x-simulate-person");
     return simulation ? this.simulate(req, actor, simulation) : actor;
   }
