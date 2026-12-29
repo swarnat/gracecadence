@@ -13107,6 +13107,11 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            occasion: {
+              title: string;
+              groupName: string | null;
+            } | null;
+            requestedBy: string | null;
             series?: {
               requests: number;
               /** Format: date-time */
@@ -13135,6 +13140,7 @@ export interface operations {
           resourceId: string;
           /** Format: uuid */
           eventId?: string;
+          purpose?: string;
         };
       };
     };
@@ -13158,6 +13164,11 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            occasion: {
+              title: string;
+              groupName: string | null;
+            } | null;
+            requestedBy: string | null;
             series?: {
               requests: number;
               /** Format: date-time */
@@ -13186,6 +13197,7 @@ export interface operations {
           resourceId: string;
           /** Format: uuid */
           eventId?: string;
+          purpose?: string;
         };
       };
     };
@@ -13245,6 +13257,11 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            occasion: {
+              title: string;
+              groupName: string | null;
+            } | null;
+            requestedBy: string | null;
             series?: {
               requests: number;
               /** Format: date-time */

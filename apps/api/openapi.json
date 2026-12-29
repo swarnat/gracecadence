@@ -29142,6 +29142,29 @@
                         "minLength": 1,
                         "maxLength": 150
                       },
+                      "occasion": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "title": {
+                                "type": "string"
+                              },
+                              "groupName": {
+                                "type": ["string", "null"]
+                              }
+                            },
+                            "required": ["title", "groupName"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "requestedBy": {
+                        "type": ["string", "null"]
+                      },
                       "series": {
                         "anyOf": [
                           {
@@ -29174,7 +29197,9 @@
                       "resourceId",
                       "eventId",
                       "status",
-                      "reason"
+                      "reason",
+                      "occasion",
+                      "requestedBy"
                     ],
                     "additionalProperties": false
                   }
@@ -29220,6 +29245,11 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
                   }
                 },
                 "required": ["startsAt", "endsAt", "resourceId"]
@@ -29279,6 +29309,29 @@
                       "minLength": 1,
                       "maxLength": 150
                     },
+                    "occasion": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "groupName": {
+                              "type": ["string", "null"]
+                            }
+                          },
+                          "required": ["title", "groupName"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "requestedBy": {
+                      "type": ["string", "null"]
+                    },
                     "series": {
                       "anyOf": [
                         {
@@ -29311,7 +29364,9 @@
                     "resourceId",
                     "eventId",
                     "status",
-                    "reason"
+                    "reason",
+                    "occasion",
+                    "requestedBy"
                   ],
                   "additionalProperties": false
                 }
@@ -29358,6 +29413,11 @@
                     "type": "string",
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
                   }
                 },
                 "required": ["startsAt", "endsAt", "resourceId"]
@@ -29498,6 +29558,29 @@
                       "minLength": 1,
                       "maxLength": 150
                     },
+                    "occasion": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "title": {
+                              "type": "string"
+                            },
+                            "groupName": {
+                              "type": ["string", "null"]
+                            }
+                          },
+                          "required": ["title", "groupName"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "requestedBy": {
+                      "type": ["string", "null"]
+                    },
                     "series": {
                       "anyOf": [
                         {
@@ -29530,7 +29613,9 @@
                     "resourceId",
                     "eventId",
                     "status",
-                    "reason"
+                    "reason",
+                    "occasion",
+                    "requestedBy"
                   ],
                   "additionalProperties": false
                 }

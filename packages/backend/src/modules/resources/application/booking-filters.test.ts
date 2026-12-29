@@ -35,6 +35,7 @@ describe("booking filters", () => {
       personId: "approver",
       simulation: false,
       can: (right) => right === "resource.approve",
+      seesOccasion: () => false,
     };
     const store = {
       list(filter) {
@@ -57,6 +58,9 @@ describe("booking filters", () => {
             status: "REQUESTED" as const,
             reason: null,
             requestedById: "requester",
+            requestedBy: "Rita Request",
+            purpose: "Ausflug",
+            occasion: null,
             seriesId: null,
             decidedAt: null,
           })),

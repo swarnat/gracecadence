@@ -39,7 +39,10 @@ const hasMeetings = ({ purpose }: MeetingGroup) => purpose !== "USER";
 export const takesMeetings = (group: MeetingGroup) =>
   hasMeetings(group) && (group.state === "DRAFT" || group.state === "ACTIVE");
 
-export const maySeeEvent = (actor: MeetingActor, event: LinkedEvent) =>
+export const maySeeEvent = (
+  actor: MeetingActor,
+  event: Pick<LinkedEvent, "eventGroupId" | "campusId">,
+) =>
   calendarPermissions.some((permission) =>
     actor.allows(permission, {
       eventGroupId: event.eventGroupId,

@@ -6,10 +6,10 @@ import { fromBerlin } from "../date";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
-import type { ResourceView } from "../types";
+import type { BookingDraft, ResourceView } from "../types";
 
-/** Booking draft with Berlin wall-clock times; undefined closes the dialog. */
-const book = defineModel<{ id: string; start: string; end: string }>();
+/** Undefined closes the dialog. */
+const book = defineModel<BookingDraft>();
 defineProps<{ bookable: ResourceView[] }>();
 const emit = defineEmits<{ saved: [] }>();
 const { t } = useI18n();
@@ -22,25 +22,29 @@ watch(
   },
 );
 
-function draft() {
-  if (!book.value) throw new Error(t("common.failed"));
-  const startsAt = fromBerlin(book.value.start);
-  const endsAt = fromBerlin(book.value.end);
+function draft({ start, end, id }: BookingDraft) {
+  const startsAt = fromBerlin(start);
+  const endsAt = fromBerlin(end);
   if (!startsAt || !endsAt || startsAt >= endsAt)
     throw new Error(t("calendar.timeInvalid"));
-  return { resourceId: book.value.id, startsAt, endsAt };
+  return { resourceId: id, startsAt, endsAt };
 }
 function check() {
+  const current = book.value;
+  if (!current) return;
   return run(async () => {
     const response = await result(
-      api.POST("/api/resources/availability", { body: draft() }),
+      api.POST("/api/resources/availability", { body: draft(current) }),
     );
     availability.value = response.conflicts.length === 0;
   });
 }
 function send() {
+  const current = book.value;
+  if (!current) return;
   return run(async () => {
-    await result(api.POST("/api/resources/bookings", { body: draft() }));
+    const body = { ...draft(current), purpose: current.purpose };
+    await result(api.POST("/api/resources/bookings", { body }));
     book.value = undefined;
     emit("saved");
   }, "common.saved");
@@ -69,6 +73,15 @@ function send() {
           >{{ $t("calendar.ends")
           }}<input v-model="book.end" type="datetime-local" required
         /></label>
+        <label class="field"
+          >{{ $t("resources.purpose")
+          }}<input
+            v-model.trim="book.purpose"
+            maxlength="300"
+            required
+            aria-describedby="purpose-hint"
+        /></label>
+        <p id="purpose-hint" class="muted">{{ $t("resources.purposeHint") }}</p>
         <p v-if="availability !== undefined" role="status">
           {{ $t(availability ? "resources.available" : "resources.conflicts") }}
         </p>

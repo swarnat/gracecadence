@@ -786,6 +786,8 @@ model Booking {
   endsAt        DateTime      @db.Timestamptz(3)
   status        BookingState
   origin        BookingOrigin @default(MANUAL)
+  /// What a booking by hand is for; the others name their event or meeting.
+  purpose       String?
   requestedById String?
   decidedById   String?
   decidedAt     DateTime?

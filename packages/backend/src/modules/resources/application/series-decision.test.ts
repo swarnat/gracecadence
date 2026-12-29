@@ -23,6 +23,9 @@ const request = (id: string, date: number, extra: Partial<Booking> = {}) => ({
   status: "REQUESTED" as const,
   reason: null,
   requestedById: "requester",
+  requestedBy: null,
+  purpose: null,
+  occasion: null,
   seriesId: "series",
   decidedAt: null,
   ...day(date),
@@ -42,6 +45,7 @@ const approver: ResourceActor = {
   personId: "approver",
   simulation: false,
   can: (right) => right === "resource.approve",
+  seesOccasion: () => false,
 };
 
 function memory(initial: Booking[]) {

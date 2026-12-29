@@ -6,6 +6,7 @@ import { dateTime } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { BookingView } from "../types";
+import BookingOccasion from "./BookingOccasion.vue";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
 
@@ -81,6 +82,7 @@ function decline(request: BookingView) {
       <div>
         <strong>{{ entry.resourceName }}</strong>
         <p>{{ dateTime(entry.startsAt) }} – {{ dateTime(entry.endsAt) }}</p>
+        <BookingOccasion :booking="entry" />
         <label v-if="seriesOf(entry)" class="check">
           <input
             type="checkbox"

@@ -83,7 +83,10 @@ describe("Rechte und Geltungsbereiche", () => {
       startsAt: futureStart,
       endsAt: futureEnd,
     };
-    const booking = await office.add("/api/resources/bookings", period);
+    const booking = await office.add("/api/resources/bookings", {
+      ...period,
+      purpose: "Rechtetest",
+    });
     const seriesInput = {
       title: "REST Serie",
       venueId: venue.id,

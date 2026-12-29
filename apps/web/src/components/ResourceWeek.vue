@@ -7,6 +7,7 @@ import {
   formatWeekday,
 } from "../date";
 import type { BookingView } from "../types";
+import BookingOccasion from "./BookingOccasion.vue";
 
 const props = defineProps<{ days: string[]; bookings: BookingView[] }>();
 
@@ -42,6 +43,7 @@ function timeOn(entry: BookingView, date: string) {
         class="resource-booking stack"
       >
         <span>{{ timeOn(entry, date) }}</span>
+        <BookingOccasion :booking="entry" />
         <span
           :class="[
             'pill',

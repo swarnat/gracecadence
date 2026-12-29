@@ -1,5 +1,6 @@
 import { defaultBundles } from "../src/default-bundles";
 import { requireFixture } from "../../../tests/fixture";
+import type { BookingView } from "@gemeinde/contracts/resources";
 import { describe, expect, it } from "vitest";
 import { ADMIN } from "./environment";
 import { mailText } from "./mailbox";
@@ -62,7 +63,11 @@ describe("Ressourcen und Raumbuchungen", () => {
     ).toBe(403);
 
     const time = { startsAt: futureStart, endsAt: futureEnd };
-    const bookingInput = { ...time, resourceId: resource.id };
+    const bookingInput = {
+      ...time,
+      resourceId: resource.id,
+      purpose: "Ausflug",
+    };
     expect(
       (await browser.call(route + "/availability", "POST", bookingInput))
         .status,
@@ -274,6 +279,98 @@ describe("Ressourcen und Raumbuchungen", () => {
     ).toEqual({ conflicts: [] });
   });
 
+  it("zeigt Anlass und Anfragende nur, wem sie zustehen", async () => {
+    const campus = await office.add("/api/admin/directory/campuses", {
+      name: "Buchungsanlass",
+    });
+    const venue = await office.add("/api/venues", {
+      name: "Anlasshaus",
+      room: "Saal",
+      campusId: campus.id,
+    });
+    const room = await office.add("/api/resources", {
+      name: "Anlasssaal",
+      campusId: campus.id,
+      kind: "ROOM",
+      mode: "DIRECT",
+      approvalGroupId: null,
+      venueId: venue.id,
+    });
+    const time = { startsAt: futureStart, endsAt: futureEnd };
+    const eventGroup = await office.add("/api/event-groups", {
+      name: "Anlassevents",
+      campusId: campus.id,
+    });
+    await office.add("/api/events", {
+      ...time,
+      title: "Taufe",
+      eventGroupId: eventGroup.id,
+      venueId: venue.id,
+    });
+    await office.add("/api/appointments", {
+      ...time,
+      title: "Bauausschuss",
+      venueId: venue.id,
+    });
+    const circle = await group("Anlasskreis");
+    await office.add(`/api/groups/${circle.id}/meetings`, {
+      ...time,
+      title: "Bibelabend",
+      location: "",
+      eventId: null,
+      resourceIds: [room.id],
+    });
+
+    const users = await group("Anlassrechte", "USER");
+    const email = "anlass@example.test";
+    const reader = await person("Anlassleser", email);
+    await member(users.id, reader.id, requireFixture(users.roles[0]).id);
+    for (const right of ["resource.read", "resource.book"])
+      await grant(users.id, right, "CAMPUS", campus.id);
+    await invite(reader.id, email);
+    const session = await login(email);
+    const route = "/api/resources/bookings";
+    const booking = { ...time, resourceId: room.id };
+    expect((await session.call(route, "POST", booking)).status).toBe(400);
+    expect(
+      await session.json(route, "POST", { ...booking, purpose: "Umzug" }),
+    ).toMatchObject({ occasion: { title: "Umzug" } });
+    await office.add(route, { ...booking, purpose: "Geheimes Fest" });
+
+    const query = new URLSearchParams(booking).toString();
+    const shown = async (browser: typeof office) =>
+      (await browser.json<BookingView[]>(route + "?" + query))
+        .map(({ occasion, requestedBy }) =>
+          [occasion?.title, occasion?.groupName, requestedBy && "Name"]
+            .filter(Boolean)
+            .join("|"),
+        )
+        .sort();
+    expect(await shown(office)).toEqual([
+      "Bauausschuss|Name",
+      "Bibelabend|Anlasskreis|Name",
+      "Geheimes Fest|Name",
+      "Taufe|Name",
+      "Umzug|Name",
+    ]);
+    // Only the own booking; the others are merely occupied.
+    expect(await shown(session)).toEqual(["", "", "", "", "Umzug|Name"]);
+
+    await grant(users.id, "calendar.read", "EVENT_GROUP", eventGroup.id);
+    expect(await shown(session)).toEqual(["", "", "", "Taufe", "Umzug|Name"]);
+    await grant(users.id, "calendar.read", "CAMPUS", campus.id);
+    await member(circle.id, reader.id, requireFixture(circle.roles[0]).id);
+    expect(await shown(session)).toEqual([
+      "",
+      "Bauausschuss",
+      "Bibelabend|Anlasskreis",
+      "Taufe",
+      "Umzug|Name",
+    ]);
+    await grant(users.id, "resource.manage", "CAMPUS", campus.id);
+    expect(await shown(session)).toEqual(await shown(office));
+  });
+
   it.each([
     { requests: 2, rounds: 100 },
     { requests: 4, rounds: 12 },
@@ -302,6 +399,7 @@ describe("Ressourcen und Raumbuchungen", () => {
         for (let request = 0; request < requests; request++) {
           const { id } = await office.add("/api/resources/bookings", {
             resourceId: resource.id,
+            purpose: "Freigabetest",
             startsAt,
             endsAt,
           });

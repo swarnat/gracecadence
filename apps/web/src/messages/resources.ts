@@ -18,6 +18,10 @@ export const resources = {
   availability: "Verfügbarkeit prüfen",
   book: "Ressource buchen",
   send: "Buchung absenden",
+  purpose: "Zweck",
+  purposeHint:
+    "Den Zweck und deinen Namen sehen nur du und alle, die diese Ressource freigeben oder verwalten.",
+  requestedBy: "Gebucht von {name}",
   conflicts:
     "In diesem Zeitraum gibt es eine Überschneidung. Du kannst eine Anfrage senden.",
   available: "Für den Zeitraum gibt es keine Überschneidung.",

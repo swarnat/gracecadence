@@ -3,6 +3,7 @@ import { resourceKind } from "@gemeinde/contracts/resources";
 import { computed, ref, watch } from "vue";
 import { api, result } from "../api";
 import BookingDialog from "../components/BookingDialog.vue";
+import BookingOccasion from "../components/BookingOccasion.vue";
 import BookingPill from "../components/BookingPill.vue";
 import BookingRequests from "../components/BookingRequests.vue";
 import Feedback from "../components/Feedback.vue";
@@ -20,6 +21,7 @@ import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
+  BookingDraft,
   BookingView,
   ResourceInput,
   ResourceKind,
@@ -45,7 +47,7 @@ const options = ref<ResourceOptions>({
   groups: [],
 });
 const editing = ref<ResourceInput & { id?: string }>();
-const book = ref<{ id: string; start: string; end: string }>();
+const book = ref<BookingDraft>();
 const period = computed(() =>
   week.value
     ? calendarRange(day.value, false)
@@ -126,6 +128,7 @@ function openBooking(id?: string) {
     id: id ?? bookable.value[0]?.id ?? "",
     start: day.value + "T10:00",
     end: day.value + "T11:00",
+    purpose: "",
   };
 }
 </script>
@@ -247,9 +250,11 @@ function openBooking(id?: string) {
           :key="entry.id"
           class="toolbar resource-booking"
         >
-          <span
-            >{{ dateTime(entry.startsAt) }} – {{ dateTime(entry.endsAt) }}</span
-          ><BookingPill :status="entry.status" />
+          <div>
+            {{ dateTime(entry.startsAt) }} – {{ dateTime(entry.endsAt) }}
+            <BookingOccasion :booking="entry" />
+          </div>
+          <BookingPill :status="entry.status" />
         </article>
         <p v-if="!bookingsOf(resource.id).length" class="muted">
           {{ $t("resources.noBookings") }}

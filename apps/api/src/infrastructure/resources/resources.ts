@@ -53,7 +53,11 @@ function translateBookingConflict(error: unknown): never {
 }
 
 function resourceActor({ ports }: Deps, actor: AccountActor): ResourceActor {
-  return { ...actor, can: (...args) => ports.can(actor, ...args) };
+  return {
+    ...actor,
+    can: (...args) => ports.can(actor, ...args),
+    seesOccasion: (occasion) => ports.seesOccasion(actor, occasion),
+  };
 }
 
 function read<T>(deps: Deps, actor: AccountActor, work: Work<T>) {

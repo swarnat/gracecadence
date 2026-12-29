@@ -21,6 +21,7 @@ test("bucht einen Raum zusammen mit dem Treffen", async ({
   const day = nextSunday();
   await post(api, "/api/resources/bookings", {
     resourceId: room.id,
+    purpose: "Kinderfest",
     startsAt: fromBerlin(day + "T18:00"),
     endsAt: fromBerlin(day + "T20:00"),
   });

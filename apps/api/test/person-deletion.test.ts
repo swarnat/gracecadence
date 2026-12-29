@@ -140,6 +140,7 @@ async function services(owner: string, other: string) {
       startsAt: new Date(futureStart),
       endsAt: new Date(futureEnd),
       status: "REQUESTED",
+      purpose: "Geburtstagsfeier",
       requestedById: owner,
       decidedById: owner,
     },
@@ -226,7 +227,13 @@ describe("Personendaten endgültig löschen", () => {
     expect((await remove(vera.id)).status).toBe(200);
     expect((await remove(vera.id)).status).toBe(404);
 
-    const traces = ["ergissmich", "7654321", "Löschweg 77", "Krankenhaus"];
+    const traces = [
+      "ergissmich",
+      "7654321",
+      "Löschweg 77",
+      "Krankenhaus",
+      "Geburtstagsfeier",
+    ];
     for (const text of traces) expect(await tablesWith(text)).toEqual([]);
     // Only the log names the random id, without any contents.
     expect(await tablesWith(account.id)).toEqual(["AuditLog"]);
