@@ -1,3 +1,4 @@
+import { disclosureOperation } from "@gemeinde/backend/people";
 import type { Prisma } from "@prisma/client";
 import type { AuditReads, PersonArchiveState } from "../../audit-reads";
 import type { Database } from "../../database";
@@ -34,6 +35,8 @@ async function archivedPeopleAt(
       model: "Person",
       recordId: { in: [...new Set(people.map((person) => person.id))] },
       at: { lte: at },
+      // Tells who saw the data, not how it was.
+      operation: { not: disclosureOperation },
     },
     orderBy,
     distinct: ["recordId"],
