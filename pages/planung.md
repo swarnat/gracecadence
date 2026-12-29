@@ -2,7 +2,7 @@
 
 ## Termine ansehen und anlegen
 
-Im **Kalender** wechselst du zwischen **Woche** und **Monat**. Mit **Liste** siehst du die Termine des gewählten Zeitraums untereinander. Über **Heute** springst du zum aktuellen Datum. Mit dem Eventgruppenfilter schränkst du die Anzeige auf eine Gruppe ein. Unter **Kalenderauswahl** kannst du bei **Alle Eventgruppen** mehrere farblich gekennzeichnete Eventgruppen gemeinsam anzeigen und **Einzeltermine** ein- oder ausblenden.
+Im **Kalender** wechselst du zwischen **Woche** und **Monat**. Mit **Liste** siehst du die Termine des gewählten Zeitraums untereinander. Über **Heute** springst du zum aktuellen Datum. Mit dem Eventgruppenfilter schränkst du die Anzeige auf eine Gruppe ein. Unter **Kalenderauswahl** kannst du bei **Alle Eventgruppen** mehrere farblich gekennzeichnete Eventgruppen gemeinsam anzeigen und **Einzeltermine** ein- oder ausblenden. Auch die [Treffen deiner Gruppen](./verwaltung.md#treffen-einer-gruppe) erscheinen hier.
 
 Wähle **Event anlegen** für eine Veranstaltung mit Eventgruppe, etwa einen Gottesdienst mit Dienstplanung. Wähle **Einzeltermin anlegen** für einen Termin ohne Eventgruppe. Trage Titel, Beginn, Ende und Ort ein und klicke auf **Speichern**. Die Uhrzeiten beziehen sich auf die Zeitzone Europe/Berlin. Beim Bearbeiten bleibt ein vorhandener Ort erhalten, auch wenn ihn die Verwaltung inzwischen archiviert hat. Du erkennst ihn am Zusatz **(Archiviert)**.
 

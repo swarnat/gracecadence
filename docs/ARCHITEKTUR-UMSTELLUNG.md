@@ -67,6 +67,7 @@ Das frühere Sammelpaket `packages/shared` ist aufgelöst (C-14). Jeder Inhalt l
 | Identität und Rechte        | Konten, Sitzungen, Benutzergruppenfreigaben und Rechteauflösung      | Ermittelt Identität und wirksame Rechte für eine konkrete Aktion und einen Geltungsbereich |
 | Personen und Gruppen        | Personenkartei, Teams, Gruppenmitgliedschaften                       | Liefert freigegebene Person- und Teamreferenzen und meldet Zusammenführungen               |
 | Veranstaltungen             | Termine, Eventgruppen, Veranstaltungsorte und Zusatzdaten            | Liefert Beginn, Ort, Standort und Eventgruppe an die Planung                               |
+| Gruppentreffen | Treffen und Serien einer Gruppe | Nutzt Gruppen, Mitgliedschaften und Events lesend |
 | Dienstplanung               | Dienstkatalog, Positionen, Anfragen, Zusagen und Ersatz              | Liefert die Teamzuordnung eines Dienstes und verwaltet die Besetzung                       |
 | Ablaufplanung               | Reihenfolge, Dauer, Verantwortung, Aufgaben und Liedbezüge pro Punkt | Nutzt öffentliche Veranstaltungs-, Dienst-, Team-, Personen- und Liedreferenzen            |
 | Lieder                      | Lieddatenbank und SongBeamer-Originaldateien                         | Liefert Suchergebnisse und ausdrücklich freigegebene Lieddaten für den Ablauf              |

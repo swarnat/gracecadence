@@ -16,6 +16,7 @@ import { chosenFiles } from "../dom";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { SongDetail, SongListItem, SongTag } from "../types";
+import PageButtons from "../components/PageButtons.vue";
 const session = useSession();
 const { t } = useI18n();
 const canRead = computed(() => session.canAny(songReadPermissions));
@@ -210,23 +211,12 @@ if (canRead.value) void run(() => Promise.all([load(1), loadTags()]).then());
           </div>
         </li>
       </ul>
-      <div v-if="page > 1 || hasMore" class="actions">
-        <q-btn
-          flat
-          no-caps
-          :label="$t('songs.previous')"
-          :disable="busy || page === 1"
-          @click="run(() => load(page - 1))"
-        />
-        <span>{{ $t("songs.page", { page }) }}</span>
-        <q-btn
-          flat
-          no-caps
-          :label="$t('songs.next')"
-          :disable="busy || !hasMore"
-          @click="run(() => load(page + 1))"
-        />
-      </div>
+      <PageButtons
+        :page="page"
+        :has-more="hasMore"
+        :busy="busy"
+        @page="(next) => run(() => load(next))"
+      />
     </div>
     <Feedback v-if="detailError" :error="detailError" />
     <q-dialog

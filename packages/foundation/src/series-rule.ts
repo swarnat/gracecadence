@@ -1,10 +1,9 @@
-import { days, minutes, parishDay } from "@gemeinde/foundation";
 import {
   berlinWallTime,
   Recurrence,
   type RecurrenceFields,
 } from "./recurrence.js";
-import type { EventSchedule } from "./schedule.js";
+import { days, minutes, parishDay } from "./time.js";
 
 const dayMillis = (date: string) => Date.parse(date + "T00:00:00Z");
 
@@ -30,29 +29,73 @@ const ordinal = (day: string) => Math.ceil(Number(day.slice(8, 10)) / 7);
 const isLastWeek = (day: string) =>
   day.slice(0, 7) !== shiftDay(day, 7).slice(0, 7);
 
-/** Moves the monthly ordinal that matched the old date to the new date. */
-function shiftOrdinals(
+const matchesOrdinal = (value: number, day: string) =>
+  value === ordinal(day) || (value === -1 && isLastWeek(day));
+
+/** Moves a monthly ordinal if it matched the old date to the new date. */
+function shiftOrdinal(value: number, date: string, newDay: string) {
+  if (date === newDay || !matchesOrdinal(value, date)) return value;
+  return value === -1 && isLastWeek(newDay) ? -1 : ordinal(newDay);
+}
+const shiftOrdinals = (
   ordinals: readonly number[],
   date: string,
   newDay: string,
-) {
-  const matches = (value: number) =>
-    date !== newDay &&
-    (value === ordinal(date) || (value === -1 && isLastWeek(date)));
-  const moved = (value: number) =>
-    value === -1 && isLastWeek(newDay) ? -1 : ordinal(newDay);
-  return [
-    ...new Set(
-      ordinals.map((value) => (matches(value) ? moved(value) : value)),
-    ),
-  ];
+) => [...new Set(ordinals.map((value) => shiftOrdinal(value, date, newDay)))];
+
+const weekdayOf = (day: string) => new Date(dayMillis(day)).getUTCDay() || 7;
+/** The first day of the month that lies `count` months after the given day. */
+function monthStart(day: string, count: number) {
+  const date = new Date(dayMillis(day.slice(0, 7) + "-01"));
+  date.setUTCMonth(date.getUTCMonth() + count);
+  return date.toISOString().slice(0, 10);
+}
+/** The weekday with this ordinal in a month; null if the month has none. */
+function nthWeekday(first: string, weekday: number, nth: number) {
+  const start = shiftDay(first, (weekday - weekdayOf(first) + 7) % 7);
+  const days = [0, 7, 14, 21, 28]
+    .map((offset) => shiftDay(start, offset))
+    .filter((day) => day.slice(0, 7) === first.slice(0, 7));
+  return days.at(nth === -1 ? -1 : nth - 1) ?? null;
+}
+
+/** Finds the day of a series that takes the place of an old one. */
+export type MoveSlot = (day: string) => string | null;
+
+/**
+ * Follows the occurrences of a rule after the one on `date` moved to `newDay`,
+ * like `changedRule` derives the new rule. Monthly occurrences move by
+ * different numbers of days. Null when a day has no counterpart.
+ */
+export function slotMover(
+  { frequency, ordinals = [] }: RecurrenceFields,
+  date: string,
+  newDay: string,
+): MoveSlot {
+  const moved = dayDifference(date, newDay);
+  if (frequency === "weekly" || !moved) return (day) => shiftDay(day, moved);
+  const months =
+    (Number(newDay.slice(0, 4)) - Number(date.slice(0, 4))) * 12 +
+    Number(newDay.slice(5, 7)) -
+    Number(date.slice(5, 7));
+  return (day) => {
+    const first = monthStart(day, months);
+    const weekday = shiftWeekday(weekdayOf(day), moved);
+    // A day can be the fourth and the last one; either may lead on.
+    const found = ordinals
+      .filter((nth) => matchesOrdinal(nth, day))
+      .map((nth) =>
+        nthWeekday(first, weekday, shiftOrdinal(nth, date, newDay)),
+      );
+    return found.find((next) => next !== null) ?? null;
+  };
 }
 
 type RuleChange = {
   /** The date of the occurrence the person edited. */
   date: string;
   /** The new schedule of that occurrence. */
-  next: EventSchedule;
+  next: { startsAt: Date; endsAt: Date };
   scope: "all" | "following";
   /** A rule the person set explicitly; it replaces the derived one. */
   explicit?: RecurrenceFields;

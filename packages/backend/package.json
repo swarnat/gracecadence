@@ -62,6 +62,10 @@
     "./resources": {
       "types": "./dist/modules/resources/public.d.ts",
       "default": "./dist/modules/resources/public.js"
+    },
+    "./meetings": {
+      "types": "./dist/modules/meetings/public.d.ts",
+      "default": "./dist/modules/meetings/public.js"
     }
   },
   "scripts": {

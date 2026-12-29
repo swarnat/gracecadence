@@ -233,6 +233,8 @@ model Group {
 
   approvingResources Resource[]
   offer              Offer?
+  meetings           Meeting[]
+  meetingSeries      MeetingSeries[]
 
   @@index([campusId])
 }
@@ -426,8 +428,51 @@ model Event {
   bookings      Booking[]
   changeNotices ChangeNotice[]
   outboxEvents  EventOutbox[]
+  meetings      Meeting[]
 
   @@index([eventGroupId, archivedAt])
+}
+
+/// Regular meetings of a group. A daily job adds those of the next year.
+model MeetingSeries {
+  id         String    @id @default(uuid())
+  groupId    String
+  title      String
+  location   String
+  rule       Json
+  /// Set when the series ended.
+  archivedAt DateTime?
+  group      Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  meetings   Meeting[]
+
+  @@index([groupId])
+}
+
+/// A meeting of a group. It has its own list of people even when several
+/// meetings belong to the same event.
+model Meeting {
+  id             String         @id @default(uuid())
+  groupId        String
+  title          String
+  location       String
+  startsAt       DateTime
+  endsAt         DateTime
+  eventId        String?
+  seriesId       String?
+  /// Day that the rule of the series planned; keeps the job from planning the
+  /// same day twice.
+  occurrenceDate DateTime?      @db.Date
+  /// Changed or removed on its own; changes of the series skip it.
+  detached       Boolean        @default(false)
+  revision       Int            @default(0)
+  archivedAt     DateTime?
+  group          Group          @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  event          Event?         @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  series         MeetingSeries? @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+
+  @@unique([seriesId, occurrenceDate])
+  @@index([groupId, archivedAt, startsAt])
+  @@index([eventId])
 }
 
 model EventType {

@@ -28,7 +28,6 @@ export {
   listVisibleEventGroups,
   type CalendarSelection,
 } from "./application/event-queries.js";
-export { calendarPeriod } from "./domain/calendar-period.js";
 export {
   createSeries,
   refreshSeries,

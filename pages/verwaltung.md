@@ -31,7 +31,7 @@ Die **Kategorie** des Gruppentyps bestimmt, wofür die Anwendung seine Gruppen v
 | **Team**            | Stellt die Mitglieder für Dienstanfragen.                                   |
 | **Benutzergruppe**  | Erhält Berechtigungen für ihre Mitglieder.                                  |
 | **Angebot**         | Erscheint unter [Angebote](./angebote.md) und kann eine Anmeldung bekommen. |
-| **Sonstige Gruppe** | Verwaltet nur Mitglieder, zum Beispiel für einen Hauskreis.                 |
+| **Sonstige Gruppe** | Verwaltet Mitglieder und Treffen, zum Beispiel für einen Hauskreis.         |
 
 Gruppentypen verwaltest du unter **Verwaltung → Gruppentypen und Rollen**. Lege einen neuen an, wenn eine Art von Gruppe andere Rollen braucht oder in der Gruppenliste eine eigene Bezeichnung haben soll. Für jede einzelne Veranstaltung oder jedes Jahr legst du dagegen eine neue Gruppe an. Solange Gruppen einen Typ verwenden, lässt sich seine Kategorie nicht ändern.
 
@@ -43,6 +43,31 @@ Lege unter **Gruppen** eine Gruppe an und wähle ihren Gruppentyp. Angebote legs
 
 Die Mitglieder einer **Benutzergruppe** können die Rechte dieser Gruppe erhalten. Zum Ändern ihrer Mitgliedschaften brauchst du zusätzlich **Rechteverwaltung**. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Vor dem Versand fragt die Anwendung im Dialog **E-Mail-Adresse prüfen** nach; du bestätigst mit **Erneut senden**. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
 
+### Treffen einer Gruppe
+
+Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel die Abende eines Hauskreises oder die Proben eines Teams. Alle aktiven Mitglieder der Gruppe sehen sie. Andere brauchen dafür das Recht **Gruppentreffen einsehen**, zum Planen das Recht **Gruppentreffen pflegen** für die Gruppe, ihren Standort oder global. Über **Vergangene** siehst du frühere Treffen. Benutzergruppen vergeben nur Rechte und haben deshalb keinen Abschnitt **Treffen**.
+
+1. Wähle **Treffen anlegen**.
+2. Prüfe den **Titel**. Vorgeschlagen ist der Name der Gruppe.
+3. Trage **Beginn**, **Ende** und bei Bedarf den **Ort** ein. Der Ort ist ein freier Text, damit auch private Adressen möglich sind. Alle, die die Treffen der Gruppe sehen, sehen auch den Ort.
+4. Setze **Wiederholen** für regelmäßige Treffen, zum Beispiel jeden Mittwoch um 18 Uhr, und lege die Wiederholungsregel fest. Ohne Auswahl gilt der Wochentag des Beginns.
+5. Wähle **Speichern**.
+
+Eine Serie plant Treffen für ein Jahr im Voraus und wird täglich ergänzt. Treffen in der Vergangenheit legt sie nicht an.
+
+- **Ein Treffen ändern:** Wähle beim Treffen **Bearbeiten**. Bei einer Serie gilt die Änderung nur für dieses Treffen, solange **Nur dieses Treffen** ausgewählt ist. Es trägt danach den Hinweis **Einzeln geändert**.
+- **Die Serie ändern:** Wähle unter **Umfang der Änderung** **Alle kommenden Treffen der Serie**. Einzeln geänderte und entfernte Treffen bleiben, wie sie sind.
+- **Ein Treffen ausfallen lassen:** Über das Papierkorbsymbol oder **Entfernen** im geöffneten Treffen entfernst du ein einzelnes Treffen, zum Beispiel in den Ferien. Die Serie legt es nicht wieder an.
+- **Die Serie beenden:** Öffne ein kommendes Treffen und wähle **Serie beenden**. Alle kommenden Treffen der Serie verschwinden, vergangene bleiben erhalten.
+
+Die Gruppe wird über Änderungen nicht benachrichtigt.
+
+Im [Kalender](./planung.md) siehst du die Treffen deiner Gruppen neben den anderen Terminen, auch ohne weitere Rechte. Unter **Kalenderauswahl** blendest du **Treffen meiner Gruppen** aus oder mit einem Recht für Gruppentreffen **Treffen anderer Gruppen** ein. Ist eine Eventgruppe als Filter gewählt, erscheinen keine Treffen. Wer Treffen pflegen darf, öffnet, verschiebt und entfernt sie auch dort. Über **Treffen anlegen** planst du neue und wählst dabei die **Gruppe**. Das geht auch ohne das Recht, Gruppen und Mitglieder zu sehen. Dein persönliches [Kalenderabonnement](./einstieg.md#kalender-abonnieren) enthält die Treffen der Gruppen, in denen du aktives Mitglied bist.
+
+Gehört ein einzelnes Treffen zu einer Veranstaltung, wählst du es unter **Gehört zu Event** aus. Zur Auswahl stehen die für dich sichtbaren Events des Tages. Beginn und Ende werden dabei vom Event übernommen. So planst du zum Beispiel zwei Kindergruppen während desselben Gottesdienstes, jede mit eigenem Treffen. Verschiebt sich das Event später, passt du die Treffen selbst an.
+
+Für beendete und archivierte Gruppen sowie für Benutzergruppen planst du keine Treffen.
+
 ## Rechte vergeben und prüfen
 
 Unter **Rollen und Rechte → Rechtefreigaben** wählst du **Recht vergeben**. Gib die empfangende Benutzergruppe an und wähle ein **Einzelrecht** oder ein **Rollenbündel**. Je nach Recht gilt die Freigabe global oder für eine bestimmte Gruppe, Eventgruppe oder einen Standort.
@@ -53,7 +78,7 @@ Beim Bearbeiten einer Rechtefreigabe wird die bisherige Freigabe beendet und ein
 
 Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Berechtigung hat. Mit **Person simulieren** kannst du die Oberfläche mit den Rechten dieser Person schreibgeschützt ansehen. Simulieren kannst du nur Personen, deren Rechte du selbst mindestens in derselben Stufe und für denselben oder einen globalen Geltungsbereich hast. Hat die Person weitergehende Rechte, lehnt die Anwendung die Simulation ab.
 
-Bei einer frischen Installation enthält das Rollenbündel **Büro** Rechte für die Verwaltung, Buchung und Freigabe von Ressourcen, für Abwesenheiten, für die Einrichtung der [Angebote](./angebote.md) sowie für das Verwalten und Herunterladen der [Abkündigungen](./abkuendigungen.md). **Leitung** enthält Rechte für den Diensttausch, das Buchen von Ressourcen und die Pflege von Abwesenheiten. Für die Pflege im eigenen Team lässt sich **Abwesenheiten pflegen** als Einzelrecht für die Gruppe vergeben. **Mitglied** enthält die Rechte für den Diensttausch und das Anzeigen von Ressourcen. Bei bestehenden Installationen prüfst und ergänzt du die Rechte in den vorhandenen Bündeln.
+Bei einer frischen Installation enthält das Rollenbündel **Büro** Rechte für die Verwaltung, Buchung und Freigabe von Ressourcen, für Abwesenheiten, für die Einrichtung der [Angebote](./angebote.md) sowie für das Verwalten und Herunterladen der [Abkündigungen](./abkuendigungen.md). **Büro** und **Leitung** dürfen außerdem [Treffen einer Gruppe](#treffen-einer-gruppe) planen. **Leitung** enthält Rechte für den Diensttausch, das Buchen von Ressourcen und die Pflege von Abwesenheiten. Für die Pflege im eigenen Team lässt sich **Abwesenheiten pflegen** als Einzelrecht für die Gruppe vergeben. **Mitglied** enthält die Rechte für den Diensttausch und das Anzeigen von Ressourcen. Bei bestehenden Installationen prüfst und ergänzt du die Rechte in den vorhandenen Bündeln.
 
 Benutzergruppen und deren Mitgliedschaften sind der Rechteverwaltung vorbehalten. Mindestens ein aktives Konto muss die globale Rechteverwaltung behalten. Standortbezogene Rechte eines archivierten Standorts sind inaktiv. Beim Reaktivieren eines Rollenbündels legst du die benötigten Freigaben neu an.
 

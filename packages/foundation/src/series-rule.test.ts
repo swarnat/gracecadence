@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { RecurrenceFields } from "./recurrence.js";
+import { Recurrence, type RecurrenceFields } from "./recurrence.js";
 import {
   changedRule,
   dayDifference,
   seriesHorizon,
   shiftDay,
+  slotMover,
 } from "./series-rule.js";
 
 const weekly: RecurrenceFields = {
@@ -88,5 +89,61 @@ describe("changedRule", () => {
         explicit,
       }).weekdays,
     ).toEqual([3]);
+  });
+});
+
+const monthly = (weekday: number, ordinals: number[], startDate: string) =>
+  ({
+    frequency: "monthly",
+    interval: 1,
+    weekdays: [weekday],
+    ordinals,
+    startDate,
+    localTime: "18:00",
+    durationMinutes: 60,
+  }) satisfies RecurrenceFields;
+
+describe("slotMover", () => {
+  it.each([
+    ["to the next weekday", monthly(1, [1], "2027-03-01"), "2027-03-02"],
+    ["into another week", monthly(1, [1], "2027-03-01"), "2027-03-10"],
+    ["into the month before", monthly(1, [1], "2027-03-01"), "2027-02-28"],
+    ["from the last week", monthly(1, [-1], "2027-03-29"), "2027-04-01"],
+    ["with two dates a month", monthly(1, [1, 3], "2027-03-01"), "2027-03-02"],
+  ])("leads to the days of the changed rule %s", (_name, rule, newDay) => {
+    const { startDate } = rule;
+    const days = (fields: RecurrenceFields) =>
+      new Recurrence(fields)
+        .expand(startDate, "2027-12-31")
+        .map(({ date }) => date);
+    const changed = changedRule(rule, {
+      date: startDate,
+      next: {
+        startsAt: new Date(newDay + "T12:00:00Z"),
+        endsAt: new Date(newDay + "T13:00:00Z"),
+      },
+      scope: "all",
+    });
+    const old = days(rule).slice(0, 6);
+    const expected = new Recurrence(changed)
+      .expand(changed.startDate, "2028-02-28")
+      .map(({ date }) => date)
+      .slice(0, 6);
+    expect(old.map(slotMover(rule, startDate, newDay))).toEqual(expected);
+  });
+
+  it("follows the last week when the numbered one has no counterpart", () => {
+    const rule = monthly(4, [4, -1], "2027-01-28");
+    const move = slotMover(rule, "2027-01-28", "2027-01-29");
+    // February 2027 has no fifth Friday, but a last one.
+    expect(move("2027-02-25")).toBe("2027-02-26");
+  });
+
+  it("has no counterpart for days outside of the rule or a fifth week", () => {
+    const rule = monthly(1, [4], "2027-03-22");
+    const move = slotMover(rule, "2027-03-22", "2027-03-31");
+    // April 2027 has only four Wednesdays.
+    expect(move("2027-04-26")).toBeNull();
+    expect(move("2027-04-05")).toBeNull();
   });
 });

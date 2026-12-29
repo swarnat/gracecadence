@@ -15,6 +15,7 @@ export {
 } from "./principal.js";
 export {
   assertPeriod,
+  calendarPeriod,
   day,
   days,
   hour,
@@ -27,6 +28,20 @@ export {
   systemClock,
   type Clock,
 } from "./time.js";
+
+export {
+  berlinWallTime,
+  Recurrence,
+  type RecurrenceFields,
+} from "./recurrence.js";
+export {
+  changedRule,
+  dayDifference,
+  seriesHorizon,
+  shiftDay,
+  slotMover,
+  type MoveSlot,
+} from "./series-rule.js";
 export { pageWindow, slicePage } from "./pagination.js";
 export {
   updateFields,

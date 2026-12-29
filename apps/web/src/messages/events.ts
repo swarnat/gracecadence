@@ -21,9 +21,6 @@ export const events = {
     entryTitle: "Name / Titel",
     noArchivedEntries: "Keine archivierten Einträge.",
     noEntries: "Noch keine Einträge erfasst.",
-    previousPage: "Vorherige Seite",
-    nextPage: "Nächste Seite",
-    page: "Seite {page}",
     clearHidden: "Gespeicherten Wert für „{label}“ löschen",
   },
   fields: {

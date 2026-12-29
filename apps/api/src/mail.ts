@@ -141,6 +141,10 @@ export class Mail
     return this.jobs.daily(queueNames.calendarSeries, extend);
   }
 
+  dailyMeetingSeries(extend: () => Promise<void>) {
+    return this.jobs.daily(queueNames.meetingSeries, extend);
+  }
+
   dailyAnnouncementCleanup(clean: () => Promise<void>) {
     return this.jobs.daily(queueNames.announcementCleanup, clean);
   }

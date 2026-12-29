@@ -1,6 +1,9 @@
 import type { EventQuery } from "@gemeinde/contracts/events";
-import { requireAllowed, UseCaseError } from "@gemeinde/foundation";
-import { calendarPeriod } from "../domain/calendar-period.js";
+import {
+  calendarPeriod,
+  requireAllowed,
+  UseCaseError,
+} from "@gemeinde/foundation";
 
 type Query<Name extends EventQuery["name"]> = Extract<
   EventQuery,

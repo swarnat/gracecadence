@@ -2,19 +2,18 @@
 import { eventGroupColors } from "../../event-group-colors";
 import { berlinDay } from "../../date";
 import type { EventGroup } from "../../types";
-import { shiftAnchor } from "./calendar-tiles";
+import { shiftAnchor, type CalendarView } from "./calendar-tiles";
 
-defineProps<{ groups: EventGroup[]; title: string }>();
+defineProps<{
+  groups: EventGroup[];
+  title: string;
+  /** Offers the meetings of groups that the person does not belong to. */
+  otherMeetings: boolean;
+}>();
 const anchor = defineModel<string>("anchor", { required: true });
 const month = defineModel<boolean>("month", { required: true });
 const listMode = defineModel<boolean>("listMode", { required: true });
-const filter = defineModel<string>("filter", { required: true });
-const visibleGroups = defineModel<string[]>("visibleGroups", {
-  required: true,
-});
-const showAppointments = defineModel<boolean>("showAppointments", {
-  required: true,
-});
+const view = defineModel<CalendarView>("view", { required: true });
 
 /** Colour marker of an event group; decorative, hidden from screen readers. */
 const dot = "●";
@@ -70,7 +69,7 @@ function navigate(direction: number) {
         @click="listMode = !listMode"
       />
       <select
-        v-model="filter"
+        v-model="view.filter"
         class="filter"
         :aria-label="$t('calendar.filter')"
       >
@@ -81,13 +80,17 @@ function navigate(direction: number) {
       </select>
     </div>
   </div>
-  <details v-if="!filter || groups.length">
+  <details v-if="!view.filter || groups.length">
     <summary>{{ $t("calendar.selection") }}</summary>
     <div class="actions">
       <template v-for="group in groups" :key="group.id">
-        <div v-if="!filter || filter === group.id" class="actions">
-          <label v-if="!filter" class="check">
-            <input v-model="visibleGroups" type="checkbox" :value="group.id" />
+        <div v-if="!view.filter || view.filter === group.id" class="actions">
+          <label v-if="!view.filter" class="check">
+            <input
+              v-model="view.visibleGroups"
+              type="checkbox"
+              :value="group.id"
+            />
             <span
               :style="{ color: eventGroupColors[group.color] }"
               aria-hidden="true"
@@ -99,13 +102,21 @@ function navigate(direction: number) {
             :to="'/eventgruppen/' + group.id"
             :aria-label="$t('calendar.overviewFor', { name: group.name })"
           >
-            {{ filter ? group.name : $t("calendar.overview") }}
+            {{ view.filter ? group.name : $t("calendar.overview") }}
           </RouterLink>
         </div>
       </template>
-      <label v-if="!filter" class="check">
-        <input v-model="showAppointments" type="checkbox" />
+      <label v-if="!view.filter" class="check">
+        <input v-model="view.showAppointments" type="checkbox" />
         {{ $t("calendar.appointments") }}
+      </label>
+      <label v-if="!view.filter" class="check">
+        <input v-model="view.showOwnMeetings" type="checkbox" />
+        {{ $t("calendar.ownMeetings") }}
+      </label>
+      <label v-if="!view.filter && otherMeetings" class="check">
+        <input v-model="view.showOtherMeetings" type="checkbox" />
+        {{ $t("calendar.otherMeetings") }}
       </label>
     </div>
   </details>

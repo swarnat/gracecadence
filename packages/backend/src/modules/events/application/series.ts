@@ -4,18 +4,17 @@ import type {
 } from "@gemeinde/contracts/events";
 import {
   assertWritable,
-  parishDay,
-  requireAllowed,
-  requireFound,
-  UseCaseError,
-} from "@gemeinde/foundation";
-import { Recurrence, type RecurrenceFields } from "../domain/recurrence.js";
-import {
   changedRule,
   dayDifference,
+  parishDay,
+  Recurrence,
+  requireAllowed,
+  requireFound,
   seriesHorizon,
   shiftDay,
-} from "../domain/series-rule.js";
+  UseCaseError,
+  type RecurrenceFields,
+} from "@gemeinde/foundation";
 import { eventSchedule, type EventSchedule } from "../domain/schedule.js";
 
 type Target = { eventGroupId: string; campusId: string };

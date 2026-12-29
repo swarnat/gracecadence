@@ -11,9 +11,6 @@ export const songs = {
   tagsOf: "Schlagworte zu {title}",
   showLyrics: "Liedtext ansehen",
   download: ".sng herunterladen",
-  previous: "Vorherige Seite",
-  next: "Nächste Seite",
-  page: "Seite {page}",
   details: {
     title: "Links und Schlagworte",
     links: "Links",

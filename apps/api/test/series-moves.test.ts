@@ -1,9 +1,9 @@
 import { requireFixture } from "../../../tests/fixture";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { PgBoss } from "pg-boss";
 import { expect, it } from "vitest";
 import { apiTest } from "./support/api";
+import { runDailyJob } from "./support/daily-job";
 import { dayAfter, berlinAt, sundayInSecondWeek } from "./support/dates";
 
 const { env, office, person } = apiTest();
@@ -187,24 +187,9 @@ it.each([
       ).rule,
     ).toMatchObject({ count: scope === "all" ? 4 : 2 });
     const queue = "gemeinde-calendar-series";
-    const boss = new PgBoss(env.databaseUrl);
-    await boss.start();
-    try {
-      for (let run = 0; run < 2; run++) {
-        const id = await boss.send(queue);
-        expect(id).toBeTruthy();
-        await expect
-          .poll(
-            async () =>
-              (await boss.findJobs(queue, { id: requireFixture(id) }))[0]
-                ?.state,
-            { timeout: 15000 },
-          )
-          .toBe("completed");
-        expect(await read()).toEqual(active);
-      }
-    } finally {
-      await boss.stop();
+    for (let run = 0; run < 2; run++) {
+      await runDailyJob(env.databaseUrl, queue);
+      expect(await read()).toEqual(active);
     }
   },
 );
@@ -343,24 +328,9 @@ it.each([
     expect(await readSegment(sibling.id)).toEqual(siblingRuleBefore);
 
     const queue = "gemeinde-calendar-series";
-    const boss = new PgBoss(env.databaseUrl);
-    await boss.start();
-    try {
-      for (let run = 0; run < 2; run++) {
-        const id = await boss.send(queue);
-        expect(id).toBeTruthy();
-        await expect
-          .poll(
-            async () =>
-              (await boss.findJobs(queue, { id: requireFixture(id) }))[0]
-                ?.state,
-            { timeout: 15000 },
-          )
-          .toBe("completed");
-        expect(await read()).toEqual(rows);
-      }
-    } finally {
-      await boss.stop();
+    for (let run = 0; run < 2; run++) {
+      await runDailyJob(env.databaseUrl, queue);
+      expect(await read()).toEqual(rows);
     }
   },
 );

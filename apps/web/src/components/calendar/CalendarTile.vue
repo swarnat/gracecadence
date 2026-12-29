@@ -1,12 +1,13 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { eventGroupColors } from "../../event-group-colors";
 import { berlinTime, dateTime } from "../../date";
 import type { DisplayField } from "../../event-fields";
 import EventFieldValues from "../EventFieldValues.vue";
 import TileTitle from "./TileTitle.vue";
-import type { Tile } from "./calendar-tiles";
+import { tileGroup, tilePlace, tileSeries, type Tile } from "./calendar-tiles";
 
-defineProps<{
+const props = defineProps<{
   tile: Tile;
   write: boolean;
   /** List rows show the date and the event data instead of the time. */
@@ -14,52 +15,51 @@ defineProps<{
   fields?: DisplayField[];
 }>();
 const emit = defineEmits<{ edit: [] }>();
+const group = computed(() => tileGroup(props.tile));
+const place = computed(() => tilePlace(props.tile));
+const series = computed(() => tileSeries(props.tile));
+const color = computed(() =>
+  props.tile.event
+    ? eventGroupColors[props.tile.event.eventGroup.color]
+    : undefined,
+);
 </script>
 
 <template>
   <article
     v-if="list"
     class="calendar-event list-event stack"
-    :style="{
-      '--event-color':
-        tile.event && eventGroupColors[tile.event.eventGroup.color],
-    }"
+    :class="{ meeting: tile.meeting }"
+    :style="{ '--event-color': color }"
   >
     <div>
       <h3><TileTitle :tile="tile" :write="write" @edit="emit('edit')" /></h3>
       <p class="small muted">
-        {{ dateTime(tile.appointment.startsAt) }} ·
-        {{ tile.appointment.venue.name
-        }}<template v-if="tile.event">
-          · {{ tile.event.eventGroup.name }}</template
-        >
+        {{
+          [dateTime(tile.appointment.startsAt), place, group]
+            .filter(Boolean)
+            .join(" · ")
+        }}
       </p>
-      <span v-if="tile.appointment.seriesId" class="small muted">{{
-        $t(tile.appointment.detached ? "series.detached" : "series.label")
-      }}</span>
+      <span v-if="series" class="small muted">{{ $t(series) }}</span>
     </div>
     <EventFieldValues v-if="tile.event" :fields="fields ?? []" />
   </article>
   <div
     v-else
     class="calendar-event"
-    :style="{
-      '--event-color':
-        tile.event && eventGroupColors[tile.event.eventGroup.color],
-    }"
+    :class="{ meeting: tile.meeting }"
+    :style="{ '--event-color': color }"
   >
     <div class="small">
-      <strong>{{ berlinTime(tile.appointment.startsAt) }}</strong> ·
-      {{ tile.appointment.venue.name }}
+      <strong>{{ berlinTime(tile.appointment.startsAt) }}</strong>
+      <template v-if="place"> · {{ place }}</template>
     </div>
     <TileTitle :tile="tile" :write="write" strong @edit="emit('edit')" />
-    <div v-if="tile.event" class="small muted">
-      {{ tile.event.eventGroup.name }}
-      <template v-if="tile.appointment.seriesId">
-        ·
-        <span>{{
-          $t(tile.appointment.detached ? "series.detached" : "series.label")
-        }}</span></template
+    <div v-if="group" class="small muted">
+      {{ group }}
+      <template v-if="series">
+        · <span>{{ $t(series) }}</span></template
       >
     </div>
   </div>
@@ -79,6 +79,11 @@ const emit = defineEmits<{ edit: [] }>();
   margin-bottom: var(--space-1);
   overflow-wrap: anywhere;
 }
+
+/* Meetings belong to no event group, so they have no group colour. */
+.calendar-event.meeting {
+  --event-color: var(--text-2);
+}
 .calendar-event > .small:first-child {
   display: flex;
   align-items: center;
@@ -95,6 +100,7 @@ const emit = defineEmits<{ edit: [] }>();
   background: var(--event-color);
 }
 .calendar-event > .small:first-child strong {
+  flex: none;
   color: var(--text);
 }
 .list-event {

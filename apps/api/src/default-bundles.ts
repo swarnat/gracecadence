@@ -1,5 +1,6 @@
 import {
   announcementPermissions,
+  meetingPermissions,
   offerPermissions,
   type Permission,
   type PermissionEntry,
@@ -43,6 +44,7 @@ const office = [
   "group.edit",
   "group.type.manage",
   "membership.edit",
+  ...meetingPermissions,
   "eventGroup.manage",
   ...calendarWork,
   "venue.manage",
@@ -63,6 +65,7 @@ const leaders = [
   personRead,
   ...groupReading,
   "membership.edit",
+  ...meetingPermissions,
   ...calendarWork,
   "service.read",
   "service.assign",

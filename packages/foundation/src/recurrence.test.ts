@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { parishDay } from "@gemeinde/foundation";
 import { Recurrence } from "./recurrence.js";
+import { parishDay } from "./time.js";
 
 const sunday = {
   frequency: "weekly",

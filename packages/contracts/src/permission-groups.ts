@@ -29,6 +29,12 @@ export const offerPermissions = [
   "registration.publish",
 ] as const satisfies readonly Permission[];
 
+/** Rights that show and plan the meetings of a group. */
+export const meetingPermissions = [
+  "meeting.read",
+  "meeting.edit",
+] as const satisfies readonly Permission[];
+
 /** Rights that open the event data overview and its columns. */
 export const eventDataPermissions = [
   "event.data.read",

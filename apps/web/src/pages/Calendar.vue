@@ -9,19 +9,26 @@ import ScheduleForm from "../components/ScheduleForm.vue";
 import EventChangePreview from "../components/EventChangePreview.vue";
 import CalendarGrid from "../components/calendar/CalendarGrid.vue";
 import CalendarList from "../components/calendar/CalendarList.vue";
+import CalendarMeetings from "../components/calendar/CalendarMeetings.vue";
 import CalendarToolbar from "../components/calendar/CalendarToolbar.vue";
 import {
   buildTiles,
-  movedSchedule,
+  movedTimes,
+  type ScheduleTile,
+  type CalendarView,
   type Tile,
 } from "../components/calendar/calendar-tiles";
 import { berlinDay, calendarRange, formatDayRange, formatMonth } from "../date";
 import { useLatest } from "../latest";
 import { useTask } from "../task";
-import { eventDataPermissions } from "@gemeinde/contracts/access";
+import {
+  eventDataPermissions,
+  meetingPermissions,
+} from "@gemeinde/contracts/access";
 import { useSession } from "../session";
 import type {
   Appointment,
+  CalendarMeeting,
   EventDataOverview,
   EventGroup,
   EventItem,
@@ -41,12 +48,18 @@ const route = useRoute();
 const anchor = ref(berlinDay());
 const month = ref(false);
 const listMode = ref(false);
-const filter = ref("");
-const visibleGroups = ref<string[]>([]);
-const showAppointments = ref(true);
+const view = ref<CalendarView>({
+  filter: "",
+  visibleGroups: [],
+  showAppointments: true,
+  showOwnMeetings: true,
+  // Whoever plans for the whole parish would otherwise see every group.
+  showOtherMeetings: false,
+});
 const groups = ref<EventGroup[]>([]);
 const events = ref<EventItem[]>([]);
 const appointments = ref<Appointment[]>([]);
+const meetings = ref<CalendarMeeting[]>([]);
 const eventData = ref<EventDataOverview[]>([]);
 const overview = computed(
   () => new Map(eventData.value.map((item) => [item.eventId, item.fields])),
@@ -54,9 +67,10 @@ const overview = computed(
 const dialog = ref<{
   kind: "event" | "appointment";
   day: string;
-  tile?: Tile;
+  tile?: ScheduleTile;
   proposed?: ScheduleInput;
 }>();
+const meetingEditor = ref<InstanceType<typeof CalendarMeetings>>();
 const dialogVisible = computed({
   get: () => !!dialog.value,
   set: (value: boolean) => {
@@ -87,8 +101,8 @@ const editableGroups = computed(() =>
   groups.value.filter((group) => group.canEdit || group.canCalendarEdit),
 );
 const currentFilter = computed(() =>
-  editableGroups.value.some((group) => group.id === filter.value)
-    ? filter.value
+  editableGroups.value.some((group) => group.id === view.value.filter)
+    ? view.value.filter
     : undefined,
 );
 const title = computed(() =>
@@ -97,11 +111,14 @@ const title = computed(() =>
     : formatDayRange(range.value.first, range.value.last),
 );
 const tiles = computed(() =>
-  buildTiles(events.value, appointments.value, {
-    filter: filter.value,
-    visibleGroups: visibleGroups.value,
-    showAppointments: showAppointments.value,
-  }),
+  buildTiles(
+    {
+      events: events.value,
+      appointments: appointments.value,
+      meetings: meetings.value,
+    },
+    view.value,
+  ),
 );
 const dialogHeading = computed(() => {
   if (dialog.value?.tile) return t("common.edit");
@@ -113,10 +130,10 @@ const dialogHeading = computed(() => {
 });
 
 const latestRange = useLatest((signal) => {
+  const period = { from: range.value.from, to: range.value.to };
   const query = {
-    from: range.value.from,
-    to: range.value.to,
-    eventGroupId: filter.value || undefined,
+    ...period,
+    eventGroupId: view.value.filter || undefined,
   };
   const showData =
     listMode.value &&
@@ -129,12 +146,13 @@ const latestRange = useLatest((signal) => {
           api.GET("/api/event-data/overview", { params: { query }, signal }),
         )
       : Promise.resolve([]),
+    result(api.GET("/api/meetings", { params: { query: period }, signal })),
   ]);
 });
 async function fetchRange() {
   const loaded = await latestRange.run();
   if (!loaded) return;
-  [events.value, appointments.value, eventData.value] = loaded;
+  [events.value, appointments.value, eventData.value, meetings.value] = loaded;
 }
 void run(async () => {
   groups.value = await result(api.GET("/api/event-groups"));
@@ -142,13 +160,20 @@ void run(async () => {
     (group) => group.id === route.query.eventGroupId,
   );
 
-  visibleGroups.value = groups.value.map((group) => group.id);
-  if (selectedGroup) filter.value = selectedGroup.id;
+  view.value.visibleGroups = groups.value.map((group) => group.id);
+  if (selectedGroup) view.value.filter = selectedGroup.id;
   else await fetchRange();
 });
-watch([month, anchor, filter, listMode], () => void run(fetchRange));
+watch(
+  [month, anchor, () => view.value.filter, listMode],
+  () => void run(fetchRange),
+);
 
 function openTile(tile: Tile, day: string) {
+  if (tile.meeting) {
+    meetingEditor.value?.edit(tile.meeting);
+    return;
+  }
   dialog.value = { kind: tile.event ? "event" : "appointment", day, tile };
 }
 
@@ -159,11 +184,17 @@ function drop(tile: Tile, day: string) {
     day === berlinDay(tile.appointment.startsAt)
   )
     return;
-  const body = movedSchedule(tile, day);
-  if (!body) {
+  const times = movedTimes(tile, day);
+  if (!times) {
     error.value = t("calendar.timeInvalid");
     return;
   }
+  if (tile.meeting) {
+    meetingEditor.value?.edit(tile.meeting, times);
+    return;
+  }
+  const { title, venueId } = tile.appointment;
+  const body = { title, venueId, ...times };
   if (tile.event) {
     dialog.value = { kind: "event", day, tile, proposed: body };
     return;
@@ -205,7 +236,7 @@ async function createEvent(
   else await fetchRange();
 }
 
-async function saveAppointment(body: ScheduleInput, tile?: Tile) {
+async function saveAppointment(body: ScheduleInput, tile?: ScheduleTile) {
   if (tile)
     await result(
       api.PATCH("/api/appointments/{id}", {
@@ -246,6 +277,11 @@ async function save(
   } finally {
     saving.value = false;
   }
+}
+function meetingSaved(created: boolean) {
+  // A new meeting must not stay hidden behind the default selection.
+  if (created) view.value.showOtherMeetings = true;
+  return run(fetchRange, "common.saved");
 }
 function confirmChange(reconfirm: boolean) {
   return run(async () => {
@@ -297,15 +333,15 @@ function confirmChange(reconfirm: boolean) {
       :label="$t('calendar.newEvent')"
       @click="dialog = { kind: 'event', day: anchor }"
     />
+    <CalendarMeetings ref="meetingEditor" @saved="meetingSaved" />
   </PageHeading>
   <div class="panel stack">
     <CalendarToolbar
       v-model:anchor="anchor"
       v-model:month="month"
       v-model:list-mode="listMode"
-      v-model:filter="filter"
-      v-model:visible-groups="visibleGroups"
-      v-model:show-appointments="showAppointments"
+      v-model:view="view"
+      :other-meetings="session.hasAny(meetingPermissions)"
       :groups="groups"
       :title="title"
     />

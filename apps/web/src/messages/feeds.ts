@@ -1,7 +1,7 @@
 export const feeds = {
   title: "Kalenderabonnements",
   issue: "Abonnement erstellen",
-  personal: "Eigene Dienste und Ablaufaufgaben",
+  personal: "Eigene Dienste, Ablaufaufgaben und Treffen deiner Gruppen",
   link: "Abonnement-Link",
   copy: "Link kopieren",
   revoke: "Widerrufen",

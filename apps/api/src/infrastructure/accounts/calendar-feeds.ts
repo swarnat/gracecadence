@@ -21,7 +21,7 @@ import {
 } from "../../access";
 import { features, type AppConfig } from "../../config";
 import type { Database } from "../../database";
-import { digest } from "../../primitives";
+import { activeMemberships, digest } from "../../primitives";
 
 const calendarMissing = "Der Kalender wurde nicht gefunden.";
 const calendarForbidden = "Für diesen Kalender fehlt die Berechtigung.";
@@ -288,15 +288,49 @@ function personalAppointment(event: PersonalEvent, personId: string) {
   return appointment(event, [...services, ...tasks].join("\n"));
 }
 
+/** Meetings of the groups that the person belongs to today. */
+async function personalMeetings(db: Database, personId: string, now: Date) {
+  const meetings = await db.readClient("accounts").meeting.findMany({
+    where: {
+      archivedAt: null,
+      endsAt: { gte: calendarFeedStart(now) },
+      group: {
+        state: { not: "ARCHIVED" },
+        memberships: { some: { ...activeMemberships(), personId } },
+      },
+    },
+    select: {
+      id: true,
+      title: true,
+      location: true,
+      startsAt: true,
+      endsAt: true,
+      revision: true,
+      group: { select: { name: true } },
+    },
+    orderBy: { startsAt: "asc" },
+  });
+  return meetings.map(({ group, ...meeting }) => ({
+    ...meeting,
+    description: group.name,
+  }));
+}
+
 async function read(deps: CalendarDeps, token: string) {
   const subscription = await findSubscription(deps.db, token);
   const now = new Date();
   if (subscription.eventGroup)
     return groupFeed(deps, subscription, subscription.eventGroup, now);
   const { personId } = subscription;
-  const events = await personalEvents(deps.db, personId, now);
+  const [events, meetings] = await Promise.all([
+    personalEvents(deps.db, personId, now),
+    personalMeetings(deps.db, personId, now),
+  ]);
   return renderCalendar(
-    events.map((event) => personalAppointment(event, personId)),
+    [
+      ...events.map((event) => personalAppointment(event, personId)),
+      ...meetings,
+    ],
     now,
   );
 }
