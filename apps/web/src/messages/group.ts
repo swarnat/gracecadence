@@ -1,7 +1,9 @@
 export const group = {
   title: "Gruppen",
-  summary: "Teams, Benutzergruppen und Mitgliedschaften",
+  summary: "Teams, Freizeiten und weitere Gruppen mit ihren Mitgliedern",
   new: "Gruppe anlegen",
+  newUserGroup: "Benutzergruppe anlegen",
+  userGroups: "Benutzergruppen",
   type: "Gruppentyp",
   types: "Gruppentypen und Rollen",
   allTypes: "Alle Gruppentypen",

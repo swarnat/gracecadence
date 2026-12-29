@@ -27,6 +27,7 @@ const adminPermissions: readonly Permission[] = [
   "venue.manage",
   "service.manage",
   "audit.read",
+  "access.manage",
 ];
 
 export const navGroups: readonly NavGroup[] = ["plan", "parish", "admin"];

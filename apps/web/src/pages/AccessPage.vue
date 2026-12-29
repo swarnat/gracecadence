@@ -183,6 +183,12 @@ function startSimulation() {
           @click="grantDialog?.edit()"
         />
       </div>
+      <p class="muted small">
+        {{ $t("access.userGroupsHint") }}
+        <RouterLink to="/verwaltung/benutzergruppen">{{
+          $t("admin.goTo", { area: $t("group.userGroups") })
+        }}</RouterLink>
+      </p>
       <GrantTable
         :grants="grants"
         :groups="groups"

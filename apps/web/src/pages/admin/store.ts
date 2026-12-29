@@ -22,6 +22,7 @@ export const manage = {
   venue: "venue.manage",
   eventGroup: "eventGroup.manage",
   service: "service.manage",
+  access: "access.manage",
 } as const;
 
 export const active = <T extends { archivedAt: string | null }>(items: T[]) =>
@@ -75,7 +76,7 @@ function useRecords(session: ReturnType<typeof useSession>) {
         services.value = await result(api.GET("/api/services"));
     },
     groups: async () => {
-      if (session.has(manage.service))
+      if (session.has(manage.service) || session.has(manage.access))
         groups.value = await result(api.GET("/api/groups"));
     },
     campuses: adminList("campuses"),
@@ -137,6 +138,11 @@ function useDerived(
         }),
     ),
   );
+  const userGroups = computed(() =>
+    records.groups.value.filter(
+      (item) => item.type.purpose === "USER" && item.state !== "ARCHIVED",
+    ),
+  );
   const categories = computed(() =>
     active(records.names.value["service-categories"]),
   );
@@ -162,6 +168,7 @@ function useDerived(
     visibleEventGroups,
     visibleVenues,
     teams,
+    userGroups,
     categories,
     campusesWithoutVenue,
   };

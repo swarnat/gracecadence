@@ -6,6 +6,8 @@ export const access = {
   newBundle: "Rollenbündel anlegen",
   grants: "Rechtefreigaben",
   newGrant: "Recht vergeben",
+  userGroupsHint:
+    "Rechte gehen an Benutzergruppen. Du legst sie in der Verwaltung an.",
   recipient: "Empfängergruppe",
   optionalRole: "Rolle im Empfänger",
   kind: "Art der Freigabe",

@@ -107,4 +107,16 @@ describe("admin store", () => {
       "Süd",
     ]);
   });
+
+  it("lists active user groups for whoever manages access", async () => {
+    get.mockResolvedValue([
+      { id: "u1", state: "ACTIVE", type: { purpose: "USER" } },
+      { id: "u2", state: "ARCHIVED", type: { purpose: "USER" } },
+      { id: "t1", state: "ACTIVE", type: { purpose: "TEAM" } },
+    ]);
+    signIn("p1", ["access.manage"]);
+    const store = useAdminStore();
+    await store.ensure("groups");
+    expect(store.userGroups.map(({ id }) => id)).toEqual(["u1"]);
+  });
 });

@@ -6,6 +6,7 @@ export const adminAreaKeys = [
   "eventgruppen",
   "dienstkategorien",
   "dienste",
+  "benutzergruppen",
   "gruppentypen",
   "personenstatus",
   "audit",

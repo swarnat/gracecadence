@@ -7,8 +7,10 @@ import FormActions from "../FormActions.vue";
 import type { Group, GroupInput, GroupType, NamedRecord } from "../../types";
 
 const props = defineProps<{
+  /** Groups the actor may choose as parent. */
   groups: Group[];
-  types: GroupType[];
+  /** Message key of the title for a new group. */
+  newLabel: string;
   /** Types the actor may choose for the group. */
   availableTypes: GroupType[];
   campuses: NamedRecord[];
@@ -42,7 +44,7 @@ function edit(item?: Group) {
       }
     : {
         name: "",
-        typeId: props.types[0]?.id ?? props.groups[0]?.typeId ?? "",
+        typeId: props.availableTypes[0]?.id ?? "",
         state: "ACTIVE",
         campusId: null,
         parentId: null,
@@ -71,7 +73,7 @@ defineExpose({ edit });
   <q-dialog v-model="open">
     <q-card class="dialog-panel">
       <form class="stack" @submit.prevent="save">
-        <h2>{{ $t(editId ? "common.edit" : "group.new") }}</h2>
+        <h2>{{ $t(editId ? "common.edit" : newLabel) }}</h2>
         <Feedback :error="error" :busy="busy" />
         <label class="field"
           >{{ $t("common.name") }} <input v-model="form.name" required
