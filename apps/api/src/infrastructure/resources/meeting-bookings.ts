@@ -12,12 +12,7 @@ import {
   canceled,
   type BookingDatabase,
 } from "./event-bookings";
-import {
-  activeBooking,
-  interval,
-  translateBookingConflict,
-  type Tx,
-} from "./store";
+import { activeBooking, interval, type Tx } from "./store";
 
 type MeetingBookingDatabase = BookingDatabase & {
   lockUntilCommit(key: string): Promise<void>;
@@ -182,11 +177,9 @@ export function createMeetingResourceBookings(
             }),
           ),
     sync: (slots, requestedById) =>
-      db
-        .joinOwnedWrite("resources", (tx) =>
-          enabled ? sync(db, tx, slots, requestedById) : guard(tx, slots),
-        )
-        .catch(translateBookingConflict),
+      db.joinOwnedWrite("resources", (tx) =>
+        enabled ? sync(db, tx, slots, requestedById) : guard(tx, slots),
+      ),
     cancel: (meetingIds) => cancelWhere({ meetingId: { in: meetingIds } }),
     cancelGroup: (groupId, now) =>
       cancelWhere({ startsAt: { gt: now }, meeting: { groupId } }),

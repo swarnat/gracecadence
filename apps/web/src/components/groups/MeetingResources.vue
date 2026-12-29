@@ -5,6 +5,7 @@ import { api, result } from "../../api";
 import { dateTime } from "../../date";
 import { useLatest } from "../../latest";
 import { useSession } from "../../session";
+import { useTask } from "../../task";
 import type {
   Meeting,
   MeetingCheckInput,
@@ -12,6 +13,7 @@ import type {
   ResourceView,
 } from "../../types";
 import BookingPill from "../BookingPill.vue";
+import Feedback from "../Feedback.vue";
 
 /** Chooses the resources of a meeting and shows when they are taken. */
 const props = defineProps<{
@@ -25,16 +27,14 @@ const emit = defineEmits<{ room: [name: string, chosen: boolean] }>();
 const { t } = useI18n();
 const session = useSession();
 
+const { run, busy, error } = useTask();
 const bookable = ref<ResourceView[]>([]);
 if (session.modules?.resources && session.has("resource.book"))
-  void result(
-    api.GET("/api/resources", { params: { query: { purpose: "book" } } }),
-  )
-    .then((found) => {
-      bookable.value = found;
-    })
-    // Meetings can be planned without resources as well.
-    .catch(() => undefined);
+  void run(async () => {
+    bookable.value = await result(
+      api.GET("/api/resources", { params: { query: { purpose: "book" } } }),
+    );
+  });
 
 const options = computed(() => [
   ...props.booked,
@@ -52,16 +52,27 @@ const request = computed(() =>
     ? JSON.stringify({ ...props.planned, resourceIds: chosen.value })
     : "",
 );
+/** A failed check says nothing about whether the resources are free. */
+const unchecked = ref(false);
 watch(
   request,
-  async (body) => {
-    if (!body) check.abort();
-    conflicts.value = body
-      ? ((await check
-          .run(JSON.parse(body) as MeetingCheckInput)
-          // Incomplete rules fail here too; saving explains what is missing.
-          .catch(() => [])) ?? conflicts.value)
-      : [];
+  (body) => {
+    conflicts.value = [];
+    unchecked.value = false;
+    error.value = "";
+    if (!body) {
+      check.abort();
+      return;
+    }
+    void run(async () => {
+      try {
+        const found = await check.run(JSON.parse(body) as MeetingCheckInput);
+        if (found) conflicts.value = found;
+      } catch (cause) {
+        unchecked.value = true;
+        throw cause;
+      }
+    });
   },
   { immediate: true },
 );
@@ -87,8 +98,13 @@ function suggestPlace(id: string) {
 </script>
 
 <template>
-  <fieldset v-if="options.length" class="stack meeting-resources">
+  <Feedback v-if="!options.length" :error="error" />
+  <fieldset v-else class="stack">
     <legend>{{ $t("meetings.resources") }}</legend>
+    <Feedback :error="error" :busy="busy" />
+    <p v-if="unchecked" class="small occupied" role="status">
+      {{ $t("meetings.unchecked") }}
+    </p>
     <div v-for="item in options" :key="item.id">
       <div class="toolbar">
         <label class="check">

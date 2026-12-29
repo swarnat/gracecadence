@@ -44,6 +44,16 @@ test("bucht einen Raum zusammen mit dem Treffen", async ({
     day + "T22:00",
   );
   await expect(occupied).toHaveCount(0);
+
+  // A failed check must not look like a free room.
+  const checks = "**/api/meetings/check-resources";
+  const unchecked = dialog.getByText("Verfügbarkeit nicht geprüft");
+  await page.route(checks, (route) => route.abort());
+  await dialog.getByLabel("Beginn").fill(day + "T20:30");
+  await expect(unchecked).toBeVisible();
+  await page.unroute(checks);
+  await dialog.getByLabel("Beginn").fill(day + "T20:00");
+  await expect(unchecked).toHaveCount(0);
   await dialog.getByRole("button", { name: "Speichern" }).click();
   const row = meetings.getByRole("row", { name: "Jugendkreis E2E" });
   await expect(row).toContainText("Bestätigt");

@@ -19,6 +19,8 @@ export const meetings = {
   resources: "Räume und Ressourcen",
   resourcesHint:
     "Wird beim Speichern für jedes Treffen gebucht. Was belegt ist oder eine Zustimmung braucht, wird angefragt.",
+  unchecked:
+    "Verfügbarkeit nicht geprüft. Die Ressource kann schon belegt sein.",
   occupied: "Belegt: {dates}",
   occupiedMore: "{dates} und {count} weitere",
   series: "Serie",

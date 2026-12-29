@@ -51,6 +51,16 @@ describe("isTransactionAbort", () => {
   });
 });
 
+it("retries an overlapping booking for the modules that book along", () => {
+  const overlap = postgresError(
+    "23P01",
+    "Booking_confirmed_resource_period_excl",
+  );
+  expect(isRetryable("events", overlap, 0)).toBe(true);
+  expect(isRetryable("meetings", overlap, 0)).toBe(true);
+  expect(isRetryable("resources", overlap, 0)).toBe(false);
+});
+
 it("waits a random time that may grow with each attempt", () => {
   const waits = (attempt: number) =>
     Array.from({ length: 200 }, () => transactionPolicy.backoff(attempt));

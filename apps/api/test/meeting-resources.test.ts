@@ -5,6 +5,7 @@ import { dayIndex } from "../../web/src/date";
 import { apiTest } from "./support/api";
 import { runDailyJob } from "./support/daily-job";
 import { berlinAt, dayAfter } from "./support/dates";
+import { waitFor } from "./support/wait";
 
 const { env, office, login, person, group, member, grant, invite } = apiTest();
 
@@ -127,6 +128,37 @@ describe("Ressourcen für Gruppentreffen", () => {
       "CONFIRMED",
     ]);
     expect(await active(room.id)).toBe(3);
+  });
+
+  it("fragt an, wenn der Raum während des Speicherns belegt wird", async () => {
+    const { room } = await hall("Gleichzeitig");
+    const circle = await group("Gleichzeitig geplant");
+    let saving: Promise<Response> | undefined;
+    await env.db.$transaction(
+      async (tx) => {
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${"bookings:" + room.id}, 0))::text`;
+        saving = office.call(path(circle.id), "POST", {
+          ...single,
+          resourceIds: [room.id],
+        });
+        // The meeting has read the free room and now waits for its turn.
+        await waitFor(async () => {
+          const [row] = await tx.$queryRaw<{ waiting: number }[]>`
+          SELECT count(*)::int AS waiting FROM pg_locks
+          WHERE locktype = 'advisory' AND NOT granted
+            AND database = (
+              SELECT oid FROM pg_database WHERE datname = current_database()
+            )`;
+          return !!row?.waiting;
+        }, "Keine wartende Buchung");
+        await tx.booking.create({
+          data: { resourceId: room.id, status: "CONFIRMED", ...time(3) },
+        });
+      },
+      { timeout: 20_000 },
+    );
+    expect((await saving)?.status).toBe(201);
+    expect(await states(circle.id)).toEqual(["REQUESTED"]);
   });
 
   it("braucht das Buchungsrecht nur für zusätzliche Ressourcen", async () => {

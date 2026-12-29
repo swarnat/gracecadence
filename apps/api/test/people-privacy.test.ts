@@ -17,8 +17,8 @@ describe("Feldstufen und Gruppenrechte für Personendaten", () => {
       name: "Süd",
     });
     const statuses = await Promise.all(
-      ["Gast", "Mitglied", "Kind"].map((name) =>
-        office.add("/api/admin/directory/person-statuses", { name }),
+      ["Gast Feldstufen", "Mitglied Feldstufen", "Kind Feldstufen"].map(
+        (name) => office.add("/api/admin/directory/person-statuses", { name }),
       ),
     );
     const statusRoute =
@@ -603,7 +603,9 @@ CsvFehlstandort,Import,${randomUUID()}`;
         }),
         expect.objectContaining({
           model: "PersonStatus",
-          after: expect.objectContaining({ name: "Kind" }) as unknown,
+          after: expect.objectContaining({
+            name: "Kind Feldstufen",
+          }) as unknown,
         }),
       ]),
     );
