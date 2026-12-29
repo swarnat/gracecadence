@@ -23,7 +23,8 @@ export const offers = {
   editLabel: "Anmeldung für {name} bearbeiten",
   fields: {
     title: "Formularfelder",
-    summary: "Diese Angaben fragt die Anmeldung zusätzlich ab.",
+    summary:
+      "Diese Angaben fragt die Anmeldung zusätzlich ab. Einige Zeit nach dem Ende des Angebots werden die Antworten automatisch gelöscht.",
     empty: "Es werden keine zusätzlichen Angaben abgefragt.",
     edit: "Felder bearbeiten",
     editor: "Zusätzliche Felder",

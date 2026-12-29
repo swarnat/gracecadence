@@ -783,11 +783,21 @@
                           "minimum": 1,
                           "maximum": 720
                         },
+                        "answerRetentionDays": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 365
+                        },
                         "id": {
                           "type": "string"
                         }
                       },
-                      "required": ["name", "reminderHours", "id"],
+                      "required": [
+                        "name",
+                        "reminderHours",
+                        "answerRetentionDays",
+                        "id"
+                      ],
                       "additionalProperties": false
                     }
                   },
@@ -827,9 +837,14 @@
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 720
+                  },
+                  "answerRetentionDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 365
                   }
                 },
-                "required": ["name", "reminderHours"]
+                "required": ["name", "reminderHours", "answerRetentionDays"]
               }
             }
           }
@@ -852,11 +867,21 @@
                       "minimum": 1,
                       "maximum": 720
                     },
+                    "answerRetentionDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 365
+                    },
                     "id": {
                       "type": "string"
                     }
                   },
-                  "required": ["name", "reminderHours", "id"],
+                  "required": [
+                    "name",
+                    "reminderHours",
+                    "answerRetentionDays",
+                    "id"
+                  ],
                   "additionalProperties": false
                 }
               }

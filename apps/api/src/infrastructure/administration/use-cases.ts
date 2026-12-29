@@ -16,9 +16,8 @@ import {
   administrationActor,
 } from "@gemeinde/backend/administration";
 
-type SettingsCheck = (
-  data: Pick<Settings, "name" | "reminderHours">,
-) => Promise<void>;
+type SettingsInput = Omit<Settings, "id">;
+type SettingsCheck = (data: SettingsInput) => Promise<void>;
 const parish = "parish";
 /** The person permission level that includes the person status. */
 const statusLevel = 2;
@@ -65,7 +64,7 @@ function port<Tx>(
 
 function settingsStore(tx: Prisma.TransactionClient, check: SettingsCheck) {
   return {
-    save: async (data: Pick<Settings, "name" | "reminderHours">) => {
+    save: async (data: SettingsInput) => {
       await check(data);
       return tx.settings.upsert({
         where: { id: parish },

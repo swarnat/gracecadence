@@ -128,6 +128,7 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
         await office.call("/api/admin/settings", "PATCH", {
           name: "Termin",
           reminderHours: 24,
+          answerRetentionDays: 30,
         })
       ).ok,
     ).toBe(true);
@@ -158,6 +159,7 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
         await office.call("/api/admin/settings", "PATCH", {
           name: "Termin",
           reminderHours: 24,
+          answerRetentionDays: 30,
         })
       ).status,
     ).toBe(400);
@@ -166,6 +168,7 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
         await office.call("/api/admin/settings", "PATCH", {
           name: "AB",
           reminderHours: 24,
+          answerRetentionDays: 30,
         })
       ).status,
     ).toBe(400);
@@ -174,6 +177,7 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
         await office.call("/api/admin/settings", "PATCH", {
           name: "Gemeinde",
           reminderHours: 24,
+          answerRetentionDays: 30,
         })
       ).ok,
     ).toBe(true);

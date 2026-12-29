@@ -10,6 +10,7 @@ export {
   type PlacementTransaction,
 } from "./application/assign-places.js";
 export { cancelRegistration } from "./application/cancel-registration.js";
+export { deleteExpiredAnswers } from "./application/delete-expired-answers.js";
 export {
   deleteRegistration,
   type RegistrationDeletionTransaction,

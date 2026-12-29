@@ -296,7 +296,7 @@ Die Empfehlungen E4-1 bis E4-7 gelten für diese Implementierung als technische 
 | E5-4 | Annahmefrist für Nachrückende? | Zunächst rückt man verbindlich nach und bekommt eine Mail mit Abmeldelink. Eine Annahmefrist folgt erst bei Bedarf. |
 | E5-5 | Wie werden Etiketten gedruckt? | Über den Druckdialog des Browsers mit festen Etikettenformaten (z. B. 62 mm Endlos, 89 × 36 mm). Eine native Druckerbrücke folgt erst bei nachgewiesenem Bedarf. |
 | E5-6 | Wie entstehen Bescheinigungen? | Aus einer hochgeladenen PDF-Vorlage mit Formularfeldern (AcroForm), die serverseitig mit `pdf-lib` gefüllt wird. Es braucht keinen Headless-Browser. |
-| E5-7 | Wie lange bleiben sensible Kinderdaten gespeichert? | Allergien, Notfallkontakte und ähnliche Felder werden eine festgelegte Frist nach Angebotsende geleert (Vorschlag: 3 Monate). Die Frist legt die Gemeinde fest. |
+| E5-7 | Wie lange bleiben sensible Kinderdaten gespeichert? | Allergien, Notfallkontakte und ähnliche Felder werden eine festgelegte Frist nach Angebotsende geleert (entschieden: 30 Tage). Die Frist legt die Gemeinde fest. |
 | E5-8 | Erfassen alle Gruppen Anwesenheit? | **Nein.** Die meisten Gruppen und Veranstaltungen erfassen keine. Die Anwesenheit ist je Gruppe zuschaltbar und standardmäßig aus. Ohne sie sind Treffen reine Termine der Gruppe, und Anwesenheitslisten, Check-in und Bescheinigungen erscheinen nicht. Eingeschaltet eignet sie sich auch für Seminare. |
 
 #### Datenmodell und Module
@@ -342,7 +342,7 @@ Die Empfehlungen E4-1 bis E4-7 gelten für diese Implementierung als technische 
 ##### Bescheinigungen und Datenschutz
 
 - **M5-17 Teilnahmebescheinigungen** — PDF-Vorlage mit Formularfeldern hochladen (`document.manage`) und Platzhalter zuordnen (Name, Angebot, Zeitraum, Anwesenheitstage). Erzeugung je Person oder gesammelt als ein PDF, als Job. Grundlage ist die Anwesenheit, nicht die Anmeldung. *api, web* · Abh.: M5-11 · Größe: 2 PT · Akzeptanz: Ein Kind ohne Anwesenheit bekommt keine Bescheinigung. Die Vorlage durchläuft die vorhandene PDF-Strukturprüfung.
-- **M5-18 Löschfrist für sensible Anmeldefelder** — Ein täglicher Job leert Felder mit Level 4 und höher nach Ablauf der Frist aus E5-7 und schreibt einen Audit-Eintrag ohne Inhalte. *api* · Abh.: M5-03 · Größe: 1 PT · Akzeptanz: Nach Fristablauf sind die Werte leer, Anmeldung und Anwesenheit bleiben erhalten.
+- **M5-18 Löschfrist für sensible Anmeldefelder** — Ein täglicher Job leert alle Antworten nach Ablauf der Frist aus E5-7, unabhängig vom Level, und schreibt einen Audit-Eintrag ohne Inhalte. *api* · Abh.: M5-03 · Größe: 1 PT · Status: umgesetzt · Akzeptanz: Nach Fristablauf sind die Werte leer, Anmeldung und Anwesenheit bleiben erhalten.
 
 ##### Abschluss
 

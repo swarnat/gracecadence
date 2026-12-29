@@ -59,6 +59,8 @@ model Settings {
   id            String @id @default("parish")
   name          String
   reminderHours Int    @default(48)
+  /// Days after the end of an offer until the answers of its form are deleted.
+  answerRetentionDays Int @default(30)
 }
 
 model Campus {

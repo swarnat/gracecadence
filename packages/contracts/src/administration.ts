@@ -5,9 +5,24 @@ export const namedInput = z.object({ name });
 
 export const named = namedInput.extend({ id, archivedAt: archiveDate });
 
+/** Days that answers stay after the end of an offer. */
+export const answerRetentionRange = { min: 1, max: 365 } as const;
+/** What applies until the parish saves its settings. */
+export const defaultSettings = {
+  name: "Gemeinde",
+  reminderHours: 48,
+  answerRetentionDays: 30,
+} as const;
+
 export const settings = z.object({
   name,
   reminderHours: z.number().int().min(1).max(720),
+  /** A shorter period deletes the answers it covers in the next night. */
+  answerRetentionDays: z
+    .number()
+    .int()
+    .min(answerRetentionRange.min)
+    .max(answerRetentionRange.max),
 });
 
 export const settingsResult = settings.extend({ id: z.string() });
@@ -99,6 +114,7 @@ export const administrationQueries = z.discriminatedUnion("name", [
   directoryListForManagementQuery,
   auditListRecentQuery,
 ]);
+export type Settings = z.infer<typeof settings>;
 export type DirectoryResource = z.infer<typeof directoryResource>;
 export type DirectoryCommand = z.infer<typeof directoryCommand>;
 export type UpdateParishSettingsCommand = z.infer<

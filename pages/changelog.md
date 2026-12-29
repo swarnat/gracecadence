@@ -18,6 +18,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Buchungsanfragen einer Serie:** Unter **Offene Buchungsanfragen** bestätigst oder lehnst du alle kommenden Anfragen einer Serie auf einmal ab. Belegte Termine bleiben offen und werden genannt. Die anfragende Person bekommt nur eine E-Mail. Mehr dazu unter [Anfragen einer Serie auf einmal entscheiden](./ressourcen.md#anfragen-einer-serie-auf-einmal-entscheiden).
 - **Benutzergruppen:** Benutzergruppen für die Rechtevergabe legst du jetzt unter **Verwaltung → Benutzergruppen** an und bearbeitest sie dort. Unter **Gruppen** stehen nur noch Teams, Freizeiten und andere Gruppen des Gemeindelebens. Mehr dazu unter [Benutzergruppen](./verwaltung.md#benutzergruppen).
 - **Personendaten endgültig löschen:** Archivierte Personen löschst du mit Konto, Mitgliedschaften, Diensten, Anmeldungen und zusammengeführten Dubletten. Einzelne Anmeldungen löschst du auf der Seite des Angebots samt Antworten. Von Gästen ohne weitere Anmeldung bleiben dann nur der Vorname und der erste Buchstabe des Nachnamens in der Mitgliedschaft. Auch frühere Werte im Audit-Log werden dabei entfernt. Mehr dazu unter [Person endgültig löschen](./verwaltung.md#person-endgultig-loschen) und [Anmeldung endgültig löschen](./angebote.md#anmeldung-endgultig-loschen).
+- **Löschfrist für Antworten:** Antworten auf die Formularfelder einer Anmeldung, zum Beispiel Allergien, werden 30 Tage nach dem Ende des Angebots automatisch gelöscht. Die Frist stellst du unter **Verwaltung → Allgemein** ein. Mehr dazu unter [Antworten automatisch löschen](./angebote.md#antworten-automatisch-loschen).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
 - **Formularfelder:** Auf der Seite eines Angebots legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel Essen oder Allergien, und ab welcher Sicherheitsstufe die Antworten sichtbar sind. Eine Liste zeigt, was ohnehin immer abgefragt wird. Felder lassen sich vorbelegen, auch bei Veranstaltungstypen. Mehr dazu unter [Formularfelder festlegen](./angebote.md#formularfelder-festlegen).
 - **Abkündigungen:** Bilder lassen sich mit Löschdatum hochladen und als Video für Beamer oder Bildschirm herunterladen. Mehr dazu unter [Abkündigungen](./abkuendigungen.md).
@@ -41,6 +42,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Andere Themen
 
+- Neue Formularfelder zeigen ihre Antworten erst ab der Sicherheitsstufe **Leiterdetails**. Bisher war **Kontaktdetails** vorgewählt.
 - Beim Start hinter HTTPS warnt die Anwendung immer, wenn `TRUST_PROXY` leer ist. Dann könnten wenige Fehlversuche die Anmeldung für alle sperren.
 - Neue Installationen geben dem Rollenbündel **Mitglied** das Recht **Anmeldungen abgeben**. In bestehenden Installationen ergänzt du es unter **Rollen und Rechte**.
 - Neue Installationen geben dem Rollenbündel **Büro** zusätzlich die Rechte **Anmeldungen sehen** und **Anmeldeangebote veröffentlichen**. In bestehenden Installationen ergänzt du sie unter **Rollen und Rechte**, damit das Büro die Antworten auf Formularfelder sieht und Angebote veröffentlichen kann.
@@ -54,6 +56,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Dependencies
 
-- Die Datenbank bekommt neue Migrationen für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
+- **Vor dem Aktualisieren beachten:** In der ersten Nacht nach dem Update werden die Antworten aller Angebote gelöscht, die vor mehr als 30 Tagen geendet haben. Exportiere vorher, was du noch brauchst.
+- Die Datenbank bekommt neue Migrationen für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

@@ -2,7 +2,10 @@ import { z } from "zod";
 import type { Database } from "../../database";
 import type { Plugin, Values } from "../../plugin-api";
 import { executePlugin } from "@gemeinde/backend/administration";
-import type { PluginCommand } from "@gemeinde/contracts/administration";
+import type {
+  PluginCommand,
+  Settings,
+} from "@gemeinde/contracts/administration";
 import { requireFound, UseCaseError } from "@gemeinde/foundation";
 import { principal, type Actor } from "../../access";
 import { features } from "../../config";
@@ -85,7 +88,7 @@ export function pluginHandler(deps: WriteDeps) {
 
 const result = z.boolean();
 export function settingsGuard(db: Database) {
-  return async (data: { name: string; reminderHours: number }) => {
+  return async (data: Settings) => {
     for (const plugin of features.plugins) {
       if (!plugin.acceptSettings) continue;
       const row = requireFound(

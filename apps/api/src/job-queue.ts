@@ -11,7 +11,7 @@ export const queueNames = {
   swapExpirations: "gemeinde-service-swap-expiration",
   calendarSeries: "gemeinde-calendar-series",
   announcementCleanup: "gemeinde-announcement-cleanup",
-  guestCleanup: "gemeinde-guest-registration-cleanup",
+  registrationCleanup: "gemeinde-guest-registration-cleanup",
   meetingSeries: "gemeinde-meeting-series",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
@@ -33,7 +33,7 @@ const dailySchedules = {
   // One minute late, so that the new day has certainly begun.
   [queueNames.announcementCleanup]: "1 0 * * *",
   [queueNames.calendarSeries]: "15 2 * * *",
-  [queueNames.guestCleanup]: "45 2 * * *",
+  [queueNames.registrationCleanup]: "45 2 * * *",
   [queueNames.meetingSeries]: "30 2 * * *",
 } as const;
 

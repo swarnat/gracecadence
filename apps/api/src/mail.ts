@@ -149,8 +149,8 @@ export class Mail
     return this.jobs.daily(queueNames.announcementCleanup, clean);
   }
 
-  dailyGuestCleanup(clean: () => Promise<void>) {
-    return this.jobs.daily(queueNames.guestCleanup, clean);
+  dailyRegistrationCleanup(clean: () => Promise<void>) {
+    return this.jobs.daily(queueNames.registrationCleanup, clean);
   }
 
   link(path: string, token: string) {

@@ -77,7 +77,7 @@ Den Status **Gast** legt das System bei Bedarf an. Benenne ihn nicht um, sonst e
 
 ### Anmeldung endgültig löschen
 
-Neben jeder Person steht **Löschen**. Nach der Bestätigung entfernt die Anwendung die Anmeldung mit allen Antworten, auch aus dem Audit-Log. Eine zurückgezogene oder abgelehnte Anmeldung behält ihre Antworten, bis du sie löschst.
+Neben jeder Person steht **Löschen**. Nach der Bestätigung entfernt die Anwendung die Anmeldung mit allen Antworten, auch aus dem Audit-Log. Eine zurückgezogene oder abgelehnte Anmeldung behält ihre Antworten, bis du sie löschst oder die [Löschfrist](#antworten-automatisch-loschen) abläuft.
 
 Läuft das Angebot noch, wird ein belegter Platz frei und geht an die Warteliste. Die Mitgliedschaft in der Gruppe wird dabei beendet, bleibt aber mit ihrem Zeitraum gespeichert. Nach dem Ende des Angebots ändert sich an der Mitgliedschaft nichts. Damit die Teilnehmerliste nachvollziehbar bleibt, verschwindet sie erst, wenn du die Person löschst.
 
@@ -90,6 +90,12 @@ Auch ein gekürzter Name kann zusammen mit dem Angebot noch auf eine Person hinw
 Die Antworten auf die Formularfelder siehst du nur mit dem Recht **Anmeldungen sehen** und nur bis zu dessen Sicherheitsstufe. Felder mit einer höheren Stufe erscheinen für dich nicht.
 
 **CSV exportieren** speichert dieselben Anmeldungen und Antworten in einer Datei für die Tabellenkalkulation. Die Datei kann persönliche Angaben enthalten. Bewahre sie geschützt auf und lösche sie, wenn du sie nicht mehr brauchst.
+
+### Antworten automatisch löschen
+
+Gesundheitsangaben und andere Antworten auf die Formularfelder brauchst du nach einem Angebot nicht mehr. Die Anwendung löscht sie deshalb automatisch, wenn das Ende des Angebots mehr als **30 Tage** zurückliegt. Das geschieht nachts und gilt für alle Antworten, auch bei abgelehnten und zurückgezogenen Anmeldungen und unabhängig von der Sicherheitsstufe. Anmeldungen und Mitgliedschaften bleiben bestehen.
+
+Die Frist änderst du unter **Verwaltung → Allgemein** mit **Anmeldeantworten löschen nach (Tage)**, möglich sind 1 bis 365 Tage. Dafür brauchst du das Recht **Gemeindeeinstellungen verwalten**. Eine kürzere Frist gilt auch für frühere Angebote. Gelöschte Antworten lassen sich nicht wiederherstellen. Brauchst du sie länger, zum Beispiel für eine Abrechnung, exportiere sie vorher.
 
 ### Anmeldenden schreiben
 
@@ -174,7 +180,7 @@ Mit Formularfeldern legst du fest, welche Angaben die Anmeldung zusätzlich abfr
 3. Gib den **Feldnamen** ein und wähle den **Feldtyp**: kurzer oder langer Text, Zahl, Datum, Ja / Nein oder Auswahlliste. Bei einer Auswahlliste gibst du jede Auswahloption in einer eigenen Zeile an.
 4. Setze bei Bedarf **Pflichtfeld**.
 5. Trage bei Bedarf eine **Vorbelegung** ein. Mit diesem Wert startet das Feld in jeder neuen Anmeldung, zum Beispiel „normal“ beim Essen. Er lässt sich dort ändern oder leeren.
-6. Wähle unter **Antworten sichtbar ab** die Sicherheitsstufe. Für Allergien und andere Gesundheitsangaben passt **Leiterdetails**. Antworten sieht dann nur, wer Anmeldungen mindestens mit dieser Stufe sehen darf.
+6. Wähle unter **Antworten sichtbar ab** die Sicherheitsstufe. Vorgewählt ist **Leiterdetails**, passend für Allergien und andere Gesundheitsangaben. Für harmlose Fragen kannst du eine niedrigere Stufe wählen. Antworten sieht dann nur, wer Anmeldungen mindestens mit dieser Stufe sehen darf.
 7. Ordne die Felder mit den Pfeilen und klicke auf **Speichern**.
 
 Vorname und Nachname, E-Mail-Adresse und Telefon der Kontaktperson fragt die Anmeldung ohnehin ab, bei Altersgrenzen auch das Geburtsdatum. Unter **Felder bearbeiten** steht dazu die Liste **Immer abgefragt**. Dafür brauchst du keine eigenen Felder.
