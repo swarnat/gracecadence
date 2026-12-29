@@ -10,6 +10,7 @@ import {
   previewPeopleImport,
   sendInvitation,
 } from "@gemeinde/backend/people";
+import type { PeopleDeleteCommand } from "@gemeinde/contracts/people";
 import type { Prisma, SavedView } from "@prisma/client";
 import type { Access, Actor } from "../../access";
 import type { AccountReads } from "../../account-reads";
@@ -236,10 +237,10 @@ export function createPeopleCommands(
       ),
     changePerson: (actor: Actor, command: UseCaseInput<typeof changePerson>) =>
       updatePerson(deps, actor, command),
-    deletePerson: (actor: Actor, command: UseCaseInput<typeof deletePerson>) =>
+    deletePerson: (actor: Actor, command: PeopleDeleteCommand) =>
       deletePerson(
-        command,
         peopleActor(actor),
+        command,
         port(deps, actor, (tx) => deletionTransaction(tx, deps.erasure)),
       ),
     changeRelationship: (
