@@ -2,6 +2,7 @@ import {
   meetingsArchiveCommand,
   meetingsCreateCommand,
   meetingsListCalendarQuery,
+  meetingsListGroupsQuery,
   meetingsListQuery,
   meetingsUpdateCommand,
 } from "@gemeinde/contracts/meetings";
@@ -29,6 +30,7 @@ function meetingOperations({ meetings }: { meetings: MeetingUseCases }) {
     ],
     queries: [
       operation(meetingsListQuery, meetings.list),
+      operation(meetingsListGroupsQuery, meetings.listGroups),
       operation(meetingsListCalendarQuery, meetings.listCalendar),
     ],
   };

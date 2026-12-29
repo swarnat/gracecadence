@@ -2,6 +2,7 @@ import {
   calendarMeeting,
   meetingArchiveInput,
   meetingCalendarFilter,
+  meetingGroup,
   meetingInput,
   meetingPage,
   meetingsFilter,
@@ -77,6 +78,15 @@ export class MeetingsController {
       name: "meetings.list-calendar.v1",
       filter,
     });
+  }
+
+  @Get("meetings/groups")
+  @Contract({
+    response: meetingGroup.array(),
+    summary: "Gruppen auflisten, für die das Konto Treffen planen darf",
+  })
+  groups(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "meetings.list-groups.v1" });
   }
 
   @Patch("meetings/:id")

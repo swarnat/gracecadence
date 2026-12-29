@@ -102,6 +102,9 @@ describe("Gruppentreffen", () => {
     const client = await login("treffenmitglied@example.test");
     const outsider = await group("Hauskreis verborgen");
 
+    expect(await client.json("/api/meetings/groups")).toEqual([
+      { id: other.id, name: "Hauskreis fremd" },
+    ]);
     const created = await office.add(path(circle.id), single);
     expect(await list(client, circle.id)).toMatchObject({
       canRead: true,

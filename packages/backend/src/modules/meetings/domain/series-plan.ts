@@ -1,8 +1,9 @@
 import {
+  berlinWallTime,
   parishDay,
   Recurrence,
   seriesHorizon,
-  shiftDay,
+  type MoveSlot,
   type RecurrenceFields,
 } from "@gemeinde/foundation";
 
@@ -48,38 +49,51 @@ const differs = (a: SeriesMeeting, b: SeriesMeeting) =>
   +a.endsAt !== +b.endsAt;
 
 /**
+ * Meetings that still follow a move of the series. One that was changed or
+ * removed on its own may have a start that says nothing about its slot.
+ */
+function isOpen(
+  { startsAt, detached, date }: SeriesMeeting & { date: string },
+  { rule }: MeetingSeries,
+  now: Date,
+) {
+  if (startsAt > now) return true;
+  const clock = `${parishDay(now)}T${berlinWallTime(now)}`;
+  return detached && `${date}T${rule.localTime}` > clock;
+}
+
+/**
  * Compares the meetings of a series with its rule. Meetings that have started
- * stay as they are. `movedDays` shifts the slots, so that a removed week stays
- * removed when the series moves to another weekday. The changes come in an
- * order in which each one finds its new slot free.
+ * stay as they are. `moveSlot` leads from the old days to the new ones, so that
+ * a removed week stays removed when the series moves to another weekday.
  */
 export function planSeries(
   series: MeetingSeries,
   meetings: readonly SeriesMeeting[],
   now: Date,
-  movedDays = 0,
+  moveSlot: MoveSlot = (day) => day,
 ) {
   const placed = meetings.filter(
     (meeting): meeting is SeriesMeeting & { date: string } =>
       meeting.date !== null,
   );
-  const open = placed.filter(({ startsAt }) => startsAt > now);
-  const slots = new Set(
-    placed.filter(({ startsAt }) => startsAt <= now).map(({ date }) => date),
+  const open = placed.filter((meeting) => isOpen(meeting, series, now));
+  const taken = new Set(
+    placed.filter((meeting) => !open.includes(meeting)).map(({ date }) => date),
   );
   const plan = new Map(
     upcomingMeetings(series, now).map((entry) => [entry.date, entry]),
   );
-  for (const date of slots) plan.delete(date);
-  open.sort((a, b) =>
-    movedDays > 0 ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date),
-  );
+  for (const date of taken) plan.delete(date);
   const changed: SeriesMeeting[] = [];
   for (const meeting of open) {
-    const slot = shiftDay(meeting.date, movedDays);
-    const date = slots.has(slot) ? null : slot;
-    const planned = plan.get(slot);
-    plan.delete(slot);
+    const slot = moveSlot(meeting.date);
+    const date = slot && !taken.has(slot) ? slot : null;
+    const planned = date ? plan.get(date) : undefined;
+    if (date) {
+      taken.add(date);
+      plan.delete(date);
+    }
     const follow = planned
       ? { ...planned, archived: false }
       : { archived: true };

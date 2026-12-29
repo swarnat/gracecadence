@@ -658,6 +658,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/meetings/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gruppen auflisten, für die das Konto Treffen planen darf */
+    get: operations["MeetingsController_groups"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/meetings/{id}": {
     parameters: {
       query?: never;
@@ -5704,6 +5721,29 @@ export interface operations {
             };
             isMember: boolean;
             canEdit: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  MeetingsController_groups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
           }[];
         };
       };

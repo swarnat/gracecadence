@@ -2,7 +2,7 @@ import type { MeetingReads } from "@gemeinde/backend/meetings";
 import { meetingPermissions } from "@gemeinde/contracts/access";
 import { recurrenceInput } from "@gemeinde/contracts/events";
 import type { Prisma } from "@prisma/client";
-import { scoped, scopesFor, type Actor } from "../../access";
+import { groupWhere, scoped, scopesFor, type Actor } from "../../access";
 import type { Database, DatabaseReadClient } from "../../database";
 import { activeMemberships } from "../../primitives";
 
@@ -121,6 +121,14 @@ export function meetingReads(db: Database, actor: Actor): MeetingReads {
         take: limit,
       });
       return rows.map(meetingRow);
+    },
+    async listGroups() {
+      const groups = await client.group.findMany({
+        where: groupWhere(actor, "meeting.edit"),
+        select: { ...groupSelect, name: true },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+      });
+      return groups.map(groupRow);
     },
     async listCalendar({ from, to }) {
       const rows = await client.meeting.findMany({

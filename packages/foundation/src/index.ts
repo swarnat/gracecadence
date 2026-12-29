@@ -39,6 +39,8 @@ export {
   dayDifference,
   seriesHorizon,
   shiftDay,
+  slotMover,
+  type MoveSlot,
 } from "./series-rule.js";
 export { pageWindow, slicePage } from "./pagination.js";
 export {

@@ -29,6 +29,7 @@ import type {
 import type {
   calendarMeeting,
   meeting,
+  meetingGroup,
   meetingInput,
   meetingPage,
   meetingScope,
@@ -240,6 +241,7 @@ export type Venue = z.infer<typeof venue>;
 export type VenueInput = z.infer<typeof venueInput>;
 export type EnabledModules =
   import("./api.generated").operations["ExtensionsController_modules"]["responses"][200]["content"]["application/json"];
+export type MeetingGroup = z.infer<typeof meetingGroup>;
 export type CalendarMeeting = z.infer<typeof calendarMeeting>;
 export type Meeting = z.infer<typeof meeting>;
 export type MeetingInput = z.infer<typeof meetingInput>;

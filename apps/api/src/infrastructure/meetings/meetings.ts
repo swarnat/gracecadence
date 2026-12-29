@@ -4,6 +4,7 @@ import {
   extendMeetingSeries,
   listCalendarMeetings,
   listMeetings,
+  listPlannableGroups,
   updateMeeting,
   type MeetingTransaction,
 } from "@gemeinde/backend/meetings";
@@ -85,6 +86,12 @@ function seriesStore(tx: Tx) {
         },
         select: { id: true },
       }),
+    async releaseSlots(ids) {
+      await tx.meeting.updateMany({
+        where: { id: { in: ids } },
+        data: { occurrenceDate: null },
+      });
+    },
     async replaceInSeries({ id, date, archived, ...meeting }) {
       await tx.meeting.update({
         where: { id },
@@ -188,6 +195,8 @@ export function createMeetingUseCases(
       archiveMeeting(principal(actor), command, writes(actor)),
     list: (actor: Actor, query: MeetingsListQuery) =>
       listMeetings(principal(actor), query, meetingReads(db, actor)),
+    listGroups: (actor: Actor) =>
+      listPlannableGroups(principal(actor), meetingReads(db, actor)),
     listCalendar: (actor: Actor, query: MeetingsListCalendarQuery) =>
       listCalendarMeetings(principal(actor), query, meetingReads(db, actor)),
   };

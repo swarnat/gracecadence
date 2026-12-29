@@ -9,12 +9,11 @@ import ScheduleForm from "../components/ScheduleForm.vue";
 import EventChangePreview from "../components/EventChangePreview.vue";
 import CalendarGrid from "../components/calendar/CalendarGrid.vue";
 import CalendarList from "../components/calendar/CalendarList.vue";
-import MeetingDialog from "../components/groups/MeetingDialog.vue";
+import CalendarMeetings from "../components/calendar/CalendarMeetings.vue";
 import CalendarToolbar from "../components/calendar/CalendarToolbar.vue";
 import {
   buildTiles,
   movedTimes,
-  type MeetingTile,
   type ScheduleTile,
   type CalendarView,
   type Tile,
@@ -71,9 +70,7 @@ const dialog = ref<{
   tile?: ScheduleTile;
   proposed?: ScheduleInput;
 }>();
-const meetingDialog = ref<
-  Pick<MeetingTile, "meeting"> & { proposed?: ReturnType<typeof movedTimes> }
->();
+const meetingEditor = ref<InstanceType<typeof CalendarMeetings>>();
 const dialogVisible = computed({
   get: () => !!dialog.value,
   set: (value: boolean) => {
@@ -174,7 +171,7 @@ watch(
 
 function openTile(tile: Tile, day: string) {
   if (tile.meeting) {
-    meetingDialog.value = { meeting: tile.meeting };
+    meetingEditor.value?.edit(tile.meeting);
     return;
   }
   dialog.value = { kind: tile.event ? "event" : "appointment", day, tile };
@@ -193,7 +190,7 @@ function drop(tile: Tile, day: string) {
     return;
   }
   if (tile.meeting) {
-    meetingDialog.value = { meeting: tile.meeting, proposed: times };
+    meetingEditor.value?.edit(tile.meeting, times);
     return;
   }
   const { title, venueId } = tile.appointment;
@@ -281,8 +278,9 @@ async function save(
     saving.value = false;
   }
 }
-function meetingSaved() {
-  meetingDialog.value = undefined;
+function meetingSaved(created: boolean) {
+  // A new meeting must not stay hidden behind the default selection.
+  if (created) view.value.showOtherMeetings = true;
   return run(fetchRange, "common.saved");
 }
 function confirmChange(reconfirm: boolean) {
@@ -335,6 +333,7 @@ function confirmChange(reconfirm: boolean) {
       :label="$t('calendar.newEvent')"
       @click="dialog = { kind: 'event', day: anchor }"
     />
+    <CalendarMeetings ref="meetingEditor" @saved="meetingSaved" />
   </PageHeading>
   <div class="panel stack">
     <CalendarToolbar
@@ -366,14 +365,6 @@ function confirmChange(reconfirm: boolean) {
       @drop="drop"
     />
   </div>
-  <MeetingDialog
-    v-if="meetingDialog"
-    :group="meetingDialog.meeting.group"
-    :meeting="meetingDialog.meeting"
-    :proposed="meetingDialog.proposed ?? undefined"
-    @saved="meetingSaved"
-    @close="meetingDialog = undefined"
-  />
   <q-dialog v-model="dialogVisible">
     <q-card v-if="dialog" class="dialog-panel stack">
       <Feedback :error="error" :busy="busy" />

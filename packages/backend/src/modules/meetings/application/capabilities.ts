@@ -47,6 +47,9 @@ export const maySeeEvent = (actor: MeetingActor, event: LinkedEvent) =>
     }),
   );
 
+export const mayPlanMeetings = (actor: MeetingActor, group: MeetingGroup) =>
+  takesMeetings(group) && actor.allows(editMeetings, meetingTarget(group));
+
 /** Members see the meetings of their group without a right. */
 export function meetingCapabilities(
   actor: MeetingActor,
@@ -59,6 +62,6 @@ export function meetingCapabilities(
       (mayEdit ||
         group.isMember ||
         actor.allows(readMeetings, meetingTarget(group))),
-    canEdit: mayEdit && takesMeetings(group),
+    canEdit: mayPlanMeetings(actor, group),
   };
 }

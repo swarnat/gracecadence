@@ -8,5 +8,6 @@ export {
 export {
   listCalendarMeetings,
   listMeetings,
+  listPlannableGroups,
   type MeetingReads,
 } from "./application/meeting-queries.js";

@@ -17,6 +17,7 @@ import type {
 import {
   listCalendarMeetings,
   listMeetings,
+  listPlannableGroups,
   type ListedMeeting,
 } from "./meeting-queries.js";
 
@@ -109,6 +110,7 @@ function memory(
     endSeries: log("endSeries"),
     seriesMeetings: () => Promise.resolve([]),
     addToSeries: async () => ({ id: (await log("add")(), meeting.id) }),
+    releaseSlots: () => Promise.resolve(),
     replaceInSeries: log("replace"),
     ...overrides,
   };
@@ -337,5 +339,20 @@ describe("listMeetings", () => {
     expect(await calendar(editor, false)).toMatchObject([
       { isMember: false, canEdit: true },
     ]);
+  });
+
+  it("offers running groups in reach of the right to plan", async () => {
+    const groups = [
+      { ...group, name: "Hauskreis" },
+      { ...group, name: "Beendet", state: "ENDED" as const },
+      { ...group, name: "Rechte", purpose: "USER" as const },
+    ];
+    const port = { listGroups: () => Promise.resolve(groups) };
+    expect(await listPlannableGroups(editor, port)).toEqual([
+      { id: group.id, name: "Hauskreis" },
+    ]);
+    expect(await listPlannableGroups(actor(["meeting.read"]), port)).toEqual(
+      [],
+    );
   });
 });

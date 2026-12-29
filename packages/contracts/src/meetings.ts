@@ -38,8 +38,10 @@ export const meetingsFilter = z.object({
   page: z.coerce.number().int().min(1).max(10_000).default(1),
 });
 export const meetingCalendarFilter = z.object({ from: instant, to: instant });
+/** What a reader of meetings learns about their group. */
+export const meetingGroup = z.object({ id, name });
 export const calendarMeeting = meeting.extend({
-  group: z.object({ id, name }),
+  group: meetingGroup,
   /** Whether the reader belongs to the group today. */
   isMember: z.boolean(),
   canEdit: z.boolean(),
@@ -97,12 +99,17 @@ export const meetingsListCalendarQuery = z.object({
   name: z.literal("meetings.list-calendar.v1"),
   filter: meetingCalendarFilter,
 });
+/** Running groups that the reader may plan meetings for, by name. */
+export const meetingsListGroupsQuery = z.object({
+  name: z.literal("meetings.list-groups.v1"),
+});
 
 export type Meeting = z.infer<typeof meeting>;
 export type CalendarMeeting = z.infer<typeof calendarMeeting>;
 export type MeetingsListCalendarQuery = z.infer<
   typeof meetingsListCalendarQuery
 >;
+export type PlannableGroup = z.infer<typeof meetingGroup>;
 export type MeetingPage = z.infer<typeof meetingPage>;
 export type MeetingInput = z.infer<typeof meetingInput>;
 export type MeetingUpdateInput = z.infer<typeof meetingUpdateInput>;

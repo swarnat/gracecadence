@@ -12,13 +12,14 @@ import {
   assertRevision,
   assertWritable,
   changedRule,
-  dayDifference,
   parishDay,
   parseInput,
   requireFound,
   requirePermission,
+  slotMover,
   UseCaseError,
   type Clock,
+  type MoveSlot,
 } from "@gemeinde/foundation";
 import {
   planSeries,
@@ -76,11 +77,13 @@ export interface MeetingTransaction {
     series: StoredSeries,
     meeting: PlannedMeeting,
   ): Promise<{ id: string }>;
+  /** Frees the slots, because meetings may take over each other's day. */
+  releaseSlots(ids: string[]): Promise<void>;
   replaceInSeries(meeting: SeriesMeeting): Promise<void>;
 }
 type SeriesTransaction = Pick<
   MeetingTransaction,
-  "seriesMeetings" | "addToSeries" | "replaceInSeries"
+  "seriesMeetings" | "addToSeries" | "releaseSlots" | "replaceInSeries"
 >;
 interface MeetingWrites extends Clock {
   inTransaction<T>(work: (tx: MeetingTransaction) => Promise<T>): Promise<T>;
@@ -126,14 +129,15 @@ async function applySeries(
   tx: SeriesTransaction,
   series: StoredSeries,
   now: Date,
-  movedDays = 0,
+  moveSlot?: MoveSlot,
 ) {
   const { changed, added } = planSeries(
     series,
     await tx.seriesMeetings(series.id),
     now,
-    movedDays,
+    moveSlot,
   );
+  await tx.releaseSlots(changed.map(({ id }) => id));
   for (const meeting of changed) await tx.replaceInSeries(meeting);
   const ids: string[] = [];
   for (const meeting of added)
@@ -215,13 +219,13 @@ async function updateSeries(
     explicit: input.rule,
   });
   // An explicit rule names its own days, so removed weeks keep their slots.
-  const movedDays = input.rule
-    ? 0
-    : dayDifference(meeting.date, parishDay(startsAt));
+  const moveSlot = input.rule
+    ? undefined
+    : slotMover(series.rule, meeting.date, parishDay(startsAt));
   const next = { ...series, title, location, rule };
   assertUpcoming(next, now);
   await tx.changeSeries(next);
-  await applySeries(tx, next, now, movedDays);
+  await applySeries(tx, next, now, moveSlot);
 }
 
 export async function updateMeeting(

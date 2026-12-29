@@ -13,6 +13,7 @@ export const meetings = {
   what: "Treffen",
   where: "Ort",
   name: "Titel",
+  group: "Gruppe",
   location: "Ort",
   locationHint: "Zum Beispiel Gemeindesaal oder bei Familie Beispiel.",
   series: "Serie",

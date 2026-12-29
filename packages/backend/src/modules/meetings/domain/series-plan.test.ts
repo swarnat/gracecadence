@@ -1,4 +1,4 @@
-import { shiftDay } from "@gemeinde/foundation";
+import { changedRule, shiftDay, slotMover } from "@gemeinde/foundation";
 import { describe, expect, it } from "vitest";
 import {
   planSeries,
@@ -91,7 +91,9 @@ describe("planSeries", () => {
       },
     };
     const meetings = stored({ [third]: { detached: true, archived: true } });
-    const { added, changed } = planSeries(target, meetings, now, moved);
+    const { added, changed } = planSeries(target, meetings, now, (day) =>
+      shiftDay(day, moved),
+    );
     expect(added).toEqual([]);
     const slots = new Map(changed.map(({ id, date }) => [id, date]));
     // The removed week stays removed on its new day.
@@ -104,19 +106,84 @@ describe("planSeries", () => {
 
   it("gives up the slot of a started meeting instead of using it twice", () => {
     const later = new Date("2027-01-07T12:00:00Z");
-    const { changed } = planSeries(series, stored(), later, -7);
+    const { changed } = planSeries(series, stored(), later, (day) =>
+      shiftDay(day, -7),
+    );
     expect(changed.find(({ id }) => id === second)).toMatchObject({
       date: null,
       archived: true,
     });
-    // Each change finds its slot free when they are applied in order.
-    const slots = new Map<string, string | null>(
-      stored().map(({ id, date }) => [id, date]),
+    const slots = changed.flatMap(({ date }) => date ?? []);
+    expect(new Set(slots).size).toBe(slots.length);
+    expect(slots).not.toContain(first);
+  });
+
+  it("keeps a removed month removed when a monthly series moves", () => {
+    const monthly: MeetingSeries = {
+      ...series,
+      rule: {
+        frequency: "monthly",
+        interval: 1,
+        weekdays: [1],
+        ordinals: [1],
+        startDate: "2027-03-01",
+        localTime: "18:00",
+        durationMinutes: 120,
+      },
+    };
+    const meetings = upcomingMeetings(monthly, now).map(
+      (entry): SeriesMeeting => ({
+        ...entry,
+        id: entry.date,
+        detached: entry.date === "2027-06-07",
+        archived: entry.date === "2027-06-07",
+      }),
     );
-    for (const { id, date } of changed) {
-      if (date) expect([...slots.values()]).not.toContain(date);
-      slots.set(id, date);
-    }
+    const tuesday = "2027-03-02";
+    const rule = changedRule(monthly.rule, {
+      date: "2027-03-01",
+      next: {
+        startsAt: new Date(tuesday + "T17:00:00Z"),
+        endsAt: new Date(tuesday + "T19:00:00Z"),
+      },
+      scope: "all",
+    });
+    const { added, changed } = planSeries(
+      { ...monthly, rule },
+      meetings,
+      now,
+      slotMover(monthly.rule, "2027-03-01", tuesday),
+    );
+    expect(added).toEqual([]);
+    expect(changed.find(({ id }) => id === "2027-06-07")).toMatchObject({
+      date: "2027-06-01",
+      archived: true,
+    });
+  });
+
+  it("moves a removed week again after its old start passed", () => {
+    // The removed Wednesday already stands for Thursday, January 14.
+    const meetings = stored({ [second]: { detached: true, archived: true } })
+      .filter(({ id }) => id !== first)
+      .map((meeting) => {
+        const date = shiftDay(meeting.id, 1);
+        return meeting.archived
+          ? { ...meeting, date }
+          : { ...meeting, date, startsAt: new Date(date + "T17:00:00Z") };
+      });
+    const fridays = {
+      ...series,
+      rule: { ...series.rule, weekdays: [5], startDate: "2027-01-08" },
+    };
+    const noon = new Date("2027-01-14T11:00:00Z");
+    const { added, changed } = planSeries(fridays, meetings, noon, (day) =>
+      shiftDay(day, 1),
+    );
+    expect(added).toEqual([]);
+    expect(changed.find(({ id }) => id === second)).toMatchObject({
+      date: "2027-01-15",
+      archived: true,
+    });
   });
 
   it("removes dates that an explicit rule drops and brings them back", () => {

@@ -149,3 +149,36 @@ test("zeigt Mitgliedern ohne Rechte die Treffen ihrer Gruppe im Kalender", async
   await expect(page.getByLabel("Treffen meiner Gruppen")).toBeChecked();
   await expect(page.getByLabel("Treffen anderer Gruppen")).toHaveCount(0);
 });
+
+test("plant Treffen im Kalender allein mit dem Recht für Gruppentreffen", async ({
+  api,
+  page,
+}) => {
+  const { group, person, member, grant } = fixtures(api);
+  await group("Anderer Kreis E2E");
+  const [first, other] = ["Planbarer Kreis E2E", "Planbarer Zweitkreis E2E"];
+  const circle = await group(first);
+  const second = await group(other);
+  const users = await group("Treffenplanung E2E", "USER");
+  const planner = await person("Paula", "Planung");
+  await member(users.id, planner.id, role(users, users.roles[0]?.name));
+  for (const { id } of [circle, second])
+    await grant(users.id, "meeting.edit", "GROUP", id);
+  await invite(api, page, planner);
+  await signIn(page, planner.email, "/kalender");
+  await page.getByRole("button", { name: "Treffen anlegen" }).click();
+  const dialog = page.getByRole("dialog");
+  const choice = dialog.getByLabel("Gruppe");
+  await expect(choice.locator("option")).toHaveText([first, other]);
+  await expect(dialog.getByLabel("Titel")).toHaveValue(first);
+  await choice.selectOption(second.id);
+  await expect(dialog.getByLabel("Titel")).toHaveValue(other);
+  const day = nextSunday();
+  await dialog.getByLabel("Titel").fill("Planungsabend");
+  await dialog.getByLabel("Beginn").fill(day + "T19:00");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(dialog).toHaveCount(0);
+  await showWeekOf(page, day);
+  // The new meeting shows although the planner does not belong to the group.
+  await expect(page.locator(`[data-date="${day}"]`)).toContainText(other);
+});

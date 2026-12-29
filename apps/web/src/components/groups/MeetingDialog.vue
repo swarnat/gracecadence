@@ -14,7 +14,12 @@ import {
 import { useLatest } from "../../latest";
 import { useSession } from "../../session";
 import { useTask } from "../../task";
-import type { Meeting, MeetingInput, MeetingScope } from "../../types";
+import type {
+  Meeting,
+  MeetingGroup,
+  MeetingInput,
+  MeetingScope,
+} from "../../types";
 import RecurrenceFields from "../calendar/RecurrenceFields.vue";
 import {
   buildRule,
@@ -26,7 +31,9 @@ import FormActions from "../FormActions.vue";
 
 /** Creates or changes one meeting of a group, or a series of them. */
 const props = defineProps<{
-  group: { id: string; name: string };
+  group: MeetingGroup;
+  /** Groups to choose from for a new meeting. */
+  groups?: MeetingGroup[];
   /** The meeting to change; a new one without it. */
   meeting?: Meeting;
   /** Times to suggest, for example after moving the meeting in the calendar. */
@@ -48,6 +55,13 @@ const draft = reactive({
   starts: times ? berlinInput(times.startsAt) : berlinDay() + eveningStart,
   ends: times ? berlinInput(times.endsAt) : berlinDay() + eveningEnd,
   eventId: props.meeting?.event?.id ?? "",
+});
+const groupId = ref(props.group.id);
+/** The suggested title follows the group until somebody changes it. */
+watch(groupId, (id, previous) => {
+  const nameOf = (wanted: string) =>
+    props.groups?.find((group) => group.id === wanted)?.name;
+  if (draft.title === nameOf(previous)) draft.title = nameOf(id) ?? "";
 });
 const repeat = ref(false);
 const scope = ref<MeetingScope>("single");
@@ -159,7 +173,7 @@ async function send(body: MeetingInput) {
   else
     await result(
       api.POST("/api/groups/{id}/meetings", {
-        params: { path: { id: props.group.id } },
+        params: { path: { id: groupId.value } },
         body,
       }),
     );
@@ -218,6 +232,14 @@ async function endSeries() {
             <option value="all">{{ $t("meetings.all") }}</option>
           </select>
           <small v-if="scope === 'all'">{{ $t("meetings.allHint") }}</small>
+        </label>
+        <label v-if="groups" class="field"
+          >{{ $t("meetings.group") }}
+          <select v-model="groupId">
+            <option v-for="item in groups" :key="item.id" :value="item.id">
+              {{ item.name }}
+            </option>
+          </select>
         </label>
         <label class="field"
           >{{ $t("meetings.name") }}

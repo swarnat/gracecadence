@@ -62,7 +62,7 @@ Eine Serie plant Treffen für ein Jahr im Voraus und wird täglich ergänzt. Tre
 
 Die Gruppe wird über Änderungen nicht benachrichtigt.
 
-Im [Kalender](./planung.md) siehst du die Treffen deiner Gruppen neben den anderen Terminen, auch ohne weitere Rechte. Unter **Kalenderauswahl** blendest du **Treffen meiner Gruppen** aus oder mit einem Recht für Gruppentreffen **Treffen anderer Gruppen** ein. Ist eine Eventgruppe als Filter gewählt, erscheinen keine Treffen. Wer Treffen pflegen darf, öffnet und verschiebt sie auch dort. Dein persönliches [Kalenderabonnement](./einstieg.md#kalender-abonnieren) enthält die Treffen der Gruppen, in denen du aktives Mitglied bist.
+Im [Kalender](./planung.md) siehst du die Treffen deiner Gruppen neben den anderen Terminen, auch ohne weitere Rechte. Unter **Kalenderauswahl** blendest du **Treffen meiner Gruppen** aus oder mit einem Recht für Gruppentreffen **Treffen anderer Gruppen** ein. Ist eine Eventgruppe als Filter gewählt, erscheinen keine Treffen. Wer Treffen pflegen darf, öffnet und verschiebt sie auch dort. Über **Treffen anlegen** planst du neue und wählst dabei die **Gruppe**. Das geht auch ohne das Recht, Gruppen und Mitglieder zu sehen. Dein persönliches [Kalenderabonnement](./einstieg.md#kalender-abonnieren) enthält die Treffen der Gruppen, in denen du aktives Mitglied bist.
 
 Gehört ein einzelnes Treffen zu einer Veranstaltung, wählst du es unter **Gehört zu Event** aus. Zur Auswahl stehen die für dich sichtbaren Events des Tages. Beginn und Ende werden dabei vom Event übernommen. So planst du zum Beispiel zwei Kindergruppen während desselben Gottesdienstes, jede mit eigenem Treffen. Verschiebt sich das Event später, passt du die Treffen selbst an.
 

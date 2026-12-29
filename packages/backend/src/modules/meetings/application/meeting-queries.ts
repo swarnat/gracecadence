@@ -6,6 +6,7 @@ import {
   type MeetingPage,
   type MeetingsListCalendarQuery,
   type MeetingsListQuery,
+  type PlannableGroup,
 } from "@gemeinde/contracts/meetings";
 import {
   calendarPeriod,
@@ -16,6 +17,7 @@ import {
 } from "@gemeinde/foundation";
 import {
   maySeeEvent,
+  mayPlanMeetings,
   meetingCapabilities,
   type LinkedEvent,
   type MeetingActor,
@@ -43,6 +45,8 @@ export interface MeetingReads {
   listCalendar(
     period: ReturnType<typeof calendarPeriod>,
   ): Promise<(ListedMeeting & { group: ReaderGroup & { name: string } })[]>;
+  /** Groups in reach of the right to plan meetings, by name. */
+  listGroups(): Promise<(MeetingGroup & { name: string })[]>;
 }
 
 /** Hides the title of an event that the reader may not see. */
@@ -102,4 +106,14 @@ export async function listCalendarMeetings(
       canEdit,
     };
   });
+}
+
+export async function listPlannableGroups(
+  actor: MeetingActor,
+  port: Pick<MeetingReads, "listGroups">,
+): Promise<PlannableGroup[]> {
+  const groups = await port.listGroups();
+  return groups
+    .filter((group) => mayPlanMeetings(actor, group))
+    .map(({ id, name }) => ({ id, name }));
 }
