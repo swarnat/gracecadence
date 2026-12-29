@@ -400,6 +400,23 @@ describe("Personendaten endgültig löschen", () => {
     const { registrations } = await office.json<OfferRegistrations>(
       `/api/offers/${offer.id}/registrations`,
     );
+    // Duplicates of the contact, merged in two steps.
+    const twins = [];
+    for (const street of ["Kürzweg 1", "Kürzweg 2"]) {
+      const twin = await person("Zwilling", undefined, { address: street });
+      twins.push(twin.id);
+    }
+    const [older = "", newer = ""] = twins;
+    const merge = (id: string, sourceId: string) =>
+      office.json(`/api/people/${id}/merge`, "POST", {
+        sourceId,
+        takeFromSource: [],
+      });
+    const { id: contactId } = await env.db.person.findFirstOrThrow({
+      where: { firstName: "Anna", lastName: "Kürzling" },
+    });
+    await merge(newer, older);
+    await merge(contactId, newer);
     const drop = async (firstName: string) => {
       const { id, person } = requireFixture(
         registrations.find((item) => item.person.firstName === firstName),
@@ -426,7 +443,13 @@ describe("Personendaten endgültig löschen", () => {
     expect(
       await env.db.person.findUniqueOrThrow({ where: { id: contact.id } }),
     ).toMatchObject({ ...empty, firstName: "Anna", lastName: "K." });
-    for (const text of ["Kürzling", "anna.kurz", "998877", "2015-03-02"])
+    for (const text of [
+      "Kürzling",
+      "anna.kurz",
+      "998877",
+      "2015-03-02",
+      "Kürzweg",
+    ])
       expect(await tablesWith(text), text).toEqual([]);
     expect(
       await env.db.membership.count({

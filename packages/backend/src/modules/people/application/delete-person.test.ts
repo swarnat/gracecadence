@@ -47,8 +47,8 @@ function setup({
   };
   const run = (personId = keep) =>
     deletePerson(
-      { name: "people.delete.v1", personId },
       { simulation, allows: (right) => rights.includes(right) },
+      { name: "people.delete.v1", personId },
       { inTransaction: (work) => work(tx) },
     );
   return { run, erased };
