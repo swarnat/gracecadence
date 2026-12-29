@@ -112,6 +112,7 @@ import type {
   savedView,
 } from "@gemeinde/contracts/people";
 import type {
+  BookingNote,
   bookingView,
   resourceInput,
   resourceKind,
@@ -162,8 +163,9 @@ export type BookingDraft = {
   id: string;
   start: string;
   end: string;
-  purpose: string;
+  note: BookingNote;
 };
+export type { BookingNote };
 export type Bundle = z.infer<typeof bundle>;
 export type BundleInput = z.infer<typeof bundleInput>;
 export type CalendarFeedIssued = z.infer<typeof calendarFeedIssued>;

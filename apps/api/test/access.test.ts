@@ -210,6 +210,11 @@ describe("Rechte und Geltungsbereiche", () => {
         `/api/resources/bookings/${booking.id}`,
         { status: "CONFIRMED" },
       ],
+      [
+        "PATCH",
+        `/api/resources/bookings/${booking.id}/note`,
+        { purpose: "Umzug", contactId: null },
+      ],
       ["POST", `${ep}/preview-change`, { schedule }],
       ["PATCH", `${ep}/change`, { schedule, expectedRevision: 0 }],
       ["GET", sp],

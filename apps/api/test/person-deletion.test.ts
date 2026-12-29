@@ -145,7 +145,24 @@ async function services(owner: string, other: string) {
       decidedById: owner,
     },
   });
-  return { first, second, swapId: taken.id, agendaId: agenda.id, booking };
+  const bookedFor = await env.db.booking.create({
+    data: {
+      resourceId: resource.id,
+      startsAt: new Date(futureStart),
+      endsAt: new Date(futureEnd),
+      status: "REQUESTED",
+      purpose: "Geburtstagsfeier",
+      contactId: owner,
+    },
+  });
+  return {
+    first,
+    second,
+    swapId: taken.id,
+    agendaId: agenda.id,
+    booking,
+    bookedFor,
+  };
 }
 
 describe("Personendaten endgültig löschen", () => {
@@ -273,6 +290,9 @@ describe("Personendaten endgültig löschen", () => {
     expect(
       await env.db.booking.findUnique({ where: { id: planned.booking.id } }),
     ).toMatchObject({ requestedById: null, decidedById: null });
+    expect(
+      await env.db.booking.findUnique({ where: { id: planned.bookedFor.id } }),
+    ).toMatchObject({ contactId: null, purpose: null });
     expect(
       await env.db.eventAgenda.findUnique({ where: { id: planned.agendaId } }),
     ).toMatchObject({

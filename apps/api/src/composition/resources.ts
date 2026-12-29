@@ -7,7 +7,7 @@ import {
   resourceQueries,
 } from "@gemeinde/contracts/resources";
 import type { Provider } from "@nestjs/common";
-import { Access, allows, principal, type Actor } from "../access";
+import { Access, allows, personWhere, principal, type Actor } from "../access";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
@@ -38,6 +38,7 @@ function resourceOperations({ resources }: { resources: ResourceUseCases }) {
       operation(resourceCommands.update, resources.update),
       operation(resourceCommands.archive, resources.archive),
       operation(resourceCommands.book, resources.book),
+      operation(resourceCommands.annotate, resources.annotate),
       operation(resourceCommands.decide, resources.decide),
       operation(resourceCommands.decideSeries, resources.decideSeries),
     ],
@@ -87,6 +88,7 @@ export const resourceProviders: Provider[] = [
         verify: (actor) => verifyWriteActor(auth, access, actor),
         can: (actor, right, target) => allows(actor.rights, right, target),
         seesOccasion,
+        visiblePeople: (actor) => personWhere(actor),
         ownMemberships: ({ personId }) => ({
           ...activeMemberships(),
           personId,

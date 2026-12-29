@@ -25,6 +25,8 @@ const request = (id: string, date: number, extra: Partial<Booking> = {}) => ({
   requestedById: "requester",
   requestedBy: null,
   purpose: null,
+  contactId: null,
+  bookedFor: null,
   occasion: null,
   seriesId: "series",
   decidedAt: null,

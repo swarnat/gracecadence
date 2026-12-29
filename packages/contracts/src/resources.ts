@@ -28,9 +28,16 @@ export const availabilityInput = bookingPeriod.extend({
   resourceId: id,
   eventId: id.optional(),
 });
+/** What a booking by hand is for, and for whom. */
+export const bookingNote = z.object({
+  purpose: shortText.min(1),
+  contactId: id.nullable(),
+});
 export const bookingInput = availabilityInput.extend({
-  /** What the booking is for. Needed exactly when it names no event. */
-  purpose: shortText.min(1).optional(),
+  /** Needed exactly when the booking names no event. */
+  purpose: bookingNote.shape.purpose.optional(),
+  /** Only together with a purpose. */
+  contactId: bookingNote.shape.contactId.optional(),
 });
 export const bookingView = bookingPeriod.extend({
   id,
@@ -48,6 +55,10 @@ export const bookingView = bookingPeriod.extend({
     .nullable(),
   /** Who asked for it; for approvers, managers and the requester only. */
   requestedBy: z.string().nullable(),
+  /** Whom a booking by hand is for; shown to the same people. */
+  bookedFor: z.string().nullable(),
+  /** The note about a booking by hand, if the reader may change it. */
+  note: bookingNote.extend({ purpose: z.string() }).nullable().optional(),
   /** Upcoming open requests of the same series; for approvers only. */
   series: z
     .object({ requests: z.number().int(), until: instant })
@@ -100,9 +111,21 @@ export const resourceCommands = {
   /**
    * Books a free resource or requests it. Needs `resource.book`, for an event
    * also the right to edit it. Fails with `invalid` unless the input has
-   * either an event or a purpose. One transaction.
+   * either an event or a purpose, and with `not_found` for a contact that
+   * the actor may not see. One transaction.
    */
   book: z.object({ name: z.literal("resources.book.v1"), input: bookingInput }),
+  /**
+   * Changes purpose and contact of an active booking by hand. Needs
+   * `resource.manage`, or `resource.book` for an own booking. Fails with
+   * `conflict` for other bookings and with `not_found` for a new contact
+   * that the actor may not see. One transaction.
+   */
+  annotate: z.object({
+    name: z.literal("resources.annotate.v1"),
+    bookingId: id,
+    input: bookingNote,
+  }),
   decide: z.object({
     name: z.literal("resources.decide.v1"),
     bookingId: id,
@@ -138,6 +161,8 @@ export const resourceQueries = {
 export type ResourceInput = z.infer<typeof resourceInput>;
 export type AvailabilityInput = z.infer<typeof availabilityInput>;
 export type BookingInput = z.infer<typeof bookingInput>;
+export type BookingNote = z.infer<typeof bookingNote>;
+export type AnnotateBookingCommand = z.infer<typeof resourceCommands.annotate>;
 export type BookingDecision = z.infer<typeof bookingDecisionInput>;
 export type BookingListFilter = z.infer<typeof bookingListFilter>;
 export type ResourcesFilter = z.infer<typeof resourcesFilter>;

@@ -5,11 +5,15 @@ const manual: OccasionSource = {
   requestedById: "rita",
   requestedBy: "Rita Request",
   purpose: "Birthday",
+  contactId: "bea",
+  bookedFor: "Bea Birthday",
   occasion: null,
 };
 const service: OccasionSource = {
   ...manual,
   purpose: null,
+  contactId: null,
+  bookedFor: null,
   occasion: {
     kind: "appointment",
     title: "Service",
@@ -20,6 +24,8 @@ const service: OccasionSource = {
 const rehearsal: OccasionSource = {
   ...manual,
   purpose: null,
+  contactId: null,
+  bookedFor: null,
   occasion: {
     kind: "meeting",
     title: "Rehearsal",
@@ -39,7 +45,7 @@ const viewer = (extra: object = {}) => ({
   seesOccasion: () => false,
   ...extra,
 });
-const nothing = { occasion: null, requestedBy: null };
+const nothing = { occasion: null, requestedBy: null, bookedFor: null };
 
 describe("occasion of a booking", () => {
   it.each([
@@ -50,14 +56,17 @@ describe("occasion of a booking", () => {
     expect(visibleOccasion(manual, somebody)).toEqual({
       occasion: { title: "Birthday", groupName: null },
       requestedBy,
+      bookedFor: "Bea Birthday",
     });
     expect(visibleOccasion(service, somebody)).toEqual({
       occasion: { title: "Service", groupName: null },
       requestedBy,
+      bookedFor: null,
     });
     expect(visibleOccasion(rehearsal, somebody)).toEqual({
       occasion: { title: "Rehearsal", groupName: "Choir" },
       requestedBy,
+      bookedFor: null,
     });
   });
 
@@ -68,6 +77,7 @@ describe("occasion of a booking", () => {
     expect(visibleOccasion(rehearsal, reader)).toEqual({
       occasion: { title: "Rehearsal", groupName: "Choir" },
       requestedBy: null,
+      bookedFor: null,
     });
     expect(visibleOccasion(manual, reader)).toEqual(nothing);
   });

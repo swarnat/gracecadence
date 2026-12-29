@@ -4,6 +4,7 @@ import type {
   BookingDecision,
   BookingInput,
   BookingListFilter,
+  BookingNote,
   BookingView,
   ResourceInput,
   ResourceView,
@@ -22,6 +23,7 @@ import {
   bookingStatus,
 } from "../domain/booking.js";
 import {
+  editableNote,
   fullOccasion,
   visibleOccasion,
   type BookingOccasion,
@@ -31,7 +33,11 @@ import {
 export type Resource = ResourceInput & { id: string; archivedAt: Date | null };
 export type Booking = Omit<
   BookingView,
-  "startsAt" | "endsAt" | "series" | "occasion" | "requestedBy"
+  | "startsAt"
+  | "endsAt"
+  | "series"
+  | "note"
+  | keyof ReturnType<typeof fullOccasion>
 > &
   OccasionSource & {
     startsAt: Date;
@@ -43,6 +49,7 @@ export type Booking = Omit<
 export type BookingPeriod = Pick<Booking, "startsAt" | "endsAt">;
 export type ResourceRight =
   "resource.read" | "resource.manage" | "resource.approve" | "resource.book";
+const resourceBook: ResourceRight = "resource.book";
 const resourceManage: ResourceRight = "resource.manage";
 export const resourceApprove: ResourceRight = "resource.approve";
 export type ResourceActor = Pick<AccountActor, "personId" | "simulation"> & {
@@ -76,11 +83,15 @@ export interface ResourceStore {
     input: BookingPeriod & {
       eventId?: string;
       purpose?: string;
+      contactId?: string | null;
       resourceId: string;
       requestedById: string;
       status: BookingView["status"];
     },
   ): Promise<Booking>;
+  /** Whether the actor may choose the person for a booking. */
+  mayChoose(personId: string): Promise<boolean>;
+  saveNote(id: string, note: BookingNote): Promise<void>;
   loadBooking(id: string): Promise<(Booking & { resource: Resource }) | null>;
   listBookings(
     ids: string[],
@@ -113,7 +124,7 @@ function view(actor: ResourceActor, resource: Resource): ResourceView {
     ...resource,
     archivedAt: resource.archivedAt?.toISOString() ?? null,
     canManage: actor.can(resourceManage, target(resource)),
-    canBook: actor.can("resource.book", target(resource)),
+    canBook: actor.can(resourceBook, target(resource)),
     canApprove: actor.can(resourceApprove, target(resource)),
   };
 }
@@ -200,10 +211,25 @@ export async function listResources(
     )
     .map((resource) => view(actor, resource));
 }
-/** Whether the actor decides about bookings of the resource or manages it. */
-const isResponsible = (actor: ResourceActor, resource: Resource) =>
-  actor.can(resourceApprove, target(resource)) ||
-  actor.can(resourceManage, target(resource));
+/** What the actor may do with the bookings of a resource. */
+export function bookingRights(actor: ResourceActor, resource: Resource) {
+  const manages = actor.can(resourceManage, target(resource));
+  return {
+    personId: actor.personId,
+    manages,
+    books: actor.can(resourceBook, target(resource)),
+    /** Decides about bookings or manages the resource. */
+    responsible: manages || actor.can(resourceApprove, target(resource)),
+  };
+}
+
+export async function requireContact(
+  store: Pick<ResourceStore, "mayChoose">,
+  contactId: string | null | undefined,
+) {
+  if (contactId && !(await store.mayChoose(contactId)))
+    throw UseCaseError.notFound("Die Person wurde nicht gefunden.");
+}
 
 /** Finds out how many open requests of its series a booking stands for. */
 async function openSeries(
@@ -250,30 +276,31 @@ export async function listResourceBookings(
   const byId = new Map(
     resources.map((resource) => [
       resource.id,
-      { name: resource.name, responsible: isResponsible(actor, resource) },
+      { name: resource.name, ...bookingRights(actor, resource) },
     ]),
   );
   const bookings = await store.listBookings([...byId.keys()], period, filter);
   const seriesOf = approverView
     ? await openSeries(store, bookings, now)
     : undefined;
-  return bookings.map((booking) => ({
-    ...bookingView(
-      booking,
-      false,
-      visibleOccasion(booking, {
-        personId: actor.personId,
-        responsible: !!byId.get(booking.resourceId)?.responsible,
-        seesOccasion: (occasion) => actor.seesOccasion(occasion),
-      }),
-    ),
-    series: seriesOf?.(booking),
-    resourceName: byId.get(booking.resourceId)?.name,
-    reason:
-      approverView || booking.requestedById === actor.personId
-        ? booking.reason
-        : null,
-  }));
+  return bookings.flatMap((booking) => {
+    const resource = byId.get(booking.resourceId);
+    if (!resource) return [];
+    const viewer = {
+      ...resource,
+      seesOccasion: (occasion: BookingOccasion) => actor.seesOccasion(occasion),
+    };
+    return {
+      ...bookingView(booking, false, visibleOccasion(booking, viewer)),
+      note: editableNote(booking, resource),
+      series: seriesOf?.(booking),
+      resourceName: resource.name,
+      reason:
+        approverView || booking.requestedById === actor.personId
+          ? booking.reason
+          : null,
+    };
+  });
 }
 async function available(
   store: ResourceStore,
@@ -282,7 +309,7 @@ async function available(
   write: boolean,
 ) {
   const resource = await loaded(store, input.resourceId);
-  requireAllowed(actor.can("resource.book", target(resource)));
+  requireAllowed(actor.can(resourceBook, target(resource)));
   if (write) assertWritable(actor);
   if (resource.archivedAt) throw UseCaseError.notFound(resourceMissing);
   if (
@@ -322,14 +349,17 @@ export async function bookResource(
     input,
     true,
   );
-  if (!input.eventId === !input.purpose)
+  const { eventId, purpose, contactId } = input;
+  if (eventId ? purpose || contactId : !purpose)
     throw UseCaseError.invalid("Gib an, wofür du die Ressource buchst.");
+  await requireContact(store, contactId);
   return bookingView(
     await store.createBooking({
       ...period,
       resourceId: input.resourceId,
-      eventId: input.eventId,
-      purpose: input.purpose,
+      eventId,
+      purpose,
+      contactId,
       requestedById: actor.personId,
       status: bookingStatus(resource.mode, overlaps.length > 0),
     }),

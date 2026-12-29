@@ -17,6 +17,8 @@ export type Ports = {
   can(actor: AccountActor, ...args: Parameters<ResourceActor["can"]>): boolean;
   /** Whether the calendar or the group shows the occasion to the actor. */
   seesOccasion(actor: AccountActor, occasion: BookingOccasion): boolean;
+  /** Finds the people that the actor may see. */
+  visiblePeople(actor: AccountActor): Prisma.PersonWhereInput;
   /** Finds the memberships that the actor holds today. */
   ownMemberships(actor: AccountActor): Prisma.MembershipWhereInput;
   /** Whether the actor may know about the groups that grant rights. */
@@ -125,6 +127,7 @@ function bookingRecords(
   | "conflicts"
   | "createBooking"
   | "loadBooking"
+  | "saveNote"
   | "listBookings"
   | "recordDecision"
 > {
@@ -160,6 +163,9 @@ function bookingRecords(
         include: { ...details, resource: true },
       });
       return booking && bookingRow(booking);
+    },
+    async saveNote(id, data) {
+      await tx.booking.update({ where: { id }, data });
     },
     async listBookings(ids, period, filter) {
       const rows = await tx.booking.findMany({
@@ -313,6 +319,12 @@ export function store(
     validate: (resource) => validateResource(tx, resource),
     validateEvent: (eventId, campusId) =>
       validateEvent(tx, { actor, ports }, eventId, campusId),
+    mayChoose: async (id) =>
+      id === actor.personId ||
+      !!(await tx.person.findFirst({
+        where: { ...ports.visiblePeople(actor), id, archivedAt: null },
+        select: idOnly,
+      })),
     ...notices(tx, ports),
   };
 }

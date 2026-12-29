@@ -34,6 +34,19 @@ test("zeigt bei Buchungen und Anfragen, wofür und von wem gebucht wird", async 
   await dialog.getByRole("button", { name: "Buchung absenden" }).click();
   await expect(bus).toContainText("Ausflug der Senioren");
   await expect(bus).toContainText("Gebucht von");
+
+  // The note can follow later, together with a person.
+  await fixtures(api).person("Gerda", "Buchungsgast");
+  await bus.getByRole("button", { name: "Angaben ändern" }).click();
+  await dialog
+    .getByRole("textbox", { name: "Zweck" })
+    .fill("Ausflug der Senioren mit Kaffee");
+  await dialog
+    .getByLabel("Gebucht für")
+    .selectOption({ label: "Gerda Buchungsgast" });
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(bus).toContainText("Senioren mit Kaffee");
+  await expect(bus).toContainText("Gebucht für Gerda Buchungsgast");
   await page.getByRole("button", { name: "Woche" }).click();
   await expect(bus).toContainText("Ausflug der Senioren");
 

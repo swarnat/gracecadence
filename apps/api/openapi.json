@@ -29169,6 +29169,38 @@
                       "requestedBy": {
                         "type": ["string", "null"]
                       },
+                      "bookedFor": {
+                        "type": ["string", "null"]
+                      },
+                      "note": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "purpose": {
+                                "type": "string"
+                              },
+                              "contactId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["purpose", "contactId"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
                       "series": {
                         "anyOf": [
                           {
@@ -29203,7 +29235,8 @@
                       "status",
                       "reason",
                       "occasion",
-                      "requestedBy"
+                      "requestedBy",
+                      "bookedFor"
                     ],
                     "additionalProperties": false
                   }
@@ -29254,6 +29287,18 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 300
+                  },
+                  "contactId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["startsAt", "endsAt", "resourceId"]
@@ -29336,6 +29381,38 @@
                     "requestedBy": {
                       "type": ["string", "null"]
                     },
+                    "bookedFor": {
+                      "type": ["string", "null"]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "purpose": {
+                              "type": "string"
+                            },
+                            "contactId": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["purpose", "contactId"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "series": {
                       "anyOf": [
                         {
@@ -29370,7 +29447,8 @@
                     "status",
                     "reason",
                     "occasion",
-                    "requestedBy"
+                    "requestedBy",
+                    "bookedFor"
                   ],
                   "additionalProperties": false
                 }
@@ -29422,6 +29500,18 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 300
+                  },
+                  "contactId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
                   }
                 },
                 "required": ["startsAt", "endsAt", "resourceId"]
@@ -29585,6 +29675,38 @@
                     "requestedBy": {
                       "type": ["string", "null"]
                     },
+                    "bookedFor": {
+                      "type": ["string", "null"]
+                    },
+                    "note": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "purpose": {
+                              "type": "string"
+                            },
+                            "contactId": {
+                              "anyOf": [
+                                {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": ["purpose", "contactId"],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
                     "series": {
                       "anyOf": [
                         {
@@ -29619,7 +29741,8 @@
                     "status",
                     "reason",
                     "occasion",
-                    "requestedBy"
+                    "requestedBy",
+                    "bookedFor"
                   ],
                   "additionalProperties": false
                 }
@@ -29633,6 +29756,80 @@
           }
         ],
         "summary": "Buchung bestätigen oder ablehnen",
+        "tags": ["Ressourcen"]
+      }
+    },
+    "/api/resources/bookings/{id}/note": {
+      "patch": {
+        "operationId": "ResourcesController_annotate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  },
+                  "contactId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["purpose", "contactId"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Zweck und Person einer Buchung von Hand ändern",
         "tags": ["Ressourcen"]
       }
     },

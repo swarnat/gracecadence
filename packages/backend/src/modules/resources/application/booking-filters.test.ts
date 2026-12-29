@@ -60,6 +60,8 @@ describe("booking filters", () => {
             requestedById: "requester",
             requestedBy: "Rita Request",
             purpose: "Ausflug",
+            contactId: null,
+            bookedFor: null,
             occasion: null,
             seriesId: null,
             decidedAt: null,

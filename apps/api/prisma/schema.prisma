@@ -108,6 +108,7 @@ model Person {
   recovery     RecoveryCode[]
 
   requestedBookings  Booking[]           @relation("BookingRequester")
+  bookingContacts Booking[] @relation("BookingContact")
   decidedBookings    Booking[]           @relation("BookingDecider")
   absences           Absence[]
   servicePreferences ServicePreference[]
@@ -788,6 +789,8 @@ model Booking {
   origin        BookingOrigin @default(MANUAL)
   /// What a booking by hand is for; the others name their event or meeting.
   purpose       String?
+  /// The person a booking by hand is for.
+  contactId     String?
   requestedById String?
   decidedById   String?
   decidedAt     DateTime?
@@ -796,6 +799,7 @@ model Booking {
   appointment   Appointment?  @relation(fields: [appointmentId], references: [id])
   event         Event?        @relation(fields: [eventId], references: [id])
   meeting       Meeting?      @relation(fields: [meetingId], references: [id], onDelete: Restrict)
+  contact       Person?       @relation("BookingContact", fields: [contactId], references: [id])
   requestedBy   Person?       @relation("BookingRequester", fields: [requestedById], references: [id])
   decidedBy     Person?       @relation("BookingDecider", fields: [decidedById], references: [id])
 

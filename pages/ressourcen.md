@@ -9,7 +9,11 @@ Zu jeder Buchung steht im Belegungsplan der Anlass: der Titel des Termins, das T
 - Mit **Buchungen freigeben** oder **Ressourcen verwalten** für die Ressource siehst du Anlass und Namen bei allen Buchungen. Bei deinen eigenen Buchungen siehst du beides immer.
 - Sonst siehst du den Anlass nur bei Terminen und Treffen, die du auch im Kalender oder in der Gruppe sehen darfst. Alle anderen Buchungen erscheinen nur mit Zeit und Status.
 
-Bei Buchungen aus der Zeit vor dieser Funktion fehlt der Zweck, wenn sie von Hand angelegt wurden. Bei automatisch erzeugten Buchungen kann der Name fehlen. Wird eine Person endgültig gelöscht, verschwinden ihr Name und der von ihr eingegebene Zweck, die Buchung bleibt bestehen.
+Bei Buchungen von Hand kommt unter **Gebucht für** die ausgewählte Person dazu. Für sie gelten dieselben Regeln wie für den Zweck.
+
+Den Zweck und die Person trägst du bei Buchungen von Hand mit **Zweck eintragen** nach, zum Beispiel bei älteren Buchungen. Mit **Angaben ändern** korrigierst du sie. Das geht bei deinen eigenen Buchungen mit **Ressourcen buchen** und bei allen Buchungen mit **Ressourcen verwalten**, solange die Buchung **Angefragt** oder **Bestätigt** ist.
+
+Bei automatisch erzeugten Buchungen kann der Name der buchenden Person fehlen. Wird eine Person endgültig gelöscht, verschwindet ihr Name aus den Buchungen. Der Zweck verschwindet ebenfalls, wenn sie gebucht hat oder die Buchung für sie war. Die Buchung selbst bleibt bestehen.
 
 ## Ressourcen verwalten
 
@@ -21,7 +25,7 @@ Die Aktionen **Bearbeiten** und **Archivieren** stehen mit **Ressourcen verwalte
 
 ## Buchen und freigeben
 
-1. Öffne **Ressource buchen**, wähle die Ressource, gib **Beginn** und **Ende** ein und beschreibe unter **Zweck**, wofür du sie brauchst. Dafür brauchst du **Ressourcen buchen** am Standort.
+1. Öffne **Ressource buchen**, wähle die Ressource, gib **Beginn** und **Ende** ein und beschreibe unter **Zweck**, wofür du sie brauchst. Unter **Gebucht für** kannst du zusätzlich eine Person auswählen, die du sehen darfst. Dafür brauchst du **Ressourcen buchen** am Standort.
 2. Mit **Verfügbarkeit prüfen** siehst du, ob bereits eine bestätigte Buchung in diesem Zeitraum liegt. Über **Buchung absenden** wird ein freier Zeitraum für direkt buchbare Ressourcen bestätigt. Bei Überschneidungen oder bei **Mit Zustimmung** wird eine Anfrage gespeichert.
 3. Mit **Buchungen freigeben** für die zuständige Gruppe oder den Standort öffnest du **Offene Buchungsanfragen**. Die Filter **Standort** und **Art** gelten auch für diese Freigabeansicht; ein zusätzliches Recht **Ressourcen sehen** ist dafür nicht erforderlich. Zu jeder Anfrage siehst du den Anlass und wer angefragt hat. Wähle **Buchung bestätigen** oder **Buchung ablehnen**. Bei einer Ablehnung gibst du eine **Begründung** ein. Die anfragende Person erhält die Entscheidung per E-Mail. Wird dieselbe Ressource gleichzeitig für überlappende Zeiträume bestätigt, erhält nur eine Anfrage eine Zusage. Bei der anderen erscheint die Meldung „Die Ressource ist in diesem Zeitraum bereits belegt.“ Diese Anfrage bleibt **Angefragt**. Du kannst sie mit **Buchung ablehnen** und einer **Begründung** abschließen.
 

@@ -128,7 +128,7 @@ function openBooking(id?: string) {
     id: id ?? bookable.value[0]?.id ?? "",
     start: day.value + "T10:00",
     end: day.value + "T11:00",
-    purpose: "",
+    note: { purpose: "", contactId: null },
   };
 }
 </script>
@@ -201,7 +201,7 @@ function openBooking(id?: string) {
     <BookingRequests
       v-if="approvals"
       :requests="bookings"
-      @decided="run(load)"
+      @changed="run(load)"
     />
     <template v-else>
       <p
@@ -244,6 +244,7 @@ function openBooking(id?: string) {
           v-if="week"
           :days="weekDays"
           :bookings="bookingsOf(resource.id)"
+          @changed="run(load, 'common.saved')"
         />
         <article
           v-for="entry in week ? [] : bookingsOf(resource.id)"
@@ -252,7 +253,10 @@ function openBooking(id?: string) {
         >
           <div>
             {{ dateTime(entry.startsAt) }} – {{ dateTime(entry.endsAt) }}
-            <BookingOccasion :booking="entry" />
+            <BookingOccasion
+              :booking="entry"
+              @saved="run(load, 'common.saved')"
+            />
           </div>
           <BookingPill :status="entry.status" />
         </article>

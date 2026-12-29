@@ -368,6 +368,31 @@ describe("Ressourcen und Raumbuchungen", () => {
       "Taufe",
       "Umzug|Name",
     ]);
+    // The own booking gets another note; people have to be visible for it.
+    const own = async () =>
+      requireFixture(
+        (await session.json<BookingView[]>(route + "?" + query)).find(
+          ({ note }) => note,
+        ),
+      );
+    const booked = await own();
+    expect(booked.note).toEqual({ purpose: "Umzug", contactId: null });
+    const helper = await person("Umzugshilfe");
+    const annotate = (id: string) =>
+      session.call(`${route}/${id}/note`, "PATCH", {
+        purpose: "Umzug",
+        contactId: helper.id,
+      });
+    expect((await annotate(booked.id)).status).toBe(404);
+    await grant(users.id, "person.read");
+    expect((await annotate(booked.id)).status).toBe(200);
+    expect((await own()).bookedFor).toContain("Umzugshilfe");
+    const foreign = (
+      await office.json<BookingView[]>(route + "?" + query)
+    ).find(({ occasion }) => occasion?.title === "Geheimes Fest");
+    expect((await annotate(requireFixture(foreign).id)).status).toBe(403);
+    expect(JSON.stringify(foreign)).toContain("Geheimes Fest");
+
     await grant(users.id, "resource.manage", "CAMPUS", campus.id);
     expect(await shown(session)).toEqual(await shown(office));
   });

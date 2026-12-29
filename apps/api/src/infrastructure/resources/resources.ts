@@ -1,6 +1,7 @@
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import { systemClock, UseCaseError } from "@gemeinde/foundation";
 import {
+  annotateBooking,
   archiveResource,
   bookResource,
   checkAvailability,
@@ -143,6 +144,8 @@ export function createResources(db: Database, ports: Ports) {
       read(deps, actor, (repo, who) => checkAvailability(repo, who, input)),
     book: (actor: AccountActor, { input }: Command<"book">) =>
       write(deps, actor, (repo, who) => bookResource(repo, who, input)),
+    annotate: (actor: AccountActor, command: Command<"annotate">) =>
+      write(deps, actor, (repo, who) => annotateBooking(who, command, repo)),
     decide: (actor: AccountActor, { bookingId, input }: Command<"decide">) =>
       write(deps, actor, (repo, who) =>
         decideBooking(repo, who, bookingId, input),

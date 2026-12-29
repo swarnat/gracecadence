@@ -4,6 +4,7 @@ export {
   planMeetingBookings,
 } from "./domain/meeting-bookings.js";
 export type { BookingOccasion } from "./application/occasion.js";
+export { annotateBooking } from "./application/annotate.js";
 export { decideBookingSeries } from "./application/series-decision.js";
 export {
   archiveResource,

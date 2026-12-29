@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { fromBerlin } from "../date";
 import { useTask } from "../task";
+import BookingNoteFields from "./BookingNoteFields.vue";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
 import type { BookingDraft, ResourceView } from "../types";
@@ -43,7 +44,7 @@ function send() {
   const current = book.value;
   if (!current) return;
   return run(async () => {
-    const body = { ...draft(current), purpose: current.purpose };
+    const body = { ...draft(current), ...current.note };
     await result(api.POST("/api/resources/bookings", { body }));
     book.value = undefined;
     emit("saved");
@@ -73,15 +74,7 @@ function send() {
           >{{ $t("calendar.ends")
           }}<input v-model="book.end" type="datetime-local" required
         /></label>
-        <label class="field"
-          >{{ $t("resources.purpose")
-          }}<input
-            v-model.trim="book.purpose"
-            maxlength="300"
-            required
-            aria-describedby="purpose-hint"
-        /></label>
-        <p id="purpose-hint" class="muted">{{ $t("resources.purposeHint") }}</p>
+        <BookingNoteFields v-model="book.note" />
         <p v-if="availability !== undefined" role="status">
           {{ $t(availability ? "resources.available" : "resources.conflicts") }}
         </p>

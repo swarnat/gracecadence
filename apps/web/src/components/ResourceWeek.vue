@@ -10,6 +10,7 @@ import type { BookingView } from "../types";
 import BookingOccasion from "./BookingOccasion.vue";
 
 const props = defineProps<{ days: string[]; bookings: BookingView[] }>();
+const emit = defineEmits<{ changed: [] }>();
 
 function bookingsOn(date: string) {
   const start = berlinMidnight(date);
@@ -43,7 +44,7 @@ function timeOn(entry: BookingView, date: string) {
         class="resource-booking stack"
       >
         <span>{{ timeOn(entry, date) }}</span>
-        <BookingOccasion :booking="entry" />
+        <BookingOccasion :booking="entry" @saved="emit('changed')" />
         <span
           :class="[
             'pill',

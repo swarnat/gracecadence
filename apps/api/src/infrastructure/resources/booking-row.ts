@@ -1,13 +1,18 @@
 import type { Prisma } from "@prisma/client";
 import type { Booking, BookingOccasion } from "@gemeinde/backend/resources";
 
+const personName = { select: { firstName: true, lastName: true } } as const;
+const fullName = (person: { firstName: string; lastName: string } | null) =>
+  person && `${person.firstName} ${person.lastName}`;
+
 /**
  * A booking with its requester and with whatever needs it. The filter finds
  * the current memberships of the viewer.
  */
 export const bookingDetails = (own: Prisma.MembershipWhereInput) =>
   ({
-    requestedBy: { select: { firstName: true, lastName: true } },
+    requestedBy: personName,
+    contact: personName,
     appointment: {
       select: {
         title: true,
@@ -77,13 +82,14 @@ export function bookingRow<Extended extends Row>({
   meeting,
   appointment,
   requestedBy,
+  contact,
   ...booking
 }: Extended) {
   return {
     ...booking,
     seriesId: meeting?.seriesId ?? appointment?.seriesId ?? null,
     occasion: occasionOf({ meeting, appointment }),
-    requestedBy:
-      requestedBy && `${requestedBy.firstName} ${requestedBy.lastName}`,
+    requestedBy: fullName(requestedBy),
+    bookedFor: fullName(contact),
   } satisfies Booking;
 }
