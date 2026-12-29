@@ -135,3 +135,47 @@ export interface EventResourceBookings {
   ): Promise<void>;
   participants(eventId: string): Promise<{ personId: string; email: string }[]>;
 }
+
+/** The time of a meeting and the resources it needs. */
+export type MeetingSlot = {
+  meetingId: string;
+  startsAt: Date;
+  endsAt: Date;
+  /** Keeps the booked resources when missing. */
+  resourceIds?: string[];
+};
+export type ResourceConflict = { resourceId: string } & Pick<
+  MeetingSlot,
+  "startsAt" | "endsAt"
+>;
+/**
+ * Books resources for group meetings within the transaction of the caller,
+ * who has checked the rights.
+ */
+export interface MeetingResourceBookings {
+  /** False while the parish does not use resources. */
+  readonly enabled: boolean;
+  /** The given resources without archived ones. */
+  readonly load: (
+    ids: string[],
+  ) => Promise<
+    { id: string; campusId: string; approvalGroupId: string | null }[]
+  >;
+  /**
+   * Brings the bookings in line with the meetings. Without a requester, new
+   * bookings of a series belong to whoever requested the earlier ones.
+   */
+  readonly sync: (
+    slots: MeetingSlot[],
+    requestedById: string | null,
+  ) => Promise<void>;
+  readonly cancel: (meetingIds: string[]) => Promise<void>;
+  /** Cancels the bookings of all upcoming meetings of an archived group. */
+  readonly cancelGroup: (groupId: string, now: Date) => Promise<void>;
+  /** Periods in which something else has a confirmed booking. */
+  readonly conflicts: (
+    resourceIds: string[],
+    periods: Pick<MeetingSlot, "startsAt" | "endsAt">[],
+    exceptMeetingIds: string[],
+  ) => Promise<ResourceConflict[]>;
+}

@@ -11,13 +11,14 @@ import { operation } from "../command-registry";
 import { Database } from "../database";
 import {
   createEventResourceBookings,
+  createMeetingResourceBookings,
   createResources,
   type ResourceUseCases,
 } from "../infrastructure/resources/resources";
 import { Mail } from "../mail";
 import { verifyWriteActor } from "../security";
 import { recordProvider } from "./record-provider";
-import { EVENT_RESOURCE_BOOKINGS } from "./tokens";
+import { EVENT_RESOURCE_BOOKINGS, MEETING_RESOURCE_BOOKINGS } from "./tokens";
 
 const RESOURCES = Symbol("resource use cases");
 export const RESOURCE_OPERATIONS = Symbol("resource operations");
@@ -47,6 +48,12 @@ export const resourceProviders: Provider[] = [
     inject: [Database],
     useFactory: (db: Database) =>
       createEventResourceBookings(db, features.modules.resources),
+  },
+  {
+    provide: MEETING_RESOURCE_BOOKINGS,
+    inject: [Database],
+    useFactory: (db: Database) =>
+      createMeetingResourceBookings(db, features.modules.resources),
   },
   {
     provide: RESOURCES,

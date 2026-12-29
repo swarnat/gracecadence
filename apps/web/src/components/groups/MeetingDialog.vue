@@ -28,6 +28,7 @@ import {
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
 import { useMeetingArchive } from "./meeting-archive";
+import MeetingResources from "./MeetingResources.vue";
 
 /** Creates or changes one meeting of a group, or a series of them. */
 const props = defineProps<{
@@ -55,6 +56,12 @@ const draft = reactive({
   ends: times ? berlinInput(times.endsAt) : berlinDay() + eveningEnd,
   eventId: props.meeting?.event?.id ?? "",
 });
+const resourceIds = ref(props.meeting?.resources.map(({ id }) => id) ?? []);
+/** Fills in the chosen room, but never replaces a place somebody entered. */
+function suggestPlace(room: string, chosen: boolean) {
+  if (chosen) draft.location ||= room;
+  else if (draft.location === room) draft.location = "";
+}
 const groupId = ref(props.group.id);
 /** The suggested title follows the group until somebody changes it. */
 watch(groupId, (id, previous) => {
@@ -157,6 +164,19 @@ function changedRule(startsAt: string, endsAt: string) {
       : undefined,
   );
 }
+/** What the resources are checked for before saving. */
+const planned = computed(() => {
+  const startsAt = fromBerlin(draft.starts);
+  const endsAt = fromBerlin(draft.ends);
+  if (!startsAt || !endsAt || startsAt >= endsAt) return undefined;
+  return {
+    meetingId: props.meeting?.id,
+    scope: scope.value,
+    startsAt,
+    endsAt,
+    rule: changedRule(startsAt, endsAt),
+  };
+});
 async function send(body: MeetingInput) {
   if (props.meeting)
     await result(
@@ -193,6 +213,7 @@ function save() {
       endsAt,
       eventId: wholeSeries.value ? null : draft.eventId || null,
       rule: changedRule(startsAt, endsAt),
+      resourceIds: session.modules?.resources ? resourceIds.value : undefined,
     }),
   );
 }
@@ -244,6 +265,12 @@ const archive = useMeetingArchive(run, () => emit("saved"));
           <input v-model="draft.location" maxlength="300" />
           <small>{{ $t("meetings.locationHint") }}</small>
         </label>
+        <MeetingResources
+          v-model="resourceIds"
+          :booked="meeting?.resources ?? []"
+          :planned="planned"
+          @room="suggestPlace"
+        />
         <label v-if="!meeting" class="check">
           <input v-model="repeat" type="checkbox" /> {{ $t("series.repeat") }}
         </label>

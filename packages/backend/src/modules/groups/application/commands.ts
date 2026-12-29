@@ -63,6 +63,8 @@ export interface GroupTransaction<Group extends GroupState> {
   create(data: GroupInput): Promise<Group>;
   update(id: string, data: GroupInput): Promise<Group>;
   recordState(id: string, state: GroupInput["state"], now: Date): Promise<void>;
+  /** Gives back what upcoming meetings of the group have booked. */
+  releaseResources(groupId: string, now: Date): Promise<void>;
   /** Gives free places in the group's offer to waiting registrations. */
   assignPlaces(groupId: string): Promise<void>;
 }
@@ -184,7 +186,9 @@ export async function saveGroup<Group extends GroupState>(
       ? await tx.update(previous.id, input)
       : await tx.create(input);
     if (group.state !== previous?.state) {
-      await tx.recordState(group.id, group.state, port.now());
+      const now = port.now();
+      await tx.recordState(group.id, group.state, now);
+      if (group.state === "ARCHIVED") await tx.releaseResources(group.id, now);
       await tx.assignPlaces(group.id);
     }
     return {

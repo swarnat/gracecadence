@@ -1,5 +1,6 @@
 import {
   meetingsArchiveCommand,
+  meetingsCheckResourcesQuery,
   meetingsCreateCommand,
   meetingsListCalendarQuery,
   meetingsListGroupsQuery,
@@ -17,6 +18,7 @@ import {
 } from "../infrastructure/meetings/meetings";
 import { Mail } from "../mail";
 import { recordProvider } from "./record-provider";
+import { MEETING_RESOURCE_BOOKINGS } from "./tokens";
 
 const MEETING_USE_CASES = Symbol("meeting use cases");
 export const MEETING_OPERATIONS = Symbol("meeting operations");
@@ -32,6 +34,7 @@ function meetingOperations({ meetings }: { meetings: MeetingUseCases }) {
       operation(meetingsListQuery, meetings.list),
       operation(meetingsListGroupsQuery, meetings.listGroups),
       operation(meetingsListCalendarQuery, meetings.listCalendar),
+      operation(meetingsCheckResourcesQuery, meetings.checkResources),
     ],
   };
 }
@@ -40,7 +43,7 @@ export type MeetingOperations = ReturnType<typeof meetingOperations>;
 export const meetingProviders: Provider[] = [
   {
     provide: MEETING_USE_CASES,
-    inject: [Database, Auth, Access, Mail],
+    inject: [Database, Auth, Access, Mail, MEETING_RESOURCE_BOOKINGS],
     useFactory: createMeetingUseCases,
   },
   recordProvider(

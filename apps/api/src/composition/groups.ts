@@ -27,6 +27,7 @@ import {
 } from "../infrastructure/groups/use-cases";
 import { PLACE_ASSIGNMENT } from "../registrations-use-cases";
 import { recordProvider } from "./record-provider";
+import { MEETING_RESOURCE_BOOKINGS } from "./tokens";
 
 const GROUPS_USE_CASES = Symbol("groups use cases");
 export const GROUP_OPERATIONS = Symbol("group operations");
@@ -53,7 +54,14 @@ export type GroupOperations = ReturnType<typeof groupOperations>;
 export const groupProviders: Provider[] = [
   {
     provide: GROUPS_USE_CASES,
-    inject: [Database, Auth, Access, AUDIT_READS, PLACE_ASSIGNMENT],
+    inject: [
+      Database,
+      Auth,
+      Access,
+      AUDIT_READS,
+      PLACE_ASSIGNMENT,
+      MEETING_RESOURCE_BOOKINGS,
+    ],
     useFactory: createGroupsUseCases,
   },
   {

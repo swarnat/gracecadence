@@ -1,5 +1,4 @@
 import type { AccountActor } from "@gemeinde/contracts/accounts";
-import { UseCaseError } from "@gemeinde/foundation";
 import {
   archiveResource,
   bookResource,
@@ -16,9 +15,10 @@ import type {
   resourceQueries,
 } from "@gemeinde/contracts/resources";
 import type { z } from "zod";
-import { store, type Ports, type Tx } from "./store";
+import { store, translateBookingConflict, type Ports, type Tx } from "./store";
 
 export { createEventResourceBookings } from "./event-bookings";
+export { createMeetingResourceBookings } from "./meeting-bookings";
 
 type Database = {
   readOwned<T>(owner: "resources", work: (tx: Tx) => Promise<T>): Promise<T>;
@@ -37,18 +37,6 @@ type Command<Kind extends keyof typeof resourceCommands> = z.output<
 type Query<Kind extends keyof typeof resourceQueries> = z.output<
   (typeof resourceQueries)[Kind]
 >;
-
-function translateBookingConflict(error: unknown): never {
-  if (
-    error instanceof Error &&
-    (error.message.includes("Booking_confirmed_resource_period_excl") ||
-      error.message.includes("23P01"))
-  )
-    throw UseCaseError.conflict(
-      "Die Ressource ist in diesem Zeitraum bereits belegt.",
-    );
-  throw error;
-}
 
 function resourceActor({ ports }: Deps, actor: AccountActor): ResourceActor {
   return { ...actor, can: (...args) => ports.can(actor, ...args) };

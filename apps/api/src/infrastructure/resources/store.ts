@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import type { ResourceActor, ResourceStore } from "@gemeinde/backend/resources";
+import { UseCaseError } from "@gemeinde/foundation";
 
 export type Tx = Prisma.TransactionClient;
 type Period = { startsAt: Date; endsAt: Date };
@@ -24,10 +25,23 @@ export type Ports = {
 export const activeBooking: Prisma.EnumBookingStateFilter = {
   in: ["REQUESTED", "CONFIRMED"],
 };
-const interval = (period: Period) => ({
+export const interval = (period: Period) => ({
   startsAt: { lt: period.endsAt },
   endsAt: { gt: period.startsAt },
 });
+/** Names the overlap that the database refused instead of a server error. */
+export function translateBookingConflict(error: unknown): never {
+  if (
+    error instanceof Error &&
+    (error.message.includes("Booking_confirmed_resource_period_excl") ||
+      error.message.includes("23P01"))
+  )
+    throw UseCaseError.conflict(
+      "Die Ressource ist in diesem Zeitraum bereits belegt.",
+    );
+  throw error;
+}
+
 const idOnly = { id: true } as const;
 
 /** True when another confirmed booking of the resource overlaps the period. */

@@ -60,8 +60,9 @@ Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel d
 1. Wähle **Treffen anlegen**.
 2. Prüfe den **Titel**. Vorgeschlagen ist der Name der Gruppe.
 3. Trage **Beginn**, **Ende** und bei Bedarf den **Ort** ein. Der Ort ist ein freier Text, damit auch private Adressen möglich sind. Alle, die die Treffen der Gruppe sehen, sehen auch den Ort.
-4. Setze **Wiederholen** für regelmäßige Treffen, zum Beispiel jeden Mittwoch um 18 Uhr, und lege die Wiederholungsregel fest. Ohne Auswahl gilt der Wochentag des Beginns.
-5. Wähle **Speichern**.
+4. Wähle bei Bedarf unter **Räume und Ressourcen** aus, was gebucht werden soll. Mehr dazu unter [Räume und Ressourcen buchen](#raume-und-ressourcen-buchen).
+5. Setze **Wiederholen** für regelmäßige Treffen, zum Beispiel jeden Mittwoch um 18 Uhr, und lege die Wiederholungsregel fest. Ohne Auswahl gilt der Wochentag des Beginns.
+6. Wähle **Speichern**.
 
 Eine Serie plant Treffen für ein Jahr im Voraus und wird täglich ergänzt. Treffen in der Vergangenheit legt sie nicht an.
 
@@ -77,6 +78,20 @@ Im [Kalender](./planung.md) siehst du die Treffen deiner Gruppen neben den ander
 Gehört ein einzelnes Treffen zu einer Veranstaltung, wählst du es unter **Gehört zu Event** aus. Zur Auswahl stehen die für dich sichtbaren Events des Tages. Beginn und Ende werden dabei vom Event übernommen. So planst du zum Beispiel zwei Kindergruppen während desselben Gottesdienstes, jede mit eigenem Treffen. Verschiebt sich das Event später, passt du die Treffen selbst an.
 
 Für beendete und archivierte Gruppen sowie für Benutzergruppen planst du keine Treffen.
+
+### Räume und Ressourcen buchen
+
+Ein Treffen bucht Räume, Fahrzeuge und Technik gleich mit. Die Auswahl **Räume und Ressourcen** zeigt alles, wofür du das Recht **Ressourcen buchen** hast. Wählst du einen Raum und ist der **Ort** noch leer, wird der Name des Raums als Ort eingetragen.
+
+- **Bestätigt:** Die Ressource ist **Direkt buchbar** und in der Zeit des Treffens frei.
+- **Angefragt:** Die Ressource ist schon belegt oder braucht eine Zustimmung. Über die Anfrage wird unter [Ressourcen](./ressourcen.md#buchen-und-freigeben) entschieden.
+- **Abgelehnt:** Die Anfrage wurde abgelehnt. Wähle eine andere Ressource oder eine andere Zeit.
+
+Unter der Ressource siehst du schon vor dem Speichern, wann sie **Belegt** ist. Bei einer Serie wird jedes Treffen einzeln geprüft und gebucht, auch die später ergänzten.
+
+Verschiebst du ein Treffen oder die Serie, ziehen die Buchungen mit. Braucht die Ressource eine Zustimmung oder ist sie zur neuen Zeit belegt, entsteht eine neue Anfrage. Entfernst du ein Treffen, beendest du die Serie oder archivierst du die Gruppe, werden die Buchungen der kommenden Treffen storniert.
+
+Wer Treffen pflegt, aber keine Ressourcen buchen darf, kann Treffen mit ihren Buchungen verschieben und Ressourcen abwählen, aber keine hinzufügen. Alle, die das Treffen sehen, sehen auch seine Ressourcen. Gehört das Treffen zu einem Event, ist dessen Raum schon über das Event gebucht. Wähle hier nur, was zusätzlich gebraucht wird.
 
 ## Rechte vergeben und prüfen
 

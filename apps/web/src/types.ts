@@ -29,6 +29,8 @@ import type {
 import type {
   calendarMeeting,
   meeting,
+  meetingCheckInput,
+  meetingConflicts,
   meetingGroup,
   meetingInput,
   meetingPage,
@@ -244,6 +246,8 @@ export type EnabledModules =
 export type MeetingGroup = z.infer<typeof meetingGroup>;
 export type CalendarMeeting = z.infer<typeof calendarMeeting>;
 export type Meeting = z.infer<typeof meeting>;
+export type MeetingCheckInput = z.input<typeof meetingCheckInput>;
+export type MeetingConflicts = z.infer<typeof meetingConflicts>;
 export type MeetingInput = z.infer<typeof meetingInput>;
 export type MeetingPage = z.infer<typeof meetingPage>;
 export type MeetingScope = z.infer<typeof meetingScope>;

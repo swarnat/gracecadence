@@ -6,6 +6,7 @@ import { useLatest } from "../../latest";
 import { useSession } from "../../session";
 import { useTask } from "../../task";
 import type { Meeting, MeetingPage, MeetingPeriod } from "../../types";
+import BookingPill from "../BookingPill.vue";
 import Feedback from "../Feedback.vue";
 import IconButton from "../IconButton.vue";
 import PageButtons from "../PageButtons.vue";
@@ -64,6 +65,9 @@ const when = ({ startsAt, endsAt }: Meeting) =>
   berlinDay(startsAt) === berlinDay(endsAt)
     ? `${formatToday(new Date(startsAt))}, ${berlinTime(startsAt)}–${berlinTime(endsAt)}`
     : `${dateTime(startsAt)} – ${dateTime(endsAt)}`;
+/** The booked room stands for the place when both have the same name. */
+const isRoom = ({ location, resources }: Meeting) =>
+  resources.some(({ name }) => name === location);
 const archive = useMeetingArchive(run, load);
 </script>
 
@@ -116,7 +120,16 @@ const archive = useMeetingArchive(run, load);
                 {{ $t("meetings.eventOf", { title: item.event.title }) }}
               </p>
             </td>
-            <td>{{ item.location }}</td>
+            <td>
+              <template v-if="!isRoom(item)">{{ item.location }}</template>
+              <div
+                v-for="resource in item.resources"
+                :key="resource.id"
+                class="small"
+              >
+                {{ resource.name }} <BookingPill :status="resource.status" />
+              </div>
+            </td>
             <td v-if="editable">
               <div class="actions">
                 <q-btn
