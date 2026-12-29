@@ -95,10 +95,10 @@ export async function mergePeople(
       takeFromSource.map((field) => [field, drop[field]]),
     );
     const email = Object.hasOwn(changes, "email") ? changes.email : keep.email;
-    if (email !== keep.email) {
+    // An open invitation must not set up the account of the duplicate anew.
+    if (drop.account || email !== keep.email)
       await tx.revokeInvitations(keepId);
-      await tx.releaseRequestedPositions(keepId);
-    }
+    if (email !== keep.email) await tx.releaseRequestedPositions(keepId);
     if (email !== drop.email) await tx.releaseRequestedPositions(dropId);
     await tx.checkAssignmentConflicts(dropId, keepId, now);
     await tx.updatePerson(keepId, changes);

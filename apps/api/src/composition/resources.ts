@@ -5,7 +5,7 @@ import {
   resourceQueries,
 } from "@gemeinde/contracts/resources";
 import type { Provider } from "@nestjs/common";
-import { Access, allows, principal, withoutHiddenUserGroups } from "../access";
+import { Access, allows, principal } from "../access";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
@@ -63,7 +63,7 @@ export const resourceProviders: Provider[] = [
       createResources(db, {
         verify: (actor) => verifyWriteActor(auth, access, actor),
         can: (actor, right, target) => allows(actor.rights, right, target),
-        visibleGroups: withoutHiddenUserGroups,
+        seesUserGroups: (actor) => allows(actor.rights, "access.manage"),
         lock: (key) => db.lockUntilCommit(key),
         canEditEvent: (actor, target) => canEditEvent(principal(actor), target),
         notify: (key, message) => mail.enqueue(key, message),

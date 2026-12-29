@@ -50,6 +50,8 @@ export const acceptInvitationCommand = z.object({
 export const issueInvitationCommand = z.object({
   name: z.literal("accounts.issue-invitation.v1"),
   personId: id,
+  /** The address the sender checked; required if there is an account. */
+  confirmedEmail: email.optional(),
 });
 export const startTotpEnrollmentCommand = z.object({
   name: z.literal("accounts.start-totp-enrollment.v1"),

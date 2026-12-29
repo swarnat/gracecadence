@@ -10,8 +10,8 @@ type Period = { startsAt: Date; endsAt: Date };
 export type Ports = {
   verify(actor: AccountActor): () => Promise<void>;
   can(actor: AccountActor, ...args: Parameters<ResourceActor["can"]>): boolean;
-  /** Leaves out groups that the actor must not know about. */
-  visibleGroups(actor: AccountActor): Prisma.GroupWhereInput;
+  /** Whether the actor may know about the groups that grant rights. */
+  seesUserGroups(actor: AccountActor): boolean;
   /** Holds an exclusive lock on the key until the transaction ends. */
   lock(key: string): Promise<void>;
   canEditEvent(

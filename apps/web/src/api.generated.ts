@@ -7833,7 +7833,14 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: email */
+          email?: string;
+        };
+      };
+    };
     responses: {
       201: {
         headers: {

@@ -378,9 +378,9 @@ describe("Rechte und Geltungsbereiche", () => {
       (await delegated.call(profile + "/archive", "PATCH", { archived: true }))
         .status,
     ).toBe(403);
-    expect((await delegated.call(profile + "/invitation", "POST")).status).toBe(
-      403,
-    );
+    expect(
+      (await delegated.call(profile + "/invitation", "POST", {})).status,
+    ).toBe(403);
     await office.add(profile + "/invitation", {});
     await expect
       .poll(

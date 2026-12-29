@@ -37,7 +37,7 @@ export const person = {
   source: "Weitere Person",
   keep: "Diese Person behalten",
   mergeHelp:
-    "Wähle je Feld den gewünschten Wert. Mitgliedschaften und Einsätze werden übernommen. Bei überlappenden Mitgliedschaften gilt die bestehende Rolle der behaltenen Person.",
+    "Wähle je Feld den gewünschten Wert. Mitgliedschaften und Einsätze werden übernommen. Bei überlappenden Mitgliedschaften gilt die bestehende Rolle der behaltenen Person. Hat eine der beiden Personen ein Konto, wähle dessen E-Mail-Adresse. Sonst lässt sich das Passwort erst wieder zurücksetzen, wenn der Zugang neu eingerichtet ist.",
   mergeConflict: "Konflikte prüfen",
   mergeAction: "Personen zusammenführen",
   relations: "Familie und Beziehungen",

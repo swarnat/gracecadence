@@ -63,6 +63,12 @@ describe("Verborgene Daten", () => {
     ).toBe(1);
     expect(await matchingMail(env.mailUrl, before, reset)).toHaveLength(1);
 
+    // The address was changed after somebody checked it.
+    const renewal = await office.call(profile + "/invitation", "POST", {
+      email: before,
+    });
+    expect(renewal.status).toBe(409);
+
     await invite(id, after);
     expect((await session.call("/api/auth/me")).status).toBe(401);
     await login(after);
@@ -70,6 +76,31 @@ describe("Verborgene Daten", () => {
       state: "ACCEPTED",
       loginEmail: null,
     });
+  });
+
+  it("öffnet beim Zusammenführen kein Konto über eine offene Einladung", async () => {
+    const [kept, former] = ["bleibt@example.test", "konto@example.test"];
+    const { id } = await person("Bleibt", kept);
+    await office.add(`/api/people/${id}/invitation`, {});
+    const token = tokenFrom(
+      await mailText(env.mailUrl, kept, "Einladung zur Gemeindeplanung"),
+    );
+    const twin = await person("Dublette", former);
+    await invite(twin.id, former);
+    await office.json(`/api/people/${id}/merge`, "POST", {
+      sourceId: twin.id,
+      takeFromSource: [],
+    });
+    const accepted = await client().call(
+      "/api/auth/accept-invitation",
+      "POST",
+      {
+        token,
+        password: PASSWORD + "3",
+      },
+    );
+    expect(accepted.status).toBe(400);
+    await login(former);
   });
 
   it("öffnet durch eine Anmeldung keine weiteren Personendaten", async () => {
@@ -129,5 +160,14 @@ describe("Verborgene Daten", () => {
     const members = "/api/people?groupId=" + users.id;
     expect((await session.call(members)).status).toBe(404);
     expect((await office.call(members)).status).toBe(200);
+
+    await office.add("/api/admin/directory/campuses", { name: "Campus Sicht" });
+    const manager = await staff("Raumverwaltung", [["resource.manage"]]);
+    const approvers = async (by: typeof session) =>
+      (
+        await by.json<{ groups: { id: string }[] }>("/api/resources/options")
+      ).groups.map((item) => item.id);
+    expect(await approvers(office)).toContain(users.id);
+    expect(await approvers(manager.session)).not.toContain(users.id);
   });
 });

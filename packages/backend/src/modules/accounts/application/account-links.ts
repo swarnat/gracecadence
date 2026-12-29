@@ -177,7 +177,10 @@ async function issueInvitation(
   command: IssueInvitationCommand,
   { tx, canManageAccess }: { tx: AccountTransaction; canManageAccess: boolean },
 ) {
-  const { personId } = parseInput(issueInvitationCommand, command);
+  const { personId, confirmedEmail } = parseInput(
+    issueInvitationCommand,
+    command,
+  );
   const person = requireFound(await tx.person(personId));
   if (!canManageAccess && (await tx.hasAccessIdentity(personId)))
     throw UseCaseError.forbidden(
@@ -188,6 +191,11 @@ async function issueInvitation(
   // Accepting it sets up the account anew: address, password, second factor.
   if (person.account && (!canManageAccess || person.account.archivedAt))
     throw UseCaseError.conflict("Für diese Person besteht bereits ein Konto.");
+  // Somebody else may have changed the address since the sender checked it.
+  if (person.account && confirmedEmail !== person.email)
+    throw UseCaseError.conflict(
+      "Die E-Mail-Adresse der Person hat sich geändert. Lade die Seite neu und prüfe die Adresse.",
+    );
   const accountAtAddress = await tx.accountByEmail(person.email);
   if (accountAtAddress && accountAtAddress.id !== person.account?.id)
     throw UseCaseError.conflict(

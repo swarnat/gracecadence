@@ -88,7 +88,11 @@ interface InvitationRepository<View> extends IdentityLookup {
   invitation(id: string): Promise<View | null>;
 }
 interface InvitationTransaction extends IdentityLookup {
-  send(id: string, canManageAccess: boolean): Promise<void>;
+  send(invitation: {
+    personId: string;
+    confirmedEmail?: string;
+    canManageAccess: boolean;
+  }): Promise<void>;
 }
 
 export async function find<Person extends PersonState>(
@@ -290,10 +294,14 @@ export async function sendInvitation<View>(
   },
 ) {
   assertWritable(actor);
-  const { personId } = parseInput(sendInvitationCommand, command);
+  const { personId, input } = parseInput(sendInvitationCommand, command);
   await port.inTransaction(async (tx) => {
     await verifyInvitationAccess(tx, actor, personId);
-    await tx.send(personId, actor.allows("access.manage"));
+    await tx.send({
+      personId,
+      confirmedEmail: input.email,
+      canManageAccess: actor.allows("access.manage"),
+    });
   });
   return port.invitation(personId);
 }

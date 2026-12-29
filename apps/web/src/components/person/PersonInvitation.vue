@@ -40,18 +40,22 @@ watch(
 );
 
 async function invite() {
+  const email = props.email ?? undefined;
   if (
     invitation.value?.hasAccount &&
     !(await ask({
       title: t("person.renewAccount"),
-      message: t("person.renewMessage", { email: props.email }),
+      message: t("person.renewMessage", { email }),
       action: t("person.renewAccount"),
     }))
   )
     return;
   await props.run(async () => {
     invitation.value = await result(
-      api.POST("/api/people/{id}/invitation", { params: params.value }),
+      api.POST("/api/people/{id}/invitation", {
+        params: params.value,
+        body: { email },
+      }),
     );
   }, "common.saved");
 }

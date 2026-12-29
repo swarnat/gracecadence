@@ -96,14 +96,14 @@ async function options({ ports }: Deps, tx: Tx, actor: AccountActor) {
         state: "ACTIVE",
         OR: [{ campusId: { in: ids } }, { campusId: null }],
         // Groups that grant rights stay hidden, unless one approves already.
-        AND: [
-          {
+        ...(!ports.seesUserGroups(actor) && {
+          AND: {
             OR: [
-              ports.visibleGroups(actor),
+              { type: { purpose: { not: "USER" } } },
               { approvingResources: { some: { campusId: { in: ids } } } },
             ],
           },
-        ],
+        }),
       },
       select: fields,
       orderBy: { name: "asc" },
