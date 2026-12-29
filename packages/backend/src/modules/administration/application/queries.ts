@@ -1,6 +1,8 @@
-import type {
-  AdministrationQuery,
-  DirectoryResource,
+import {
+  defaultSettings,
+  type AdministrationQuery,
+  type DirectoryResource,
+  type Settings,
 } from "@gemeinde/contracts/administration";
 import type { EffectivePermission } from "@gemeinde/contracts/access";
 import { requireAllowed } from "@gemeinde/foundation";
@@ -9,7 +11,6 @@ type Query<Name extends AdministrationQuery["name"]> = Extract<
   AdministrationQuery,
   { name: Name }
 >;
-type Settings = { id: string; name: string; reminderHours: number };
 
 export async function listVisibleDirectory<Entry>(
   _query: Query<"directory.list-visible.v1">,
@@ -19,7 +20,7 @@ export async function listVisibleDirectory<Entry>(
     eventGroupCampuses(ids: string[]): Promise<string[]>;
     campuses(ids?: string[]): Promise<Entry[]>;
     statuses(): Promise<Entry[]>;
-    settings(): Promise<Settings | null>;
+    settings(): Promise<(Settings & { id: string }) | null>;
   },
 ) {
   const all = actor.rights.some(
@@ -57,7 +58,7 @@ export async function listVisibleDirectory<Entry>(
   return {
     campuses,
     statuses,
-    settings: settings ?? { id: "parish", name: "Gemeinde", reminderHours: 48 },
+    settings: settings ?? { id: "parish", ...defaultSettings },
   };
 }
 

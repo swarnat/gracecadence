@@ -16,7 +16,7 @@ export const guest = {
   removePerson: "Entfernen",
   removeLabel: "Person {number} entfernen",
   privacy:
-    "Bestätigst du die Anmeldung, speichert die Gemeinde deine Angaben und die der teilnehmenden Personen. Möchtest du sie später löschen lassen, wende dich an die Gemeinde. Ohne Bestätigung löschen wir sie wieder.",
+    "Bestätigst du die Anmeldung, speichert die Gemeinde deine Angaben und die der teilnehmenden Personen. Antworten auf zusätzliche Fragen löschen wir einige Zeit nach dem Ende des Angebots automatisch. Möchtest du deine Angaben früher löschen lassen, wende dich an die Gemeinde. Ohne Bestätigung löschen wir sie wieder.",
   submit: "Bestätigungslink anfordern",
   sentTitle: "Bitte bestätige deine Anmeldung",
   sent: "Wir haben eine E-Mail an {email} geschickt. Erst wenn du den Link darin öffnest und bestätigst, ist die Anmeldung gültig. Er gilt 24 Stunden.",

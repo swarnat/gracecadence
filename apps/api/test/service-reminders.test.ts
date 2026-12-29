@@ -66,6 +66,7 @@ describe("Dienstanfragen und Erinnerungen", () => {
     await office.json("/api/admin/settings", "PATCH", {
       name: "Gemeinde Integration",
       reminderHours: 12,
+      answerRetentionDays: 30,
     });
     expect(await office.json("/api/directory")).toMatchObject({
       settings: { reminderHours: 12, name: "Gemeinde Integration" },

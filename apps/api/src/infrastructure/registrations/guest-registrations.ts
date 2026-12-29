@@ -27,6 +27,7 @@ import { guestRegistrationMail } from "../../mail-kinds";
 import type { GuestCreation } from "../../people-use-cases";
 import { dayOf, digest } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
+import { clearExpiredAnswers } from "./answer-retention";
 import { loadMembers, type PlacementEffects } from "./placement";
 import { queueGuestLink } from "./registration-mail";
 import { loadRegistrable, loadSubmission, store } from "./registrations";
@@ -215,7 +216,10 @@ export function createGuestRegistrations(deps: GuestDeps) {
   });
   return {
     onApplicationBootstrap: () =>
-      mail.dailyGuestCleanup(() => clearExpired(db)),
+      mail.dailyRegistrationCleanup(async () => {
+        await clearExpired(db);
+        await clearExpiredAnswers(db);
+      }),
     request: (command: RegistrationsRequestGuestCommand) =>
       requestGuestRegistration(command, {
         ...clock,

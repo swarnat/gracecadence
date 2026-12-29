@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import {
+  answerRetentionRange,
+  defaultSettings,
+} from "@gemeinde/contracts/administration";
 import { ref } from "vue";
 import { api, result } from "../../api";
 import Feedback from "../../components/Feedback.vue";
@@ -11,11 +15,12 @@ import { useAdminStore } from "./store";
 const session = useSession();
 const store = useAdminStore();
 const { run, error, busy, notice } = useTask();
-const settings = ref<Settings>({ name: "", reminderHours: 48 });
+const settings = ref<Settings>({ ...defaultSettings, name: "" });
 function reset() {
   const saved = store.directory?.settings;
-  if (saved)
-    settings.value = { name: saved.name, reminderHours: saved.reminderHours };
+  if (!saved) return;
+  const { name, reminderHours, answerRetentionDays } = saved;
+  settings.value = { name, reminderHours, answerRetentionDays };
 }
 void run(async () => {
   await store.ensure("directory", "mailFailures");
@@ -59,7 +64,18 @@ function save() {
           required
           :readonly="session.readOnly"
       /></label>
+      <label class="field"
+        >{{ $t("admin.answerRetention") }}
+        <input
+          v-model.number="settings.answerRetentionDays"
+          type="number"
+          :min="answerRetentionRange.min"
+          :max="answerRetentionRange.max"
+          required
+          :readonly="session.readOnly"
+      /></label>
     </div>
+    <p class="muted">{{ $t("admin.answerRetentionHint") }}</p>
     <FormActions
       v-if="!session.readOnly"
       :label="$t('common.save')"

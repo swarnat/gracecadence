@@ -66,6 +66,8 @@ export const offerPublication = offer.pick({ published: true });
 export const offerFieldLevelRange = {
   min: permissions["registration.read"].level,
   max: 5,
+  /** For new fields, which often ask for health data. */
+  suggested: 4,
 } as const;
 /** A question of the registration form; `level` is needed to see its answers. */
 export const offerField = formField.extend({

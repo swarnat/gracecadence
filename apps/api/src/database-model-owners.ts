@@ -259,6 +259,7 @@ const crossModuleReads: Partial<
     "Person",
     "PersonStatus",
     "Relationship",
+    "Settings",
   ],
   resources: [
     "Campus",

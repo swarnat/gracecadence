@@ -144,7 +144,9 @@ function save() {
           :title="$t('offers.fields.editor')"
           :editable="!busy"
           :saved-fields="savedIds"
-          :blank="() => ({ ...blankField(), level: offerFieldLevelRange.min })"
+          :blank="
+            () => ({ ...blankField(), level: offerFieldLevelRange.suggested })
+          "
         >
           <template #flags="{ field }">
             <label class="field"

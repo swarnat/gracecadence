@@ -4,6 +4,9 @@ export const admin = {
   settings: "Gemeindeeinstellungen",
   parish: "Gemeindename",
   reminder: "Stunden bis zur Diensterinnerung",
+  answerRetention: "Anmeldeantworten löschen nach (Tage)",
+  answerRetentionHint:
+    "So viele Tage nach dem Ende eines Angebots löscht die Anwendung nachts die Antworten auf seine Formularfelder. Eine kürzere Frist gilt auch für frühere Angebote. Das lässt sich nicht rückgängig machen.",
   campuses: "Standorte",
   statuses: "Personenstatus",
   rooms: "Orte und Räume",

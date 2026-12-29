@@ -3425,6 +3425,7 @@ export interface operations {
             settings: {
               name: string;
               reminderHours: number;
+              answerRetentionDays: number;
               id: string;
             };
           };
@@ -3444,6 +3445,7 @@ export interface operations {
         "application/json": {
           name: string;
           reminderHours: number;
+          answerRetentionDays: number;
         };
       };
     };
@@ -3456,6 +3458,7 @@ export interface operations {
           "application/json": {
             name: string;
             reminderHours: number;
+            answerRetentionDays: number;
             id: string;
           };
         };
