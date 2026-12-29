@@ -323,4 +323,5 @@ export const personDetail = person.extend({
   canInvite: z.boolean(),
   canArchive: z.boolean(),
   canDelete: z.boolean(),
+  canDisclose: z.boolean(),
 });

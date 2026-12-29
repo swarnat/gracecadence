@@ -1,0 +1,145 @@
+import { randomUUID } from "node:crypto";
+import type { apiTest } from "./api";
+import { futureEnd, futureStart } from "./dates";
+
+/** Records of the planning modules that refer to a person. */
+export function serviceTraces({
+  env,
+  office,
+  group,
+}: ReturnType<typeof apiTest>) {
+  /** Two services at an event with a task in its agenda, swaps and bookings. */
+  return async function services(owner: string, other: string, label: string) {
+    const { id: campusId } = await office.add("/api/admin/directory/campuses", {
+      name: `${label}standort`,
+    });
+    const eventGroup = await office.add("/api/event-groups", {
+      name: `${label}gruppe`,
+      campusId,
+    });
+    const venue = await office.add("/api/venues", {
+      name: `${label}saal`,
+      room: "Saal",
+      campusId,
+    });
+    const team = await group(`${label}team`, "TEAM", { campusId });
+    const category = await office.add("/api/service-categories", {
+      name: `${label}dienste`,
+    });
+    const service = await office.add("/api/services", {
+      name: `${label}ton`,
+      teamId: team.id,
+      categoryId: category.id,
+    });
+    const event = await office.add("/api/events", {
+      title: `${label}gottesdienst`,
+      venueId: venue.id,
+      startsAt: futureStart,
+      endsAt: futureEnd,
+      eventGroupId: eventGroup.id,
+    });
+    await office.json(`/api/events/${event.id}/demand`, "PATCH", {
+      serviceId: service.id,
+      count: 2,
+    });
+    const positions = await env.db.position.findMany({
+      where: { eventId: event.id },
+      orderBy: { number: "asc" },
+    });
+    const [first, second] = positions.map(({ id }) => id);
+    if (!first || !second) throw new Error("Missing positions");
+    const attempt = (positionId: string, personId: string) =>
+      env.db.assignmentAttempt.create({
+        data: {
+          positionId,
+          personId,
+          state: "ACCEPTED",
+          digest: randomUUID(),
+          expiresAt: new Date(futureStart),
+          reminderAt: new Date(futureStart),
+        },
+      });
+    await env.db.position.updateMany({
+      where: { id: { in: [first, second] } },
+      data: { state: "SWAP_PENDING" },
+    });
+    const swap = (sourceAttemptId: string, positionId: string, by: string) => ({
+      sourceAttemptId,
+      positionId,
+      offeredById: by,
+      needsApproval: true,
+      expiresAt: new Date(futureStart),
+    });
+    // One swap offers the service, the other one waits for approval.
+    const own = await attempt(first, owner);
+    await env.db.swapRequest.create({ data: swap(own.id, first, owner) });
+    const theirs = await attempt(second, other);
+    const taken = await env.db.swapRequest.create({
+      data: {
+        ...swap(theirs.id, second, other),
+        status: "AWAITING_APPROVAL",
+        replacementId: owner,
+        proposedPersonId: owner,
+      },
+    });
+    await env.db.swapOffer.create({
+      data: { swapId: taken.id, personId: owner, digest: randomUUID() },
+    });
+    const agenda = await env.db.eventAgenda.create({
+      data: {
+        eventId: event.id,
+        revision: 1,
+        items: [
+          {
+            id: randomUUID(),
+            title: "Begrüßung",
+            duration: 5,
+            notes: "",
+            tasks: [{ title: "Ansage", personId: owner }],
+            song: null,
+          },
+        ],
+      },
+    });
+    await env.db.servicePreference.create({
+      data: { personId: owner, serviceId: service.id, monthlyLimit: 1 },
+    });
+    const resource = await office.add("/api/resources", {
+      name: `${label}beamer`,
+      kind: "EQUIPMENT",
+      mode: "DIRECT",
+      campusId,
+      venueId: null,
+      approvalGroupId: null,
+    });
+    const booking = await env.db.booking.create({
+      data: {
+        resourceId: resource.id,
+        startsAt: new Date(futureStart),
+        endsAt: new Date(futureEnd),
+        status: "REQUESTED",
+        purpose: `${label}feier`,
+        requestedById: owner,
+        decidedById: owner,
+      },
+    });
+    const bookedFor = await env.db.booking.create({
+      data: {
+        resourceId: resource.id,
+        startsAt: new Date(futureStart),
+        endsAt: new Date(futureEnd),
+        status: "REQUESTED",
+        purpose: `${label}feier`,
+        contactId: owner,
+      },
+    });
+    return {
+      first,
+      second,
+      swapId: taken.id,
+      agendaId: agenda.id,
+      booking,
+      bookedFor,
+    };
+  };
+}

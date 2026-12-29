@@ -67,6 +67,24 @@ export async function eraseHistory(
   );
 }
 
+/** Logs that somebody saw everything about a record. */
+export async function logDisclosure(
+  write: Pick<AuditedWrite, "tx" | "actorId" | "model" | "asAuditOwner">,
+  operation: string,
+  recordId: string,
+) {
+  await write.asAuditOwner(() =>
+    write.tx.auditLog.create({
+      data: {
+        actorId: write.actorId,
+        model: write.model,
+        recordId,
+        operation,
+      },
+    }),
+  );
+}
+
 /** Logs that the records are gone; personal data leaves no contents behind. */
 async function logDeletion(write: AuditedWrite, records: Row[]) {
   const erasable = isErasable(write.model);

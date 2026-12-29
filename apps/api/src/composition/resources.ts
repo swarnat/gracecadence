@@ -25,8 +25,10 @@ import { recordProvider } from "./record-provider";
 import {
   EVENT_RESOURCE_BOOKINGS,
   MEETING_RESOURCE_BOOKINGS,
+  PERSON_DISCLOSURE,
   PERSON_ERASURE,
 } from "./tokens";
+import { createBookingDisclosure } from "../infrastructure/resources/disclosure";
 
 const RESOURCES = Symbol("resource use cases");
 export const RESOURCE_OPERATIONS = Symbol("resource operations");
@@ -74,6 +76,11 @@ export const resourceProviders: Provider[] = [
     inject: [Database],
     useFactory: (db: Database) =>
       createMeetingResourceBookings(db, features.modules.resources),
+  },
+  {
+    provide: PERSON_DISCLOSURE.resources,
+    inject: [Database],
+    useFactory: createBookingDisclosure,
   },
   {
     provide: PERSON_ERASURE.resources,

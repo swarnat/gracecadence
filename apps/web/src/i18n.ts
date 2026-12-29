@@ -31,6 +31,7 @@ import { registrations } from "./messages/registrations";
 import { documents } from "./messages/documents";
 import { shell } from "./messages/shell";
 import { account } from "./messages/account";
+import { disclosure } from "./messages/disclosure";
 
 const de = {
   app: "Gemeindeplanung",
@@ -50,6 +51,7 @@ const de = {
   calendar,
   service,
   state,
+  disclosure,
   person,
   group,
   admin,

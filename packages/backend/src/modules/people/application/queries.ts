@@ -11,6 +11,8 @@ import {
   requirePermission,
   UseCaseError,
 } from "@gemeinde/foundation";
+import { relationshipOf } from "../domain/relationship.js";
+import { disclosureOperation } from "../domain/disclosure.js";
 import {
   find,
   type Actor,
@@ -31,7 +33,6 @@ type Relationship = {
   person: PersonLabel;
   kind: "SPOUSE" | "PARENT" | "CHILD";
 };
-const inverse = { SPOUSE: "SPOUSE", PARENT: "CHILD", CHILD: "PARENT" } as const;
 
 type VisiblePerson = PersonLabel & { archivedAt: Date | null };
 type VisibleRow = PersonState;
@@ -118,11 +119,10 @@ export async function getPersonDetails<
     actor.allows("access.manage") || !(await port.hasUserMembership(personId));
   return {
     ...port.view(person, visible),
-    relationships: relationships.map((link): Relationship =>
-      link.source.id === personId
-        ? { id: link.id, person: link.target, kind: link.kind }
-        : { id: link.id, person: link.source, kind: inverse[link.kind] },
-    ),
+    relationships: relationships.map((link): Relationship => ({
+      id: link.id,
+      ...relationshipOf(link, (id) => id === personId),
+    })),
     editableFields: fields.filter(
       (field) =>
         personFields[field] <= Math.min(editable, visible) &&
@@ -139,6 +139,10 @@ export async function getPersonDetails<
       actor.allows("person.archive"),
     canDelete:
       canManageIdentity && !!person.archivedAt && actor.allows("person.delete"),
+    canDisclose:
+      canManageIdentity &&
+      !person.mergedIntoId &&
+      actor.allows("person.disclose"),
   };
 }
 
@@ -154,7 +158,12 @@ export async function getPersonActivity<Activity>(
   return port.activity(query.personId);
 }
 
-type AuditEntry = { actorId: string | null; before: unknown; after: unknown };
+type AuditEntry = {
+  actorId: string | null;
+  operation: string;
+  before: unknown;
+  after: unknown;
+};
 export async function getPersonHistory<Audit extends AuditEntry>(
   query: Query<"people.get-history.v1">,
   actor: Actor,
@@ -199,7 +208,9 @@ export async function getPersonHistory<Audit extends AuditEntry>(
       after: hide(event.after),
     }))
     .filter(
-      (event) => JSON.stringify(event.before) !== JSON.stringify(event.after),
+      (event) =>
+        event.operation === disclosureOperation ||
+        JSON.stringify(event.before) !== JSON.stringify(event.after),
     );
 }
 

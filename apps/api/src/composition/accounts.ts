@@ -32,7 +32,8 @@ import { limited, rateLimits } from "../rate-limits";
 import { verifyWriteActor } from "../security";
 import { createAccountErasure } from "../infrastructure/accounts/erasure";
 import { recordProvider } from "./record-provider";
-import { PERSON_ERASURE } from "./tokens";
+import { PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import { createAccountDisclosure } from "../infrastructure/accounts/disclosure";
 
 const CALENDAR_FEEDS = Symbol("calendar subscriptions");
 export const ACCOUNT_OPERATIONS = Symbol("account operations");
@@ -97,6 +98,11 @@ function accountMailChecks(mail: Mail, accounts: AccountReads) {
 }
 
 export const accountProviders: Provider[] = [
+  {
+    provide: PERSON_DISCLOSURE.accounts,
+    inject: [Database],
+    useFactory: createAccountDisclosure,
+  },
   {
     provide: PERSON_ERASURE.accounts,
     inject: [Database],

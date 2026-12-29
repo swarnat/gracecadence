@@ -27,7 +27,12 @@ import {
 import { createAgendaChangeTasks } from "../infrastructure/agenda/change-tasks";
 import { AGENDA_SONG_LOOKUP } from "../song-use-cases";
 import { recordProvider } from "./record-provider";
-import { AGENDA_CHANGE_TASKS, PERSON_ERASURE } from "./tokens";
+import {
+  AGENDA_CHANGE_TASKS,
+  PERSON_DISCLOSURE,
+  PERSON_ERASURE,
+} from "./tokens";
+import { createAgendaDisclosure } from "../infrastructure/agenda/disclosure";
 
 const AGENDA_COMMANDS = Symbol("agenda commands");
 const AGENDA_QUERIES = Symbol("agenda queries");
@@ -72,6 +77,11 @@ export const agendaProviders: Provider[] = [
     provide: AGENDA_QUERIES,
     inject: [Database, AGENDA_SONG_LOOKUP],
     useFactory: createAgendaQueries,
+  },
+  {
+    provide: PERSON_DISCLOSURE.agenda,
+    inject: [Database],
+    useFactory: createAgendaDisclosure,
   },
   {
     provide: PERSON_ERASURE.agenda,

@@ -41,6 +41,26 @@ Beachte dabei:
 
 Eine einzelne Anmeldung löschst du auf der [Seite des Angebots](./angebote.md#anmeldung-endgultig-loschen).
 
+### Datenauskunft erstellen
+
+Fragt jemand, welche Daten die Gemeinde über ihn gespeichert hat, erstellst du eine Datenauskunft. Du brauchst das globale Recht **Datenauskunft zu Personen erstellen**. Bei Mitgliedern einer Benutzergruppe ist zusätzlich **Rollen und Rechte verwalten** nötig.
+
+1. Stelle sicher, dass die Anfrage wirklich von der Person kommt.
+2. Öffne ihr Profil und wähle **Datenauskunft** und dann **Auskunft erstellen**.
+3. Prüfe die Angaben. Notizen, Antworten und der Zweck einer Buchung können auch etwas über andere Personen verraten. Mache solche Stellen vor der Weitergabe unkenntlich.
+4. Mit **Drucken** druckst du die Auskunft oder speicherst sie als PDF. **Als Datei speichern (JSON)** erzeugt eine Datei, die andere Programme einlesen können.
+
+Die Auskunft enthält Stammdaten samt **Vertraulicher Büronotiz**, Beziehungen, Konto, Mitgliedschaften, Dienste, Abwesenheiten, Anmeldungen mit Antworten, Buchungen und frühere Änderungen an den Stammdaten. Daten zusammengeführter Dubletten gehören dazu. Passwörter und Codes stehen nicht darin, nur ob ein zweiter Faktor eingerichtet ist. Bei der protokollierten Aktivität nennt sie Zahl und Zeitraum der Einträge.
+
+Nicht enthalten sind:
+
+- Namen in Freitexten anderer Datensätze, etwa in Dokumenten, Terminen oder Notizen zu anderen Personen,
+- verschickte E-Mails, Datensicherungen und Protokolle des Servers,
+- Anmeldungen ohne Konto, die noch nicht über den Link in der E-Mail bestätigt sind,
+- Daten aus lokalen Erweiterungen.
+
+Suche dort bei Bedarf von Hand. Im **Verlauf** der Person und im **Audit-Log** steht jede Auskunft als `DISCLOSE` mit Zeitpunkt und der Person, die sie erstellt hat. Bewahre ausgedruckte und gespeicherte Auskünfte geschützt auf und lösche sie, wenn du sie nicht mehr brauchst.
+
 ### Familie und Verlauf
 
 Unter **Familie und Beziehungen** kannst du über **Beziehung hinzufügen** eine Beziehung eintragen. Du brauchst Bearbeitungsrechte für beide Personen.

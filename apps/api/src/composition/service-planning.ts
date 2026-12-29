@@ -59,7 +59,12 @@ import {
 } from "../service-planning-command";
 import { createServiceErasure } from "../infrastructure/service-planning/erasure";
 import { recordProvider } from "./record-provider";
-import { ASSIGNMENT_CHANGE_PREVIEW, PERSON_ERASURE } from "./tokens";
+import {
+  ASSIGNMENT_CHANGE_PREVIEW,
+  PERSON_DISCLOSURE,
+  PERSON_ERASURE,
+} from "./tokens";
+import { createServiceDisclosure } from "../infrastructure/service-planning/disclosure";
 
 const SERVICE_PLANNING_COMMANDS = Symbol("service planning commands");
 const SERVICE_PLANNING_QUERIES = Symbol("service planning queries");
@@ -215,6 +220,11 @@ export const servicePlanningProviders: Provider[] = [
     provide: SERVICE_PLANNING_COMMANDS,
     inject: [Database, Auth, Access, Mail, AppConfig, PersonalServiceUpdates],
     useFactory: createServicePlanningCommands,
+  },
+  {
+    provide: PERSON_DISCLOSURE.servicePlanning,
+    inject: [Database],
+    useFactory: createServiceDisclosure,
   },
   {
     provide: PERSON_ERASURE.servicePlanning,

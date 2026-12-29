@@ -1,7 +1,12 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { Injectable, OnApplicationShutdown } from "@nestjs/common";
 import { Prisma, PrismaClient } from "@prisma/client";
-import { auditWrite, eraseHistory, modelDelegate } from "./database-audit";
+import {
+  auditWrite,
+  eraseHistory,
+  logDisclosure,
+  modelDelegate,
+} from "./database-audit";
 import { isAudited } from "./database-audit-policy";
 import {
   assertModelDelete,
@@ -186,6 +191,24 @@ export class Database implements OnApplicationShutdown {
         asAuditOwner: (callback) => this.asAuditOwner(callback),
       },
       recordIds,
+    );
+  }
+
+  /** Logs in the current transaction that the actor saw all of a record. */
+  async logDisclosure(
+    model: Prisma.ModelName,
+    operation: string,
+    recordId: string,
+  ) {
+    await logDisclosure(
+      {
+        tx: this.requireWriteTransaction(),
+        actorId: this.context.getStore()?.actorId ?? null,
+        model,
+        asAuditOwner: (callback) => this.asAuditOwner(callback),
+      },
+      operation,
+      recordId,
     );
   }
 

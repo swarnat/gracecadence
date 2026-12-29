@@ -5,6 +5,16 @@ export const EVENT_RESOURCE_BOOKINGS = Symbol("event resource bookings");
 export const MEETING_RESOURCE_BOOKINGS = Symbol("meeting resource bookings");
 export const PEOPLE_QUERIES = Symbol("people queries");
 
+/** What each module that stores something about people knows about them. */
+export const PERSON_DISCLOSURE = {
+  accounts: Symbol("account disclosure"),
+  agenda: Symbol("agenda disclosure"),
+  groups: Symbol("membership disclosure"),
+  registrations: Symbol("registration disclosure"),
+  resources: Symbol("booking disclosure"),
+  servicePlanning: Symbol("service disclosure"),
+};
+
 /** One provider per module that stores something about people. */
 export const PERSON_ERASURE = {
   accounts: Symbol("account erasure"),

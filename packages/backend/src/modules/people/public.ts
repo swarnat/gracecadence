@@ -22,6 +22,12 @@ export {
   type PersonDeletionTransaction,
 } from "./application/delete-person.js";
 export {
+  disclosePerson,
+  type PersonDisclosureTransaction,
+} from "./application/disclose-person.js";
+export { changedFields, disclosureOperation } from "./domain/disclosure.js";
+export { relationshipOf } from "./domain/relationship.js";
+export {
   mergePeople,
   type MergePeopleTransaction,
 } from "./application/merge-people.js";

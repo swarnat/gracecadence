@@ -3,6 +3,7 @@ import {
   changePersonView,
   changeRelationship,
   deletePerson,
+  disclosePerson,
   getInvitation,
   importPeople,
   listPersonViews,
@@ -10,11 +11,13 @@ import {
   previewPeopleImport,
   sendInvitation,
 } from "@gemeinde/backend/people";
+import type { PeopleDiscloseCommand } from "@gemeinde/contracts/disclosure";
 import type { PeopleDeleteCommand } from "@gemeinde/contracts/people";
 import type { Prisma, SavedView } from "@prisma/client";
 import type { Access, Actor } from "../../access";
 import type { AccountReads } from "../../account-reads";
 import type { AgendaPersonReassignment } from "../../agenda-command";
+import type { AuditReads } from "../../audit-reads";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
@@ -26,6 +29,11 @@ import type {
 import type { PersonAssignmentChanges } from "../../service-planning-command";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
+import {
+  disclosureTransaction,
+  type DisclosureDeps,
+  type PersonDisclosures,
+} from "./disclosure";
 import {
   deletionTransaction,
   type ErasureDeps,
@@ -54,12 +62,15 @@ type PeopleCommandProviders = [
   transferRegistrations: RegistrationTransfers,
   assignPlaces: PlaceAssignment,
   erasures: PersonErasures,
+  disclosures: PersonDisclosures,
+  audit: AuditReads,
 ];
 interface PeopleDeps extends WriteDeps {
   readonly assignments: PersonAssignmentChanges;
   readonly assignPlaces: PlaceAssignment;
   readonly merge: MergeDeps;
   readonly erasure: ErasureDeps;
+  readonly disclosure: DisclosureDeps;
 }
 
 /**
@@ -182,7 +193,7 @@ function invitation(
   });
 }
 
-export function createPeopleCommands(
+function peopleDeps(
   ...[
     db,
     auth,
@@ -194,9 +205,11 @@ export function createPeopleCommands(
     transferRegistrations,
     assignPlaces,
     erasures,
+    disclosures,
+    audit,
   ]: PeopleCommandProviders
-) {
-  const deps: PeopleDeps = {
+): PeopleDeps {
+  return {
     db,
     auth,
     access,
@@ -214,7 +227,18 @@ export function createPeopleCommands(
       erasures,
       accountReference: (personId) => accounts.accountReference(personId),
     },
+    disclosure: {
+      disclosures,
+      accountReference: (personId) => accounts.accountReference(personId),
+      audit,
+      logDisclosure: (...entry) => db.logDisclosure(...entry),
+    },
   };
+}
+
+export function createPeopleCommands(...providers: PeopleCommandProviders) {
+  const deps = peopleDeps(...providers);
+  const { db } = deps;
   return {
     merge: (actor: Actor, command: UseCaseInput<typeof mergePeople>) =>
       merge(deps, actor, command),
@@ -242,6 +266,12 @@ export function createPeopleCommands(
         peopleActor(actor),
         command,
         port(deps, actor, (tx) => deletionTransaction(tx, deps.erasure)),
+      ),
+    disclosePerson: (actor: Actor, command: PeopleDiscloseCommand) =>
+      disclosePerson(
+        peopleActor(actor),
+        command,
+        port(deps, actor, (tx) => disclosureTransaction(tx, deps.disclosure)),
       ),
     changeRelationship: (
       actor: Actor,

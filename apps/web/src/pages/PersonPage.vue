@@ -215,6 +215,14 @@ async function showHistory() {
       @click="begin"
     />
     <q-btn
+      v-if="write && person?.canDisclose"
+      color="primary"
+      outline
+      no-caps
+      :label="$t('disclosure.open')"
+      :to="'/personen/' + id + '/auskunft'"
+    />
+    <q-btn
       v-if="write && person?.canArchive"
       color="primary"
       outline

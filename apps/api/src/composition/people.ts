@@ -20,6 +20,7 @@ import {
   previewPeopleImportQuery,
   sendInvitationCommand,
 } from "@gemeinde/contracts/people";
+import { peopleDiscloseCommand } from "@gemeinde/contracts/disclosure";
 import type { Provider } from "@nestjs/common";
 import { Access } from "../access";
 import { ACCOUNT_READS } from "../account-reads";
@@ -33,6 +34,7 @@ import {
   createPeopleCommands,
   type PeopleCommands,
 } from "../infrastructure/people/commands";
+import type { PersonDisclosures } from "../infrastructure/people/disclosure";
 import type { PersonErasures } from "../infrastructure/people/erasure";
 import {
   createGuestCreation,
@@ -53,9 +55,10 @@ import {
 } from "../registrations-use-cases";
 import { PERSON_ASSIGNMENT_CHANGES } from "../service-planning-command";
 import { recordProvider } from "./record-provider";
-import { PEOPLE_QUERIES, PERSON_ERASURE } from "./tokens";
+import { PEOPLE_QUERIES, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
 
 const PERSON_ERASURES = Symbol("person erasures");
+const PERSON_DISCLOSURES = Symbol("person disclosures");
 const PEOPLE_COMMANDS = Symbol("people commands");
 export const PEOPLE_OPERATIONS = Symbol("people operations");
 
@@ -73,6 +76,7 @@ function peopleOperations({
       operation(peopleArchiveCommand, commands.changePerson),
       operation(peopleRestoreCommand, commands.changePerson),
       operation(peopleDeleteCommand, commands.deletePerson),
+      operation(peopleDiscloseCommand, commands.disclosePerson),
       operation(peopleAddRelationshipCommand, commands.changeRelationship),
       operation(peopleArchiveRelationshipCommand, commands.changeRelationship),
       operation(peopleSaveViewCommand, commands.changeView),
@@ -106,6 +110,11 @@ export const peopleProviders: Provider[] = [
     PERSON_ERASURE,
     (erasures: PersonErasures) => erasures,
   ),
+  recordProvider(
+    PERSON_DISCLOSURES,
+    { ...PERSON_DISCLOSURE },
+    (disclosures: PersonDisclosures) => disclosures,
+  ),
   {
     provide: PEOPLE_COMMANDS,
     inject: [
@@ -119,6 +128,8 @@ export const peopleProviders: Provider[] = [
       REGISTRATION_TRANSFERS,
       PLACE_ASSIGNMENT,
       PERSON_ERASURES,
+      PERSON_DISCLOSURES,
+      AUDIT_READS,
     ],
     useFactory: createPeopleCommands,
   },

@@ -62,6 +62,21 @@ export function createAuditReads(db: Database): AuditReads {
           orderBy,
         }),
       ),
+    async activityOf(personIds) {
+      const { _count, _min, _max } = await db.readOwned(
+        "audit",
+        ({ auditLog }) =>
+          auditLog.aggregate({
+            where: { actorId: { in: personIds } },
+            _count: true,
+            _min: { at: true },
+            _max: { at: true },
+          }),
+      );
+      return _min.at && _max.at
+        ? { entries: _count, first: _min.at, last: _max.at }
+        : null;
+    },
     archivedPeopleAt: (people, at) =>
       db.readOwned("audit", (tx) => archivedPeopleAt(tx, people, at)),
   };
