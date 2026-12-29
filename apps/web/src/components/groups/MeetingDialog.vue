@@ -3,7 +3,6 @@ import { calendarPermissions } from "@gemeinde/contracts/access";
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../../api";
-import { useConfirm } from "../../confirm";
 import {
   addDays,
   berlinDay,
@@ -28,6 +27,7 @@ import {
 } from "../calendar/schedule-rule";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
+import { useMeetingArchive } from "./meeting-archive";
 
 /** Creates or changes one meeting of a group, or a series of them. */
 const props = defineProps<{
@@ -42,7 +42,6 @@ const props = defineProps<{
 const emit = defineEmits<{ saved: []; close: [] }>();
 const { t } = useI18n();
 const session = useSession();
-const confirm = useConfirm();
 const { run, busy, error } = useTask();
 
 const eveningStart = "T19:00";
@@ -197,26 +196,7 @@ function save() {
     }),
   );
 }
-async function endSeries() {
-  const { meeting } = props;
-  if (!meeting) return;
-  const confirmed = await confirm({
-    title: t("meetings.endTitle"),
-    message: t("meetings.endMessage"),
-    action: t("meetings.endSeries"),
-    danger: true,
-  });
-  if (!confirmed) return;
-  await run(async () => {
-    await result(
-      api.PATCH("/api/meetings/{id}/archive", {
-        params: { path: { id: meeting.id } },
-        body: { scope: "all" },
-      }),
-    );
-    emit("saved");
-  });
-}
+const archive = useMeetingArchive(run, () => emit("saved"));
 </script>
 
 <template>
@@ -292,13 +272,22 @@ async function endSeries() {
           @cancel="emit('close')"
         >
           <q-btn
-            v-if="canChangeSeries"
+            v-if="meeting"
+            flat
+            no-caps
+            color="negative"
+            :label="$t('meetings.remove')"
+            :disable="busy"
+            @click="archive(meeting, 'single')"
+          />
+          <q-btn
+            v-if="meeting && canChangeSeries"
             flat
             no-caps
             color="negative"
             :label="$t('meetings.endSeries')"
             :disable="busy"
-            @click="endSeries"
+            @click="archive(meeting, 'all')"
           />
         </FormActions>
       </form>

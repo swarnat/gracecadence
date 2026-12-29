@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { useI18n } from "vue-i18n";
 import { api, result } from "../../api";
-import { useConfirm } from "../../confirm";
 import { berlinDay, berlinTime, dateTime, formatToday } from "../../date";
 import { useLatest } from "../../latest";
 import { useSession } from "../../session";
@@ -11,13 +9,12 @@ import type { Meeting, MeetingPage, MeetingPeriod } from "../../types";
 import Feedback from "../Feedback.vue";
 import IconButton from "../IconButton.vue";
 import PageButtons from "../PageButtons.vue";
+import { namedMeeting, useMeetingArchive } from "./meeting-archive";
 import MeetingDialog from "./MeetingDialog.vue";
 
 /** The meetings of a group, for its members and everybody with the right. */
 const props = defineProps<{ group: { id: string; name: string } }>();
-const { t } = useI18n();
 const session = useSession();
-const confirm = useConfirm();
 const { run, busy, error, notice } = useTask();
 const period = ref<MeetingPeriod>("upcoming");
 const page = ref(1);
@@ -36,9 +33,15 @@ const latest = useLatest((signal, id: string) =>
     }),
   ),
 );
-async function load() {
+async function load(): Promise<void> {
   const loaded = await latest.run(props.group.id);
-  if (loaded) list.value = loaded;
+  if (!loaded) return;
+  // The last meeting of a page leaves an empty page behind.
+  if (!loaded.meetings.length && page.value > 1) {
+    page.value--;
+    return load();
+  }
+  list.value = loaded;
 }
 function show(next: number) {
   page.value = next;
@@ -61,30 +64,7 @@ const when = ({ startsAt, endsAt }: Meeting) =>
   berlinDay(startsAt) === berlinDay(endsAt)
     ? `${formatToday(new Date(startsAt))}, ${berlinTime(startsAt)}–${berlinTime(endsAt)}`
     : `${dateTime(startsAt)} – ${dateTime(endsAt)}`;
-const named = ({ title, startsAt }: Meeting) => ({
-  title,
-  date: dateTime(startsAt),
-});
-async function remove(meeting: Meeting) {
-  const confirmed = await confirm({
-    title: t("meetings.removeTitle"),
-    message: t("meetings.removeMessage", named(meeting)),
-    action: t("meetings.remove"),
-    danger: true,
-  });
-  if (!confirmed) return;
-  await run(async () => {
-    await result(
-      api.PATCH("/api/meetings/{id}/archive", {
-        params: { path: { id: meeting.id } },
-        body: { scope: "single" },
-      }),
-    );
-    // The last meeting of a page leaves an empty page behind.
-    if (list.value?.meetings.length === 1 && page.value > 1) page.value--;
-    await load();
-  });
-}
+const archive = useMeetingArchive(run, load);
 </script>
 
 <template>
@@ -143,15 +123,15 @@ async function remove(meeting: Meeting) {
                   flat
                   no-caps
                   :label="$t('common.edit')"
-                  :aria-label="$t('meetings.editNamed', named(item))"
+                  :aria-label="$t('meetings.editNamed', namedMeeting(item))"
                   :disable="busy"
                   @click="dialog = item"
                 />
                 <IconButton
                   icon="remove"
-                  :label="$t('meetings.removeNamed', named(item))"
+                  :label="$t('meetings.removeNamed', namedMeeting(item))"
                   :disabled="busy"
-                  @click="remove(item)"
+                  @click="archive(item, 'single')"
                 />
               </div>
             </td>

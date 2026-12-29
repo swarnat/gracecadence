@@ -57,12 +57,12 @@ Eine Serie plant Treffen für ein Jahr im Voraus und wird täglich ergänzt. Tre
 
 - **Ein Treffen ändern:** Wähle beim Treffen **Bearbeiten**. Bei einer Serie gilt die Änderung nur für dieses Treffen, solange **Nur dieses Treffen** ausgewählt ist. Es trägt danach den Hinweis **Einzeln geändert**.
 - **Die Serie ändern:** Wähle unter **Umfang der Änderung** **Alle kommenden Treffen der Serie**. Einzeln geänderte und entfernte Treffen bleiben, wie sie sind.
-- **Ein Treffen ausfallen lassen:** Über das Papierkorbsymbol entfernst du ein einzelnes Treffen, zum Beispiel in den Ferien. Die Serie legt es nicht wieder an.
+- **Ein Treffen ausfallen lassen:** Über das Papierkorbsymbol oder **Entfernen** im geöffneten Treffen entfernst du ein einzelnes Treffen, zum Beispiel in den Ferien. Die Serie legt es nicht wieder an.
 - **Die Serie beenden:** Öffne ein kommendes Treffen und wähle **Serie beenden**. Alle kommenden Treffen der Serie verschwinden, vergangene bleiben erhalten.
 
 Die Gruppe wird über Änderungen nicht benachrichtigt.
 
-Im [Kalender](./planung.md) siehst du die Treffen deiner Gruppen neben den anderen Terminen, auch ohne weitere Rechte. Unter **Kalenderauswahl** blendest du **Treffen meiner Gruppen** aus oder mit einem Recht für Gruppentreffen **Treffen anderer Gruppen** ein. Ist eine Eventgruppe als Filter gewählt, erscheinen keine Treffen. Wer Treffen pflegen darf, öffnet und verschiebt sie auch dort. Über **Treffen anlegen** planst du neue und wählst dabei die **Gruppe**. Das geht auch ohne das Recht, Gruppen und Mitglieder zu sehen. Dein persönliches [Kalenderabonnement](./einstieg.md#kalender-abonnieren) enthält die Treffen der Gruppen, in denen du aktives Mitglied bist.
+Im [Kalender](./planung.md) siehst du die Treffen deiner Gruppen neben den anderen Terminen, auch ohne weitere Rechte. Unter **Kalenderauswahl** blendest du **Treffen meiner Gruppen** aus oder mit einem Recht für Gruppentreffen **Treffen anderer Gruppen** ein. Ist eine Eventgruppe als Filter gewählt, erscheinen keine Treffen. Wer Treffen pflegen darf, öffnet, verschiebt und entfernt sie auch dort. Über **Treffen anlegen** planst du neue und wählst dabei die **Gruppe**. Das geht auch ohne das Recht, Gruppen und Mitglieder zu sehen. Dein persönliches [Kalenderabonnement](./einstieg.md#kalender-abonnieren) enthält die Treffen der Gruppen, in denen du aktives Mitglied bist.
 
 Gehört ein einzelnes Treffen zu einer Veranstaltung, wählst du es unter **Gehört zu Event** aus. Zur Auswahl stehen die für dich sichtbaren Events des Tages. Beginn und Ende werden dabei vom Event übernommen. So planst du zum Beispiel zwei Kindergruppen während desselben Gottesdienstes, jede mit eigenem Treffen. Verschiebt sich das Event später, passt du die Treffen selbst an.
 

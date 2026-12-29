@@ -180,5 +180,13 @@ test("plant Treffen im Kalender allein mit dem Recht für Gruppentreffen", async
   await expect(dialog).toHaveCount(0);
   await showWeekOf(page, day);
   // The new meeting shows although the planner does not belong to the group.
-  await expect(page.locator(`[data-date="${day}"]`)).toContainText(other);
+  const shown = page.locator(`[data-date="${day}"]`);
+  await expect(shown).toContainText(other);
+
+  await shown.getByRole("button", { name: "Planungsabend" }).click();
+  const remove = { name: "Entfernen", exact: true };
+  await dialog.getByRole("button", remove).click();
+  await page.getByRole("dialog").last().getByRole("button", remove).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(shown).not.toContainText("Planungsabend");
 });
