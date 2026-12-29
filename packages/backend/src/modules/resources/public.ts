@@ -3,6 +3,8 @@ export {
   bookingConflicts,
   planMeetingBookings,
 } from "./domain/meeting-bookings.js";
+export type { BookingOccasion } from "./application/occasion.js";
+export { annotateBooking } from "./application/annotate.js";
 export { decideBookingSeries } from "./application/series-decision.js";
 export {
   archiveResource,
@@ -12,6 +14,7 @@ export {
   listResourceBookings,
   listResources,
   saveResource,
+  type Booking,
   type ResourceActor,
   type ResourceStore,
 } from "./application/resources.js";

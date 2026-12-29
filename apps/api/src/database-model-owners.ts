@@ -271,6 +271,8 @@ const crossModuleReads: Partial<
     "Appointment",
     "Person",
     "Meeting",
+    // Members see what their own group meets for in the occupancy plan.
+    "Membership",
   ],
   [servicePlanning]: [
     "Group",

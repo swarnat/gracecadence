@@ -1,7 +1,12 @@
 import { parishTimeZone } from "@gemeinde/foundation";
 import type { Prisma } from "@prisma/client";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
-import type { ResourceActor, ResourceStore } from "@gemeinde/backend/resources";
+import type {
+  BookingOccasion,
+  ResourceActor,
+  ResourceStore,
+} from "@gemeinde/backend/resources";
+import { bookingDetails, bookingRow } from "./booking-row";
 
 export type Tx = Prisma.TransactionClient;
 type Period = { startsAt: Date; endsAt: Date };
@@ -10,6 +15,12 @@ type Period = { startsAt: Date; endsAt: Date };
 export type Ports = {
   verify(actor: AccountActor): () => Promise<void>;
   can(actor: AccountActor, ...args: Parameters<ResourceActor["can"]>): boolean;
+  /** Whether the calendar or the group shows the occasion to the actor. */
+  seesOccasion(actor: AccountActor, occasion: BookingOccasion): boolean;
+  /** Finds the people that the actor may see. */
+  visiblePeople(actor: AccountActor): Prisma.PersonWhereInput;
+  /** Finds the memberships that the actor holds today. */
+  ownMemberships(actor: AccountActor): Prisma.MembershipWhereInput;
   /** Whether the actor may know about the groups that grant rights. */
   seesUserGroups(actor: AccountActor): boolean;
   /** Holds an exclusive lock on the key until the transaction ends. */
@@ -31,6 +42,7 @@ export const interval = (period: Period) => ({
   startsAt: { lt: period.endsAt },
   endsAt: { gt: period.startsAt },
 });
+type Details = ReturnType<typeof bookingDetails>;
 const idOnly = { id: true } as const;
 
 /** True when another confirmed booking of the resource overlaps the period. */
@@ -107,28 +119,15 @@ async function validateResource(
   return !!group && !!venue;
 }
 
-/** The series comes from the meeting or the appointment behind a booking. */
-const withSeries = {
-  meeting: { select: { seriesId: true } },
-  appointment: { select: { seriesId: true } },
-} satisfies Prisma.BookingInclude;
-type SeriesRow = Prisma.BookingGetPayload<{ include: typeof withSeries }>;
-const bookingRow = <Row extends SeriesRow>({
-  meeting,
-  appointment,
-  ...booking
-}: Row) => ({
-  ...booking,
-  seriesId: meeting?.seriesId ?? appointment?.seriesId ?? null,
-});
-
 function bookingRecords(
   tx: Tx,
+  details: Details,
 ): Pick<
   ResourceStore,
   | "conflicts"
   | "createBooking"
   | "loadBooking"
+  | "saveNote"
   | "listBookings"
   | "recordDecision"
 > {
@@ -154,16 +153,19 @@ function bookingRecords(
       return bookingRow(
         await tx.booking.create({
           data: { ...data, appointmentId: event?.appointmentId },
-          include: withSeries,
+          include: details,
         }),
       );
     },
     async loadBooking(id) {
       const booking = await tx.booking.findUnique({
         where: { id },
-        include: { ...withSeries, resource: true },
+        include: { ...details, resource: true },
       });
       return booking && bookingRow(booking);
+    },
+    async saveNote(id, data) {
+      await tx.booking.update({ where: { id }, data });
     },
     async listBookings(ids, period, filter) {
       const rows = await tx.booking.findMany({
@@ -173,7 +175,7 @@ function bookingRecords(
           eventId: filter.eventId,
           status: filter.approvals === "true" ? "REQUESTED" : activeBooking,
         },
-        include: withSeries,
+        include: details,
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       });
       return rows.map(bookingRow);
@@ -188,13 +190,16 @@ function bookingRecords(
             decidedById,
             decidedAt: new Date(),
           },
-          include: withSeries,
+          include: details,
         }),
       ),
   };
 }
 
-function seriesRequests(tx: Tx): Pick<ResourceStore, "openSeriesRequests"> {
+function seriesRequests(
+  tx: Tx,
+  details: Details,
+): Pick<ResourceStore, "openSeriesRequests"> {
   return {
     async openSeriesRequests(resourceIds, seriesIds, after) {
       const inSeries = { seriesId: { in: seriesIds } };
@@ -205,7 +210,7 @@ function seriesRequests(tx: Tx): Pick<ResourceStore, "openSeriesRequests"> {
           endsAt: { gt: after },
           OR: [{ meeting: inSeries }, { appointment: inSeries }],
         },
-        include: withSeries,
+        include: details,
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       });
       return rows.map(bookingRow);
@@ -305,14 +310,21 @@ export function store(
   actor: AccountActor,
   ports: Ports,
 ): ResourceStore {
+  const details = bookingDetails(ports.ownMemberships(actor));
   return {
     ...resourceRecords(tx),
-    ...bookingRecords(tx),
-    ...seriesRequests(tx),
+    ...bookingRecords(tx, details),
+    ...seriesRequests(tx, details),
     lockBookings: (resourceId) => ports.lock("bookings:" + resourceId),
     validate: (resource) => validateResource(tx, resource),
     validateEvent: (eventId, campusId) =>
       validateEvent(tx, { actor, ports }, eventId, campusId),
+    mayChoose: async (id) =>
+      id === actor.personId ||
+      !!(await tx.person.findFirst({
+        where: { ...ports.visiblePeople(actor), id, archivedAt: null },
+        select: idOnly,
+      })),
     ...notices(tx, ports),
   };
 }

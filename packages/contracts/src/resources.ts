@@ -24,9 +24,20 @@ export const resourceView = resourceInput.extend({
   canApprove: z.boolean(),
 });
 export const bookingPeriod = z.object({ startsAt: instant, endsAt: instant });
-export const bookingInput = bookingPeriod.extend({
+export const availabilityInput = bookingPeriod.extend({
   resourceId: id,
   eventId: id.optional(),
+});
+/** What a booking by hand is for, and for whom. */
+export const bookingNote = z.object({
+  purpose: shortText.min(1),
+  contactId: id.nullable(),
+});
+export const bookingInput = availabilityInput.extend({
+  /** Needed exactly when the booking names no event. */
+  purpose: bookingNote.shape.purpose.optional(),
+  /** Only together with a purpose. */
+  contactId: bookingNote.shape.contactId.optional(),
 });
 export const bookingView = bookingPeriod.extend({
   id,
@@ -35,6 +46,19 @@ export const bookingView = bookingPeriod.extend({
   status: bookingState,
   reason: z.string().nullable(),
   resourceName: name.optional(),
+  /**
+   * What the booking is for. Approvers, resource managers and the requester
+   * always see it; others only for events and meetings that they may see.
+   */
+  occasion: z
+    .object({ title: z.string(), groupName: z.string().nullable() })
+    .nullable(),
+  /** Who asked for it; for approvers, managers and the requester only. */
+  requestedBy: z.string().nullable(),
+  /** Whom a booking by hand is for; shown to the same people. */
+  bookedFor: z.string().nullable(),
+  /** The note about a booking by hand, if the reader may change it. */
+  note: bookingNote.extend({ purpose: z.string() }).nullable().optional(),
   /** Upcoming open requests of the same series; for approvers only. */
   series: z
     .object({ requests: z.number().int(), until: instant })
@@ -84,7 +108,24 @@ export const resourceCommands = {
     name: z.literal("resources.archive.v1"),
     resourceId: id,
   }),
+  /**
+   * Books a free resource or requests it. Needs `resource.book`, for an event
+   * also the right to edit it. Fails with `invalid` unless the input has
+   * either an event or a purpose, and with `not_found` for a contact that
+   * the actor may not see. One transaction.
+   */
   book: z.object({ name: z.literal("resources.book.v1"), input: bookingInput }),
+  /**
+   * Changes purpose and contact of an active booking by hand. Needs
+   * `resource.manage`, or `resource.book` for an own booking. Fails with
+   * `conflict` for other bookings and with `not_found` for a new contact
+   * that the actor may not see. One transaction.
+   */
+  annotate: z.object({
+    name: z.literal("resources.annotate.v1"),
+    bookingId: id,
+    input: bookingNote,
+  }),
   decide: z.object({
     name: z.literal("resources.decide.v1"),
     bookingId: id,
@@ -114,11 +155,14 @@ export const resourceQueries = {
   }),
   check: z.object({
     name: z.literal("resources.check-availability.v1"),
-    input: bookingInput,
+    input: availabilityInput,
   }),
 };
 export type ResourceInput = z.infer<typeof resourceInput>;
+export type AvailabilityInput = z.infer<typeof availabilityInput>;
 export type BookingInput = z.infer<typeof bookingInput>;
+export type BookingNote = z.infer<typeof bookingNote>;
+export type AnnotateBookingCommand = z.infer<typeof resourceCommands.annotate>;
 export type BookingDecision = z.infer<typeof bookingDecisionInput>;
 export type BookingListFilter = z.infer<typeof bookingListFilter>;
 export type ResourcesFilter = z.infer<typeof resourcesFilter>;

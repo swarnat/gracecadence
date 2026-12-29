@@ -1,11 +1,13 @@
 import { features } from "../config";
 import { canEditEvent } from "@gemeinde/backend/events";
+import { maySeeEvent, meetingCapabilities } from "@gemeinde/backend/meetings";
+import type { BookingOccasion } from "@gemeinde/backend/resources";
 import {
   resourceCommands,
   resourceQueries,
 } from "@gemeinde/contracts/resources";
 import type { Provider } from "@nestjs/common";
-import { Access, allows, principal } from "../access";
+import { Access, allows, personWhere, principal, type Actor } from "../access";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
@@ -16,6 +18,7 @@ import {
   type ResourceUseCases,
 } from "../infrastructure/resources/resources";
 import { Mail } from "../mail";
+import { activeMemberships } from "../primitives";
 import { verifyWriteActor } from "../security";
 import { createBookingErasure } from "../infrastructure/resources/erasure";
 import { recordProvider } from "./record-provider";
@@ -35,6 +38,7 @@ function resourceOperations({ resources }: { resources: ResourceUseCases }) {
       operation(resourceCommands.update, resources.update),
       operation(resourceCommands.archive, resources.archive),
       operation(resourceCommands.book, resources.book),
+      operation(resourceCommands.annotate, resources.annotate),
       operation(resourceCommands.decide, resources.decide),
       operation(resourceCommands.decideSeries, resources.decideSeries),
     ],
@@ -47,6 +51,16 @@ function resourceOperations({ resources }: { resources: ResourceUseCases }) {
   };
 }
 export type ResourceOperations = ReturnType<typeof resourceOperations>;
+
+/** The same rules as in the calendar and on the page of the group. */
+function seesOccasion(actor: Actor, occasion: BookingOccasion) {
+  if (occasion.kind === "meeting")
+    return meetingCapabilities(principal(actor), occasion.group).canRead;
+  const { campusId, eventGroupId } = occasion;
+  return eventGroupId
+    ? maySeeEvent(principal(actor), { campusId, eventGroupId })
+    : allows(actor.rights, "calendar.read", { campusId });
+}
 
 export const resourceProviders: Provider[] = [
   {
@@ -73,6 +87,12 @@ export const resourceProviders: Provider[] = [
       createResources(db, {
         verify: (actor) => verifyWriteActor(auth, access, actor),
         can: (actor, right, target) => allows(actor.rights, right, target),
+        seesOccasion,
+        visiblePeople: (actor) => personWhere(actor),
+        ownMemberships: ({ personId }) => ({
+          ...activeMemberships(),
+          personId,
+        }),
         seesUserGroups: (actor) => allows(actor.rights, "access.manage"),
         lock: (key) => db.lockUntilCommit(key),
         canEditEvent: (actor, target) => canEditEvent(principal(actor), target),

@@ -140,11 +140,29 @@ async function services(owner: string, other: string) {
       startsAt: new Date(futureStart),
       endsAt: new Date(futureEnd),
       status: "REQUESTED",
+      purpose: "Geburtstagsfeier",
       requestedById: owner,
       decidedById: owner,
     },
   });
-  return { first, second, swapId: taken.id, agendaId: agenda.id, booking };
+  const bookedFor = await env.db.booking.create({
+    data: {
+      resourceId: resource.id,
+      startsAt: new Date(futureStart),
+      endsAt: new Date(futureEnd),
+      status: "REQUESTED",
+      purpose: "Geburtstagsfeier",
+      contactId: owner,
+    },
+  });
+  return {
+    first,
+    second,
+    swapId: taken.id,
+    agendaId: agenda.id,
+    booking,
+    bookedFor,
+  };
 }
 
 describe("Personendaten endgültig löschen", () => {
@@ -226,7 +244,13 @@ describe("Personendaten endgültig löschen", () => {
     expect((await remove(vera.id)).status).toBe(200);
     expect((await remove(vera.id)).status).toBe(404);
 
-    const traces = ["ergissmich", "7654321", "Löschweg 77", "Krankenhaus"];
+    const traces = [
+      "ergissmich",
+      "7654321",
+      "Löschweg 77",
+      "Krankenhaus",
+      "Geburtstagsfeier",
+    ];
     for (const text of traces) expect(await tablesWith(text)).toEqual([]);
     // Only the log names the random id, without any contents.
     expect(await tablesWith(account.id)).toEqual(["AuditLog"]);
@@ -266,6 +290,9 @@ describe("Personendaten endgültig löschen", () => {
     expect(
       await env.db.booking.findUnique({ where: { id: planned.booking.id } }),
     ).toMatchObject({ requestedById: null, decidedById: null });
+    expect(
+      await env.db.booking.findUnique({ where: { id: planned.bookedFor.id } }),
+    ).toMatchObject({ contactId: null, purpose: null });
     expect(
       await env.db.eventAgenda.findUnique({ where: { id: planned.agendaId } }),
     ).toMatchObject({

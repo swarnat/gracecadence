@@ -164,6 +164,7 @@ describe("Dienstplanung", () => {
     };
     await office.add("/api/resources/bookings", {
       resourceId: room.id,
+      purpose: "Belegung",
       startsAt: input.startsAt,
       endsAt: input.endsAt,
     });

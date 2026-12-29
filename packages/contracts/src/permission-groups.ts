@@ -41,19 +41,19 @@ export const eventDataPermissions = [
   "event.data.edit",
 ] as const satisfies readonly Permission[];
 
-/** Rights that show events in the calendar. */
-export const calendarPermissions = [
-  "calendar.read",
-  ...eventAccess,
-  ...eventDataPermissions,
-] as const satisfies readonly Permission[];
-
 /** Rights that let a person open a single event. */
 export const eventOpenPermissions = [
   ...agendaPermissions,
   ...eventAccess,
   ...serviceAccess,
   ...eventDataPermissions,
+] as const satisfies readonly Permission[];
+
+/** Rights that show events in the calendar. */
+export const calendarPermissions = [
+  "calendar.read",
+  "calendar.edit",
+  ...eventOpenPermissions,
 ] as const satisfies readonly Permission[];
 
 /** Rights that make an event group visible. */

@@ -114,6 +114,7 @@ test("nutzt Vorlagen, meldet Raumkonflikte, bündelt Mails und tauscht Dienste i
     };
     await post(office, "/api/resources/bookings", {
       resourceId: houseRoom.id,
+      purpose: "Belegung",
       ...clear,
     });
     const series = await post<{ id: string; eventIds: string[] }>(

@@ -1,5 +1,9 @@
 export { checkMeetingResources } from "./application/check-resources.js";
 export {
+  maySeeEvent,
+  meetingCapabilities,
+} from "./application/capabilities.js";
+export {
   archiveMeeting,
   createMeeting,
   extendMeetingSeries,

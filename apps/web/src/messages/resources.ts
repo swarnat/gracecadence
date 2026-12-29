@@ -18,6 +18,16 @@ export const resources = {
   availability: "Verfügbarkeit prüfen",
   book: "Ressource buchen",
   send: "Buchung absenden",
+  purpose: "Zweck",
+  contact: "Gebucht für",
+  noContact: "Keine Person",
+  noteHint:
+    "Zweck und Namen sehen nur die buchende Person und alle, die diese Ressource freigeben oder verwalten.",
+  noteTitle: "Angaben zur Buchung",
+  addNote: "Zweck eintragen",
+  editNote: "Angaben ändern",
+  bookedFor: "Gebucht für {name}",
+  requestedBy: "Gebucht von {name}",
   conflicts:
     "In diesem Zeitraum gibt es eine Überschneidung. Du kannst eine Anfrage senden.",
   available: "Für den Zeitraum gibt es keine Überschneidung.",

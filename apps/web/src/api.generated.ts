@@ -2710,6 +2710,23 @@ export interface paths {
     patch: operations["ResourcesController_decide"];
     trace?: never;
   };
+  "/api/resources/bookings/{id}/note": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Zweck und Person einer Buchung von Hand ändern */
+    patch: operations["ResourcesController_annotate"];
+    trace?: never;
+  };
   "/api/resources/bookings/{id}/series": {
     parameters: {
       query?: never;
@@ -13108,6 +13125,16 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            occasion: {
+              title: string;
+              groupName: string | null;
+            } | null;
+            requestedBy: string | null;
+            bookedFor: string | null;
+            note?: {
+              purpose: string;
+              contactId: string | null;
+            } | null;
             series?: {
               requests: number;
               /** Format: date-time */
@@ -13136,6 +13163,8 @@ export interface operations {
           resourceId: string;
           /** Format: uuid */
           eventId?: string;
+          purpose?: string;
+          contactId?: string | null;
         };
       };
     };
@@ -13159,6 +13188,16 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            occasion: {
+              title: string;
+              groupName: string | null;
+            } | null;
+            requestedBy: string | null;
+            bookedFor: string | null;
+            note?: {
+              purpose: string;
+              contactId: string | null;
+            } | null;
             series?: {
               requests: number;
               /** Format: date-time */
@@ -13187,6 +13226,8 @@ export interface operations {
           resourceId: string;
           /** Format: uuid */
           eventId?: string;
+          purpose?: string;
+          contactId?: string | null;
         };
       };
     };
@@ -13246,11 +13287,52 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            occasion: {
+              title: string;
+              groupName: string | null;
+            } | null;
+            requestedBy: string | null;
+            bookedFor: string | null;
+            note?: {
+              purpose: string;
+              contactId: string | null;
+            } | null;
             series?: {
               requests: number;
               /** Format: date-time */
               until: string;
             } | null;
+          };
+        };
+      };
+    };
+  };
+  ResourcesController_annotate: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          purpose: string;
+          contactId: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
           };
         };
       };

@@ -1,4 +1,4 @@
-import { idParam } from "@gemeinde/contracts/scalars";
+import { idParam, ok } from "@gemeinde/contracts/scalars";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import {
@@ -6,6 +6,7 @@ import {
   bookingDecisionInput,
   bookingInput,
   bookingListFilter,
+  bookingNote,
   bookingView,
   seriesDecision,
   resourceInput,
@@ -15,6 +16,7 @@ import {
   type BookingDecision,
   type BookingInput,
   type BookingListFilter,
+  type BookingNote,
   type ResourceInput,
   type ResourcesFilter,
 } from "@gemeinde/contracts/resources";
@@ -142,6 +144,24 @@ export class ResourcesController {
   ) {
     return this.commands.execute(actor, {
       name: "resources.decide.v1",
+      bookingId: params.id,
+      input,
+    });
+  }
+  @Patch("bookings/:id/note")
+  @Contract({
+    params: idParam,
+    body: bookingNote,
+    response: ok,
+    summary: "Zweck und Person einer Buchung von Hand ändern",
+  })
+  annotate(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") input: BookingNote,
+  ) {
+    return this.commands.execute(actor, {
+      name: "resources.annotate.v1",
       bookingId: params.id,
       input,
     });
