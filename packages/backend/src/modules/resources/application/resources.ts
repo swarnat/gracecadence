@@ -22,16 +22,19 @@ import {
 } from "../domain/booking.js";
 
 export type Resource = ResourceInput & { id: string; archivedAt: Date | null };
-export type Booking = Omit<BookingView, "startsAt" | "endsAt"> & {
+export type Booking = Omit<BookingView, "startsAt" | "endsAt" | "series"> & {
   startsAt: Date;
   endsAt: Date;
   requestedById: string | null;
+  /** Series of the meeting or event that needs the booking. */
+  seriesId: string | null;
+  decidedAt: Date | null;
 };
 export type BookingPeriod = Pick<Booking, "startsAt" | "endsAt">;
 export type ResourceRight =
   "resource.read" | "resource.manage" | "resource.approve" | "resource.book";
 const resourceManage: ResourceRight = "resource.manage";
-const resourceApprove: ResourceRight = "resource.approve";
+export const resourceApprove: ResourceRight = "resource.approve";
 export type ResourceActor = Pick<AccountActor, "personId" | "simulation"> & {
   can(
     right: ResourceRight,
@@ -76,10 +79,18 @@ export interface ResourceStore {
     decision: BookingDecision,
     personId: string,
   ): Promise<Booking>;
+  /** Open requests of the series that end after the time, by start. */
+  openSeriesRequests(
+    resourceIds: string[],
+    seriesIds: string[],
+    after: Date,
+  ): Promise<Booking[]>;
   notify(booking: Booking, resource: Resource): Promise<void>;
+  /** Tells each requester once about the decided bookings of a series. */
+  notifySeries(bookings: Booking[], resource: Resource): Promise<void>;
 }
 
-const resourceMissing = "Ressource oder Buchung wurde nicht gefunden.";
+export const resourceMissing = "Ressource oder Buchung wurde nicht gefunden.";
 const target = (item: Pick<Resource, "campusId" | "approvalGroupId">) => ({
   campusId: item.campusId,
   groupIds: item.approvalGroupId ? [item.approvalGroupId] : undefined,
@@ -104,7 +115,7 @@ function bookingView(booking: Booking, showEvent = true): BookingView {
     reason: booking.reason,
   };
 }
-function writable(
+export function requireWritable(
   actor: ResourceActor,
   right: ResourceRight,
   resource: Pick<Resource, "campusId" | "approvalGroupId">,
@@ -123,7 +134,7 @@ export async function saveResource(
 ) {
   if (id) {
     const current = await loaded(store, id);
-    writable(actor, resourceManage, current);
+    requireWritable(actor, resourceManage, current);
     if (current.archivedAt) throw UseCaseError.notFound(resourceMissing);
     if (
       current.campusId !== input.campusId &&
@@ -133,7 +144,7 @@ export async function saveResource(
         "Eine Ressource mit künftigen Buchungen kann den Standort nicht wechseln.",
       );
   }
-  writable(actor, resourceManage, input);
+  requireWritable(actor, resourceManage, input);
   if (
     (input.mode === "APPROVAL") !== !!input.approvalGroupId ||
     (input.venueId && input.kind !== "ROOM")
@@ -152,7 +163,7 @@ export async function archiveResource(
   now: Date,
 ) {
   const old = await loaded(store, id);
-  writable(actor, resourceManage, old);
+  requireWritable(actor, resourceManage, old);
   if (old.archivedAt) return view(actor, old);
   if (await store.hasActiveBookings(id, now))
     throw UseCaseError.conflict(
@@ -171,10 +182,35 @@ export async function listResources(
     )
     .map((resource) => view(actor, resource));
 }
+/** Finds out how many open requests of its series a booking stands for. */
+async function openSeries(
+  store: ResourceStore,
+  bookings: readonly Booking[],
+  now: Date,
+) {
+  const inSeries = bookings.filter(({ seriesId }) => seriesId);
+  const requests = inSeries.length
+    ? await store.openSeriesRequests(
+        [...new Set(inSeries.map(({ resourceId }) => resourceId))],
+        [...new Set(inSeries.flatMap(({ seriesId }) => seriesId ?? []))],
+        now,
+      )
+    : [];
+  return ({ id, seriesId, resourceId }: Booking) => {
+    const open = requests.filter(
+      (item) => item.seriesId === seriesId && item.resourceId === resourceId,
+    );
+    const last = open.at(-1);
+    // A past request is not among them and can only be decided on its own.
+    return last && open.some((item) => item.id === id)
+      ? { requests: open.length, until: last.endsAt.toISOString() }
+      : null;
+  };
+}
 export async function listResourceBookings(
   store: ResourceStore,
   actor: ResourceActor,
-  filter: BookingListFilter,
+  { filter, now }: { filter: BookingListFilter; now: Date },
 ) {
   const period = bookingListPeriod(filter);
   const approverView = filter.approvals === "true";
@@ -189,16 +225,19 @@ export async function listResourceBookings(
       ),
   );
   const names = new Map(resources.map(({ id, name }) => [id, name]));
-  return (await store.listBookings([...names.keys()], period, filter)).map(
-    (booking) => ({
-      ...bookingView(booking, false),
-      resourceName: names.get(booking.resourceId),
-      reason:
-        approverView || booking.requestedById === actor.personId
-          ? booking.reason
-          : null,
-    }),
-  );
+  const bookings = await store.listBookings([...names.keys()], period, filter);
+  const seriesOf = approverView
+    ? await openSeries(store, bookings, now)
+    : undefined;
+  return bookings.map((booking) => ({
+    ...bookingView(booking, false),
+    series: seriesOf?.(booking),
+    resourceName: names.get(booking.resourceId),
+    reason:
+      approverView || booking.requestedById === actor.personId
+        ? booking.reason
+        : null,
+  }));
 }
 async function available(
   store: ResourceStore,
@@ -264,7 +303,7 @@ export async function decideBooking(
   decision: BookingDecision,
 ) {
   const booking = requireFound(await store.loadBooking(id), resourceMissing);
-  writable(actor, resourceApprove, booking.resource);
+  requireWritable(actor, resourceApprove, booking.resource);
   const confirms = decision.status === "CONFIRMED";
   if (confirms) await store.lockBookings(booking.resourceId);
   const overlaps = confirms

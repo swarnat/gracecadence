@@ -1,10 +1,11 @@
 import type { AccountActor } from "@gemeinde/contracts/accounts";
-import { UseCaseError } from "@gemeinde/foundation";
+import { systemClock, UseCaseError } from "@gemeinde/foundation";
 import {
   archiveResource,
   bookResource,
   checkAvailability,
   decideBooking,
+  decideBookingSeries,
   listResourceBookings,
   listResources,
   saveResource,
@@ -122,7 +123,9 @@ export function createResources(db: Database, ports: Ports) {
     list: (actor: AccountActor, { filter }: Query<"list">) =>
       read(deps, actor, (repo, who) => listResources(repo, who, filter)),
     bookings: (actor: AccountActor, { filter }: Query<"bookings">) =>
-      read(deps, actor, (repo, who) => listResourceBookings(repo, who, filter)),
+      read(deps, actor, (repo, who) =>
+        listResourceBookings(repo, who, { filter, now: new Date() }),
+      ),
     check: (actor: AccountActor, { input }: Query<"check">) =>
       read(deps, actor, (repo, who) => checkAvailability(repo, who, input)),
     book: (actor: AccountActor, { input }: Command<"book">) =>
@@ -130,6 +133,10 @@ export function createResources(db: Database, ports: Ports) {
     decide: (actor: AccountActor, { bookingId, input }: Command<"decide">) =>
       write(deps, actor, (repo, who) =>
         decideBooking(repo, who, bookingId, input),
+      ),
+    decideSeries: (actor: AccountActor, command: Command<"decideSeries">) =>
+      write(deps, actor, (repo, who) =>
+        decideBookingSeries(who, command, { ...repo, ...systemClock }),
       ),
   };
 }

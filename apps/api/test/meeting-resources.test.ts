@@ -1,4 +1,8 @@
 import type { MeetingPage } from "@gemeinde/contracts/meetings";
+import type {
+  BookingView,
+  SeriesDecision,
+} from "@gemeinde/contracts/resources";
 import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
 import { dayIndex } from "../../web/src/date";
@@ -128,6 +132,73 @@ describe("Ressourcen für Gruppentreffen", () => {
       "CONFIRMED",
     ]);
     expect(await active(room.id)).toBe(3);
+  });
+
+  it("entscheidet alle Anfragen einer Serie auf einmal", async () => {
+    const approvers = await group("Freigabe Serien");
+    const { campus, room } = await hall("Serienfreigabe", {
+      mode: "APPROVAL",
+      approvalGroupId: approvers.id,
+    });
+    const planned = { ...single, rule: weekly, resourceIds: [room.id] };
+    const choir = await group("Chor mit Freigabe");
+    await office.add(path(choir.id), planned);
+    const band = await group("Band mit Freigabe");
+    await office.add(path(band.id), planned);
+
+    const query = new URLSearchParams({
+      startsAt: time(3).startsAt,
+      endsAt: time(4).endsAt,
+      approvals: "true",
+      campusId: campus.id,
+    });
+    const list = () =>
+      office.json<BookingView[]>("/api/resources/bookings?" + query.toString());
+    const requests = await list();
+    expect(requests.map(({ series }) => series?.requests)).toEqual([3, 3]);
+    const decide = (id: string, body: object) =>
+      office.json<SeriesDecision>(
+        `/api/resources/bookings/${id}/series`,
+        "PATCH",
+        body,
+      );
+    const [first, second] = requests.map(({ id }) => id);
+    expect(
+      await decide(requireFixture(first), { status: "CONFIRMED" }),
+    ).toEqual({ decided: 3, occupied: [] });
+    // The other series wants the same times.
+    expect(
+      await decide(requireFixture(second), { status: "CONFIRMED" }),
+    ).toEqual({ decided: 0, occupied: [time(3), time(10), time(17)] });
+    expect(
+      await decide(requireFixture(second), {
+        status: "REJECTED",
+        reason: "Belegt",
+      }),
+    ).toEqual({ decided: 3, occupied: [] });
+    expect(await list()).toEqual([]);
+    expect(
+      [...(await states(choir.id)), ...(await states(band.id))].sort(),
+    ).toEqual([
+      ...Array<string>(3).fill("CONFIRMED"),
+      ...Array<string>(3).fill("REJECTED"),
+    ]);
+    // Requests that open again get a mail of their own when decided again.
+    await env.db.booking.updateMany({
+      where: { resourceId: room.id, status: "CONFIRMED" },
+      data: { status: "REQUESTED" },
+    });
+    await decide(requireFixture(first), { status: "CONFIRMED" });
+    // One mail for each decision instead of one for each booking.
+    expect(
+      await env.db.outboundMail.count({
+        where: {
+          OR: [first, second].map((id) => ({
+            key: { startsWith: `booking:series:${id}:` },
+          })),
+        },
+      }),
+    ).toBe(3);
   });
 
   it("fragt an, wenn der Raum während des Speicherns belegt wird", async () => {

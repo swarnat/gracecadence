@@ -66,3 +66,64 @@ test("bucht einen Raum zusammen mit dem Treffen", async ({
   await dialog.getByRole("button", { name: "Speichern" }).click();
   await expect(row).toContainText("Angefragt");
 });
+
+test("entscheidet Buchungsanfragen einer Serie auf einmal", async ({
+  adminPage: page,
+  api,
+}) => {
+  const campus = await post(api, "/api/admin/directory/campuses", {
+    name: "Serienfreigabe E2E",
+  });
+  const approvers = await fixtures(api).group("Hausteam E2E");
+  const room = await post(api, "/api/resources", {
+    name: "Saal Serienfreigabe E2E",
+    campusId: campus.id,
+    kind: "ROOM",
+    mode: "APPROVAL",
+    approvalGroupId: approvers.id,
+    venueId: null,
+  });
+  const { id } = await fixtures(api).group("Hauskreis Serienfreigabe E2E");
+  const day = nextSunday();
+  await post(api, `/api/groups/${id}/meetings`, {
+    title: "Treffen",
+    location: "",
+    eventId: null,
+    startsAt: fromBerlin(day + "T18:00"),
+    endsAt: fromBerlin(day + "T19:00"),
+    resourceIds: [room.id],
+    rule: {
+      frequency: "weekly",
+      interval: 1,
+      weekdays: [7],
+      startDate: day,
+      localTime: "18:00",
+      durationMinutes: 60,
+      count: 3,
+    },
+  });
+  await page.goto(url() + "/ressourcen");
+  await page
+    .getByLabel("Tag", { exact: true })
+    .and(page.locator("input[type=date]"))
+    .fill(day);
+  await page.getByLabel("Offene Buchungsanfragen").check();
+  const requests = page.getByRole("region", {
+    name: "Offene Buchungsanfragen",
+  });
+  const request = requests
+    .getByRole("article")
+    .filter({ hasText: "Saal Serienfreigabe E2E" });
+  const whole = request.getByLabel("Ganze Serie: 3 offene Anfragen");
+  await expect(whole).toBeChecked();
+
+  // One request can still be decided on its own.
+  await whole.uncheck();
+  await expect(
+    request.getByRole("button", { name: "Buchung bestätigen" }),
+  ).toBeVisible();
+  await whole.check();
+  await request.getByRole("button", { name: "Serie bestätigen" }).click();
+  await expect(requests.getByText("Entschiedene Anfragen: 3.")).toBeVisible();
+  await expect(request).toHaveCount(0);
+});

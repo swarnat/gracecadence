@@ -31,6 +31,7 @@ function resourceOperations({ resources }: { resources: ResourceUseCases }) {
       operation(resourceCommands.archive, resources.archive),
       operation(resourceCommands.book, resources.book),
       operation(resourceCommands.decide, resources.decide),
+      operation(resourceCommands.decideSeries, resources.decideSeries),
     ],
     queries: [
       operation(resourceQueries.options, resources.options),

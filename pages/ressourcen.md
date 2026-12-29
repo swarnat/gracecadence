@@ -16,6 +16,16 @@ Die Aktionen **Bearbeiten** und **Archivieren** stehen mit **Ressourcen verwalte
 2. Mit **Verfügbarkeit prüfen** siehst du, ob bereits eine bestätigte Buchung in diesem Zeitraum liegt. Über **Buchung absenden** wird ein freier Zeitraum für direkt buchbare Ressourcen bestätigt. Bei Überschneidungen oder bei **Mit Zustimmung** wird eine Anfrage gespeichert.
 3. Mit **Buchungen freigeben** für die zuständige Gruppe oder den Standort öffnest du **Offene Buchungsanfragen**. Die Filter **Standort** und **Art** gelten auch für diese Freigabeansicht; ein zusätzliches Recht **Ressourcen sehen** ist dafür nicht erforderlich. Wähle **Buchung bestätigen** oder **Buchung ablehnen**. Bei einer Ablehnung gibst du eine **Begründung** ein. Die anfragende Person erhält die Entscheidung per E-Mail. Wird dieselbe Ressource gleichzeitig für überlappende Zeiträume bestätigt, erhält nur eine Anfrage eine Zusage. Bei der anderen erscheint die Meldung „Die Ressource ist in diesem Zeitraum bereits belegt.“ Diese Anfrage bleibt **Angefragt**. Du kannst sie mit **Buchung ablehnen** und einer **Begründung** abschließen.
 
+### Anfragen einer Serie auf einmal entscheiden
+
+Gehört eine Anfrage zu einer Terminserie oder zu regelmäßigen Treffen, steht dort **Ganze Serie** mit der Zahl der offenen Anfragen und dem Ende der letzten. Das Häkchen ist gesetzt.
+
+- **Serie bestätigen** bestätigt alle kommenden Anfragen der Serie für diese Ressource. Ist die Ressource zu einzelnen Zeiten schon belegt, bleiben diese Anfragen offen, und die Anwendung nennt dir die Termine.
+- **Serie ablehnen** lehnt alle kommenden Anfragen mit derselben **Begründung** ab.
+- Ohne das Häkchen entscheidest du nur über diese eine Anfrage.
+
+Die anfragende Person erhält eine einzige E-Mail mit allen entschiedenen Terminen. Verlängert sich die Serie später, entstehen für die neuen Termine wieder Anfragen.
+
 Räume und Ressourcen für Gruppentreffen buchst du [direkt am Treffen](./verwaltung.md#raume-und-ressourcen-buchen). Diese Buchungen stehen ebenfalls im Belegungsplan und unter **Offene Buchungsanfragen**.
 
 Auf der Eventseite findest du die zugehörigen Einträge unter **Ressourcenbuchungen**. Wenn ein Event verlegt wird, prüft die Anwendung die Ressourcen für den neuen Zeitraum. Eine bestätigte Buchung mit neuem Konflikt wird zur Anfrage.

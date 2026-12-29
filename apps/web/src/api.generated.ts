@@ -2692,6 +2692,23 @@ export interface paths {
     patch: operations["ResourcesController_decide"];
     trace?: never;
   };
+  "/api/resources/bookings/{id}/series": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Alle offenen Anfragen einer Serie bestätigen oder ablehnen */
+    patch: operations["ResourcesController_decideSeries"];
+    trace?: never;
+  };
   "/api/people/{id}/absences": {
     parameters: {
       query?: never;
@@ -12994,6 +13011,11 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            series?: {
+              requests: number;
+              /** Format: date-time */
+              until: string;
+            } | null;
           }[];
         };
       };
@@ -13040,6 +13062,11 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            series?: {
+              requests: number;
+              /** Format: date-time */
+              until: string;
+            } | null;
           };
         };
       };
@@ -13122,6 +13149,48 @@ export interface operations {
             status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
             reason: string | null;
             resourceName?: string;
+            series?: {
+              requests: number;
+              /** Format: date-time */
+              until: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  ResourcesController_decideSeries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          status: "CONFIRMED" | "REJECTED";
+          reason?: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            decided: number;
+            occupied: {
+              /** Format: date-time */
+              startsAt: string;
+              /** Format: date-time */
+              endsAt: string;
+            }[];
           };
         };
       };

@@ -34,6 +34,11 @@ export function bookingStatus(
   return mode === "DIRECT" && !overlaps ? "CONFIRMED" : "REQUESTED";
 }
 
+export function assertReason(decision: BookingDecisionStatus, reason: string) {
+  if (decision === "REJECTED" && !reason.trim())
+    throw UseCaseError.invalid("Gib einen Grund für die Ablehnung ein.");
+}
+
 export function bookingDecision(
   status: BookingStatus,
   decision: BookingDecisionStatus,
@@ -45,8 +50,7 @@ export function bookingDecision(
     throw UseCaseError.conflict(
       "Über diese Buchung wurde bereits entschieden.",
     );
-  if (decision === "REJECTED" && !reason.trim())
-    throw UseCaseError.invalid("Gib einen Grund für die Ablehnung ein.");
+  assertReason(decision, reason);
   if (decision === "CONFIRMED" && overlaps)
     throw UseCaseError.conflict(
       "Die Ressource ist in diesem Zeitraum bereits belegt.",

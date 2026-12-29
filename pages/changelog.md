@@ -15,6 +15,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Angebote:** Freizeiten, Kurse und Ähnliches legst du mit Zeitraum, Anmeldefrist, Plätzen, Warteliste und Altersgrenzen in einem Formular an. Der Gruppentyp **Freizeit** ist schon vorhanden. Jedes Angebot hat eine eigene Seite mit belegten Plätzen, Teilnehmern und Mitarbeitenden. Mehr dazu unter [Angebote](./angebote.md).
 - **Treffen einer Gruppe:** Auf der Seite einer Gruppe planst du einzelne oder regelmäßige Treffen, zum Beispiel für Hauskreise und Proben. Mitglieder sehen sie dort, im Kalender und in ihrem persönlichen Kalenderabonnement. Mehr dazu unter [Treffen einer Gruppe](./verwaltung.md#treffen-einer-gruppe).
 - **Raumplanung für Treffen:** Am Gruppentreffen wählst du Räume und andere Ressourcen aus. Sie werden beim Speichern automatisch gebucht, bei Serien für jedes Treffen, und ziehen beim Verschieben mit. Überschneidungen siehst du schon vor dem Speichern. Mehr dazu unter [Räume und Ressourcen buchen](./verwaltung.md#raume-und-ressourcen-buchen).
+- **Buchungsanfragen einer Serie:** Unter **Offene Buchungsanfragen** bestätigst oder lehnst du alle kommenden Anfragen einer Serie auf einmal ab. Belegte Termine bleiben offen und werden genannt. Die anfragende Person bekommt nur eine E-Mail. Mehr dazu unter [Anfragen einer Serie auf einmal entscheiden](./ressourcen.md#anfragen-einer-serie-auf-einmal-entscheiden).
 - **Benutzergruppen:** Benutzergruppen für die Rechtevergabe legst du jetzt unter **Verwaltung → Benutzergruppen** an und bearbeitest sie dort. Unter **Gruppen** stehen nur noch Teams, Freizeiten und andere Gruppen des Gemeindelebens. Mehr dazu unter [Benutzergruppen](./verwaltung.md#benutzergruppen).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
 - **Formularfelder:** Auf der Seite eines Angebots legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel Essen oder Allergien, und ab welcher Sicherheitsstufe die Antworten sichtbar sind. Eine Liste zeigt, was ohnehin immer abgefragt wird. Felder lassen sich vorbelegen, auch bei Veranstaltungstypen. Mehr dazu unter [Formularfelder festlegen](./angebote.md#formularfelder-festlegen).
@@ -26,6 +27,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- Wird eine Buchungsanfrage nach dem Verlegen eines Events erneut bestätigt, bekommt die anfragende Person wieder eine E-Mail. Bisher blieb sie aus.
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.

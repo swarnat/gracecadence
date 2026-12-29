@@ -4,6 +4,7 @@ import { computed, ref, watch } from "vue";
 import { api, result } from "../api";
 import BookingDialog from "../components/BookingDialog.vue";
 import BookingPill from "../components/BookingPill.vue";
+import BookingRequests from "../components/BookingRequests.vue";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
 import ResourceDialog from "../components/ResourceDialog.vue";
@@ -45,8 +46,6 @@ const options = ref<ResourceOptions>({
 });
 const editing = ref<ResourceInput & { id?: string }>();
 const book = ref<{ id: string; start: string; end: string }>();
-const deciding = ref<BookingView>();
-const reason = ref("");
 const period = computed(() =>
   week.value
     ? calendarRange(day.value, false)
@@ -129,22 +128,6 @@ function openBooking(id?: string) {
     end: day.value + "T11:00",
   };
 }
-function decide(booking: BookingView, status: "CONFIRMED" | "REJECTED") {
-  return run(async () => {
-    await result(
-      api.PATCH("/api/resources/bookings/{id}", {
-        params: { path: { id: booking.id } },
-        body: {
-          status,
-          reason: status === "REJECTED" ? reason.value : undefined,
-        },
-      }),
-    );
-    deciding.value = undefined;
-    reason.value = "";
-    await load();
-  }, "common.saved");
-}
 </script>
 
 <template>
@@ -212,42 +195,11 @@ function decide(booking: BookingView, status: "CONFIRMED" | "REJECTED") {
         {{ $t("resources.pending") }}</label
       >
     </div>
-    <section v-if="approvals" class="panel stack">
-      <h2>{{ $t("resources.pending") }}</h2>
-      <p v-if="!bookings.length" class="muted">
-        {{ $t("resources.noPending") }}
-      </p>
-      <article
-        v-for="entry in bookings"
-        :key="entry.id"
-        class="toolbar resource-booking"
-      >
-        <p>
-          <strong>{{ entry.resourceName }}</strong><br />{{
-            dateTime(entry.startsAt)
-          }}
-          – {{ dateTime(entry.endsAt) }}
-        </p>
-        <div v-if="owns" class="actions">
-          <q-btn
-            outline
-            no-caps
-            color="primary"
-            :label="$t('resources.confirm')"
-            @click="decide(entry, 'CONFIRMED')"
-          />
-          <q-btn
-            flat
-            no-caps
-            :label="$t('resources.reject')"
-            @click="
-              deciding = entry;
-              reason = '';
-            "
-          />
-        </div>
-      </article>
-    </section>
+    <BookingRequests
+      v-if="approvals"
+      :requests="bookings"
+      @decided="run(load)"
+    />
     <template v-else>
       <p
         v-if="!resources.length && !managed.length && !busy"
@@ -330,22 +282,6 @@ function decide(booking: BookingView, status: "CONFIRMED" | "REJECTED") {
     :bookable="bookable"
     @saved="run(load, 'common.saved')"
   />
-  <q-dialog :model-value="!!deciding" @update:model-value="deciding = undefined"
-    ><q-card v-if="deciding" class="dialog-panel stack">
-      <form class="stack" @submit.prevent="decide(deciding, 'REJECTED')">
-        <h2>{{ $t("resources.reject") }}</h2>
-        <Feedback :error="error" /><label class="field"
-          >{{ $t("resources.reason")
-          }}<textarea v-model="reason" maxlength="300" required /></label
-        ><q-btn
-          type="submit"
-          color="primary"
-          no-caps
-          :label="$t('resources.reject')"
-          :disable="busy"
-        />
-      </form> </q-card
-  ></q-dialog>
 </template>
 <style scoped>
 .resource-booking {
