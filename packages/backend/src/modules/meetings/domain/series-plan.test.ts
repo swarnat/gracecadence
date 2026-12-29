@@ -124,15 +124,33 @@ describe("planSeries", () => {
     expect(slots).not.toContain(first);
   });
 
-  it("keeps a removed month removed when a monthly series moves", () => {
+  it.each([
+    {
+      name: "a month with another distance",
+      rule: { weekdays: [1], ordinals: [1] },
+      from: "2027-03-01",
+      to: "2027-03-02",
+      removed: "2027-06-07",
+      slot: "2027-06-01",
+    },
+    {
+      // April 22 and April 29 both lead to the last Friday.
+      name: "a day that two meetings lead to",
+      rule: { weekdays: [4], ordinals: [4, -1] },
+      from: "2027-01-28",
+      to: "2027-01-29",
+      removed: "2027-04-29",
+      slot: "2027-04-30",
+    },
+  ])("keeps a removed meeting removed in $name", (example) => {
+    const { from, to, removed, slot } = example;
     const monthly: MeetingSeries = {
       ...series,
       rule: {
+        ...example.rule,
         frequency: "monthly",
         interval: 1,
-        weekdays: [1],
-        ordinals: [1],
-        startDate: "2027-03-01",
+        startDate: from,
         localTime: "18:00",
         durationMinutes: 120,
       },
@@ -141,28 +159,26 @@ describe("planSeries", () => {
       (entry): SeriesMeeting => ({
         ...entry,
         id: entry.date,
-        detached: entry.date === "2027-06-07",
-        archived: entry.date === "2027-06-07",
+        detached: entry.date === removed,
+        archived: entry.date === removed,
       }),
     );
-    const tuesday = "2027-03-02";
     const rule = changedRule(monthly.rule, {
-      date: "2027-03-01",
+      date: from,
       next: {
-        startsAt: new Date(tuesday + "T17:00:00Z"),
-        endsAt: new Date(tuesday + "T19:00:00Z"),
+        startsAt: new Date(to + "T17:00:00Z"),
+        endsAt: new Date(to + "T19:00:00Z"),
       },
       scope: "all",
     });
     const { added, changed } = planSeries({ ...monthly, rule }, meetings, now, {
       localTime: monthly.rule.localTime,
-      moveSlot: slotMover(monthly.rule, "2027-03-01", tuesday),
+      moveSlot: slotMover(monthly.rule, from, to),
     });
-    expect(added).toEqual([]);
-    expect(changed.find(({ id }) => id === "2027-06-07")).toMatchObject({
-      date: "2027-06-01",
-      archived: true,
-    });
+    expect(added.map(({ date }) => date)).not.toContain(slot);
+    expect(changed.filter(({ date }) => date === slot)).toEqual([
+      expect.objectContaining({ id: removed, archived: true }),
+    ]);
   });
 
   it.each([

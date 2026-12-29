@@ -83,7 +83,11 @@ export function planSeries(
     (meeting): meeting is SeriesMeeting & { date: string } =>
       meeting.date !== null,
   );
-  const open = placed.filter((meeting) => isOpen(meeting, localTime, now));
+  // Two old days can lead to the same new one. Meetings that were changed or
+  // removed on their own come first, so that they keep their slot.
+  const open = placed
+    .filter((meeting) => isOpen(meeting, localTime, now))
+    .sort((a, b) => Number(b.detached) - Number(a.detached));
   const taken = new Set(
     placed.filter((meeting) => !open.includes(meeting)).map(({ date }) => date),
   );
