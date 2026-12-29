@@ -356,7 +356,8 @@ describe("Ressourcen und Raumbuchungen", () => {
     // Only the own booking; the others are merely occupied.
     expect(await shown(session)).toEqual(["", "", "", "", "Umzug|Name"]);
 
-    await grant(users.id, "calendar.read", "EVENT_GROUP", eventGroup.id);
+    // Every right that shows the event in the calendar shows it here too.
+    await grant(users.id, "service.read", "EVENT_GROUP", eventGroup.id);
     expect(await shown(session)).toEqual(["", "", "", "Taufe", "Umzug|Name"]);
     await grant(users.id, "calendar.read", "CAMPUS", campus.id);
     await member(circle.id, reader.id, requireFixture(circle.roles[0]).id);

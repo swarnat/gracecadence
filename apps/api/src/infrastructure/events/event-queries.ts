@@ -1,6 +1,6 @@
 import {
+  calendarPermissions,
   eventGroupPermissions,
-  eventOpenPermissions,
 } from "@gemeinde/contracts/access";
 import {
   calendarEditor,
@@ -62,12 +62,7 @@ async function calendar(
     const rows = await events(
       db.readClient("events"),
       selection,
-      eventWhere(
-        actor,
-        "calendar.read",
-        "calendar.edit",
-        ...eventOpenPermissions,
-      ),
+      eventWhere(actor, ...calendarPermissions),
     );
     return rows.map((event) => serializeEvent(actor, event));
   });
