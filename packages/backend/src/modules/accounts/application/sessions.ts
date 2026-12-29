@@ -1,3 +1,4 @@
+import { permissions } from "@gemeinde/contracts/access";
 import {
   actor,
   signInCommand,
@@ -59,7 +60,7 @@ async function actorFor(
       port.secondFactorEnforced() &&
       !simulation &&
       !totpEnabled &&
-      needsSecondFactor(rights),
+      needsSecondFactor(rights, permissions["access.manage"].level),
     rights,
   };
 }

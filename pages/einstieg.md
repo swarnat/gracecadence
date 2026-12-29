@@ -22,7 +22,7 @@ Erscheint bei der Anmeldung **Zu viele Versuche. Bitte warte einen Moment.**, wa
 
 Mit der Zwei-Faktor-Anmeldung reicht dein Passwort allein nicht mehr zum Anmelden. Du brauchst zusätzlich einen Code aus einer Authenticator-App.
 
-Verwaltest du **Rollen und Rechte**, ist der zweite Faktor Pflicht. Bis du ihn eingerichtet hast, siehst du nur **Mein Konto**. Danach öffnen sich alle Bereiche. Für alle anderen Konten ist er freiwillig, aber empfohlen.
+Hast du das Recht **Rollen und Rechte verwalten** auf Stufe 5, ist der zweite Faktor Pflicht. Bis du ihn eingerichtet hast, siehst du nur **Mein Konto**. Danach öffnen sich alle Bereiche. Für alle anderen Konten ist er freiwillig, aber empfohlen.
 
 1. Öffne **Mein Konto** (unten in der Navigation über deinen Namen), gib dein aktuelles Passwort ein und wähle **Zweiten Faktor einrichten**.
 2. Füge den Einrichtungsschlüssel in deiner Authenticator-App hinzu oder verwende **In Authenticator öffnen**.
