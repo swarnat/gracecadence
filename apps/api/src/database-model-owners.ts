@@ -72,14 +72,43 @@ export const modelWriteOwners = {
 } as const satisfies Record<Prisma.ModelName, string>;
 
 /**
- * Models whose records are deleted for good instead of archived. Announcements
- * carry the day of their deletion; every other model stays protected.
+ * Personal data that can be deleted for good. The audit log then loses the
+ * contents of all entries about the record, see database-audit.ts.
+ */
+const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
+  "Person",
+  "Relationship",
+  "SavedView",
+  "UserAccount",
+  "Session",
+  "AccountToken",
+  "CalendarFeedToken",
+  "RecoveryCode",
+  "Membership",
+  "AssignmentAttempt",
+  "Absence",
+  "ServicePreference",
+  "SwapRequest",
+  "SwapOffer",
+  "RegistrationBundle",
+  "Registration",
+  "GuestRegistration",
+  "RegistrationOutbox",
+]);
+/**
+ * Models whose records are deleted while the audit log keeps them.
+ * Announcements carry the day of their deletion. Models in neither list are
+ * archived instead.
  */
 const deletableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "Announcement",
 ]);
 
+export const isErasable = (model: Prisma.ModelName) =>
+  erasableModels.has(model);
+
 export function assertModelDelete(model: Prisma.ModelName, operation: string) {
+  if (isErasable(model)) return;
   if (!deletableModels.has(model))
     throw new Error("Use archival for database records");
   // One record at a time, so that the audit log names each of them.

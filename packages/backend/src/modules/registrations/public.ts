@@ -9,10 +9,11 @@ export {
   type PlacedOffer,
   type PlacementTransaction,
 } from "./application/assign-places.js";
+export { cancelRegistration } from "./application/cancel-registration.js";
 export {
-  cancelRegistration,
-  type CancellationTransaction,
-} from "./application/cancel-registration.js";
+  deleteRegistration,
+  type RegistrationDeletionTransaction,
+} from "./application/delete-registration.js";
 export {
   approveRegistrations,
   prioritizeRegistrations,

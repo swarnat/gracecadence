@@ -97,6 +97,20 @@ export const peopleRestoreCommand = z.object({
   name: z.literal("people.restore.v1"),
   personId: id,
 });
+/**
+ * Deletes an archived person for good, together with the duplicates merged
+ * into them, the account, memberships, relationships, services, absences and
+ * registrations. The audit log keeps that records existed, without contents.
+ *
+ * Rights: `person.delete`, reading the person and `access.manage` for members
+ * of user groups. Errors: `not_found`, `conflict` unless archived. One write
+ * transaction across all modules.
+ */
+export const peopleDeleteCommand = z.object({
+  name: z.literal("people.delete.v1"),
+  personId: id,
+});
+export type PeopleDeleteCommand = z.infer<typeof peopleDeleteCommand>;
 export const personCommand = z.discriminatedUnion("name", [
   peopleCreateCommand,
   peopleUpdateCommand,
@@ -295,4 +309,5 @@ export const personDetail = person.extend({
   editableFields: z.array(personField),
   canInvite: z.boolean(),
   canArchive: z.boolean(),
+  canDelete: z.boolean(),
 });

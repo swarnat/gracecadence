@@ -2,6 +2,7 @@ import { customValues } from "@gemeinde/contracts/event-data";
 import {
   approveRegistrations,
   cancelRegistration,
+  deleteRegistration,
   exportRegistrationsCsv,
   getRegistrationForm,
   listOwnRegistrations,
@@ -10,16 +11,17 @@ import {
   registerContact,
   rejectRegistration,
   submitRegistration,
-  type CancellationTransaction,
   type ContactReads,
   type DecisionTransaction,
   type OwnRegistrationReads,
   type RegistrableOffer,
+  type RegistrationDeletionTransaction,
   type RegistrationTransaction,
 } from "@gemeinde/backend/registrations";
 import type {
   RegistrationsApproveCommand,
   RegistrationsCancelCommand,
+  RegistrationsDeleteCommand,
   RegistrationsExportCsvQuery,
   RegistrationsGetFormQuery,
   RegistrationsListOwnQuery,
@@ -41,6 +43,7 @@ import {
   loadVisibleApplicants,
   seesBirthDate,
 } from "./applicants";
+import { removeRegistrations } from "./erasure";
 import { fieldSelect, fieldView } from "./offer-fields";
 import { offerSelect, offerView, rolesByName } from "./offers";
 import {
@@ -198,7 +201,9 @@ async function createSubmission(
 export function store(
   tx: Prisma.TransactionClient,
   effects: PlacementEffects,
-): RegistrationTransaction & CancellationTransaction & DecisionTransaction {
+): RegistrationTransaction &
+  RegistrationDeletionTransaction &
+  DecisionTransaction {
   return {
     ...placement(tx, effects),
     ...decisions(tx, effects),
@@ -216,6 +221,7 @@ export function store(
       }),
     create: (...submission) => createSubmission(tx, ...submission),
     cancel: (id) => saveState(tx, id, "CANCELLED"),
+    remove: (id) => removeRegistrations(tx, { id }),
     async loadRegistration(id) {
       const found = await tx.registration.findUnique({
         where: { id },
@@ -346,6 +352,12 @@ export function createRegistrationUseCases(
       }),
     cancel: (actor: Actor, command: RegistrationsCancelCommand) =>
       cancelRegistration(applicant(actor), command, {
+        today,
+        inTransaction: (registrationId, work) =>
+          changeExisting(actor, { registrationId }, work),
+      }),
+    delete: (actor: Actor, command: RegistrationsDeleteCommand) =>
+      deleteRegistration(principal(actor), command, {
         today,
         inTransaction: (registrationId, work) =>
           changeExisting(actor, { registrationId }, work),

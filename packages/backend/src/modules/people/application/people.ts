@@ -26,6 +26,7 @@ type Permission =
   | "person.read"
   | "person.edit"
   | "person.archive"
+  | "person.delete"
   | "person.invite"
   | "person.import"
   | "person.merge"
@@ -51,7 +52,7 @@ export type PersonState = {
 interface PersonLookup {
   loadPerson(id: string): Promise<PersonState | null>;
 }
-interface IdentityLookup extends PersonLookup {
+export interface IdentityLookup extends PersonLookup {
   hasUserMembership(id: string): Promise<boolean>;
 }
 type Port<Tx> = {
@@ -102,12 +103,16 @@ export async function find<Person extends PersonState>(
   permission: Permission = "person.read",
 ) {
   const person = requireFound(await tx.loadPerson(id));
-  if (person.archivedAt && !actor.allows("person.archive"))
+  if (
+    person.archivedAt &&
+    !actor.allows("person.archive") &&
+    !actor.allows("person.delete")
+  )
     throw UseCaseError.notFound();
   requirePermission(actor, permission, person);
   return person;
 }
-async function assertIdentityManagement(
+export async function assertIdentityManagement(
   tx: IdentityLookup,
   actor: Actor,
   id: string,

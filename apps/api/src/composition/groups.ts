@@ -26,8 +26,9 @@ import {
   type GroupsUseCases,
 } from "../infrastructure/groups/use-cases";
 import { PLACE_ASSIGNMENT } from "../registrations-use-cases";
+import { createMembershipErasure } from "../infrastructure/groups/erasure";
 import { recordProvider } from "./record-provider";
-import { MEETING_RESOURCE_BOOKINGS } from "./tokens";
+import { MEETING_RESOURCE_BOOKINGS, PERSON_ERASURE } from "./tokens";
 
 const GROUPS_USE_CASES = Symbol("groups use cases");
 export const GROUP_OPERATIONS = Symbol("group operations");
@@ -68,6 +69,11 @@ export const groupProviders: Provider[] = [
     provide: GROUP_MEMBERSHIP_TRANSFERS,
     inject: [Database],
     useFactory: createGroupMembershipTransfers,
+  },
+  {
+    provide: PERSON_ERASURE.groups,
+    inject: [Database],
+    useFactory: createMembershipErasure,
   },
   {
     provide: GROUP_ENROLLMENT,

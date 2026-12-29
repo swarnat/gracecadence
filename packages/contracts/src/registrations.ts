@@ -442,6 +442,21 @@ export const registrationsRejectCommand = z.object({
   registrationId: id,
 });
 /**
+ * Deletes one registration with its answers for good. Before the offer ends,
+ * an active one is cancelled first, so that its place goes to the waiting
+ * list. The person stays.
+ *
+ * Right: `registration.manage` for the group. Error: `not_found`. One write
+ * transaction.
+ */
+export const registrationsDeleteCommand = z.object({
+  name: z.literal("registrations.delete.v1"),
+  registrationId: id,
+});
+export type RegistrationsDeleteCommand = z.infer<
+  typeof registrationsDeleteCommand
+>;
+/**
  * Gives free places to waiting registrations after another module changed who
  * takes part: in the offer of a group, or in all offers of a person. The
  * caller has checked the rights; part of its transaction.

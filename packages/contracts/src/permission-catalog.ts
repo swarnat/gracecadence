@@ -24,6 +24,7 @@ export const permissions = {
   "person.read": entry("Personen und freigegebene Felder sehen", people),
   "person.edit": entry("Personen und freigegebene Felder bearbeiten", people),
   "person.archive": entry("Personen archivieren und reaktivieren", global, 5),
+  "person.delete": entry("Personen endgültig löschen", global, 5),
   "person.invite": entry("Personen zu einem Konto einladen", people, 3),
   "person.import": entry("Personen importieren", global, 5),
   "person.export": entry("Personen exportieren", people),

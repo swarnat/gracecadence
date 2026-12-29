@@ -75,6 +75,12 @@ Steht dort **Vielleicht schon erfasst**, gibt es eine andere Person mit demselbe
 
 Den Status **Gast** legt das System bei Bedarf an. Benenne ihn nicht um, sonst entsteht er neu und der Hinweis fehlt bei früheren Gästen.
 
+### Anmeldung endgültig löschen
+
+Neben jeder Person steht **Löschen**. Nach der Bestätigung entfernt die Anwendung die Anmeldung mit allen Antworten, auch aus dem Audit-Log. Eine zurückgezogene oder abgelehnte Anmeldung behält ihre Antworten, bis du sie löschst.
+
+Läuft das Angebot noch, wird ein belegter Platz frei und geht an die Warteliste. Nach dem Ende bleibt nur die Mitgliedschaft in der Gruppe bestehen. Die Person selbst löschst du unter [Person endgültig löschen](./verwaltung.md#person-endgultig-loschen), auch wenn sie nur als **Gast** erfasst ist.
+
 ### Antworten sehen und exportieren
 
 Die Antworten auf die Formularfelder siehst du nur mit dem Recht **Anmeldungen sehen** und nur bis zu dessen Sicherheitsstufe. Felder mit einer höheren Stufe erscheinen für dich nicht.

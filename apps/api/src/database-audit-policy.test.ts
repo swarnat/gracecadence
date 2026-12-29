@@ -6,6 +6,7 @@ import {
   sameRecord,
   type ModelAuditPolicy,
 } from "./database-audit-policy";
+import { isErasable } from "./database-model-owners";
 
 const sensitiveName = /secret|token|hash|digest|password|encrypted/i;
 const policies: Record<string, ModelAuditPolicy | undefined> = auditPolicy;
@@ -18,6 +19,20 @@ describe("audit policy", () => {
   it("has exactly one entry per Prisma model", () => {
     const models = Prisma.dmmf.datamodel.models.map(({ name }) => name).sort();
     expect(Object.keys(auditPolicy).sort()).toEqual(models);
+  });
+
+  it("lets every record that needs a person be erased", () => {
+    const kept = Prisma.dmmf.datamodel.models.filter(
+      ({ name, fields }) =>
+        !isErasable(name as Prisma.ModelName) &&
+        fields.some(
+          (field) =>
+            field.isRequired &&
+            !field.isList &&
+            (field.type === "Person" || field.name === "personId"),
+        ),
+    );
+    expect(kept.map(({ name }) => name)).toEqual([]);
   });
 
   it("classifies every Json, Bytes and credential-like field", () => {

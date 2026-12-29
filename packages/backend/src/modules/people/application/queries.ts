@@ -137,6 +137,8 @@ export async function getPersonDetails<
       canManageIdentity &&
       !person.mergedIntoId &&
       actor.allows("person.archive"),
+    canDelete:
+      canManageIdentity && !!person.archivedAt && actor.allows("person.delete"),
   };
 }
 

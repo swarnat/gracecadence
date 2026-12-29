@@ -99,7 +99,8 @@ export type AgendaQuery = z.infer<typeof agendaQueries>;
 export const reassignAgendaPersonCommand = z.object({
   name: z.literal("agenda.reassign-person.v1"),
   fromPersonId: id,
-  toPersonId: id,
+  /** Null leaves the tasks without a person. */
+  toPersonId: id.nullable(),
 });
 export type ReassignAgendaPersonCommand = z.infer<
   typeof reassignAgendaPersonCommand

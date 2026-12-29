@@ -79,6 +79,12 @@ export const offers = {
     confirmReject: "Anmeldung ablehnen?",
     rejectConsequence:
       "Die Anmeldung von {names} wird abgelehnt. Die Person, die angemeldet hat, bekommt eine E-Mail.",
+    delete: "Löschen",
+    deleteLabel: "Anmeldung endgültig löschen: {names}",
+    confirmDelete: "Anmeldung endgültig löschen?",
+    deleteConsequence:
+      "Die Anmeldung von {names} wird mit allen Antworten gelöscht. Ein belegter Platz wird bis zum Ende des Angebots wieder frei. Die Person selbst bleibt erfasst. Das lässt sich nicht rückgängig machen.",
+    deleted: "Die Anmeldung ist gelöscht.",
     confirmCancel: "Anmeldung zurückziehen?",
     cancelConsequence:
       "{names} nimmt dann nicht teil. Ein frei gewordener Platz geht an die Warteliste. Eine E-Mail an die Anmeldenden wird nicht verschickt.",

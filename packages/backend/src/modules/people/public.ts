@@ -17,6 +17,10 @@ export {
 } from "./application/import-people.js";
 
 export {
+  deletePerson,
+  type PersonDeletionTransaction,
+} from "./application/delete-person.js";
+export {
   mergePeople,
   type MergePeopleTransaction,
 } from "./application/merge-people.js";

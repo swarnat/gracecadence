@@ -1052,6 +1052,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/registrations/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Eine Anmeldung endgültig löschen */
+    delete: operations["RegistrationsController_delete"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/registrations/submissions/{id}/approve": {
     parameters: {
       query?: never;
@@ -1201,7 +1218,8 @@ export interface paths {
     get: operations["PeopleController_detail"];
     put?: never;
     post?: never;
-    delete?: never;
+    /** Archivierte Person endgültig löschen */
+    delete: operations["PeopleController_delete"];
     options?: never;
     head?: never;
     /** Sichtbare Personenfelder bearbeiten */
@@ -3188,6 +3206,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -3617,6 +3636,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -3709,6 +3729,7 @@ export interface operations {
               | "person.read"
               | "person.edit"
               | "person.archive"
+              | "person.delete"
               | "person.invite"
               | "person.import"
               | "person.export"
@@ -3793,6 +3814,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -3887,6 +3909,7 @@ export interface operations {
               | "person.read"
               | "person.edit"
               | "person.archive"
+              | "person.delete"
               | "person.invite"
               | "person.import"
               | "person.export"
@@ -3971,6 +3994,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4076,6 +4100,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4175,6 +4200,7 @@ export interface operations {
                   | "person.read"
                   | "person.edit"
                   | "person.archive"
+                  | "person.delete"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4273,6 +4299,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4363,6 +4390,7 @@ export interface operations {
                   | "person.read"
                   | "person.edit"
                   | "person.archive"
+                  | "person.delete"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4463,6 +4491,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4553,6 +4582,7 @@ export interface operations {
                   | "person.read"
                   | "person.edit"
                   | "person.archive"
+                  | "person.delete"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4658,6 +4688,7 @@ export interface operations {
                   | "person.read"
                   | "person.edit"
                   | "person.archive"
+                  | "person.delete"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4754,6 +4785,7 @@ export interface operations {
             | "person.read"
             | "person.edit"
             | "person.archive"
+            | "person.delete"
             | "person.invite"
             | "person.import"
             | "person.export"
@@ -4860,6 +4892,7 @@ export interface operations {
                 | "person.read"
                 | "person.edit"
                 | "person.archive"
+                | "person.delete"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -7093,6 +7126,30 @@ export interface operations {
       };
     };
   };
+  RegistrationsController_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
   RegistrationsController_approve: {
     parameters: {
       query?: never;
@@ -7553,6 +7610,31 @@ export interface operations {
             )[];
             canInvite: boolean;
             canArchive: boolean;
+            canDelete: boolean;
+          };
+        };
+      };
+    };
+  };
+  PeopleController_delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
           };
         };
       };

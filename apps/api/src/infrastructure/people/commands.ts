@@ -2,6 +2,7 @@ import {
   changePerson,
   changePersonView,
   changeRelationship,
+  deletePerson,
   getInvitation,
   importPeople,
   listPersonViews,
@@ -24,6 +25,11 @@ import type {
 import type { PersonAssignmentChanges } from "../../service-planning-command";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
+import {
+  deletionTransaction,
+  type ErasureDeps,
+  type PersonErasures,
+} from "./erasure";
 import { mergeTransaction, type MergeDeps } from "./merge";
 import {
   identity,
@@ -46,11 +52,13 @@ type PeopleCommandProviders = [
   accounts: AccountReads,
   transferRegistrations: RegistrationTransfers,
   assignPlaces: PlaceAssignment,
+  erasures: PersonErasures,
 ];
 interface PeopleDeps extends WriteDeps {
   readonly assignments: PersonAssignmentChanges;
   readonly assignPlaces: PlaceAssignment;
   readonly merge: MergeDeps;
+  readonly erasure: ErasureDeps;
 }
 
 /**
@@ -184,6 +192,7 @@ export function createPeopleCommands(
     accounts,
     transferRegistrations,
     assignPlaces,
+    erasures,
   ]: PeopleCommandProviders
 ) {
   const deps: PeopleDeps = {
@@ -198,6 +207,10 @@ export function createPeopleCommands(
       transferRegistrations,
       assignments,
       changeIdentity: (command) => auth.changeIdentityInTransaction(command),
+      accountReference: (personId) => accounts.accountReference(personId),
+    },
+    erasure: {
+      erasures,
       accountReference: (personId) => accounts.accountReference(personId),
     },
   };
@@ -223,6 +236,12 @@ export function createPeopleCommands(
       ),
     changePerson: (actor: Actor, command: UseCaseInput<typeof changePerson>) =>
       updatePerson(deps, actor, command),
+    deletePerson: (actor: Actor, command: UseCaseInput<typeof deletePerson>) =>
+      deletePerson(
+        command,
+        peopleActor(actor),
+        port(deps, actor, (tx) => deletionTransaction(tx, deps.erasure)),
+      ),
     changeRelationship: (
       actor: Actor,
       command: UseCaseInput<typeof changeRelationship>,

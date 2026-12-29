@@ -111,6 +111,13 @@ test("gibt Anmeldungen frei, lehnt ab, exportiert und schreibt den Eltern", asyn
   ).toContainText("Rosa Freigabe");
   await expect(requests).toBeHidden();
 
+  await panel
+    .getByRole("button", { name: "endgültig löschen: Rosa Freigabe" })
+    .click();
+  await question.getByRole("button", { name: "Endgültig löschen" }).click();
+  await expect(panel).toContainText("Die Anmeldung ist gelöscht.");
+  await expect(panel).not.toContainText("Rosa Freigabe");
+
   const download = page.waitForEvent("download");
   await panel.getByRole("button", { name: "CSV exportieren" }).click();
   const file = await download;

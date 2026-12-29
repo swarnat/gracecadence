@@ -7,7 +7,7 @@ import {
 } from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { computed, ref } from "vue";
-import { useRoute } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { useConfirm } from "../confirm";
@@ -33,6 +33,8 @@ import type {
 
 const id = String(useRoute().params.id);
 const params = { path: { id } };
+const personPath = "/api/people/{id}";
+const router = useRouter();
 const session = useSession();
 const { t } = useI18n();
 const ask = useConfirm();
@@ -85,7 +87,7 @@ const canLink = computed(
 const own = computed(() => session.actor?.personId === person.value?.id);
 
 async function load() {
-  person.value = await result(api.GET("/api/people/{id}", { params }));
+  person.value = await result(api.GET(personPath, { params }));
   revision.value++;
   if (history.value) await showHistory();
 }
@@ -113,7 +115,7 @@ const actions = {
         ]),
       ),
     );
-    await result(api.PATCH("/api/people/{id}", { params, body }));
+    await result(api.PATCH(personPath, { params, body }));
   },
   relation: async () => {
     await result(
@@ -138,6 +140,19 @@ function submitDialog() {
   return change(async () => {
     await actions[mode]();
     dialog.value = "";
+  });
+}
+async function remove() {
+  const confirmed = await ask({
+    title: t("person.deleteTitle"),
+    message: t("person.deleteMessage", { name: title.value }),
+    action: t("person.deleteAction"),
+    danger: true,
+  });
+  if (!confirmed) return;
+  await run(async () => {
+    await result(api.DELETE(personPath, { params }));
+    await router.push("/personen");
   });
 }
 async function changeArchive() {
@@ -204,6 +219,14 @@ async function showHistory() {
       no-caps
       :label="$t(person.archivedAt ? 'common.restore' : 'common.archive')"
       @click="changeArchive"
+    />
+    <q-btn
+      v-if="write && person?.canDelete"
+      color="negative"
+      outline
+      no-caps
+      :label="$t('person.deleteAction')"
+      @click="remove"
     />
   </PageHeading>
   <div class="stack detail-sections">

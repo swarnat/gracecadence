@@ -16,6 +16,7 @@ import {
   registrationsListQuery,
   registrationsPrioritizeCommand,
   registrationsRegisterCommand,
+  registrationsDeleteCommand,
   registrationsRejectCommand,
   registrationsSubmitCommand,
 } from "@gemeinde/contracts/registrations";
@@ -70,7 +71,9 @@ import {
   PLACE_ASSIGNMENT,
   REGISTRATION_TRANSFERS,
 } from "../registrations-use-cases";
+import { createRegistrationErasure } from "../infrastructure/registrations/erasure";
 import { recordProvider } from "./record-provider";
+import { PERSON_ERASURE } from "./tokens";
 
 const OFFER_USE_CASES = Symbol("offer use cases");
 const OFFER_FIELD_USE_CASES = Symbol("offer field use cases");
@@ -142,6 +145,7 @@ function registrationOperations({
       operation(registrationsApproveCommand, registrations.approve),
       operation(registrationsPrioritizeCommand, registrations.prioritize),
       operation(registrationsRejectCommand, registrations.reject),
+      operation(registrationsDeleteCommand, registrations.delete),
     ],
     queries: [
       operation(offersListQuery, offers.list),
@@ -193,6 +197,11 @@ export const registrationProviders: Provider[] = [
     provide: REGISTRATION_USE_CASES,
     inject: [Database, Auth, Access, PLACEMENT_EFFECTS],
     useFactory: createRegistrationUseCases,
+  },
+  {
+    provide: PERSON_ERASURE.registrations,
+    inject: [Database],
+    useFactory: createRegistrationErasure,
   },
   {
     provide: REGISTRATION_TRANSFERS,
