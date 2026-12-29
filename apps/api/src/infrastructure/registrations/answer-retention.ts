@@ -30,11 +30,19 @@ export function clearExpiredAnswers(db: Database) {
       });
       return offers.map(({ id }) => id);
     },
-    async deleteAnswers(offerId) {
+    async deleteAnswers(offerId, endedBefore) {
       await inOfferTurn(offerId, () =>
         db.writeOwned("registrations", null, ({ registration }) =>
           registration.updateMany({
-            where: { ...answered, bundle: { is: { offerId } } },
+            where: {
+              ...answered,
+              bundle: {
+                is: {
+                  offerId,
+                  offer: { is: { endsOn: { lt: dateObject(endedBefore) } } },
+                },
+              },
+            },
             data: { values: {} },
           }),
         ),

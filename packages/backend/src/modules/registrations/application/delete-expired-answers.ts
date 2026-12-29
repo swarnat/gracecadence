@@ -11,9 +11,10 @@ export async function deleteExpiredAnswers(port: {
   retentionDays(): Promise<number>;
   /** Offers with answers that ended before the day. */
   findEndedBefore(day: string): Promise<string[]>;
-  deleteAnswers(offerId: string): Promise<void>;
+  /** Does nothing if the offer has been extended meanwhile. */
+  deleteAnswers(offerId: string, endedBefore: string): Promise<void>;
 }) {
   const firstKept = shiftDay(port.today(), -(await port.retentionDays()));
   for (const offerId of await port.findEndedBefore(firstKept))
-    await port.deleteAnswers(offerId);
+    await port.deleteAnswers(offerId, firstKept);
 }
