@@ -54,6 +54,7 @@ export const auditPolicy = {
   SeriesSkip: {},
   Meeting: {},
   MeetingSeries: { visible: ["rule"] },
+  MeetingSeriesResource: {},
   Event: {},
   Bundle: { visible: ["entries"] },
   BundleRevision: { visible: ["entries"] },

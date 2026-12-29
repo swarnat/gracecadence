@@ -5,7 +5,7 @@ import { activeBooking, overlaps, type Tx } from "./store";
 
 type Period = { startsAt: Date; endsAt: Date };
 type Schedule = Period & { venueId: string };
-type EventBookingDatabase = {
+export type BookingDatabase = {
   readOwned<T>(owner: "resources", work: (tx: Tx) => Promise<T>): Promise<T>;
   joinOwnedWrite<T>(
     owner: "resources",
@@ -20,7 +20,7 @@ const reopened = {
   decidedAt: null,
   reason: null,
 } as const;
-const canceled = { status: "CANCELED" } as const;
+export const canceled = { status: "CANCELED" } as const;
 
 const venueRoom = (tx: Tx, venueId: string) =>
   tx.resource.findFirst({ where: { venueId, archivedAt: null } });
@@ -81,7 +81,7 @@ async function standalone(
   });
 }
 
-function assertMovable(booked: boolean) {
+export function assertMovable(booked: boolean) {
   if (booked)
     throw UseCaseError.conflict(
       "Zum Verschieben gebuchter Termine muss die Ressourcenverwaltung aktiv sein.",
@@ -230,7 +230,7 @@ async function create(
 }
 
 export function createEventResourceBookings(
-  db: EventBookingDatabase,
+  db: BookingDatabase,
   enabled: boolean,
 ): EventResourceBookings {
   const read = <T>(work: (tx: Tx) => Promise<T>) =>

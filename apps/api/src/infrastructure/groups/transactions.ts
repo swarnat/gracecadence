@@ -5,6 +5,7 @@ import {
   type MembershipPeriods,
   type MembershipTransaction,
 } from "@gemeinde/backend/groups";
+import type { MeetingResourceBookings } from "@gemeinde/contracts/resources";
 import type { Prisma } from "@prisma/client";
 import { personWhere, type Actor } from "../../access";
 import type { Auth } from "../../auth";
@@ -56,7 +57,10 @@ export function types(
 
 export function groups(
   tx: Prisma.TransactionClient,
-  assignPlaces: PlaceAssignment,
+  {
+    assignPlaces,
+    bookings,
+  }: { assignPlaces: PlaceAssignment; bookings: MeetingResourceBookings },
 ): GroupTransaction<Group> {
   return {
     load: (id) => tx.group.findUnique({ where: { id } }),
@@ -102,6 +106,7 @@ export function groups(
     async recordState(groupId, state, from) {
       await tx.groupStateChange.create({ data: { groupId, state, from } });
     },
+    releaseResources: bookings.cancelGroup,
     assignPlaces: (groupId) => assignPlaces({ groupId }),
   };
 }

@@ -19,6 +19,7 @@ import type { z } from "zod";
 import { store, type Ports, type Tx } from "./store";
 
 export { createEventResourceBookings } from "./event-bookings";
+export { createMeetingResourceBookings } from "./meeting-bookings";
 
 type Database = {
   readOwned<T>(owner: "resources", work: (tx: Tx) => Promise<T>): Promise<T>;

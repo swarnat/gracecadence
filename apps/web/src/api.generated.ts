@@ -675,6 +675,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/meetings/check-resources": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Belegte Ressourcen für geplante Treffen finden */
+    post: operations["MeetingsController_checkResources"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/meetings/{id}": {
     parameters: {
       query?: never;
@@ -5610,6 +5627,13 @@ export interface operations {
                 count?: number;
               } | null;
               detached: boolean;
+              resources: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** @enum {string} */
+                status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
+              }[];
             }[];
             hasMore: boolean;
           };
@@ -5650,6 +5674,7 @@ export interface operations {
             until?: string;
             count?: number;
           };
+          resourceIds?: string[];
         };
       };
     };
@@ -5714,6 +5739,13 @@ export interface operations {
               count?: number;
             } | null;
             detached: boolean;
+            resources: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              /** @enum {string} */
+              status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
+            }[];
             group: {
               /** Format: uuid */
               id: string;
@@ -5744,6 +5776,63 @@ export interface operations {
             /** Format: uuid */
             id: string;
             name: string;
+          }[];
+        };
+      };
+    };
+  };
+  MeetingsController_checkResources: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: uuid */
+          meetingId?: string;
+          /**
+           * @default single
+           * @enum {string}
+           */
+          scope?: "single" | "all";
+          /** Format: date-time */
+          startsAt: string;
+          /** Format: date-time */
+          endsAt: string;
+          rule?: {
+            /** @enum {string} */
+            frequency: "weekly" | "monthly";
+            interval: number;
+            weekdays: number[];
+            ordinals?: (-1 | number)[];
+            /** Format: date */
+            startDate: string;
+            localTime: string;
+            durationMinutes: number;
+            /** Format: date */
+            until?: string;
+            count?: number;
+          };
+          resourceIds: string[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            resourceId: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
           }[];
         };
       };
@@ -5782,6 +5871,7 @@ export interface operations {
             until?: string;
             count?: number;
           };
+          resourceIds?: string[];
           /** @enum {string} */
           scope: "single" | "all";
           revision: number;

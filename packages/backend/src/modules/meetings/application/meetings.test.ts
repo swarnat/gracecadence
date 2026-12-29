@@ -62,6 +62,7 @@ const meeting: StoredMeeting = {
   date: null,
   detached: false,
   archived: false,
+  resourceIds: [],
 };
 const listed: ListedMeeting = {
   id: meeting.id,
@@ -73,6 +74,7 @@ const listed: ListedMeeting = {
   rule: null,
   detached: false,
   event,
+  resources: [],
 };
 
 /** Holds the permissions for the group in `groupId` or globally. */
@@ -112,6 +114,9 @@ function memory(
     addToSeries: async () => ({ id: (await log("add")(), meeting.id) }),
     releaseSlots: () => Promise.resolve(),
     replaceInSeries: log("replace"),
+    loadResources: () => Promise.resolve([]),
+    bookResources: () => Promise.resolve(),
+    releaseResources: () => Promise.resolve(),
     ...overrides,
   };
   return {
@@ -180,7 +185,13 @@ describe("createMeeting", () => {
     const { port, tx } = memory(
       {
         loadSeries: (id) =>
-          Promise.resolve({ ...input, rule, id, groupId: group.id }),
+          Promise.resolve({
+            ...input,
+            rule,
+            id,
+            groupId: group.id,
+            resourceIds: [],
+          }),
       },
       loaded,
     );
@@ -219,7 +230,13 @@ describe("updateMeeting and archiveMeeting", () => {
   it("changes a series only through an upcoming meeting that follows it", async () => {
     const inSeries = { ...meeting, seriesId: uuid(6), date: "2027-01-13" };
     const loadSeries = (id: string) =>
-      Promise.resolve({ ...input, rule, id, groupId: group.id });
+      Promise.resolve({
+        ...input,
+        rule,
+        id,
+        groupId: group.id,
+        resourceIds: [],
+      });
     for (const [stored, series] of [
       [meeting, loadSeries],
       [{ ...inSeries, startsAt: now }, loadSeries],

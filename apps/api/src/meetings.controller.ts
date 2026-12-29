@@ -2,6 +2,8 @@ import {
   calendarMeeting,
   meetingArchiveInput,
   meetingCalendarFilter,
+  meetingCheckInput,
+  meetingConflicts,
   meetingGroup,
   meetingInput,
   meetingPage,
@@ -87,6 +89,23 @@ export class MeetingsController {
   })
   groups(@Current() actor: Actor) {
     return this.queries.execute(actor, { name: "meetings.list-groups.v1" });
+  }
+
+  @Post("meetings/check-resources")
+  @Contract({
+    body: meetingCheckInput,
+    response: meetingConflicts,
+    code: 200,
+    summary: "Belegte Ressourcen für geplante Treffen finden",
+  })
+  checkResources(
+    @Current() actor: Actor,
+    @Input("body") input: Input<typeof meetingCheckInput>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "meetings.check-resources.v1",
+      input,
+    });
   }
 
   @Patch("meetings/:id")

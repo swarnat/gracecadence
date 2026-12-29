@@ -3,6 +3,7 @@ import { resourceKind } from "@gemeinde/contracts/resources";
 import { computed, ref, watch } from "vue";
 import { api, result } from "../api";
 import BookingDialog from "../components/BookingDialog.vue";
+import BookingPill from "../components/BookingPill.vue";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
 import ResourceDialog from "../components/ResourceDialog.vue";
@@ -296,13 +297,7 @@ function decide(booking: BookingView, status: "CONFIRMED" | "REJECTED") {
         >
           <span
             >{{ dateTime(entry.startsAt) }} – {{ dateTime(entry.endsAt) }}</span
-          ><span
-            :class="[
-              'pill',
-              entry.status === 'CONFIRMED' ? 'ACCEPTED' : 'REQUESTED',
-            ]"
-            >{{ $t("resources." + entry.status) }}</span
-          >
+          ><BookingPill :status="entry.status" />
         </article>
         <p v-if="!bookingsOf(resource.id).length" class="muted">
           {{ $t("resources.noBookings") }}

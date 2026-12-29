@@ -45,6 +45,13 @@ export async function loadGroup(db: DatabaseReadClient, id: string) {
   return group && groupRow(group);
 }
 
+/** Bookings that still count for a meeting, also declined ones. */
+export const currentBookings = {
+  where: { status: { not: "CANCELED" } },
+  select: { status: true, resource: { select: { id: true, name: true } } },
+  orderBy: { resource: { name: "asc" } },
+} satisfies Prisma.Meeting$bookingsArgs;
+
 const meetingSelect = {
   id: true,
   title: true,
@@ -55,11 +62,13 @@ const meetingSelect = {
   detached: true,
   event: { select: eventSelect },
   series: { select: { rule: true, archivedAt: true } },
+  bookings: currentBookings,
 } satisfies Prisma.MeetingSelect;
 function meetingRow({
   event,
   series,
   detached,
+  bookings,
   ...meeting
 }: Prisma.MeetingGetPayload<{ select: typeof meetingSelect }>) {
   const active = series && !series.archivedAt;
@@ -68,6 +77,10 @@ function meetingRow({
     event: event && linkedEvent(event),
     rule: active ? recurrenceInput.parse(series.rule) : null,
     detached: detached && !!active,
+    resources: bookings.map(({ status, resource }) => ({
+      ...resource,
+      status,
+    })),
   };
 }
 
@@ -93,9 +106,18 @@ function readableGroups(actor: Actor): Prisma.GroupWhereInput {
   };
 }
 
-export function meetingReads(db: Database, actor: Actor): MeetingReads {
+export function meetingReads(
+  db: Database,
+  actor: Actor,
+  /** Whether the parish uses resources; hides bookings otherwise. */
+  withResources: boolean,
+): MeetingReads {
   const client = db.readClient("meetings");
   const { personId } = actor;
+  const shown = (row: Parameters<typeof meetingRow>[0]) => {
+    const meeting = meetingRow(row);
+    return withResources ? meeting : { ...meeting, resources: [] };
+  };
   return {
     async loadGroup(id) {
       const group = await loadGroup(client, id);
@@ -120,7 +142,7 @@ export function meetingReads(db: Database, actor: Actor): MeetingReads {
         skip: offset,
         take: limit,
       });
-      return rows.map(meetingRow);
+      return rows.map(shown);
     },
     async listGroups() {
       const groups = await client.group.findMany({
@@ -155,7 +177,7 @@ export function meetingReads(db: Database, actor: Actor): MeetingReads {
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       });
       return rows.map(({ group: { memberships, ...group }, ...meeting }) => ({
-        ...meetingRow(meeting),
+        ...shown(meeting),
         group: { ...groupRow(group), isMember: memberships.length > 0 },
       }));
     },

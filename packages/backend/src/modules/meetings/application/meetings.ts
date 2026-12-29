@@ -29,6 +29,11 @@ import {
   type SeriesMove,
 } from "../domain/series-plan.js";
 import {
+  chosenResources,
+  seriesSlots,
+  type ResourceWrites,
+} from "./meeting-resources.js";
+import {
   editMeetings,
   maySeeEvent,
   meetingTarget,
@@ -41,7 +46,7 @@ import {
 /** Long enough for a camp or a course that runs for some weeks. */
 const maxMeetingDays = 31;
 
-type MeetingFields = Omit<MeetingInput, "rule" | "startsAt" | "endsAt"> & {
+type MeetingFields = Pick<MeetingInput, "title" | "location" | "eventId"> & {
   startsAt: Date;
   endsAt: Date;
 };
@@ -51,10 +56,14 @@ export type StoredMeeting = SeriesMeeting & {
   revision: number;
   /** Null for single meetings and after the series ended. */
   seriesId: string | null;
+  /** Resources with a booking, also a declined one. */
+  resourceIds: string[];
 };
-export type StoredSeries = MeetingSeries & { id: string; groupId: string };
+/** A series with the resources that each of its meetings books. */
+type PlannedSeries = MeetingSeries & { resourceIds: string[] };
+export type StoredSeries = PlannedSeries & { id: string; groupId: string };
 
-export interface MeetingTransaction {
+export interface MeetingTransaction extends ResourceWrites {
   loadGroup(id: string): Promise<MeetingGroup | null>;
   /** Archived meetings count as missing. */
   loadMeeting(id: string): Promise<StoredMeeting | null>;
@@ -66,7 +75,7 @@ export interface MeetingTransaction {
     change: MeetingFields & { detached: boolean },
   ): Promise<void>;
   archive(id: string, detached: boolean): Promise<void>;
-  createSeries(groupId: string, series: MeetingSeries): Promise<StoredSeries>;
+  createSeries(groupId: string, series: PlannedSeries): Promise<StoredSeries>;
   /** Null once the series ended. */
   loadSeries(id: string): Promise<StoredSeries | null>;
   changeSeries(series: StoredSeries): Promise<void>;
@@ -83,7 +92,11 @@ export interface MeetingTransaction {
 }
 type SeriesTransaction = Pick<
   MeetingTransaction,
-  "seriesMeetings" | "addToSeries" | "releaseSlots" | "replaceInSeries"
+  | "seriesMeetings"
+  | "addToSeries"
+  | "releaseSlots"
+  | "replaceInSeries"
+  | "bookResources"
 >;
 interface MeetingWrites extends Clock {
   inTransaction<T>(work: (tx: MeetingTransaction) => Promise<T>): Promise<T>;
@@ -105,16 +118,17 @@ async function assertEvent(
   if (!maySeeEvent(actor, event)) throw UseCaseError.notFound();
 }
 
-function meetingFields({
-  title,
-  location,
-  startsAt,
-  endsAt,
-  eventId,
-}: MeetingInput): MeetingFields {
-  const period = { startsAt: new Date(startsAt), endsAt: new Date(endsAt) };
-  assertPeriod(period.startsAt, period.endsAt, { maxDays: maxMeetingDays });
-  return { title, location, eventId, ...period };
+export function meetingPeriod(
+  input: Pick<MeetingInput, "startsAt" | "endsAt">,
+) {
+  const startsAt = new Date(input.startsAt);
+  const endsAt = new Date(input.endsAt);
+  assertPeriod(startsAt, endsAt, { maxDays: maxMeetingDays });
+  return { startsAt, endsAt };
+}
+function meetingFields(input: MeetingInput): MeetingFields {
+  const { title, location, eventId } = input;
+  return { title, location, eventId, ...meetingPeriod(input) };
 }
 
 function assertUpcoming(series: MeetingSeries, now: Date) {
@@ -124,7 +138,10 @@ function assertUpcoming(series: MeetingSeries, now: Date) {
     );
 }
 
-/** Brings the stored meetings in line with the rule of their series. */
+/**
+ * Brings the stored meetings and their bookings in line with the rule and the
+ * resources of their series.
+ */
 async function applySeries(
   tx: SeriesTransaction,
   series: StoredSeries,
@@ -142,6 +159,9 @@ async function applySeries(
   const ids: string[] = [];
   for (const meeting of added)
     ids.push((await tx.addToSeries(series, meeting)).id);
+  await tx.bookResources(
+    seriesSlots(await tx.seriesMeetings(series.id), series.resourceIds, now),
+  );
   return ids;
 }
 
@@ -157,10 +177,16 @@ export async function createMeeting(
     requirePermission(actor, editMeetings, meetingTarget(group));
     assertTakesMeetings(group);
     const { rule, title, location } = input;
+    const resourceIds = await chosenResources(actor, tx, input.resourceIds, []);
     if (!rule) {
       const fields = meetingFields(input);
       await assertEvent(actor, tx, input.eventId);
-      return tx.create(groupId, fields);
+      const { id } = await tx.create(groupId, fields);
+      const { startsAt, endsAt } = fields;
+      await tx.bookResources([
+        { meetingId: id, startsAt, endsAt, resourceIds },
+      ]);
+      return { id };
     }
     if (input.eventId)
       throw UseCaseError.invalid(
@@ -168,16 +194,21 @@ export async function createMeeting(
       );
     const now = port.now();
     assertUpcoming({ title, location, rule }, now);
-    const series = await tx.createSeries(groupId, { title, location, rule });
+    const series = await tx.createSeries(groupId, {
+      title,
+      location,
+      rule,
+      resourceIds,
+    });
     const [first] = await applySeries(tx, series, now);
     return { id: requireFound(first) };
   });
 }
 
 /** Loads a meeting that the actor may change, with its group. */
-async function loadEditable(
+export async function loadEditable(
   actor: MeetingActor,
-  tx: MeetingTransaction,
+  tx: Pick<MeetingTransaction, "loadMeeting" | "loadGroup">,
   meetingId: string,
 ) {
   const meeting = requireFound(await tx.loadMeeting(meetingId));
@@ -187,8 +218,8 @@ async function loadEditable(
 }
 
 /** The active series that an upcoming meeting still stands for. */
-async function loadSeriesOf(
-  tx: MeetingTransaction,
+export async function loadSeriesOf(
+  tx: Pick<MeetingTransaction, "loadSeries">,
   meeting: StoredMeeting,
   now: Date,
 ) {
@@ -200,18 +231,18 @@ async function loadSeriesOf(
   return series;
 }
 
-async function updateSeries(
-  tx: MeetingTransaction,
+/** The series after a change of one of its meetings, and the way there. */
+export function movedSeries(
+  series: StoredSeries,
   meeting: StoredMeeting,
-  input: MeetingInput,
+  input: Pick<MeetingInput, "startsAt" | "endsAt" | "rule">,
   now: Date,
 ) {
-  const series = await loadSeriesOf(tx, meeting, now);
   if (meeting.detached || !meeting.date)
     throw UseCaseError.conflict(
       "Dieses Treffen wurde einzeln geändert. Ändere die Serie über ein anderes Treffen.",
     );
-  const { title, location, startsAt, endsAt } = meetingFields(input);
+  const { startsAt, endsAt } = meetingPeriod(input);
   const rule = changedRule(series.rule, {
     date: meeting.date,
     next: { startsAt, endsAt },
@@ -222,13 +253,32 @@ async function updateSeries(
   const moveSlot = input.rule
     ? (day: string) => day
     : slotMover(series.rule, meeting.date, parishDay(startsAt));
-  const next = { ...series, title, location, rule };
+  const next = { ...series, rule };
   assertUpcoming(next, now);
-  await tx.changeSeries(next);
-  await applySeries(tx, next, now, {
-    localTime: series.rule.localTime,
-    moveSlot,
-  });
+  return { next, move: { localTime: series.rule.localTime, moveSlot } };
+}
+
+async function updateSeries(
+  actor: MeetingActor,
+  tx: MeetingTransaction,
+  meeting: StoredMeeting,
+  { input, now }: { input: MeetingInput; now: Date },
+) {
+  const series = await loadSeriesOf(tx, meeting, now);
+  const { next, move } = movedSeries(series, meeting, input, now);
+  const changed = {
+    ...next,
+    title: input.title,
+    location: input.location,
+    resourceIds: await chosenResources(
+      actor,
+      tx,
+      input.resourceIds,
+      series.resourceIds,
+    ),
+  };
+  await tx.changeSeries(changed);
+  await applySeries(tx, changed, now, move);
 }
 
 export async function updateMeeting(
@@ -243,15 +293,23 @@ export async function updateMeeting(
     assertTakesMeetings(group);
     assertRevision(meeting.revision, input.revision);
     if (input.scope === "all")
-      return updateSeries(tx, meeting, input, port.now());
+      return updateSeries(actor, tx, meeting, { input, now: port.now() });
     const fields = meetingFields(input);
     // A link that somebody else set stays, even to an event hidden here.
     if (input.eventId !== meeting.eventId)
       await assertEvent(actor, tx, input.eventId);
+    const resourceIds = await chosenResources(
+      actor,
+      tx,
+      input.resourceIds,
+      meeting.resourceIds,
+    );
     await tx.change(meetingId, {
       ...fields,
       detached: meeting.seriesId !== null,
     });
+    const { startsAt, endsAt } = fields;
+    await tx.bookResources([{ meetingId, startsAt, endsAt, resourceIds }]);
   });
   return { ok: true as const };
 }
@@ -265,14 +323,18 @@ export async function archiveMeeting(
   const { meetingId, scope } = parseInput(meetingsArchiveCommand, command);
   await port.inTransaction(async (tx) => {
     const { meeting } = await loadEditable(actor, tx, meetingId);
-    if (scope === "single")
-      return tx.archive(meetingId, meeting.seriesId !== null);
+    if (scope === "single") {
+      await tx.archive(meetingId, meeting.seriesId !== null);
+      return tx.releaseResources([meetingId]);
+    }
     const now = port.now();
     const series = await loadSeriesOf(tx, meeting, now);
     await tx.endSeries(series.id);
-    for (const item of await tx.seriesMeetings(series.id))
-      if (item.startsAt > now && !item.archived)
-        await tx.archive(item.id, item.detached);
+    const upcoming = (await tx.seriesMeetings(series.id)).filter(
+      ({ startsAt, archived }) => startsAt > now && !archived,
+    );
+    for (const { id, detached } of upcoming) await tx.archive(id, detached);
+    await tx.releaseResources(upcoming.map(({ id }) => id));
   });
   return { ok: true as const };
 }

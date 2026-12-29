@@ -16,6 +16,13 @@ export const meetings = {
   group: "Gruppe",
   location: "Ort",
   locationHint: "Zum Beispiel Gemeindesaal oder bei Familie Beispiel.",
+  resources: "Räume und Ressourcen",
+  resourcesHint:
+    "Wird beim Speichern für jedes Treffen gebucht. Was belegt ist oder eine Zustimmung braucht, wird angefragt.",
+  unchecked:
+    "Verfügbarkeit nicht geprüft. Die Ressource kann schon belegt sein.",
+  occupied: "Belegt: {dates}",
+  occupiedMore: "{dates} und {count} weitere",
   series: "Serie",
   scope: "Umfang der Änderung",
   single: "Nur dieses Treffen",

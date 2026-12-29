@@ -5,6 +5,7 @@ import { useRoute, useRouter } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { berlinDay, berlinTime, dateTime } from "../date";
+import BookingPill from "../components/BookingPill.vue";
 import Feedback from "../components/Feedback.vue";
 import EventDataPanel from "../components/EventDataPanel.vue";
 import PageHeading from "../components/PageHeading.vue";
@@ -290,11 +291,9 @@ async function withdraw(positionId: string) {
       <section v-if="bookings.length" class="panel stack">
         <h2>{{ $t("resources.bookings") }}</h2>
         <div v-for="booking in bookings" :key="booking.id" class="toolbar">
-          <span>{{ booking.resourceName }}</span><span
-            class="pill"
-            :class="booking.status === 'CONFIRMED' ? 'ACCEPTED' : 'REQUESTED'"
-            >{{ $t("resources." + booking.status) }}</span
-          >
+          <span>{{ booking.resourceName }}</span><BookingPill
+            :status="booking.status"
+          />
         </div>
       </section>
       <section v-if="swaps.length" class="panel stack">

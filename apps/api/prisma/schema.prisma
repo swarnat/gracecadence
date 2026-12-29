@@ -435,17 +435,32 @@ model Event {
 
 /// Regular meetings of a group. A daily job adds those of the next year.
 model MeetingSeries {
-  id         String    @id @default(uuid())
+  id         String                  @id @default(uuid())
   groupId    String
   title      String
   location   String
   rule       Json
   /// Set when the series ended.
   archivedAt DateTime?
-  group      Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  group      Group                   @relation(fields: [groupId], references: [id], onDelete: Restrict)
   meetings   Meeting[]
+  resources  MeetingSeriesResource[]
 
   @@index([groupId])
+}
+
+/// Resource that every meeting of the series books.
+model MeetingSeriesResource {
+  id         String        @id @default(uuid())
+  seriesId   String
+  resourceId String
+  /// Set when the series no longer needs the resource.
+  archivedAt DateTime?
+  series     MeetingSeries @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  resource   Resource      @relation(fields: [resourceId], references: [id], onDelete: Restrict)
+
+  @@unique([seriesId, resourceId])
+  @@index([resourceId])
 }
 
 /// A meeting of a group. It has its own list of people even when several
@@ -469,6 +484,7 @@ model Meeting {
   group          Group          @relation(fields: [groupId], references: [id], onDelete: Restrict)
   event          Event?         @relation(fields: [eventId], references: [id], onDelete: Restrict)
   series         MeetingSeries? @relation(fields: [seriesId], references: [id], onDelete: Restrict)
+  bookings       Booking[]
 
   @@unique([seriesId, occurrenceDate])
   @@index([groupId, archivedAt, startsAt])
@@ -741,7 +757,7 @@ enum BookingOrigin {
 }
 
 model Resource {
-  id              String       @id @default(uuid())
+  id              String                  @id @default(uuid())
   name            String
   kind            ResourceKind
   mode            ResourceMode
@@ -749,10 +765,11 @@ model Resource {
   approvalGroupId String?
   venueId         String?
   archivedAt      DateTime?
-  campus          Campus       @relation(fields: [campusId], references: [id])
-  approvalGroup   Group?       @relation(fields: [approvalGroupId], references: [id])
-  venue           Venue?       @relation(fields: [venueId], references: [id])
+  campus          Campus                  @relation(fields: [campusId], references: [id])
+  approvalGroup   Group?                  @relation(fields: [approvalGroupId], references: [id])
+  venue           Venue?                  @relation(fields: [venueId], references: [id])
   bookings        Booking[]
+  meetingSeries   MeetingSeriesResource[]
 
   @@index([campusId, kind, archivedAt])
 }
@@ -762,6 +779,7 @@ model Booking {
   resourceId    String
   appointmentId String?
   eventId       String?
+  meetingId     String?
   startsAt      DateTime      @db.Timestamptz(3)
   endsAt        DateTime      @db.Timestamptz(3)
   status        BookingState
@@ -773,11 +791,13 @@ model Booking {
   resource      Resource      @relation(fields: [resourceId], references: [id])
   appointment   Appointment?  @relation(fields: [appointmentId], references: [id])
   event         Event?        @relation(fields: [eventId], references: [id])
+  meeting       Meeting?      @relation(fields: [meetingId], references: [id], onDelete: Restrict)
   requestedBy   Person?       @relation("BookingRequester", fields: [requestedById], references: [id])
   decidedBy     Person?       @relation("BookingDecider", fields: [decidedById], references: [id])
 
   @@index([eventId, status])
   @@index([appointmentId, status])
+  @@index([meetingId, status])
   @@index([resourceId, startsAt, endsAt])
 }
 

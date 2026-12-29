@@ -7,6 +7,7 @@ import {
   saveGroupType,
 } from "@gemeinde/backend/groups";
 import type { RecordMembershipCommand } from "@gemeinde/contracts/groups";
+import type { MeetingResourceBookings } from "@gemeinde/contracts/resources";
 import type { Prisma } from "@prisma/client";
 import { groupWhere, principal, type Access, type Actor } from "../../access";
 import type { AuditReads } from "../../audit-reads";
@@ -31,6 +32,7 @@ import { groupsWrite } from "./write";
 interface GroupsDeps extends WriteDeps {
   readonly audit: AuditReads;
   readonly assignPlaces: PlaceAssignment;
+  readonly bookings: MeetingResourceBookings;
 }
 
 /**
@@ -109,9 +111,20 @@ export function createGroupsUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-  ...[audit, assignPlaces]: [audit: AuditReads, assignPlaces: PlaceAssignment]
+  ...[audit, assignPlaces, bookings]: [
+    audit: AuditReads,
+    assignPlaces: PlaceAssignment,
+    bookings: MeetingResourceBookings,
+  ]
 ) {
-  const deps: GroupsDeps = { db, auth, access, audit, assignPlaces };
+  const deps: GroupsDeps = {
+    db,
+    auth,
+    access,
+    audit,
+    assignPlaces,
+    bookings,
+  };
   return {
     saveType: (actor: Actor, command: UseCaseInput<typeof saveGroupType>) =>
       saveGroupType<GroupType>(
@@ -123,7 +136,7 @@ export function createGroupsUseCases(
       saveGroup<Group>(
         command,
         principal(actor),
-        port(deps, actor, (tx) => groups(tx, assignPlaces), []),
+        port(deps, actor, (tx) => groups(tx, deps), []),
       ),
     recordMembership: (actor: Actor, command: RecordMembershipCommand) =>
       recordMember(deps, actor, command),

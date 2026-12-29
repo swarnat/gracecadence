@@ -61,6 +61,8 @@ export const transactionPolicy = {
     randomInt(1, Math.min(firstBackoff * 2 ** attempt, longestBackoff) + 1),
 } as const;
 
+const bookingOverlap = "Booking_confirmed_resource_period_excl";
+
 /**
  * Constraint violations that a concurrent transaction of the owning module
  * can cause and that a retry resolves. Each module lists its own constraints.
@@ -68,9 +70,10 @@ export const transactionPolicy = {
 const retryableConflicts: Partial<
   Record<DatabaseWriteOwner, readonly string[]>
 > = {
-  // Two events can confirm the same resource concurrently; the retry sees the
-  // other booking and reports a conflict.
-  events: ["Booking_confirmed_resource_period_excl"],
+  // Two events or meetings can confirm the same resource concurrently; the
+  // retry sees the other booking and requests the resource instead.
+  events: [bookingOverlap],
+  meetings: [bookingOverlap],
 };
 
 /** Whether a failed write transaction may be attempted again. */

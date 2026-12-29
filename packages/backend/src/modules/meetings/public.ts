@@ -1,3 +1,4 @@
+export { checkMeetingResources } from "./application/check-resources.js";
 export {
   archiveMeeting,
   createMeeting,

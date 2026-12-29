@@ -1,5 +1,6 @@
 import {
   archiveMeeting,
+  checkMeetingResources,
   createMeeting,
   extendMeetingSeries,
   listCalendarMeetings,
@@ -11,20 +12,28 @@ import {
 import { recurrenceInput } from "@gemeinde/contracts/events";
 import type {
   MeetingsArchiveCommand,
+  MeetingsCheckResourcesQuery,
   MeetingsCreateCommand,
   MeetingsListCalendarQuery,
   MeetingsListQuery,
   MeetingsUpdateCommand,
 } from "@gemeinde/contracts/meetings";
+import type { MeetingResourceBookings } from "@gemeinde/contracts/resources";
 import { systemClock } from "@gemeinde/foundation";
-import type { Meeting, MeetingSeries, Prisma } from "@prisma/client";
+import type { Meeting, Prisma } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { Mail } from "../../mail";
 import { dateLabel, dateObject } from "../../primitives";
 import { writeCheck, type WriteDeps } from "../write-transaction";
-import { eventSelect, linkedEvent, loadGroup, meetingReads } from "./reads";
+import {
+  currentBookings,
+  eventSelect,
+  linkedEvent,
+  loadGroup,
+  meetingReads,
+} from "./reads";
 
 type Tx = Prisma.TransactionClient;
 
@@ -33,32 +42,55 @@ const seriesMeeting = ({ occurrenceDate, archivedAt, ...row }: Meeting) => ({
   date: occurrenceDate && dateLabel(occurrenceDate),
   archived: archivedAt !== null,
 });
-const storedSeries = (row: MeetingSeries) => ({
+const withResources = {
+  resources: { where: { archivedAt: null }, select: { resourceId: true } },
+} satisfies Prisma.MeetingSeriesInclude;
+const storedSeries = ({
+  resources,
+  ...row
+}: Prisma.MeetingSeriesGetPayload<{ include: typeof withResources }>) => ({
   ...row,
   rule: recurrenceInput.parse(row.rule),
+  resourceIds: resources.map(({ resourceId }) => resourceId),
 });
+
+async function setSeriesResources(tx: Tx, seriesId: string, ids: string[]) {
+  await tx.meetingSeriesResource.updateMany({
+    where: { seriesId, archivedAt: null, resourceId: { notIn: ids } },
+    data: { archivedAt: new Date() },
+  });
+  for (const resourceId of ids)
+    await tx.meetingSeriesResource.upsert({
+      where: { seriesId_resourceId: { seriesId, resourceId } },
+      create: { seriesId, resourceId },
+      update: { archivedAt: null },
+    });
+}
 
 /** Reads and writes of a series and its meetings. */
 function seriesStore(tx: Tx) {
   return {
-    async createSeries(groupId, { title, location, rule }) {
-      return storedSeries(
-        await tx.meetingSeries.create({
-          data: { groupId, title, location, rule: recurrenceInput.parse(rule) },
-        }),
-      );
+    async createSeries(groupId, { title, location, rule, resourceIds }) {
+      const { id } = await tx.meetingSeries.create({
+        data: { groupId, title, location, rule: recurrenceInput.parse(rule) },
+        select: { id: true },
+      });
+      await setSeriesResources(tx, id, resourceIds);
+      return { id, groupId, title, location, rule, resourceIds };
     },
     async loadSeries(id) {
       const series = await tx.meetingSeries.findFirst({
         where: { id, archivedAt: null },
+        include: withResources,
       });
       return series && storedSeries(series);
     },
-    async changeSeries({ id, title, location, rule }) {
+    async changeSeries({ id, title, location, rule, resourceIds }) {
       await tx.meetingSeries.update({
         where: { id },
         data: { title, location, rule: recurrenceInput.parse(rule) },
       });
+      await setSeriesResources(tx, id, resourceIds);
     },
     async endSeries(id) {
       await tx.meetingSeries.update({
@@ -109,20 +141,31 @@ function seriesStore(tx: Tx) {
   } satisfies Partial<MeetingTransaction>;
 }
 
-function store(tx: Tx): MeetingTransaction {
+function store(
+  tx: Tx,
+  bookings: MeetingResourceBookings,
+  actorId: string | null,
+): MeetingTransaction {
   return {
     ...seriesStore(tx),
+    loadResources: bookings.load,
+    bookResources: (slots) => bookings.sync(slots, actorId),
+    releaseResources: bookings.cancel,
     loadGroup: (id) => loadGroup(tx, id),
     async loadMeeting(id) {
       const row = await tx.meeting.findFirst({
         where: { id, archivedAt: null },
-        include: { series: { select: { archivedAt: true } } },
+        include: {
+          series: { select: { archivedAt: true } },
+          bookings: currentBookings,
+        },
       });
       if (!row) return null;
-      const { series, ...meeting } = row;
+      const { series, bookings: booked, ...meeting } = row;
       return {
         ...seriesMeeting(meeting),
         seriesId: series && !series.archivedAt ? meeting.seriesId : null,
+        resourceIds: booked.map(({ resource }) => resource.id),
       };
     },
     async loadEvent(id) {
@@ -157,14 +200,14 @@ function store(tx: Tx): MeetingTransaction {
 }
 
 /** Extends every active series; one transaction each. */
-async function extendAll(db: Database) {
+async function extendAll(db: Database, bookings: MeetingResourceBookings) {
   const active = await db.readClient("meetings").meetingSeries.findMany({
     where: { archivedAt: null },
     select: { id: true },
   });
   for (const { id } of active)
     await db.writeOwned("meetings", null, (tx) =>
-      extendMeetingSeries(id, store(tx), systemClock.now()),
+      extendMeetingSeries(id, store(tx, bookings, null), systemClock.now()),
     );
 }
 
@@ -172,7 +215,7 @@ export function createMeetingUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-  mail: Mail,
+  ...[mail, bookings]: [mail: Mail, bookings: MeetingResourceBookings]
 ) {
   const deps: WriteDeps = { db, auth, access };
   const writes = (actor: Actor) => ({
@@ -181,12 +224,14 @@ export function createMeetingUseCases(
       db.writeOwned(
         "meetings",
         actor.personId,
-        (tx) => work(store(tx)),
+        (tx) => work(store(tx, bookings, actor.personId)),
         writeCheck(deps, actor),
       ),
   });
+  const reads = (actor: Actor) => meetingReads(db, actor, bookings.enabled);
   return {
-    onApplicationBootstrap: () => mail.dailyMeetingSeries(() => extendAll(db)),
+    onApplicationBootstrap: () =>
+      mail.dailyMeetingSeries(() => extendAll(db, bookings)),
     create: (actor: Actor, command: MeetingsCreateCommand) =>
       createMeeting(principal(actor), command, writes(actor)),
     update: (actor: Actor, command: MeetingsUpdateCommand) =>
@@ -194,11 +239,19 @@ export function createMeetingUseCases(
     archive: (actor: Actor, command: MeetingsArchiveCommand) =>
       archiveMeeting(principal(actor), command, writes(actor)),
     list: (actor: Actor, query: MeetingsListQuery) =>
-      listMeetings(principal(actor), query, meetingReads(db, actor)),
+      listMeetings(principal(actor), query, reads(actor)),
     listGroups: (actor: Actor) =>
-      listPlannableGroups(principal(actor), meetingReads(db, actor)),
+      listPlannableGroups(principal(actor), reads(actor)),
     listCalendar: (actor: Actor, query: MeetingsListCalendarQuery) =>
-      listCalendarMeetings(principal(actor), query, meetingReads(db, actor)),
+      listCalendarMeetings(principal(actor), query, reads(actor)),
+    checkResources: (actor: Actor, query: MeetingsCheckResourcesQuery) =>
+      db.readOwned("meetings", (tx) =>
+        checkMeetingResources(principal(actor), query, {
+          ...store(tx, bookings, actor.personId),
+          ...systemClock,
+          conflicts: bookings.conflicts,
+        }),
+      ),
   };
 }
 export type MeetingUseCases = ReturnType<typeof createMeetingUseCases>;

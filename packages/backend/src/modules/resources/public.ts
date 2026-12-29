@@ -1,5 +1,9 @@
 export { bookingStatus } from "./domain/booking.js";
 export {
+  bookingConflicts,
+  planMeetingBookings,
+} from "./domain/meeting-bookings.js";
+export {
   archiveResource,
   bookResource,
   checkAvailability,

@@ -24,7 +24,7 @@ export type Ports = {
 export const activeBooking: Prisma.EnumBookingStateFilter = {
   in: ["REQUESTED", "CONFIRMED"],
 };
-const interval = (period: Period) => ({
+export const interval = (period: Period) => ({
   startsAt: { lt: period.endsAt },
   endsAt: { gt: period.startsAt },
 });
