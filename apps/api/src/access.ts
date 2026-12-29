@@ -123,6 +123,14 @@ export function groupWhere(actor: Actor, permission: Permission) {
   });
 }
 
+/** Groups that grant rights are known only to those who manage them. */
+export const withoutHiddenUserGroups = (
+  actor: Actor,
+): Prisma.GroupWhereInput =>
+  allows(actor.rights, "access.manage")
+    ? {}
+    : { type: { purpose: { not: "USER" } } };
+
 export function hasUserMembership(tx: DatabaseReadClient, personId: string) {
   return tx.membership.findFirst({
     where: {

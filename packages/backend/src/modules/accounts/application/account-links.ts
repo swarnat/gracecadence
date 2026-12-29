@@ -21,6 +21,7 @@ import {
   invitationAge,
   resetLinkAge,
   usableAccount,
+  usesFormerAddress,
   type LinkKind,
 } from "../domain/account.js";
 import type {
@@ -35,6 +36,9 @@ type InvitationStatus = {
   expiresAt: Date | null;
   state: "ACCEPTED" | "EXPIRED" | "OPEN" | "FAILED" | "VERIFICATION_REQUIRED";
   requiresVerification?: boolean;
+  hasAccount: boolean;
+  /** The address the account signs in with, if the person has another one. */
+  loginEmail: string | null;
 };
 
 type IssuedLink = {
@@ -100,7 +104,12 @@ async function resetLinkedPassword(
   { record, passwordHash, now }: Redemption,
 ) {
   const account = record.person.account;
-  if (!account || account.archivedAt || account.email !== record.email)
+  if (
+    !account ||
+    account.archivedAt ||
+    account.email !== record.email ||
+    account.email !== record.person.email
+  )
     throw UseCaseError.invalid("Der Link ist ungültig.");
   await tx.changeCredentials(account.id, { passwordHash, totpPending: null });
   await tx.revokeSessions(account.id, now);
@@ -154,7 +163,7 @@ async function requestPasswordReset(
   }
   await port.write(null, async (tx) => {
     const account = await tx.accountByEmail(email);
-    if (usableAccount(account))
+    if (usableAccount(account) && !usesFormerAddress(account))
       await issue(port, tx, {
         kind: "RESET",
         personId: account.personId,
@@ -168,7 +177,10 @@ async function issueInvitation(
   command: IssueInvitationCommand,
   { tx, canManageAccess }: { tx: AccountTransaction; canManageAccess: boolean },
 ) {
-  const { personId } = parseInput(issueInvitationCommand, command);
+  const { personId, confirmedEmail } = parseInput(
+    issueInvitationCommand,
+    command,
+  );
   const person = requireFound(await tx.person(personId));
   if (!canManageAccess && (await tx.hasAccessIdentity(personId)))
     throw UseCaseError.forbidden(
@@ -176,13 +188,14 @@ async function issueInvitation(
     );
   if (!person.email)
     throw UseCaseError.invalid("Die Person braucht eine E-Mail-Adresse.");
-  if (
-    person.account &&
-    (!canManageAccess ||
-      person.account.verifiedForAccess ||
-      person.account.archivedAt)
-  )
+  // Accepting it sets up the account anew: address, password, second factor.
+  if (person.account && (!canManageAccess || person.account.archivedAt))
     throw UseCaseError.conflict("Für diese Person besteht bereits ein Konto.");
+  // Somebody else may have changed the address since the sender checked it.
+  if (person.account && confirmedEmail !== person.email)
+    throw UseCaseError.conflict(
+      "Die E-Mail-Adresse der Person hat sich geändert. Lade die Seite neu und prüfe die Adresse.",
+    );
   const accountAtAddress = await tx.accountByEmail(person.email);
   if (accountAtAddress && accountAtAddress.id !== person.account?.id)
     throw UseCaseError.conflict(
@@ -213,16 +226,23 @@ async function getInvitationStatus(
   query: GetInvitationStatusQuery,
 ): Promise<InvitationStatus | null> {
   const person = await port.read.person(query.personId);
-  const requiresVerification = person?.account?.verifiedForAccess === false;
+  const account = person?.account;
+  const requiresVerification = account?.verifiedForAccess === false;
+  const access = {
+    requiresVerification,
+    hasAccount: !!account,
+    loginEmail:
+      account && account.email !== person.email ? account.email : null,
+  };
   const link = await port.read.latestInvitation(query.personId);
   if (!link) {
-    if (!requiresVerification || !person.email) return null;
+    if (!account) return null;
     return {
-      email: person.email,
+      email: person.email ?? account.email,
       createdAt: null,
       expiresAt: null,
-      state: "VERIFICATION_REQUIRED",
-      requiresVerification,
+      state: requiresVerification ? "VERIFICATION_REQUIRED" : "ACCEPTED",
+      ...access,
     };
   }
   const invalidIdentity =
@@ -230,7 +250,7 @@ async function getInvitationStatus(
     (await port.read.hasAccessIdentity(query.personId));
   return {
     email: link.email,
-    requiresVerification,
+    ...access,
     createdAt: link.createdAt,
     expiresAt: link.expiresAt,
     state: await invitationState(port, link, invalidIdentity),

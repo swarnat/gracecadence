@@ -112,7 +112,7 @@ export function groups(
 }
 
 /** The actor must already reach the person through every right the group grants. */
-async function canAddPerson(
+export async function canAddPerson(
   tx: Prisma.TransactionClient,
   actor: Actor,
   id: string,

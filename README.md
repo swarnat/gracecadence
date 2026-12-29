@@ -16,6 +16,7 @@ Voraussetzungen sind Make, Node.js ab 22.12, pnpm 10, Docker, Docker Compose und
 
 ```sh
 cp .env.example .env
+chmod 600 .env
 openssl rand -hex 32
 ```
 
@@ -93,7 +94,7 @@ Der Build wird mit `pnpm --filter @gemeinde/api start` auf einem gemeinsamen Ori
 
 HTTP ist nur für lokale Browser-Adressen zulässig. Für den Betrieb hinter einem Reverse Proxy setzt du `APP_URL` auf dessen HTTPS-Origin und `TRUST_PROXY` auf die tatsächlichen IP-Adressen oder Netze des Proxys. Die API lauscht standardmäßig auf Loopback. Wenn der Proxy in einem separaten Container läuft, setzt du `API_HOST` auf die passende Adresse im privaten Netz. SMTP-Verbindungen zu entfernten Servern und Verbindungen mit SMTP-Anmeldung müssen verschlüsselt sein. Setze bei HTTPS `MAIL_FROM` auf eine gültige Absenderadresse deiner Domain. Die lokale Beispieladresse ist dafür unzulässig.
 
-Auch bei einem Reverse Proxy auf demselben Rechner muss `TRUST_PROXY` korrekt gesetzt sein. Andernfalls zählt jede Anfrage zum IP-Limit des Proxys. Bei HTTPS ohne gesetztes `TRUST_PROXY` und einer öffentlich bindenden API-Adresse protokolliert die Anwendung beim Start eine Warnung. Die Swagger-Oberfläche unter `/api/docs` ist standardmäßig nur in der lokalen Entwicklung aktiv. `ENABLE_API_DOCS=true` schaltet sie ausdrücklich frei.
+Auch bei einem Reverse Proxy auf demselben Rechner muss `TRUST_PROXY` korrekt gesetzt sein. Andernfalls zählt jede Anfrage zum IP-Limit des Proxys. Dann sperren wenige Fehlversuche die Anmeldung für alle. Bei HTTPS ohne gesetztes `TRUST_PROXY` protokolliert die Anwendung beim Start eine Warnung. Die Swagger-Oberfläche unter `/api/docs` ist standardmäßig nur in der lokalen Entwicklung aktiv. `ENABLE_API_DOCS=true` schaltet sie ausdrücklich frei.
 
 Beim Wechsel auf die HTTPS-Cookies ist eine erneute Anmeldung nötig. Die 2FA-Einrichtung verlangt das aktuelle Passwort und muss innerhalb von zehn Minuten in derselben Sitzung abgeschlossen werden. Offene Einladungen für Personen mit Benutzergruppenrollen aus einer früheren Version werden von der Rechteverwaltung erneut ausgestellt.
 

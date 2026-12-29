@@ -9,7 +9,7 @@ import type { Invitation } from "../../types";
 
 const props = defineProps<{
   personId: string;
-  hasEmail: boolean;
+  email: string | null | undefined;
   writable: boolean;
   /** Changes after the person was saved; reloads the invitation. */
   revision: number;
@@ -20,16 +20,13 @@ const { t } = useI18n();
 const ask = useConfirm();
 const params = computed(() => ({ path: { id: props.personId } }));
 const invitation = ref<Invitation | null>();
-const canSend = computed(() => {
-  const state = invitation.value?.state;
-  const verify =
-    !!invitation.value?.requiresVerification && session.can("access.manage");
-  return (
+/** Only the access managers may renew an existing account. */
+const canSend = computed(
+  () =>
     props.writable &&
-    props.hasEmail &&
-    ((state !== "ACCEPTED" && state !== "VERIFICATION_REQUIRED") || verify)
-  );
-});
+    !!props.email &&
+    (!invitation.value?.hasAccount || session.can("access.manage")),
+);
 
 watch(
   () => props.revision,
@@ -43,19 +40,22 @@ watch(
 );
 
 async function invite() {
+  const email = props.email ?? undefined;
   if (
-    invitation.value?.requiresVerification &&
-    session.can("access.manage") &&
+    invitation.value?.hasAccount &&
     !(await ask({
-      title: t("person.verifyTitle"),
-      message: t("person.verifyMessage"),
-      action: t("person.resendInvitation"),
+      title: t("person.renewAccount"),
+      message: t("person.renewMessage", { email }),
+      action: t("person.renewAccount"),
     }))
   )
     return;
   await props.run(async () => {
     invitation.value = await result(
-      api.POST("/api/people/{id}/invitation", { params: params.value }),
+      api.POST("/api/people/{id}/invitation", {
+        params: params.value,
+        body: { email },
+      }),
     );
   }, "common.saved");
 }
@@ -71,13 +71,25 @@ async function invite() {
       </template>
     </p>
     <p v-else class="muted">{{ $t("person.noInvitation") }}</p>
+    <p v-if="invitation?.loginEmail" class="error">
+      {{ $t("person.formerLogin", { email: invitation.loginEmail }) }}
+    </p>
+    <p v-if="writable && !email" class="muted">
+      {{ $t("person.invitationNeedsEmail") }}
+    </p>
     <div v-if="canSend">
       <q-btn
         outline
         color="primary"
         no-caps
         :label="
-          $t(invitation ? 'person.resendInvitation' : 'person.sendInvitation')
+          $t(
+            invitation?.hasAccount
+              ? 'person.renewAccount'
+              : invitation
+                ? 'person.resendInvitation'
+                : 'person.sendInvitation',
+          )
         "
         @click="invite"
       />

@@ -224,8 +224,12 @@ describe("Anmeldung ohne Konto", () => {
       answers.push((await send(offer, form(offer, email, ["Kim"]))).status);
     expect(answers).toEqual([200, 200, 200, 200, 200, 429]);
     const hidden = await camp("Verborgene Freizeit", 1);
-    expect(
-      (await send(hidden, form(hidden, "neu@example.test", ["Kim"]))).status,
-    ).toBe(404);
+    // Requests for a hidden offer do not use up the limit of the address.
+    const spared = "neu@example.test";
+    for (let attempt = 0; attempt < 6; attempt += 1)
+      expect((await send(hidden, form(hidden, spared, ["Kim"]))).status).toBe(
+        404,
+      );
+    expect((await send(offer, form(offer, spared, ["Kim"]))).status).toBe(200);
   });
 });

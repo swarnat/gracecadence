@@ -16,7 +16,6 @@ import { securityHeaders, strictTransportSecurity } from "./http-hardening";
 import { serveSpa } from "./spa";
 
 const bodyLimit = "1mb";
-const loopbackHosts = ["127.0.0.1", "::1"];
 
 /** The API version, read from apps/api/package.json (src and dist alike). */
 const apiVersion = z
@@ -56,16 +55,13 @@ export function describeApi(
 }
 
 function configureProxy(app: NestExpressApplication, config: AppConfig) {
-  const { TRUST_PROXY, API_HOST } = config.env;
+  const { TRUST_PROXY } = config.env;
   if (TRUST_PROXY.length)
     app.getHttpAdapter().getInstance().set("trust proxy", TRUST_PROXY);
-  if (
-    config.secureCookies &&
-    !TRUST_PROXY.length &&
-    !loopbackHosts.includes(API_HOST)
-  )
+  // The API does not terminate TLS itself, so HTTPS always means a proxy.
+  if (config.secureCookies && !TRUST_PROXY.length)
     new Logger("Bootstrap").warn(
-      "Bei einem Reverse-Proxy muss TRUST_PROXY dessen IP-Adressen oder Netze enthalten.",
+      "TRUST_PROXY ist leer. Alle Anfragen zählen damit als eine Adresse, und wenige Fehlversuche sperren die Anmeldung für alle. Trage die IP-Adressen oder Netze des Reverse-Proxys ein.",
     );
 }
 

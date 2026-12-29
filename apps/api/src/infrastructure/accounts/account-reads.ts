@@ -39,7 +39,6 @@ export function createAccountReads(db: Database): AccountReads {
                   select: {
                     email: true,
                     archivedAt: true,
-                    verifiedForAccess: true,
                   },
                 },
               },
@@ -49,12 +48,14 @@ export function createAccountReads(db: Database): AccountReads {
         if (!token) return false;
         const { person } = token;
         if (token.kind === "RESET")
-          return person.account?.email === email && !person.account.archivedAt;
+          return (
+            person.email === email &&
+            person.account?.email === email &&
+            !person.account.archivedAt
+          );
         return (
           (!person.account ||
-            (token.issuedByAccessManager &&
-              !person.account.archivedAt &&
-              !person.account.verifiedForAccess)) &&
+            (token.issuedByAccessManager && !person.account.archivedAt)) &&
           person.email === email &&
           (token.issuedByAccessManager ||
             !(await hasUserMembership(tx, person.id)))

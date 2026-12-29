@@ -46,7 +46,7 @@ Hast du nur eine dieser Möglichkeiten, entfällt die Auswahl.
 
 Die **Kontaktperson** ist die Person, über die die Kommunikation läuft, bei Kindern also ein Elternteil. Sie bekommt später die E-Mails zur Anmeldung, muss aber nicht selbst teilnehmen.
 
-Jede Anmeldung durch das Büro gilt als freigegeben, auch bei manueller Freigabe. Sind nicht genug Plätze frei, kommt sie auf die Warteliste. Auf der Seite des Angebots kannst du sie auch nach dem letzten Anmeldetag eintragen, bis das Angebot endet. Altersgrenzen gelten weiterhin. Beim Eintragen wird keine E-Mail verschickt. Rückt die Anmeldung später nach, bekommt die Kontaktperson eine Nachricht.
+Jede Anmeldung durch das Büro gilt als freigegeben, auch bei manueller Freigabe. Sind nicht genug Plätze frei, kommt sie auf die Warteliste. Auf der Seite des Angebots kannst du sie auch nach dem letzten Anmeldetag eintragen, bis das Angebot endet. Altersgrenzen gelten weiterhin. Dann kannst du nur Personen anmelden, deren Geburtsdatum du sehen darfst. Könntest du durch die Anmeldung mehr über eine Person sehen als bisher, lehnt die Anwendung sie ab. Wende dich in beiden Fällen an das Büro. Beim Eintragen wird keine E-Mail verschickt. Rückt die Anmeldung später nach, bekommt die Kontaktperson eine Nachricht.
 
 Du brauchst dafür das Recht **Anmeldungen und Warteliste bearbeiten**.
 

@@ -401,11 +401,13 @@ describe("registerContact", () => {
       day = today,
       contactId = parent,
       id = uuid(submissions++),
+      rights: { mayEnroll = true, seesBirthDate = true } = {},
     }: {
       by?: Parameters<typeof registerContact>[0];
       day?: string;
       contactId?: string;
       id?: string;
+      rights?: { mayEnroll?: boolean; seesBirthDate?: boolean };
     } = {},
   ) =>
     registerContact(
@@ -415,8 +417,35 @@ describe("registerContact", () => {
         offerId: camp.id,
         input: { ...command(people).input, id, contactId },
       },
-      { ...store.port, today: () => day },
+      {
+        today: () => day,
+        inTransaction: (offerId, work) =>
+          store.port.inTransaction(offerId, (tx) =>
+            work({
+              ...tx,
+              mayEnroll: () => Promise.resolve(mayEnroll),
+              seesBirthDate: () => Promise.resolve(seesBirthDate),
+            }),
+          ),
+      },
     );
+
+  it("needs the rights that a place in the group would give", async () => {
+    const store = memory();
+    await expect(
+      register(store, [ada], { rights: { mayEnroll: false } }),
+    ).rejects.toMatchObject({ code: "forbidden" });
+    expect(store.bundles).toHaveLength(0);
+  });
+
+  it("hides birth dates behind the same answer for every age", async () => {
+    const rights = { seesBirthDate: false };
+    for (const minAge of [3, 60])
+      await expect(
+        register(memory({ minAge }), [ada], { rights }),
+      ).rejects.toThrow("deren Geburtsdatum du sehen darfst");
+    await register(memory(), [ada], { rights });
+  });
 
   it("accepts after the deadline without exceeding the places", async () => {
     const store = memory({ approval: "MANUAL" });

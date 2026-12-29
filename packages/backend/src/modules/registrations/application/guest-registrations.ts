@@ -103,7 +103,6 @@ export async function requestGuestRegistration(
   // Programs that fill in every field learn nothing from the answer.
   if (website) return accepted;
   const { email } = details.contact;
-  await port.limitAddress(email);
   return port.inTransaction(async (tx) => {
     const previous = await tx.loadRequest(id);
     if (previous) {
@@ -121,6 +120,8 @@ export async function requestGuestRegistration(
     const offer = requireFound(found && isPublic(found, today) ? found : null);
     if (!isOpen(offer, today)) throw UseCaseError.invalid(closed);
     assertDetails(offer, details);
+    // Only requests that lead to a mail count against the address.
+    await port.limitAddress(email);
     const expiresAt = new Date(port.now().getTime() + confirmationTime);
     await tx.create({ id, offerId, details, expiresAt });
     await tx.sendLink({ id, email, offer: offer.group.name });

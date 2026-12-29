@@ -17,7 +17,9 @@ import {
   denied,
   isSessionToken,
   sessionAge,
+  signInLimits,
   usableAccount,
+  wideNetwork,
   type Account,
   type PersonIdentity,
   type SessionIdentity,
@@ -59,10 +61,17 @@ async function verifyPassword(
   { email, password }: SignInCommand["credentials"],
   ip: string,
 ) {
-  await port.rateLimit("login-ip:" + ip, 40, attemptWindow);
+  await port.rateLimit("login-ip:" + ip, signInLimits.address, attemptWindow);
+  const network = wideNetwork(ip);
+  if (network)
+    await port.rateLimit(
+      "login-network:" + network,
+      signInLimits.network,
+      attemptWindow,
+    );
   await port.rateLimit(
     "login-account:" + JSON.stringify([email, ip]),
-    12,
+    signInLimits.account,
     attemptWindow,
   );
   const account = await port.read.accountByEmail(email);
@@ -73,7 +82,11 @@ async function verifyPassword(
   // Use the ordinary sign-in failure to preserve its response and delay.
   if (account.totpSecret) {
     try {
-      await port.rateLimit("login-factor:" + account.id, 12, attemptWindow);
+      await port.rateLimit(
+        "login-factor:" + account.id,
+        signInLimits.account,
+        attemptWindow,
+      );
     } catch (error) {
       if (error instanceof UseCaseError && error.code === "rate_limited")
         denied();

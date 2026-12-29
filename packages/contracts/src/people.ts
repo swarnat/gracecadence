@@ -52,6 +52,9 @@ export const invitation = z.object({
     "VERIFICATION_REQUIRED",
   ]),
   requiresVerification: z.boolean().optional(),
+  hasAccount: z.boolean(),
+  /** The address the account signs in with, if the person has another one. */
+  loginEmail: z.string().nullable(),
   createdAt: instant.nullable(),
   expiresAt: instant.nullable(),
 });
@@ -116,9 +119,23 @@ export const relationshipCommand = z.discriminatedUnion("name", [
   peopleArchiveRelationshipCommand,
 ]);
 
+export const sendInvitationInput = z.object({
+  /** The address the sender checked; required to renew an account. */
+  email: email.optional(),
+});
+/**
+ * Sends an invitation to the address of the person. For somebody with an
+ * account, accepting it sets up the account anew.
+ *
+ * Right: `person.invite` with level 3, `access.manage` to renew an account.
+ * Errors: `forbidden`, `invalid` without an address, `conflict` if the address
+ * belongs to another account or is no longer the checked one. One write
+ * transaction with the mail.
+ */
 export const sendInvitationCommand = z.object({
   name: z.literal("people.send-invitation.v1"),
   personId: id,
+  input: sendInvitationInput,
 });
 
 export const getInvitationQuery = z.object({

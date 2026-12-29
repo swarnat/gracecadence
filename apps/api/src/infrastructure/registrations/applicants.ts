@@ -1,11 +1,12 @@
 import type { OwnRegistrationReads } from "@gemeinde/backend/registrations";
+import { personFields } from "@gemeinde/contracts/people";
 import type { Prisma } from "@prisma/client";
 import { personWhere, type Actor } from "../../access";
 import type { DatabaseReadClient } from "../../database";
 import { dateLabel } from "../../primitives";
 
 type Applicants = ReturnType<OwnRegistrationReads["loadApplicants"]>;
-/** Relationships of a person are visible from this level. */
+/** Relationships and the birth date are visible from this level. */
 const relationshipLevel = 2;
 
 async function family(
@@ -60,3 +61,15 @@ export const loadVisibleApplicants = (
     person: personWhere(actor),
     parent: personWhere(actor, "person.read", relationshipLevel),
   });
+
+export async function seesBirthDate(
+  db: DatabaseReadClient,
+  actor: Actor,
+  id: string,
+) {
+  const visible = personWhere(actor, "person.read", personFields.birthDate);
+  return !!(await db.person.findFirst({
+    where: { id, AND: [visible] },
+    select: { id: true },
+  }));
+}

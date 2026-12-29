@@ -7815,6 +7815,8 @@ export interface operations {
               | "FAILED"
               | "VERIFICATION_REQUIRED";
             requiresVerification?: boolean;
+            hasAccount: boolean;
+            loginEmail: string | null;
             createdAt: string | null;
             expiresAt: string | null;
           } | null;
@@ -7831,7 +7833,14 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: email */
+          email?: string;
+        };
+      };
+    };
     responses: {
       201: {
         headers: {
@@ -7848,6 +7857,8 @@ export interface operations {
               | "FAILED"
               | "VERIFICATION_REQUIRED";
             requiresVerification?: boolean;
+            hasAccount: boolean;
+            loginEmail: string | null;
             createdAt: string | null;
             expiresAt: string | null;
           };

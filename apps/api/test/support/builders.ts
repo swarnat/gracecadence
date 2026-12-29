@@ -86,7 +86,7 @@ export function inviter(
   env: Pick<TestEnvironment, "url" | "mailUrl" | "logs">,
 ) {
   return async function invite(id: string, email: string) {
-    await office.add("/api/people/" + id + "/invitation", {});
+    await office.add("/api/people/" + id + "/invitation", { email });
     const token = tokenFrom(
       await mailText(env.mailUrl, email, "Einladung zur Gemeindeplanung"),
     );

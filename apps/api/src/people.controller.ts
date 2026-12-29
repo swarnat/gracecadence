@@ -14,6 +14,7 @@ import {
   relationship,
   relationshipInput,
   savedView,
+  sendInvitationInput,
   viewInput,
 } from "@gemeinde/contracts/people";
 import { archived, id, idParam, ok } from "@gemeinde/contracts/scalars";
@@ -320,6 +321,7 @@ export class PeopleController {
   @Post(":id/invitation")
   @Contract({
     params: idParam,
+    body: sendInvitationInput,
     response: invitation,
     code: 201,
     summary: "Einladung versenden oder erneuern",
@@ -327,10 +329,12 @@ export class PeopleController {
   invite(
     @Current() actor: Actor,
     @Input("params") params: Input<typeof idParam>,
+    @Input("body") input: z.infer<typeof sendInvitationInput>,
   ) {
     return this.registry.execute(actor, {
       name: "people.send-invitation.v1",
       personId: params.id,
+      input,
     });
   }
 

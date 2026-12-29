@@ -36,7 +36,11 @@ import type { Database, DatabaseReadClient } from "../../database";
 import { dateObject, dayOf } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { administrationReads, decisions } from "./administration";
-import { loadApplicants, loadVisibleApplicants } from "./applicants";
+import {
+  loadApplicants,
+  loadVisibleApplicants,
+  seesBirthDate,
+} from "./applicants";
 import { fieldSelect, fieldView } from "./offer-fields";
 import { offerSelect, offerView, rolesByName } from "./offers";
 import {
@@ -325,7 +329,14 @@ export function createRegistrationUseCases(
         today,
         inTransaction: (offerId, work) =>
           change(actor, offerId, (tx, client) =>
-            work({ ...tx, ...contactReads(client, actor) }),
+            work({
+              ...tx,
+              ...contactReads(client, actor),
+              mayEnroll: (personId, groupId) =>
+                effects.enrollment.mayEnroll(actor, personId, groupId),
+              seesBirthDate: (personId) =>
+                seesBirthDate(client, actor, personId),
+            }),
           ),
       }),
     submit: (actor: Actor, command: RegistrationsSubmitCommand) =>

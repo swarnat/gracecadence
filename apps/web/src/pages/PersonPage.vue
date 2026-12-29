@@ -264,7 +264,7 @@ async function showHistory() {
       <PersonInvitation
         v-if="person.canInvite"
         :person-id="person.id"
-        :has-email="!!person.email"
+        :email="person.email"
         :writable="write"
         :revision="revision"
         :run="run"

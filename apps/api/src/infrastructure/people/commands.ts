@@ -151,9 +151,9 @@ function invite(
   return sendInvitation(command, peopleActor(actor), {
     ...port(deps, actor, (tx) => ({
       ...identity(tx),
-      async send(personId: string, canManageAccess: boolean) {
+      async send({ canManageAccess, ...invitation }) {
         await deps.auth.issueInvitationInTransaction(
-          { name: "accounts.issue-invitation.v1", personId },
+          { name: "accounts.issue-invitation.v1", ...invitation },
           canManageAccess,
         );
       },
