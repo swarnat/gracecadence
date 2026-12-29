@@ -17,8 +17,13 @@ import {
 } from "../infrastructure/resources/resources";
 import { Mail } from "../mail";
 import { verifyWriteActor } from "../security";
+import { createBookingErasure } from "../infrastructure/resources/erasure";
 import { recordProvider } from "./record-provider";
-import { EVENT_RESOURCE_BOOKINGS, MEETING_RESOURCE_BOOKINGS } from "./tokens";
+import {
+  EVENT_RESOURCE_BOOKINGS,
+  MEETING_RESOURCE_BOOKINGS,
+  PERSON_ERASURE,
+} from "./tokens";
 
 const RESOURCES = Symbol("resource use cases");
 export const RESOURCE_OPERATIONS = Symbol("resource operations");
@@ -55,6 +60,11 @@ export const resourceProviders: Provider[] = [
     inject: [Database],
     useFactory: (db: Database) =>
       createMeetingResourceBookings(db, features.modules.resources),
+  },
+  {
+    provide: PERSON_ERASURE.resources,
+    inject: [Database],
+    useFactory: createBookingErasure,
   },
   {
     provide: RESOURCES,

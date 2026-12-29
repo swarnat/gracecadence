@@ -4,3 +4,13 @@ export const ASSIGNMENT_CHANGE_PREVIEW = Symbol("assignment change preview");
 export const EVENT_RESOURCE_BOOKINGS = Symbol("event resource bookings");
 export const MEETING_RESOURCE_BOOKINGS = Symbol("meeting resource bookings");
 export const PEOPLE_QUERIES = Symbol("people queries");
+
+/** One provider per module that stores something about people. */
+export const PERSON_ERASURE = {
+  accounts: Symbol("account erasure"),
+  agenda: Symbol("agenda erasure"),
+  groups: Symbol("membership erasure"),
+  registrations: Symbol("registration erasure"),
+  resources: Symbol("booking erasure"),
+  servicePlanning: Symbol("service erasure"),
+};

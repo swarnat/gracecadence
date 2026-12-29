@@ -84,6 +84,18 @@ export const createGuestsCommand = z.object({
     )
     .min(1),
 });
+/**
+ * Reduces guests to their first name and the initial of their last name after
+ * their registrations were deleted, so that lists of a group still make sense.
+ * Contact data, birth date, notes and relationships go, also from duplicates
+ * and from earlier entries of the audit log. Skips everybody who does not have
+ * the status for guests, has an account or was asked for a service. The caller
+ * has checked that nothing else needs the data; part of its transaction.
+ */
+export const shortenGuestsCommand = z.object({
+  name: z.literal("people.shorten-guests.v1"),
+  personIds: id.array(),
+});
 export const peopleUpdateCommand = z.object({
   name: z.literal("people.update.v1"),
   personId: id,
@@ -97,6 +109,20 @@ export const peopleRestoreCommand = z.object({
   name: z.literal("people.restore.v1"),
   personId: id,
 });
+/**
+ * Deletes an archived person for good, together with the duplicates merged
+ * into them, the account, memberships, relationships, services, absences and
+ * registrations. The audit log keeps that records existed, without contents.
+ *
+ * Rights: `person.delete`, reading the person and `access.manage` for members
+ * of user groups. Errors: `not_found`, `conflict` unless archived. One write
+ * transaction across all modules.
+ */
+export const peopleDeleteCommand = z.object({
+  name: z.literal("people.delete.v1"),
+  personId: id,
+});
+export type PeopleDeleteCommand = z.infer<typeof peopleDeleteCommand>;
 export const personCommand = z.discriminatedUnion("name", [
   peopleCreateCommand,
   peopleUpdateCommand,
@@ -145,6 +171,7 @@ export const getInvitationQuery = z.object({
 
 export type PersonCommand = z.infer<typeof personCommand>;
 export type CreateGuestsCommand = z.infer<typeof createGuestsCommand>;
+export type ShortenGuestsCommand = z.infer<typeof shortenGuestsCommand>;
 export type PersonInput = z.infer<typeof personInput>;
 export type PersonPatch = z.infer<typeof personPatch>;
 export type RelationshipCommand = z.infer<typeof relationshipCommand>;
@@ -295,4 +322,5 @@ export const personDetail = person.extend({
   editableFields: z.array(personField),
   canInvite: z.boolean(),
   canArchive: z.boolean(),
+  canDelete: z.boolean(),
 });

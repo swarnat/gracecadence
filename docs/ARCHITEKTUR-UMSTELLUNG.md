@@ -197,6 +197,7 @@ Die Queries `event-types.list.v1`, `event-data.list-overview.v1`, `event-data.ge
 | --- | --- |
 | `people.create.v1`, `people.update.v1` | Stammdaten bzw. Personen-ID und Änderungen. `person.edit` in der höchsten benötigten Feldstufe. Bei einem Standortwechsel gilt die Standortberechtigung für beide Standorte. Archivierte Personen können nicht bearbeitet werden. |
 | `people.archive.v1`, `people.restore.v1` | Personen-ID, globales `person.archive` und Leserecht für die Person. Zusammengeführte Datensätze können nicht einzeln reaktiviert werden. |
+| `people.delete.v1` | ID einer archivierten Person, globales `person.delete` und Leserecht. Löscht die Person und ihre Dubletten endgültig. Jedes Modul mit Bezug zu Personen stellt dafür eine Löschfunktion unter `PERSON_ERASURE` bereit. |
 | `people.add-relationship.v1`, `people.archive-relationship.v1` | Personen-ID und Beziehung oder Beziehungs-ID. Erfordert `person.edit` ab Stufe 2 für beide Personen. Eltern-Kind-Beziehungen und Partnerschaften werden in einer kanonischen Richtung gespeichert. |
 | `people.send-invitation.v1` | Personen-ID. Erfordert `person.invite` und Lesestufe 3 für die Person. Fehlende E-Mail-Adresse oder bereits belegte Kontozuordnung verhindern den Versand. |
 

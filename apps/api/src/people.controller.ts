@@ -23,6 +23,7 @@ import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
 import {
   Controller,
+  Delete,
   Get,
   Header,
   Inject,
@@ -226,6 +227,22 @@ export class PeopleController {
   ) {
     return this.registry.execute(actor, {
       name: data.archived ? "people.archive.v1" : "people.restore.v1",
+      personId: params.id,
+    });
+  }
+
+  @Delete(":id")
+  @Contract({
+    params: idParam,
+    response: ok,
+    summary: "Archivierte Person endgültig löschen",
+  })
+  delete(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof idParam>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.delete.v1",
       personId: params.id,
     });
   }

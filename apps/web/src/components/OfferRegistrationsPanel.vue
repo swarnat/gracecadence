@@ -145,6 +145,21 @@ async function end({ id, person }: OfferRegistration, reject: boolean) {
   });
 }
 
+async function remove({ id, person }: OfferRegistration) {
+  const names = fullName(person);
+  const confirmed = await confirm({
+    title: t("offers.registrations.confirmDelete"),
+    message: t("offers.registrations.deleteConsequence", { names }),
+    action: t("person.deleteAction"),
+    danger: true,
+  });
+  if (!confirmed) return;
+  await decide(async () => {
+    await result(api.DELETE("/api/registrations/{id}", submissionPath(id)));
+    return "offers.registrations.deleted";
+  });
+}
+
 function registered(saved: Registration[]) {
   notice.value = t("offers.registrations.registered." + outcomeOf(saved));
   emit("changed");
@@ -310,6 +325,20 @@ async function write(groups: RegistrationGroup[]) {
                 "
                 :disable="busy"
                 @click="end(item, key === 'REQUESTED')"
+              />
+              <q-btn
+                v-if="manageable"
+                flat
+                no-caps
+                color="negative"
+                :label="$t('offers.registrations.delete')"
+                :aria-label="
+                  $t('offers.registrations.deleteLabel', {
+                    names: fullName(item.person),
+                  })
+                "
+                :disable="busy"
+                @click="remove(item)"
               />
             </div>
             <EventFieldValues

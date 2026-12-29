@@ -22,7 +22,7 @@ Darfst du die Anmeldungen des Angebots bearbeiten, kannst du hier auch andere Pe
 4. Klicke auf **Bestätigungslink anfordern**.
 5. Öffne den Link in der E-Mail und klicke auf **Verbindlich anmelden**.
 
-Erst mit dem letzten Schritt ist die Anmeldung gültig. Vorher belegt sie keinen Platz. Der Link gilt 24 Stunden. Bestätigst du nicht, werden deine Angaben spätestens am übernächsten Tag gelöscht.
+Erst mit dem letzten Schritt ist die Anmeldung gültig. Vorher belegt sie keinen Platz. Der Link gilt 24 Stunden. Bestätigst du nicht, werden deine Angaben spätestens am übernächsten Tag gelöscht. Nach der Bestätigung speichert die Gemeinde die Angaben. Möchtest du sie löschen lassen, wende dich an die Gemeinde.
 
 Bewahre die E-Mail auf: Über denselben Link siehst du bis zum Ende des Angebots den Stand und ziehst die Anmeldung bis zum Tag unter **Anmeldung bis** zurück. Wer den Link hat, kann das auch. Gib ihn deshalb nicht weiter.
 

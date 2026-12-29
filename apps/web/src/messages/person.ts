@@ -58,6 +58,10 @@ export const person = {
   showArchive: "Archiv anzeigen",
   archiveTitle: "Person archivieren",
   archiveMessage: "Diese Person archivieren?",
+  deleteAction: "Endgültig löschen",
+  deleteTitle: "Person endgültig löschen?",
+  deleteMessage:
+    "{name} wird mit Konto, Mitgliedschaften, Beziehungen, Diensten, Abwesenheiten, Anmeldungen und zusammengeführten Dubletten gelöscht. Auch frühere Werte im Audit-Log werden entfernt. Das lässt sich nicht rückgängig machen.",
   renewAccount: "Zugang neu einrichten",
   renewMessage:
     "Hast du geprüft, dass {email} der Person gehört? Sie bekommt eine neue Einladung. Nimmt sie an, gelten diese Adresse und ein neues Passwort. Alle Anmeldungen, Kalenderabonnements und der zweite Faktor werden dann zurückgesetzt.",

@@ -36,6 +36,7 @@ const office = [
   personRead,
   "person.edit",
   "person.archive",
+  "person.delete",
   "person.invite",
   "person.import",
   "person.export",

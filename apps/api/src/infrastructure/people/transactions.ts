@@ -79,6 +79,15 @@ export function identity(db: DatabaseReadClient) {
   };
 }
 
+/** Ids of the people merged into one of these, one step only. */
+export async function mergedInto(db: DatabaseReadClient, personIds: string[]) {
+  const merged = await db.person.findMany({
+    where: { mergedIntoId: { in: personIds } },
+    select: idOnly,
+  });
+  return merged.map(({ id }) => id);
+}
+
 /** The other modules a change to a person reaches. */
 interface PersonEffects {
   readonly auth: Auth;

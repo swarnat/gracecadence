@@ -75,6 +75,14 @@ export function createAgendaCommands(
 
 export type AgendaCommands = ReturnType<typeof createAgendaCommands>;
 
+/** Keeps the tasks, but without the person. */
+export function createAgendaErasure(db: Database) {
+  const reassign = createAgendaPersonReassignment(db);
+  return async (personIds: string[]) => {
+    for (const id of personIds) await reassign(id, null);
+  };
+}
+
 export function createAgendaPersonReassignment(
   db: Database,
 ): AgendaPersonReassignment {

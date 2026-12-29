@@ -1,10 +1,10 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import {
   auditSelect,
   auditSnapshot,
   sameRecord,
 } from "./database-audit-policy";
-import { delegateName } from "./database-model-owners";
+import { delegateName, isErasable } from "./database-model-owners";
 
 type Row = { id: string } & Record<string, unknown>;
 type AuditQuery = { where: unknown; select?: Readonly<Record<string, true>> };
@@ -41,19 +41,50 @@ function whereOf(args: unknown): unknown {
   return args && typeof args === "object" ? Reflect.get(args, "where") : null;
 }
 
+const isDelete = ({ operation }: AuditedWrite) =>
+  operation.startsWith("delete");
+
 async function recordsBefore(write: AuditedWrite, reads: AuditReads) {
   const where: unknown = whereOf(write.args);
   const select = auditSelect(write.model);
-  if (write.operation === "updateMany")
+  if (write.operation === "updateMany" || isDelete(write))
     return reads.findMany({ where, select });
   if (!where) return [];
   const previous = await reads.findUnique({ where, select });
   return previous ? [previous] : [];
 }
 
+/** Removes the contents of all earlier entries about the records. */
+export async function eraseHistory(
+  write: Pick<AuditedWrite, "tx" | "model" | "asAuditOwner">,
+  recordIds: string[],
+) {
+  await write.asAuditOwner(() =>
+    write.tx.auditLog.updateMany({
+      where: { model: write.model, recordId: { in: recordIds } },
+      data: { before: Prisma.DbNull, after: Prisma.DbNull },
+    }),
+  );
+}
+
+/** Logs that the records are gone; personal data leaves no contents behind. */
+async function logDeletion(write: AuditedWrite, records: Row[]) {
+  const erasable = isErasable(write.model);
+  if (erasable && records.length)
+    await eraseHistory(
+      write,
+      records.map(({ id }) => id),
+    );
+  for (const row of records)
+    await logChange(write, {
+      id: row.id,
+      operation: "DELETE",
+      before: erasable ? undefined : row,
+    });
+}
+
 function writtenIds(operation: string, before: Row[], result: unknown) {
   if (operation === "updateMany") return before.map((row) => row.id);
-  if (operation === "delete") return [];
   return [(result as Row).id];
 }
 
@@ -87,6 +118,10 @@ export async function auditWrite(write: AuditedWrite) {
   const reads = auditReads(write.tx, write.model);
   const before = await recordsBefore(write, reads);
   const result = await write.query(write.args);
+  if (isDelete(write)) {
+    await logDeletion(write, before);
+    return { result, changed: before.length > 0 };
+  }
   const after = await reads.findMany({
     where: { id: { in: writtenIds(write.operation, before, result) } },
     select: auditSelect(write.model),
@@ -104,10 +139,5 @@ export async function auditWrite(write: AuditedWrite) {
       after: row,
     });
   }
-  if (write.operation === "delete")
-    for (const row of before) {
-      changed = true;
-      await logChange(write, { id: row.id, operation: "DELETE", before: row });
-    }
   return { result, changed };
 }

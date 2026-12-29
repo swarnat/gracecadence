@@ -21,7 +21,7 @@ Grundlage: [PLAN/PLAN.md](PLAN/PLAN.md) (primär) und [PLAN/PLAN2.md](PLAN/PLAN2
 | Frontend | Vue 3, Quasar (Vite), Pinia, Vue Router, vue-i18n (zuerst Deutsch). Responsive und PWA, mobile-first für „Meine Dienste“. Native Apps (Capacitor) frühestens ab M6. |
 | Auth | Eigene Auth: argon2, serverseitige Session in Postgres mit httpOnly-Cookie, Einladungs- und Reset-Tokens, optionale TOTP-2FA. OIDC/SSO erst in M8. |
 | Jobs und Mail | pg-boss (kein Redis), nodemailer, in der Entwicklung Mailpit |
-| Audit | Prisma-Extension schreibt jede Änderung ins Audit-Log. Archivieren statt Löschen. |
+| Audit | Prisma-Extension schreibt jede Änderung ins Audit-Log. Stammdaten und Planung werden archiviert, Personendaten lassen sich endgültig löschen, auch ihre Kopien im Audit-Log. |
 | Zeit | Speicherung in UTC, Darstellung in Europe/Berlin |
 | Qualität | ESLint/Prettier, Vitest, Integrationstests mit Testcontainers (echtes Postgres), Playwright-E2E für die Abnahmeszenarien, GitHub Actions |
 | Entwicklung | docker-compose mit Postgres und Mailpit |
@@ -499,7 +499,7 @@ SSO (OIDC/SAML/LDAP), OAuth-Provider, Webhooks, Erweiterungssystem, Sync (Optige
 
 - Akzeptanzkriterien der Aufgabe sind erfüllt und durch automatisierte Tests abgedeckt (Unit- oder Integrationstest, bei Abnahmeaufgaben Playwright).
 - Jeder Endpunkt hat eine Rechteprüfung und einen Test für den Fall „kein Recht“.
-- Änderungen an Daten laufen durch das Audit-Log, nichts wird hart gelöscht.
+- Änderungen an Daten laufen durch das Audit-Log. Stammdaten und Planung werden archiviert. Personendaten müssen endgültig löschbar sein.
 - OpenAPI ist aktuell, der Web-Client wurde neu generiert.
 - Neue Texte liegen in vue-i18n, nicht im Code.
 - Oberflächen funktionieren auf Smartphone-Breite.

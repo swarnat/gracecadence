@@ -1,4 +1,5 @@
 export { createGuests } from "./application/create-guests.js";
+export { shortenGuests } from "./application/shorten-guests.js";
 export {
   changePerson,
   changeRelationship,
@@ -16,6 +17,10 @@ export {
   type ImportPreviewPort,
 } from "./application/import-people.js";
 
+export {
+  deletePerson,
+  type PersonDeletionTransaction,
+} from "./application/delete-person.js";
 export {
   mergePeople,
   type MergePeopleTransaction,

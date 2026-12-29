@@ -7,6 +7,7 @@ import {
   peopleArchiveRelationshipCommand,
   peopleArchiveViewCommand,
   peopleCreateCommand,
+  peopleDeleteCommand,
   peopleExportCsvQuery,
   peopleGetActivityQuery,
   peopleGetDetailsQuery,
@@ -32,20 +33,29 @@ import {
   createPeopleCommands,
   type PeopleCommands,
 } from "../infrastructure/people/commands";
-import { createGuestCreation } from "../infrastructure/people/guests";
+import type { PersonErasures } from "../infrastructure/people/erasure";
+import {
+  createGuestCreation,
+  createGuestReduction,
+} from "../infrastructure/people/guests";
 import {
   createPeopleQueries,
   type PeopleQueries,
 } from "../infrastructure/people/queries";
-import { GUEST_CREATION, GUEST_STATUS } from "../people-use-cases";
+import {
+  GUEST_CREATION,
+  GUEST_REDUCTION,
+  GUEST_STATUS,
+} from "../people-use-cases";
 import {
   PLACE_ASSIGNMENT,
   REGISTRATION_TRANSFERS,
 } from "../registrations-use-cases";
 import { PERSON_ASSIGNMENT_CHANGES } from "../service-planning-command";
 import { recordProvider } from "./record-provider";
-import { PEOPLE_QUERIES } from "./tokens";
+import { PEOPLE_QUERIES, PERSON_ERASURE } from "./tokens";
 
+const PERSON_ERASURES = Symbol("person erasures");
 const PEOPLE_COMMANDS = Symbol("people commands");
 export const PEOPLE_OPERATIONS = Symbol("people operations");
 
@@ -62,6 +72,7 @@ function peopleOperations({
       operation(peopleUpdateCommand, commands.changePerson),
       operation(peopleArchiveCommand, commands.changePerson),
       operation(peopleRestoreCommand, commands.changePerson),
+      operation(peopleDeleteCommand, commands.deletePerson),
       operation(peopleAddRelationshipCommand, commands.changeRelationship),
       operation(peopleArchiveRelationshipCommand, commands.changeRelationship),
       operation(peopleSaveViewCommand, commands.changeView),
@@ -90,6 +101,11 @@ export const peopleProviders: Provider[] = [
     inject: [Database, AUDIT_READS],
     useFactory: createPeopleQueries,
   },
+  recordProvider(
+    PERSON_ERASURES,
+    PERSON_ERASURE,
+    (erasures: PersonErasures) => erasures,
+  ),
   {
     provide: PEOPLE_COMMANDS,
     inject: [
@@ -102,6 +118,7 @@ export const peopleProviders: Provider[] = [
       ACCOUNT_READS,
       REGISTRATION_TRANSFERS,
       PLACE_ASSIGNMENT,
+      PERSON_ERASURES,
     ],
     useFactory: createPeopleCommands,
   },
@@ -109,6 +126,11 @@ export const peopleProviders: Provider[] = [
     provide: GUEST_CREATION,
     inject: [Database, GUEST_STATUS],
     useFactory: createGuestCreation,
+  },
+  {
+    provide: GUEST_REDUCTION,
+    inject: [Database, ACCOUNT_READS],
+    useFactory: createGuestReduction,
   },
   recordProvider(
     PEOPLE_OPERATIONS,
