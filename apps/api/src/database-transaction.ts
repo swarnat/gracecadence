@@ -70,10 +70,11 @@ const bookingOverlap = "Booking_confirmed_resource_period_excl";
 const retryableConflicts: Partial<
   Record<DatabaseWriteOwner, readonly string[]>
 > = {
-  // Two events or meetings can confirm the same resource concurrently; the
-  // retry sees the other booking and requests the resource instead.
+  // Several writes can confirm the same resource concurrently; the retry sees
+  // the other booking and requests the resource or reports the conflict.
   events: [bookingOverlap],
   meetings: [bookingOverlap],
+  resources: [bookingOverlap],
 };
 
 /** Whether a failed write transaction may be attempted again. */

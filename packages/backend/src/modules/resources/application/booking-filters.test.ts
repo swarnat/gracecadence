@@ -57,6 +57,7 @@ describe("booking filters", () => {
             status: "REQUESTED" as const,
             reason: null,
             requestedById: "requester",
+            seriesId: null,
           })),
         );
       },
@@ -71,7 +72,7 @@ describe("booking filters", () => {
     const result = await listResourceBookings(
       store as unknown as ResourceStore,
       actor,
-      filter,
+      { filter, now: new Date("2026-02-01T00:00:00Z") },
     );
     expect(result.map(({ resourceId }) => resourceId)).toEqual(["room-a"]);
   });

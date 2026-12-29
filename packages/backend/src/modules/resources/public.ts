@@ -3,6 +3,7 @@ export {
   bookingConflicts,
   planMeetingBookings,
 } from "./domain/meeting-bookings.js";
+export { decideBookingSeries } from "./application/series-decision.js";
 export {
   archiveResource,
   bookResource,

@@ -35,10 +35,21 @@ export const bookingView = bookingPeriod.extend({
   status: bookingState,
   reason: z.string().nullable(),
   resourceName: name.optional(),
+  /** Upcoming open requests of the same series; for approvers only. */
+  series: z
+    .object({ requests: z.number().int(), until: instant })
+    .nullable()
+    .optional(),
 });
 export const bookingDecisionInput = z.object({
   status: z.enum(["CONFIRMED", "REJECTED"]),
   reason: shortText.optional(),
+});
+/** How a decision about all open requests of a series went. */
+export const seriesDecision = z.object({
+  decided: z.number().int(),
+  /** Requests that stay open, because the resource is taken at their time. */
+  occupied: bookingPeriod.array(),
 });
 export const resourcesFilter = z.object({
   campusId: id.optional(),
@@ -79,6 +90,17 @@ export const resourceCommands = {
     bookingId: id,
     input: bookingDecisionInput,
   }),
+  /**
+   * Decides all upcoming open requests of the series that the booking belongs
+   * to, for the same resource. Needs `resource.approve`. Requests at occupied
+   * times stay open when confirming. Fails with `conflict` without an open
+   * request. One transaction; each requester gets one mail.
+   */
+  decideSeries: z.object({
+    name: z.literal("resources.decide-series.v1"),
+    bookingId: id,
+    input: bookingDecisionInput,
+  }),
 };
 export const resourceQueries = {
   options: z.object({ name: z.literal("resources.options.v1") }),
@@ -101,6 +123,7 @@ export type BookingDecision = z.infer<typeof bookingDecisionInput>;
 export type BookingListFilter = z.infer<typeof bookingListFilter>;
 export type ResourcesFilter = z.infer<typeof resourcesFilter>;
 export type ResourceView = z.infer<typeof resourceView>;
+export type SeriesDecision = z.infer<typeof seriesDecision>;
 export type BookingView = z.infer<typeof bookingView>;
 export type ResourceOptions = z.infer<typeof resourceOptions>;
 

@@ -1,3 +1,4 @@
+import { parishTimeZone } from "@gemeinde/foundation";
 import type { Prisma } from "@prisma/client";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import type { ResourceActor, ResourceStore } from "@gemeinde/backend/resources";
@@ -104,6 +105,21 @@ async function validateResource(
   return !!group && !!venue;
 }
 
+/** The series comes from the meeting or the appointment behind a booking. */
+const withSeries = {
+  meeting: { select: { seriesId: true } },
+  appointment: { select: { seriesId: true } },
+} satisfies Prisma.BookingInclude;
+type SeriesRow = Prisma.BookingGetPayload<{ include: typeof withSeries }>;
+const bookingRow = <Row extends SeriesRow>({
+  meeting,
+  appointment,
+  ...booking
+}: Row) => ({
+  ...booking,
+  seriesId: meeting?.seriesId ?? appointment?.seriesId ?? null,
+});
+
 function bookingRecords(
   tx: Tx,
 ): Pick<
@@ -133,57 +149,130 @@ function bookingRecords(
             select: { appointmentId: true },
           })
         : null;
-      return tx.booking.create({
-        data: { ...data, appointmentId: event?.appointmentId },
-      });
+      return bookingRow(
+        await tx.booking.create({
+          data: { ...data, appointmentId: event?.appointmentId },
+          include: withSeries,
+        }),
+      );
     },
-    loadBooking: (id) =>
-      tx.booking.findUnique({ where: { id }, include: { resource: true } }),
-    listBookings: (ids, period, filter) =>
-      tx.booking.findMany({
+    async loadBooking(id) {
+      const booking = await tx.booking.findUnique({
+        where: { id },
+        include: { ...withSeries, resource: true },
+      });
+      return booking && bookingRow(booking);
+    },
+    async listBookings(ids, period, filter) {
+      const rows = await tx.booking.findMany({
         where: {
           resourceId: { in: ids },
           ...interval(period),
           eventId: filter.eventId,
           status: filter.approvals === "true" ? "REQUESTED" : activeBooking,
         },
+        include: withSeries,
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
-      }),
-    recordDecision: (id, { status, reason }, decidedById) =>
-      tx.booking.update({
-        where: { id },
-        data: {
-          status,
-          reason: reason ?? null,
-          decidedById,
-          decidedAt: new Date(),
+      });
+      return rows.map(bookingRow);
+    },
+    recordDecision: async (id, { status, reason }, decidedById) =>
+      bookingRow(
+        await tx.booking.update({
+          where: { id },
+          data: {
+            status,
+            reason: reason ?? null,
+            decidedById,
+            decidedAt: new Date(),
+          },
+          include: withSeries,
+        }),
+      ),
+  };
+}
+
+function seriesRequests(tx: Tx): Pick<ResourceStore, "openSeriesRequests"> {
+  return {
+    async openSeriesRequests(resourceIds, seriesIds, after) {
+      const inSeries = { seriesId: { in: seriesIds } };
+      const rows = await tx.booking.findMany({
+        where: {
+          resourceId: { in: resourceIds },
+          status: "REQUESTED",
+          endsAt: { gt: after },
+          OR: [{ meeting: inSeries }, { appointment: inSeries }],
         },
-      }),
+        include: withSeries,
+        orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+      });
+      return rows.map(bookingRow);
+    },
   };
 }
 
 type Notified = Parameters<ResourceStore["notify"]>;
 
-/** Tells the requester whether the booking was confirmed or declined. */
+const bookingTime = new Intl.DateTimeFormat("de-DE", {
+  dateStyle: "medium",
+  timeStyle: "short",
+  timeZone: parishTimeZone,
+});
+const decisionText = ({ status }: Notified[0]) =>
+  status === "CONFIRMED" ? "bestätigt" : "abgelehnt";
+const reasonText = ({ reason }: Notified[0]) => (reason ? "\n\n" + reason : "");
+
+/** Sends a decision to the requester, if there is an address. */
 async function notifyRequester(
   tx: Tx,
   ports: Ports,
-  [booking, resource]: Notified,
+  personId: string | null,
+  mail: { key: string; subject: string; text: string },
 ) {
-  if (!booking.requestedById) return;
+  if (!personId) return;
   const person = await tx.person.findFirst({
-    where: { id: booking.requestedById, archivedAt: null },
+    where: { id: personId, archivedAt: null },
     select: { id: true, email: true },
   });
   if (!person?.email) return;
-  const status = booking.status === "CONFIRMED" ? "bestätigt" : "abgelehnt";
-  const reason = booking.reason ? "\n\n" + booking.reason : "";
-  await ports.notify("booking:" + booking.id + ":" + booking.status, {
+  await ports.notify(mail.key, {
     to: person.email,
     recipientId: person.id,
-    subject: "Buchung " + status + ": " + resource.name,
-    text: `Deine Buchungsanfrage für „${resource.name}“ wurde ${status}.${reason}`,
+    subject: mail.subject,
+    text: mail.text,
   });
+}
+
+function notices(
+  tx: Tx,
+  ports: Ports,
+): Pick<ResourceStore, "notify" | "notifySeries"> {
+  return {
+    notify: (booking, { name }) =>
+      notifyRequester(tx, ports, booking.requestedById, {
+        key: "booking:" + booking.id + ":" + booking.status,
+        subject: `Buchung ${decisionText(booking)}: ${name}`,
+        text: `Deine Buchungsanfrage für „${name}“ wurde ${decisionText(booking)}.${reasonText(booking)}`,
+      }),
+    async notifySeries(bookings, { name }) {
+      const requesters = new Set(
+        bookings.map(({ requestedById }) => requestedById),
+      );
+      for (const personId of requesters) {
+        const own = bookings.filter(
+          ({ requestedById }) => requestedById === personId,
+        );
+        const [first] = own;
+        if (!first) continue;
+        const times = own.map(({ startsAt }) => bookingTime.format(startsAt));
+        await notifyRequester(tx, ports, personId, {
+          key: "booking-series:" + first.id + ":" + first.status,
+          subject: `Buchungen ${decisionText(first)}: ${name}`,
+          text: `Deine Buchungsanfragen für „${name}“ wurden ${decisionText(first)}.${reasonText(first)}\n\nTermine:\n${times.join("\n")}`,
+        });
+      }
+    },
+  };
 }
 
 async function validateEvent(
@@ -214,10 +303,11 @@ export function store(
   return {
     ...resourceRecords(tx),
     ...bookingRecords(tx),
+    ...seriesRequests(tx),
     lockBookings: (resourceId) => ports.lock("bookings:" + resourceId),
     validate: (resource) => validateResource(tx, resource),
     validateEvent: (eventId, campusId) =>
       validateEvent(tx, { actor, ports }, eventId, campusId),
-    notify: (...args) => notifyRequester(tx, ports, args),
+    ...notices(tx, ports),
   };
 }

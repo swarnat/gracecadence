@@ -7,6 +7,7 @@ import {
   bookingInput,
   bookingListFilter,
   bookingView,
+  seriesDecision,
   resourceInput,
   resourceOptions,
   resourcesFilter,
@@ -141,6 +142,24 @@ export class ResourcesController {
   ) {
     return this.commands.execute(actor, {
       name: "resources.decide.v1",
+      bookingId: params.id,
+      input,
+    });
+  }
+  @Patch("bookings/:id/series")
+  @Contract({
+    params: idParam,
+    body: bookingDecisionInput,
+    response: seriesDecision,
+    summary: "Alle offenen Anfragen einer Serie bestätigen oder ablehnen",
+  })
+  decideSeries(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof idParam>,
+    @Input("body") input: BookingDecision,
+  ) {
+    return this.commands.execute(actor, {
+      name: "resources.decide-series.v1",
       bookingId: params.id,
       input,
     });

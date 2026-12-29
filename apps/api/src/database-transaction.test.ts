@@ -58,7 +58,8 @@ it("retries an overlapping booking for the modules that book along", () => {
   );
   expect(isRetryable("events", overlap, 0)).toBe(true);
   expect(isRetryable("meetings", overlap, 0)).toBe(true);
-  expect(isRetryable("resources", overlap, 0)).toBe(false);
+  expect(isRetryable("resources", overlap, 0)).toBe(true);
+  expect(isRetryable("people", overlap, 0)).toBe(false);
 });
 
 it("waits a random time that may grow with each attempt", () => {
@@ -106,7 +107,7 @@ describe("isRetryable", () => {
       'violates exclusion constraint "Booking_confirmed_resource_period_excl"',
     );
     expect(isRetryable("events", race, 0)).toBe(true);
-    expect(isRetryable("resources", race, 0)).toBe(false);
+    expect(isRetryable("people", race, 0)).toBe(false);
     expect(isRetryable("events", new Error("other"), 0)).toBe(false);
   });
 });

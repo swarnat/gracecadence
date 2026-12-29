@@ -23,6 +23,12 @@ export const resources = {
   available: "Für den Zeitraum gibt es keine Überschneidung.",
   confirm: "Buchung bestätigen",
   reject: "Buchung ablehnen",
+  confirmSeries: "Serie bestätigen",
+  rejectSeries: "Serie ablehnen",
+  wholeSeries: "Ganze Serie: {count} offene Anfragen bis {until}",
+  seriesDecided: "Entschiedene Anfragen: {count}.",
+  seriesOccupied:
+    "Zu diesen Zeiten ist die Ressource belegt, die Anfragen bleiben offen: {dates}",
   reason: "Begründung",
   bookings: "Ressourcenbuchungen",
   ROOM: "Raum",
