@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchSelect from "../components/SearchSelect.vue";
+import { personChoices } from "../option-search";
 import { permissions, type ScopeKind } from "@gemeinde/contracts/access";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
@@ -210,15 +212,12 @@ function startSimulation() {
     <section v-if="simulate && writable" class="panel">
       <form class="stack" @submit.prevent="startSimulation">
         <h2>{{ $t("access.simulation") }}</h2>
-        <label class="field"
-          >{{ $t("access.person") }}
-          <select v-model="simulationId" required>
-            <option value="">{{ $t("common.choose") }}</option>
-            <option v-for="item in people" :key="item.id" :value="item.id">
-              {{ item.firstName }} {{ item.lastName }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-model="simulationId"
+          :label="$t('access.person')"
+          :choices="personChoices(people)"
+          required
+        />
         <FormActions :label="$t('access.begin')" :busy="busy" outline />
       </form>
     </section>

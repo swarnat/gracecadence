@@ -1,5 +1,6 @@
 import { expect, test, url } from "./fixtures";
 import { fixtures } from "./support/api";
+import { openChoice } from "./support/select";
 
 test("trennt Benutzergruppen von den Gruppen der Gemeinde", async ({
   adminPage: page,
@@ -11,9 +12,8 @@ test("trennt Benutzergruppen von den Gruppen der Gemeinde", async ({
   await page.goto(url() + "/verwaltung/benutzergruppen");
   const area = page.getByRole("region", { name: "Benutzergruppen" });
   const choice = area.getByLabel("Gruppe wählen");
-  // The groups have loaded once the administrators of the seed appear.
-  await expect(choice.getByRole("option")).not.toHaveCount(1);
-  await expect(choice).not.toContainText(team);
+  await expect(await openChoice(choice)).not.toContainText([team]);
+  await page.keyboard.press("Escape");
   await area.getByRole("button", { name: "Benutzergruppe anlegen" }).click();
   const dialog = page.getByRole("dialog");
   // Only types that grant rights are offered here.
@@ -30,8 +30,10 @@ test("trennt Benutzergruppen von den Gruppen der Gemeinde", async ({
 
   await page.goto(url() + "/gruppen");
   const groups = page.getByLabel("Gruppe wählen");
-  await expect(groups).toContainText(team);
-  await expect(groups).not.toContainText("Gemeindebüro E2E");
+  const listed = await openChoice(groups);
+  await expect(listed.filter({ hasText: team })).toBeVisible();
+  await expect(listed.filter({ hasText: "Gemeindebüro E2E" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Gruppe anlegen" }).click();
   await expect(dialog.getByLabel("Gruppentyp")).toContainText("Team");
   await expect(dialog.getByLabel("Gruppentyp")).not.toContainText(

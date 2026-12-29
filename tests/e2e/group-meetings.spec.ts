@@ -3,15 +3,16 @@ import { expect, signIn, test, url } from "./fixtures";
 import { addDays, fromBerlin } from "../../apps/web/src/date";
 import { fixtures, invite, post, role } from "./support/api";
 import { dragTileToDay, nextSunday, showWeekOf } from "./support/calendar";
+import { choose, openChoice } from "./support/select";
 
 test("plant Gruppentreffen einzeln und als Serie", async ({
   adminPage: page,
   api,
 }) => {
-  const group = await fixtures(api).group("Hauskreis E2E");
+  await fixtures(api).group("Hauskreis E2E");
   await page.goto(url() + "/gruppen");
   const meetings = page.getByRole("region", { name: "Treffen" });
-  await page.getByLabel("Gruppe wählen").selectOption(group.id);
+  await choose(page.getByLabel("Gruppe wählen"), "Hauskreis E2E");
   await expect(meetings).toContainText("Es sind keine Treffen geplant.");
 
   // The group name is the usual title of a meeting.
@@ -162,9 +163,9 @@ test("plant Treffen im Kalender allein mit dem Recht für Gruppentreffen", async
   await page.getByRole("button", { name: "Treffen anlegen" }).click();
   const dialog = page.getByRole("dialog");
   const choice = dialog.getByLabel("Gruppe");
-  await expect(choice.locator("option")).toHaveText([first, other]);
+  await expect(await openChoice(choice)).toHaveText([first, other]);
   await expect(dialog.getByLabel("Titel")).toHaveValue(first);
-  await choice.selectOption(second.id);
+  await choose(choice, other);
   await expect(dialog.getByLabel("Titel")).toHaveValue(other);
   const day = nextSunday();
   await dialog.getByLabel("Titel").fill("Planungsabend");

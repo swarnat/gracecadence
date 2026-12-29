@@ -10,6 +10,7 @@ export const common = {
   none: "Keine Auswahl",
   empty: "Keine Einträge vorhanden.",
   failed: "Die Aktion konnte nicht ausgeführt werden.",
+  noMatch: "Kein passender Eintrag",
   loading: "Wird geladen",
   archive: "Archivieren",
   archived: "Archiviert",

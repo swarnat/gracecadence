@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { permissions } from "@gemeinde/contracts/access";
+import SearchSelect from "../SearchSelect.vue";
 import { computed, ref, watch } from "vue";
 import { api, result } from "../../api";
 import Feedback from "../Feedback.vue";
@@ -8,7 +8,7 @@ import type { Bundle, Grant, GrantInput, Group } from "../../types";
 import {
   grantScopes,
   levelOptions,
-  permissionKeys,
+  permissionChoices,
   type TargetsOf,
 } from "./access";
 
@@ -97,23 +97,13 @@ defineExpose({ edit });
         <h2>{{ $t(grantId ? "common.edit" : "access.newGrant") }}</h2>
         <Feedback :error="error" :busy="busy" />
         <div class="fields">
-          <label class="field"
-            >{{ $t("access.recipient") }}
-            <select
-              v-model="grant.recipientId"
-              required
-              @change="grant.roleId = null"
-            >
-              <option value="">{{ $t("common.choose") }}</option>
-              <option
-                v-for="item in recipients"
-                :key="item.id"
-                :value="item.id"
-              >
-                {{ item.name }}
-              </option>
-            </select></label
-          >
+          <SearchSelect
+            v-model="grant.recipientId"
+            :label="$t('access.recipient')"
+            :choices="recipients"
+            required
+            @change="grant.roleId = null"
+          />
           <label class="field"
             >{{ $t("access.optionalRole") }}
             <select v-model="grant.roleId">
@@ -130,15 +120,13 @@ defineExpose({ edit });
               <option :value="false">{{ $t("access.bundle") }}</option>
             </select></label
           >
-          <label v-if="single" class="field"
-            >{{ $t("access.permission") }}
-            <select v-model="grant.permission" required>
-              <option :value="null">{{ $t("common.choose") }}</option>
-              <option v-for="key in permissionKeys" :key="key" :value="key">
-                {{ key }} · {{ permissions[key].description }}
-              </option>
-            </select></label
-          >
+          <SearchSelect
+            v-if="single"
+            v-model="grant.permission"
+            :label="$t('access.permission')"
+            :choices="permissionChoices"
+            required
+          />
           <label v-else class="field"
             >{{ $t("access.bundle") }}
             <select v-model="grant.bundleId" required>
@@ -173,19 +161,13 @@ defineExpose({ edit });
               </option>
             </select></label
           >
-          <label v-if="grant.scope !== 'GLOBAL'" class="field"
-            >{{ $t("access.target") }}
-            <select v-model="grant.scopeId" required>
-              <option :value="null">{{ $t("common.choose") }}</option>
-              <option
-                v-for="target in targets(grant.scope)"
-                :key="target.id"
-                :value="target.id"
-              >
-                {{ target.name }}
-              </option>
-            </select></label
-          >
+          <SearchSelect
+            v-if="grant.scope !== 'GLOBAL'"
+            v-model="grant.scopeId"
+            :label="$t('access.target')"
+            :choices="targets(grant.scope)"
+            required
+          />
         </div>
         <FormActions
           :label="$t('common.save')"

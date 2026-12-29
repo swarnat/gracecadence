@@ -14,6 +14,7 @@ import { addDays, fromBerlin } from "../../apps/web/src/date";
 import { nextSunday } from "./support/calendar";
 import { mailText, matchingMail } from "../../apps/api/test/mailbox";
 import { requireFixture } from "../fixture";
+import { choose } from "./support/select";
 
 test("nutzt Vorlagen, meldet Raumkonflikte, bündelt Mails und tauscht Dienste im richtigen Geltungsbereich", async ({
   adminPage: page,
@@ -263,7 +264,10 @@ test("nutzt Vorlagen, meldet Raumkonflikte, bündelt Mails und tauscht Dienste i
     });
     await serviceCard.getByRole("button", { name: "Tausch anbieten" }).click();
     const swapDialog = sourcePage.getByRole("dialog");
-    await swapDialog.getByLabel("Ersatzperson").selectOption(replacement.id);
+    await choose(
+      swapDialog.getByLabel("Ersatzperson"),
+      `${replacement.firstName} ${replacement.lastName}`,
+    );
     await swapDialog.getByRole("button", { name: "Tausch anbieten" }).click();
     await expect(serviceCard.getByText("Tausch ausstehend")).toBeVisible();
     await page.reload();

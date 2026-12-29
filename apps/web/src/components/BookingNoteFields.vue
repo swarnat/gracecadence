@@ -1,21 +1,31 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
+import { personChoices } from "../option-search";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { BookingNote, PersonLabel } from "../types";
 import Feedback from "./Feedback.vue";
+import SearchSelect from "./SearchSelect.vue";
 
 /** What a booking by hand is for, and for whom. */
 const note = defineModel<BookingNote>({ required: true });
 /** Name of the person already chosen, who may be missing in the list. */
 const props = defineProps<{ chosen?: string | null }>();
 const session = useSession();
+const { t } = useI18n();
 const { run, error } = useTask();
 const people = ref<PersonLabel[]>([]);
 const { contactId } = note.value;
-const missing = () =>
-  !!contactId && !people.value.some(({ id }) => id === contactId);
+const choices = computed(() => {
+  const listed = personChoices(people.value);
+  const missing =
+    contactId && !listed.some(({ id }) => id === contactId)
+      ? [{ id: contactId, name: props.chosen ?? "" }]
+      : [];
+  return [{ id: null, name: t("resources.noContact") }, ...missing, ...listed];
+});
 
 onMounted(() => {
   if (session.has("person.read"))
@@ -35,15 +45,12 @@ onMounted(() => {
       aria-describedby="note-hint"
   /></label>
   <Feedback :error="error" />
-  <label v-if="people.length || contactId" class="field"
-    >{{ $t("resources.contact")
-    }}<select v-model="note.contactId" aria-describedby="note-hint">
-      <option :value="null">{{ $t("resources.noContact") }}</option>
-      <option v-if="missing()" :value="contactId">{{ props.chosen }}</option>
-      <option v-for="item in people" :key="item.id" :value="item.id">
-        {{ item.firstName }} {{ item.lastName }}
-      </option>
-    </select></label
-  >
+  <SearchSelect
+    v-if="people.length || contactId"
+    v-model="note.contactId"
+    :label="$t('resources.contact')"
+    :choices="choices"
+    aria-describedby="note-hint"
+  />
   <p id="note-hint" class="muted">{{ $t("resources.noteHint") }}</p>
 </template>

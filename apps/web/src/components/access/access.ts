@@ -12,6 +12,12 @@ import type { Bundle, EventGroup, GrantInput } from "../../types";
 /** Permission keys in alphabetical order for selection lists. */
 export const permissionKeys = keysOf(permissions).sort();
 
+/** The same as choices with their meaning. */
+export const permissionChoices = permissionKeys.map((id) => ({
+  id,
+  name: `${id} · ${permissions[id].description}`,
+}));
+
 /** Security levels 1 … n; their labels are access.levels.<n> in messages. */
 export const levelOptions = Array.from(
   { length: level.maxValue ?? 0 },

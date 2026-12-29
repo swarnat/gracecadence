@@ -2,6 +2,7 @@ import { fromBerlin } from "../../apps/web/src/date";
 import { expect, test, url } from "./fixtures";
 import { fixtures, post } from "./support/api";
 import { nextSunday } from "./support/calendar";
+import { choose } from "./support/select";
 
 test("bucht einen Raum zusammen mit dem Treffen", async ({
   adminPage: page,
@@ -25,9 +26,9 @@ test("bucht einen Raum zusammen mit dem Treffen", async ({
     startsAt: fromBerlin(day + "T18:00"),
     endsAt: fromBerlin(day + "T20:00"),
   });
-  const { id } = await fixtures(api).group("Jugendkreis E2E");
+  await fixtures(api).group("Jugendkreis E2E");
   await page.goto(url() + "/gruppen");
-  await page.getByLabel("Gruppe wählen").selectOption(id);
+  await choose(page.getByLabel("Gruppe wählen"), "Jugendkreis E2E");
   const meetings = page.getByRole("region", { name: "Treffen" });
   await meetings.getByRole("button", { name: "Treffen anlegen" }).click();
   const dialog = page.getByRole("dialog");

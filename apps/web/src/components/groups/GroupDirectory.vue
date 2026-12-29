@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchSelect from "../SearchSelect.vue";
 import { computed, ref, watch } from "vue";
 import { api, result } from "../../api";
 import { berlinDay } from "../../date";
@@ -85,6 +86,12 @@ const {
 const nameOf = (id: string | null | undefined) =>
   allGroups.value.find((item) => item.id === id)?.name;
 
+/** Name with the parent group in front. */
+function pathOf({ name, parentId }: Group) {
+  const parent = nameOf(parentId);
+  return parent ? `${parent} › ${name}` : name;
+}
+
 async function loadGroups() {
   allGroups.value = await result(api.GET("/api/groups"));
   if (!groups.value.some((item) => item.id === groupId.value))
@@ -156,19 +163,13 @@ function print() {
         v-model="typeId"
         :types="usedTypes"
       />
-      <label class="field"
-        >{{ $t("group.select") }}
-        <select v-model="groupId">
-          <option value="">{{ $t("common.choose") }}</option>
-          <option v-for="item in shownGroups" :key="item.id" :value="item.id">
-            {{
-              item.parentId && nameOf(item.parentId)
-                ? nameOf(item.parentId) + " › "
-                : ""
-            }}{{ item.name }}
-          </option>
-        </select>
-      </label>
+      <SearchSelect
+        v-model="groupId"
+        :label="$t('group.select')"
+        :choices="
+          shownGroups.map((item) => ({ id: item.id, name: pathOf(item) }))
+        "
+      />
       <q-btn
         v-if="canCreate && availableTypes.length"
         class="new-group"

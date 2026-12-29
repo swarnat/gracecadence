@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchSelect from "./SearchSelect.vue";
+import { personChoices } from "../option-search";
 import { computed, ref, watch } from "vue";
 import { api, result } from "../api";
 import { useLatest } from "../latest";
@@ -110,15 +112,13 @@ async function finish(work: (id: string) => Promise<Registration[]>) {
         >
       </fieldset>
       <template v-if="mode === 'known'">
-        <label class="field"
-          >{{ $t("offers.registrations.contact") }}
-          <select v-model="contactId" :disabled="sending" required>
-            <option value="">{{ $t("common.choose") }}</option>
-            <option v-for="item in contacts" :key="item.id" :value="item.id">
-              {{ item.firstName }} {{ item.lastName }}
-            </option>
-          </select>
-        </label>
+        <SearchSelect
+          v-model="contactId"
+          :label="$t('offers.registrations.contact')"
+          :choices="personChoices(contacts)"
+          :disabled="sending"
+          required
+        />
         <p class="muted">{{ $t("offers.registrations.contactHint") }}</p>
       </template>
       <Feedback :busy="busy" :error="error" />

@@ -3,6 +3,7 @@ import { post, get, fixtures, type ID, type Group } from "./support/api";
 import { today } from "../../apps/api/test/support/dates";
 import { addDays, fromBerlin } from "../../apps/web/src/date";
 import { requireFixture } from "../fixture";
+import { choose } from "./support/select";
 
 test("plant einen Ablauf, sortiert ihn um und zeigt Mitwirkenden ihre Aufgabe", async ({
   adminPage: page,
@@ -128,9 +129,7 @@ test("plant einen Ablauf, sortiert ihn um und zeigt Mitwirkenden ihre Aufgabe", 
     .first()
     .click();
   await page.getByLabel("Aufgabe", { exact: true }).fill("Mikrofon starten");
-  await page
-    .getByLabel("Person (optional)")
-    .selectOption({ label: "Gemeinde Büro" });
+  await choose(page.getByLabel("Person (optional)"), "Gemeinde Büro");
   await page.getByRole("button", { name: "Lied auswählen" }).first().click();
   await page
     .getByRole("button", { name: "Gemeinsames Lied", exact: true })

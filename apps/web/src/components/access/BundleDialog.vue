@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { type Permission, permissions } from "@gemeinde/contracts/access";
+import SearchSelect from "../SearchSelect.vue";
+import type { Permission } from "@gemeinde/contracts/access";
 import { ref } from "vue";
 import { api, result } from "../../api";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
 import type { Bundle, BundleInput } from "../../types";
-import { levelOptions, permissionKeys } from "./access";
+import { levelOptions, permissionChoices } from "./access";
 
 const props = defineProps<{
   error: string;
@@ -60,14 +61,11 @@ defineExpose({ edit });
         <label class="field"
           >{{ $t("common.name") }} <input v-model="bundle.name" required
         /></label>
-        <label class="field"
-          >{{ $t("access.permission") }}
-          <select v-model="bundlePermission">
-            <option v-for="key in permissionKeys" :key="key" :value="key">
-              {{ key }} · {{ permissions[key].description }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-model="bundlePermission"
+          :label="$t('access.permission')"
+          :choices="permissionChoices"
+        />
         <div>
           <q-btn
             outline

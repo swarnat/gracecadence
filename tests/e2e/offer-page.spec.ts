@@ -7,6 +7,7 @@ import {
   type Group,
   invite,
 } from "./support/api";
+import { choose, openChoice } from "./support/select";
 
 /** An offer of a new type with one place; returns its group. */
 async function offerFixture(
@@ -64,14 +65,12 @@ test("verwaltet Teilnehmer und Mitarbeitende eines Angebots", async ({
     guests.getByRole("button", { name: "Teilnehmer hinzufügen" }),
   ).toHaveCount(0);
   await guests.getByRole("button", { name: "Person anmelden" }).click();
-  await dialog
-    .getByLabel("Kontaktperson")
-    .selectOption({ label: "Tina Festivalgast" });
+  await choose(dialog.getByLabel("Kontaktperson"), "Tina Festivalgast");
   await dialog.getByRole("button", { name: "Verbindlich anmelden" }).click();
   await expect(dialog).toBeHidden();
   await expect(guests).toContainText("Tina Festivalgast");
   await staff.getByRole("button", { name: "Mitarbeit hinzufügen" }).click();
-  await dialog.getByLabel("Person").selectOption({ label: "Mia Festivalteam" });
+  await choose(dialog.getByLabel("Person"), "Mia Festivalteam");
   await dialog.getByRole("button", { name: "Speichern" }).click();
   await expect(dialog).toBeHidden();
   await expect(staff).toContainText("Mia Festivalteam");
@@ -134,9 +133,9 @@ test("filtert Angebote und Gruppen nach Gruppentyp", async ({
   await expect(
     page.getByRole("heading", { name: "Zeltlager E2E" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Gruppe wählen").getByRole("option")).toHaveText(
-    ["Bitte wählen", "Zeltlager E2E"],
-  );
+  await expect(await openChoice(page.getByLabel("Gruppe wählen"))).toHaveText([
+    "Zeltlager E2E",
+  ]);
 });
 
 test("legt Formularfelder an und blendet eines wieder aus", async ({

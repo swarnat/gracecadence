@@ -15,6 +15,7 @@ import { dragTileToDay, showWeekOf } from "./support/calendar";
 import { addDays, dayIndex } from "../../apps/web/src/date";
 import { mailText, matchingMail } from "../../apps/api/test/mailbox";
 import { requireFixture } from "../fixture";
+import { choose } from "./support/select";
 
 test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und zeigt aktuelle Einsatzdetails", async ({
   adminPage: page,
@@ -194,7 +195,10 @@ test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und
         })
         .click();
       const dialog = leaderPage.getByRole("dialog");
-      await dialog.getByLabel("Person aus dem Team").selectOption(person.id);
+      await choose(
+        dialog.getByLabel("Person aus dem Team"),
+        `${person.firstName} ${person.lastName}`,
+      );
       await dialog.getByRole("button", { name: "Person anfragen" }).click();
       await expect(
         positions.nth(position).getByText("Angefragt", { exact: true }),
@@ -358,9 +362,10 @@ test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und
         .getByRole("button", { name: "Dubletten zusammenführen" })
         .click();
       const mergeDialog = page.getByRole("dialog");
-      await mergeDialog
-        .getByRole("combobox", { name: "Weitere Person" })
-        .selectOption(requireFixture(people[0]).id);
+      await choose(
+        mergeDialog.getByRole("combobox", { name: "Weitere Person" }),
+        "Anna Welcome",
+      );
       await mergeDialog
         .getByRole("button", { name: "Personen zusammenführen" })
         .click();

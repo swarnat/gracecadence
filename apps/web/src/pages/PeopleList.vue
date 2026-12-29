@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchSelect from "../components/SearchSelect.vue";
 import {
   type PersonField,
   personFields,
@@ -226,15 +227,13 @@ function download() {
               </option>
             </select>
           </label>
-          <label v-if="groups.length" class="field"
-            >{{ $t("nav.groups") }}
-            <select v-model="filters.groupId">
-              <option :value="undefined">{{ $t("common.all") }}</option>
-              <option v-for="item in groups" :key="item.id" :value="item.id">
-                {{ item.name }}
-              </option>
-            </select>
-          </label>
+          <SearchSelect
+            v-if="groups.length"
+            :model-value="filters.groupId ?? ''"
+            :label="$t('nav.groups')"
+            :choices="[{ id: '', name: $t('common.all') }, ...groups]"
+            @update:model-value="filters.groupId = $event || undefined"
+          />
         </div>
         <div class="actions">
           <q-btn
