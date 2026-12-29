@@ -199,6 +199,21 @@ describe("Personendaten endgültig löschen", () => {
       { ...body(offer, [vera.id, kid.id]), contactId: vera.id },
     );
     expect(registrar.status).toBe(201);
+    // Somebody who cancelled does not take over the submission.
+    const absent = await child(vera.id, "Abgemeldet");
+    const { bundleId, roleId } = await env.db.registration.findFirstOrThrow({
+      where: { personId: kid.id },
+    });
+    await env.db.registration.create({
+      data: {
+        id: "00000000-0000-4000-8000-000000000000",
+        bundleId,
+        roleId,
+        personId: absent.id,
+        state: "CANCELLED",
+        values: {},
+      },
+    });
     const helper = await person("Tauschhilfe");
     const planned = await services(vera.id, helper.id);
 
@@ -232,9 +247,14 @@ describe("Personendaten endgültig löschen", () => {
     const { registrations } = await office.json<OfferRegistrations>(
       `/api/offers/${offer.id}/registrations`,
     );
-    expect(registrations).toMatchObject([
-      { person: { id: kid.id }, submittedBy: { id: kid.id } },
-    ]);
+    expect(
+      registrations.map((item) => [item.person.id, item.submittedBy.id]).sort(),
+    ).toEqual(
+      [
+        [kid.id, kid.id],
+        [absent.id, kid.id],
+      ].sort(),
+    );
     const states = await env.db.position.findMany({
       where: { id: { in: [planned.first, planned.second] } },
       orderBy: { number: "asc" },

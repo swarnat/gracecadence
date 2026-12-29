@@ -1,3 +1,4 @@
+import type { RegistrationState } from "@gemeinde/contracts/registrations";
 import type { Prisma } from "@prisma/client";
 import type { Database } from "../../database";
 
@@ -25,10 +26,17 @@ export async function removeRegistrations(
   await tx.registrationBundle.deleteMany({ where: empty });
 }
 
+type Remaining = {
+  personId: string;
+  state: RegistrationState;
+  person: { archivedAt: Date | null };
+};
+const takesPart = ({ state, person }: Remaining) =>
+  !person.archivedAt && state !== "CANCELLED" && state !== "REJECTED";
+
 /**
- * Submissions for others stay, because those people still take part. The
- * first of them takes the place of whoever submitted it. A link that was
- * mailed to a guest ends.
+ * Submissions for others stay. Somebody who still takes part, if there is
+ * one, replaces whoever submitted it. A link that was mailed to a guest ends.
  */
 async function passOnSubmissions(tx: Tx, personIds: string[]) {
   const submitted = await tx.registrationBundle.findMany({
@@ -36,19 +44,22 @@ async function passOnSubmissions(tx: Tx, personIds: string[]) {
     select: {
       id: true,
       registrations: {
-        select: { personId: true },
+        select: {
+          personId: true,
+          state: true,
+          person: { select: { archivedAt: true } },
+        },
         orderBy: { id: "asc" },
-        take: 1,
       },
     },
   });
   for (const { id, registrations } of submitted) {
     await tx.guestRegistration.deleteMany({ where: { submissionId: id } });
-    const [first] = registrations;
-    if (first)
+    const next = registrations.find(takesPart) ?? registrations[0];
+    if (next)
       await tx.registrationBundle.update({
         where: { id },
-        data: { submittedById: first.personId },
+        data: { submittedById: next.personId },
       });
     else await tx.registrationBundle.delete({ where: { id } });
   }

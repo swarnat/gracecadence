@@ -26,16 +26,16 @@ Wenn du eine Person archivierst und die Rückfrage mit **Archivieren** bestätig
 
 ### Person endgültig löschen
 
-Verlangt jemand die Löschung seiner Daten oder brauchst du sie nicht mehr, löschst du die Person endgültig. Archivieren allein reicht dafür nicht. Du brauchst das Recht **Personen endgültig löschen**. Es gilt global. Wer Mitglied einer Benutzergruppe war, lässt sich nur mit **Rollen und Rechte verwalten** löschen.
+Verlangt jemand die Löschung seiner Daten oder brauchst du sie nicht mehr, löschst du die Person endgültig. Archivieren allein reicht dafür nicht. Du brauchst die globalen Rechte **Personen archivieren und reaktivieren** und **Personen endgültig löschen**. Wer Mitglied einer Benutzergruppe ist, lässt sich nur mit **Rollen und Rechte verwalten** archivieren und löschen.
 
 1. Archiviere die Person. Dadurch enden ihre Anmeldungen am System, und kommende Dienste und Plätze in Angeboten werden wieder frei.
 2. Wähle im Profil **Endgültig löschen** und bestätige die Rückfrage. Archivierte Personen findest du unter **Personen** mit **Archiv anzeigen**.
 
-Gelöscht werden das Konto, Mitgliedschaften, Beziehungen, Dienste, Abwesenheiten, Anmeldungen samt Antworten und alle Dubletten, die mit der Person zusammengeführt wurden. Auch die früheren Werte im **Audit-Log** werden entfernt. Dort bleibt nur sichtbar, dass es einen Datensatz gab und wann er gelöscht wurde. Das lässt sich nicht rückgängig machen.
+Gelöscht werden das Konto, Mitgliedschaften, Beziehungen, Dienste, Abwesenheiten, Anmeldungen samt Antworten und alle Dubletten, die mit der Person zusammengeführt wurden. Auch die früheren Werte im **Audit-Log** werden entfernt. Dort bleibt sichtbar, dass es einen Datensatz gab und wann er gelöscht wurde. Im Audit-Log und im Versandverzeichnis der E-Mails kann noch die zufällige Kennung der Person stehen, aber kein Name und keine Kontaktdaten. Das lässt sich nicht rückgängig machen.
 
 Beachte dabei:
 
-- Kinder und andere Personen, die gemeinsam mit der Person angemeldet wurden, bleiben angemeldet. Für sie gilt dann eine dieser Personen als anmeldend.
+- Kinder und andere Personen, die gemeinsam mit der Person angemeldet wurden, bleiben angemeldet. Als anmeldend gilt dann eine von ihnen, möglichst jemand, der noch teilnimmt.
 - Einen Namen, der in Freitexten steht, etwa in Notizen, Dokumenten oder Terminen, findet die Anwendung nicht. Lösche ihn dort von Hand.
 - In Datensicherungen des Servers und in schon verschickten E-Mails oder exportierten Dateien bleiben die Daten, bis diese gelöscht werden.
 

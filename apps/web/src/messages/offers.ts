@@ -83,7 +83,7 @@ export const offers = {
     deleteLabel: "Anmeldung endgültig löschen: {names}",
     confirmDelete: "Anmeldung endgültig löschen?",
     deleteConsequence:
-      "Die Anmeldung von {names} wird mit allen Antworten gelöscht. Ein belegter Platz wird bis zum Ende des Angebots wieder frei. Die Person selbst bleibt erfasst. Das lässt sich nicht rückgängig machen.",
+      "Die Anmeldung von {names} wird mit allen Antworten gelöscht. Ein belegter Platz wird bis zum Ende des Angebots wieder frei. Die Person selbst und ihre Mitgliedschaft in der Gruppe bleiben erfasst. Das lässt sich nicht rückgängig machen.",
     deleted: "Die Anmeldung ist gelöscht.",
     confirmCancel: "Anmeldung zurückziehen?",
     cancelConsequence:

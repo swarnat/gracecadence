@@ -79,7 +79,7 @@ Den Status **Gast** legt das System bei Bedarf an. Benenne ihn nicht um, sonst e
 
 Neben jeder Person steht **Löschen**. Nach der Bestätigung entfernt die Anwendung die Anmeldung mit allen Antworten, auch aus dem Audit-Log. Eine zurückgezogene oder abgelehnte Anmeldung behält ihre Antworten, bis du sie löschst.
 
-Läuft das Angebot noch, wird ein belegter Platz frei und geht an die Warteliste. Nach dem Ende bleibt nur die Mitgliedschaft in der Gruppe bestehen. Die Person selbst löschst du unter [Person endgültig löschen](./verwaltung.md#person-endgultig-loschen), auch wenn sie nur als **Gast** erfasst ist.
+Läuft das Angebot noch, wird ein belegter Platz frei und geht an die Warteliste. Die Mitgliedschaft in der Gruppe wird dabei beendet, bleibt aber mit ihrem Zeitraum gespeichert. Nach dem Ende des Angebots ändert sich an der Mitgliedschaft nichts. Sie verschwindet erst, wenn du die Person löschst. Das geht unter [Person endgültig löschen](./verwaltung.md#person-endgultig-loschen), auch wenn sie nur als **Gast** erfasst ist.
 
 ### Antworten sehen und exportieren
 
