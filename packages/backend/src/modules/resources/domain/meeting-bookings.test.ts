@@ -110,6 +110,18 @@ describe("planMeetingBookings", () => {
     ).toMatchObject({ cancel: [], move: [{ id: "b1", status: "CONFIRMED" }] });
   });
 
+  it("never books an archived resource again", () => {
+    for (const status of ["REJECTED", "CONFIRMED"] as const)
+      expect(
+        planMeetingBookings(
+          [slot("m1", 2)],
+          [held("b1", 1, { resourceId: "old", status })],
+          resources,
+          [],
+        ),
+      ).toEqual({ ...nothing, cancel: ["b1"] });
+  });
+
   it("gives back what a meeting no longer needs", () => {
     expect(
       planMeetingBookings([slot("m1", 1, [])], [held("b1")], resources, []),

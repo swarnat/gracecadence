@@ -133,7 +133,7 @@ async function sync(
   await apply(tx, plan, requestedById);
 }
 
-/** Without the module, booked meetings stay where they are. */
+/** Without the module, meetings only give bookings back or keep their time. */
 async function guard(tx: Tx, slots: MeetingSlot[]) {
   const booked = await tx.booking.findMany({
     where: {
@@ -141,15 +141,25 @@ async function guard(tx: Tx, slots: MeetingSlot[]) {
       status: activeBooking,
     },
   });
-  assertMovable(
-    booked.some((booking) => {
-      const slot = slots.find((item) => item.meetingId === booking.meetingId);
-      return (
-        +booking.startsAt !== Number(slot?.startsAt) ||
-        +booking.endsAt !== Number(slot?.endsAt)
-      );
-    }),
-  );
+  const slotOf = new Map(slots.map((slot) => [slot.meetingId, slot]));
+  const dropped: string[] = [];
+  let moved = false;
+  for (const { id, meetingId, resourceId, ...booking } of booked) {
+    const slot = slotOf.get(meetingId ?? "");
+    if (slot?.resourceIds && !slot.resourceIds.includes(resourceId))
+      dropped.push(id);
+    else if (
+      +booking.startsAt !== Number(slot?.startsAt) ||
+      +booking.endsAt !== Number(slot?.endsAt)
+    )
+      moved = true;
+  }
+  assertMovable(moved);
+  if (dropped.length)
+    await tx.booking.updateMany({
+      where: { id: { in: dropped } },
+      data: canceled,
+    });
 }
 
 export function createMeetingResourceBookings(

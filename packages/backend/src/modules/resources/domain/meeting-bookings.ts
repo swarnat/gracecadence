@@ -67,7 +67,7 @@ function compareSlot(slot: MeetingSlot, own: readonly HeldBooking[]) {
  * Compares the bookings of meetings with the resources they need. A booking at
  * another time needs a new decision: a free resource without approval is
  * confirmed, everything else becomes a new request. A declined booking stays
- * declined until its meeting moves.
+ * declined until its meeting moves. Archived resources are never booked again.
  */
 export function planMeetingBookings(
   slots: readonly MeetingSlot[],
@@ -95,7 +95,10 @@ export function planMeetingBookings(
     ({ open }) => open,
   )) {
     const resource = resources.get(resourceId);
-    if (!resource || (resource.archivedAt && !old)) continue;
+    if (!resource || resource.archivedAt) {
+      if (old) cancel.push(old.id);
+      continue;
+    }
     const period = { startsAt: slot.startsAt, endsAt: slot.endsAt };
     const taken = bookingConflicts([resourceId], [period], occupied).length > 0;
     const status = bookingStatus(resource.mode, taken);
