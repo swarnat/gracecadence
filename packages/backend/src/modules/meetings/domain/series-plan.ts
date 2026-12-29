@@ -48,36 +48,42 @@ const differs = (a: SeriesMeeting, b: SeriesMeeting) =>
   +a.startsAt !== +b.startsAt ||
   +a.endsAt !== +b.endsAt;
 
+/** How a series changes: its time so far and the way to its new days. */
+export type SeriesMove = { localTime: string; moveSlot: MoveSlot };
+
 /**
  * Meetings that still follow a move of the series. One that was changed or
  * removed on its own may have a start that says nothing about its slot.
  */
 function isOpen(
   { startsAt, detached, date }: SeriesMeeting & { date: string },
-  { rule }: MeetingSeries,
+  localTime: string,
   now: Date,
 ) {
   if (startsAt > now) return true;
   const clock = `${parishDay(now)}T${berlinWallTime(now)}`;
-  return detached && `${date}T${rule.localTime}` > clock;
+  return detached && `${date}T${localTime}` > clock;
 }
 
 /**
  * Compares the meetings of a series with its rule. Meetings that have started
- * stay as they are. `moveSlot` leads from the old days to the new ones, so that
- * a removed week stays removed when the series moves to another weekday.
+ * stay as they are. The move leads from the old days to the new ones, so that a
+ * removed week stays removed when the series moves to another weekday.
  */
 export function planSeries(
   series: MeetingSeries,
   meetings: readonly SeriesMeeting[],
   now: Date,
-  moveSlot: MoveSlot = (day) => day,
+  { localTime, moveSlot }: SeriesMove = {
+    localTime: series.rule.localTime,
+    moveSlot: (day) => day,
+  },
 ) {
   const placed = meetings.filter(
     (meeting): meeting is SeriesMeeting & { date: string } =>
       meeting.date !== null,
   );
-  const open = placed.filter((meeting) => isOpen(meeting, series, now));
+  const open = placed.filter((meeting) => isOpen(meeting, localTime, now));
   const taken = new Set(
     placed.filter((meeting) => !open.includes(meeting)).map(({ date }) => date),
   );

@@ -19,7 +19,6 @@ import {
   slotMover,
   UseCaseError,
   type Clock,
-  type MoveSlot,
 } from "@gemeinde/foundation";
 import {
   planSeries,
@@ -27,6 +26,7 @@ import {
   type MeetingSeries,
   type PlannedMeeting,
   type SeriesMeeting,
+  type SeriesMove,
 } from "../domain/series-plan.js";
 import {
   editMeetings,
@@ -129,13 +129,13 @@ async function applySeries(
   tx: SeriesTransaction,
   series: StoredSeries,
   now: Date,
-  moveSlot?: MoveSlot,
+  move?: SeriesMove,
 ) {
   const { changed, added } = planSeries(
     series,
     await tx.seriesMeetings(series.id),
     now,
-    moveSlot,
+    move,
   );
   await tx.releaseSlots(changed.map(({ id }) => id));
   for (const meeting of changed) await tx.replaceInSeries(meeting);
@@ -220,12 +220,15 @@ async function updateSeries(
   });
   // An explicit rule names its own days, so removed weeks keep their slots.
   const moveSlot = input.rule
-    ? undefined
+    ? (day: string) => day
     : slotMover(series.rule, meeting.date, parishDay(startsAt));
   const next = { ...series, title, location, rule };
   assertUpcoming(next, now);
   await tx.changeSeries(next);
-  await applySeries(tx, next, now, moveSlot);
+  await applySeries(tx, next, now, {
+    localTime: series.rule.localTime,
+    moveSlot,
+  });
 }
 
 export async function updateMeeting(

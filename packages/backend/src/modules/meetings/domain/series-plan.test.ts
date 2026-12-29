@@ -41,6 +41,11 @@ const thursdays = {
   rule: { ...series.rule, weekdays: [4], startDate: "2027-01-07" },
 };
 
+const shifted = (count: number) => ({
+  localTime: series.rule.localTime,
+  moveSlot: (day: string) => shiftDay(day, count),
+});
+
 describe("planSeries", () => {
   it("plans every date once and changes nothing when it runs again", () => {
     const { added, changed } = planSeries(series, [], now);
@@ -91,8 +96,11 @@ describe("planSeries", () => {
       },
     };
     const meetings = stored({ [third]: { detached: true, archived: true } });
-    const { added, changed } = planSeries(target, meetings, now, (day) =>
-      shiftDay(day, moved),
+    const { added, changed } = planSeries(
+      target,
+      meetings,
+      now,
+      shifted(moved),
     );
     expect(added).toEqual([]);
     const slots = new Map(changed.map(({ id, date }) => [id, date]));
@@ -106,9 +114,7 @@ describe("planSeries", () => {
 
   it("gives up the slot of a started meeting instead of using it twice", () => {
     const later = new Date("2027-01-07T12:00:00Z");
-    const { changed } = planSeries(series, stored(), later, (day) =>
-      shiftDay(day, -7),
-    );
+    const { changed } = planSeries(series, stored(), later, shifted(-7));
     expect(changed.find(({ id }) => id === second)).toMatchObject({
       date: null,
       archived: true,
@@ -148,12 +154,10 @@ describe("planSeries", () => {
       },
       scope: "all",
     });
-    const { added, changed } = planSeries(
-      { ...monthly, rule },
-      meetings,
-      now,
-      slotMover(monthly.rule, "2027-03-01", tuesday),
-    );
+    const { added, changed } = planSeries({ ...monthly, rule }, meetings, now, {
+      localTime: monthly.rule.localTime,
+      moveSlot: slotMover(monthly.rule, "2027-03-01", tuesday),
+    });
     expect(added).toEqual([]);
     expect(changed.find(({ id }) => id === "2027-06-07")).toMatchObject({
       date: "2027-06-01",
@@ -161,30 +165,44 @@ describe("planSeries", () => {
     });
   });
 
-  it("moves a removed week again after its old start passed", () => {
-    // The removed Wednesday already stands for Thursday, January 14.
-    const meetings = stored({ [second]: { detached: true, archived: true } })
-      .filter(({ id }) => id !== first)
-      .map((meeting) => {
-        const date = shiftDay(meeting.id, 1);
-        return meeting.archived
-          ? { ...meeting, date }
-          : { ...meeting, date, startsAt: new Date(date + "T17:00:00Z") };
+  it.each([
+    ["at the same time", "18:00"],
+    ["to an earlier time", "10:00"],
+  ])(
+    "moves a removed week again after its old start, %s",
+    (_name, localTime) => {
+      // The removed Wednesday already stands for Thursday, January 14.
+      const meetings = stored({ [second]: { detached: true, archived: true } })
+        .filter(({ id }) => id !== first)
+        .map((meeting) => {
+          const date = shiftDay(meeting.id, 1);
+          return meeting.archived
+            ? { ...meeting, date }
+            : { ...meeting, date, startsAt: new Date(date + "T17:00:00Z") };
+        });
+      const fridays = {
+        ...series,
+        rule: {
+          ...series.rule,
+          weekdays: [5],
+          startDate: "2027-01-08",
+          localTime,
+        },
+      };
+      const noon = new Date("2027-01-14T11:00:00Z");
+      const { added, changed } = planSeries(
+        fridays,
+        meetings,
+        noon,
+        shifted(1),
+      );
+      expect(added).toEqual([]);
+      expect(changed.find(({ id }) => id === second)).toMatchObject({
+        date: "2027-01-15",
+        archived: true,
       });
-    const fridays = {
-      ...series,
-      rule: { ...series.rule, weekdays: [5], startDate: "2027-01-08" },
-    };
-    const noon = new Date("2027-01-14T11:00:00Z");
-    const { added, changed } = planSeries(fridays, meetings, noon, (day) =>
-      shiftDay(day, 1),
-    );
-    expect(added).toEqual([]);
-    expect(changed.find(({ id }) => id === second)).toMatchObject({
-      date: "2027-01-15",
-      archived: true,
-    });
-  });
+    },
+  );
 
   it("removes dates that an explicit rule drops and brings them back", () => {
     const dropped = planSeries(thursdays, stored(), now);
