@@ -1,4 +1,5 @@
 import {
+  actor,
   signInCommand,
   signOutCommand,
   type AccountActor,
@@ -16,6 +17,7 @@ import {
   attemptWindow,
   denied,
   isSessionToken,
+  needsSecondFactor,
   sessionAge,
   signInLimits,
   usableAccount,
@@ -44,14 +46,21 @@ async function actorFor(
   session: { account: Account | null; sessionId: string; simulation: boolean },
 ): Promise<AccountActor> {
   const { account, sessionId, simulation } = session;
+  const rights = await port.resolveRights(person.id);
+  const totpEnabled = !!account?.totpSecret;
   return {
     personId: person.id,
     accountId: account?.id ?? "",
     sessionId,
     simulation,
     name: person.firstName + " " + person.lastName,
-    totpEnabled: !!account?.totpSecret,
-    rights: await port.resolveRights(person.id),
+    totpEnabled,
+    secondFactorMissing:
+      port.secondFactorEnforced() &&
+      !simulation &&
+      !totpEnabled &&
+      needsSecondFactor(rights),
+    rights,
   };
 }
 
@@ -167,10 +176,7 @@ export function sessions(port: AccountPorts) {
         !!(await port.read.currentAccount(actor, port.now()))
       );
     },
-    getCurrentAccount: (actor: AccountActor) => {
-      const { personId, name, rights, simulation, totpEnabled } = actor;
-      return { personId, name, rights, simulation, totpEnabled };
-    },
+    getCurrentAccount: (current: AccountActor) => actor.parse(current),
     /** The read-only actor of another person, for the permission simulation. */
     async simulateAccount(
       original: AccountActor,

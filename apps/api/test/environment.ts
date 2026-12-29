@@ -81,6 +81,7 @@ async function controlServer(
 
 export async function startEnvironment(
   prepareDatabase?: (url: string) => Promise<void>,
+  settings: Readonly<Record<string, string>> = {},
 ): Promise<EnvironmentInfo & { stop: () => Promise<void> }> {
   const cleanups: (() => Promise<unknown>)[] = [];
   async function stop() {
@@ -172,6 +173,8 @@ export async function startEnvironment(
       SMTP_SECURE: "false",
       SMTP_REQUIRE_TLS: "false",
       SMTP_USER: "",
+      REQUIRE_SECOND_FACTOR: "false",
+      ...settings,
     };
     await prepareDatabase?.(databaseUrl);
     await exec(

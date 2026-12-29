@@ -12,6 +12,7 @@ const actor = {
   name: "Anna",
   simulation: false,
   totpEnabled: false,
+  secondFactorMissing: false,
   rights: [],
 };
 const modules = {

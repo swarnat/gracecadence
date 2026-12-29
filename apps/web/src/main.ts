@@ -142,6 +142,8 @@ router.beforeEach(async (to) => {
     }
     if (!session.actor)
       return { path: "/anmelden", query: { weiter: to.fullPath } };
+    if (session.actor.secondFactorMissing && to.path !== "/konto")
+      return "/konto";
   } catch {
     // Keep the destination while the shell offers prerequisite recovery.
     return true;

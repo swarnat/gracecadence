@@ -19,7 +19,7 @@ Grundlage: [PLAN/PLAN.md](PLAN/PLAN.md) (primär) und [PLAN/PLAN2.md](PLAN/PLAN2
 | Datenbank | PostgreSQL 16, Zugriff über Prisma (Raw-SQL nur, wo Rechte-Queries es erfordern) |
 | Backend | NestJS mit fachlichem Modulschnitt, API-first, OpenAPI über `@nestjs/swagger` |
 | Frontend | Vue 3, Quasar (Vite), Pinia, Vue Router, vue-i18n (zuerst Deutsch). Responsive und PWA, mobile-first für „Meine Dienste“. Native Apps (Capacitor) frühestens ab M6. |
-| Auth | Eigene Auth: argon2, serverseitige Session in Postgres mit httpOnly-Cookie, Einladungs- und Reset-Tokens, optionale TOTP-2FA. OIDC/SSO erst in M8. |
+| Auth | Eigene Auth: argon2, serverseitige Session in Postgres mit httpOnly-Cookie, Einladungs- und Reset-Tokens, TOTP-2FA (Pflicht für `access.manage`). OIDC/SSO erst in M8. |
 | Jobs und Mail | pg-boss (kein Redis), nodemailer, in der Entwicklung Mailpit |
 | Audit | Prisma-Extension schreibt jede Änderung ins Audit-Log. Stammdaten und Planung werden archiviert, Personendaten lassen sich endgültig löschen, auch ihre Kopien im Audit-Log. |
 | Zeit | Speicherung in UTC, Darstellung in Europe/Berlin |
@@ -98,7 +98,7 @@ Aufgabenformat: **ID Titel** — Beschreibung. *Bereich*, *Abhängig von*, *Akze
 - **M1-02 Person und Beziehungen** — Person mit Stammfeldern, Beziehungen (Ehepartner, Kind, Elternteil), Standort und Status, optionales Konto. *api* · Abh.: M1-01 · Akzeptanz: Ein Kind ohne Konto wird mit zwei Elternteilen angelegt und ist über die Beziehung auffindbar.
 - **M1-03 Login und Session** — UserAccount, argon2, Login/Logout, serverseitige Session, Passwort-Reset per Mail, Rate-Limit. *api, web* · Abh.: M0-09, M1-02 · Akzeptanz: Login, Logout und Reset funktionieren, Reset-Token ist einmalig und läuft ab.
 - **M1-04 Einladungen** — Einladung per Mail, Status offen/angenommen, erneut senden. Die Annahme verknüpft ein Konto mit der bestehenden Person. *api, web* · Abh.: M1-03 · Akzeptanz: Eine Person mit zwei Mitgliedschaften nimmt die Einladung an und hat danach dieselben Mitgliedschaften.
-- **M1-05 TOTP-2FA** — Optionale Aktivierung, Verifizierung beim Login, Wiederherstellungscodes. *api, web* · Abh.: M1-03 · Akzeptanz: Mit aktiver 2FA ist der Login ohne gültigen Code nicht möglich.
+- **M1-05 TOTP-2FA** — Aktivierung, für `access.manage` Pflicht, Verifizierung beim Login, Wiederherstellungscodes. *api, web* · Abh.: M1-03 · Akzeptanz: Mit aktiver 2FA ist der Login ohne gültigen Code nicht möglich.
 
 #### Gruppen
 

@@ -101,6 +101,9 @@ function disable() {
         $t(session.actor?.totpEnabled ? "auth.active" : "auth.inactive")
       }}</span>
     </h2>
+    <p v-if="session.actor?.secondFactorMissing" class="notice" role="status">
+      {{ $t("account.secondFactorMissing") }}
+    </p>
     <Feedback :error="error" :busy="busy" :notice="notice" />
     <div v-if="codes.length" class="notice">
       <p>{{ $t("auth.recover") }}</p>

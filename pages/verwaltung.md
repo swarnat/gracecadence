@@ -18,7 +18,7 @@ Hat die Person schon ein Konto, gilt eine geänderte E-Mail-Adresse nicht sofort
 2. Wähle **Zugang neu einrichten** und bestätige die Rückfrage. Dafür brauchst du das Recht **Rollen und Rechte verwalten**.
 3. Die Person öffnet den Link aus der E-Mail und legt ein neues Passwort fest.
 
-Danach gilt die neue Adresse. Alle Anmeldungen, Kalenderabonnements und der zweite Faktor werden zurückgesetzt. Den gleichen Weg nutzt du, wenn jemand den zweiten Faktor und die Wiederherstellungscodes verloren hat.
+Danach gilt die neue Adresse. Alle Anmeldungen, Kalenderabonnements und der zweite Faktor werden zurückgesetzt. Den gleichen Weg nutzt du, wenn jemand den zweiten Faktor und die Wiederherstellungscodes verloren hat. Gib das Recht **Rollen und Rechte verwalten** deshalb mindestens zwei Personen. Sonst kann bei einem Verlust nur der Betrieb des Servers helfen.
 
 Änderst du deine eigene E-Mail-Adresse, richte den Zugang gleich danach neu ein, solange du angemeldet bist. Verlierst du sonst dein Passwort, kann dir nur eine andere Person mit dem Recht **Rollen und Rechte verwalten** helfen. Deshalb sollten mindestens zwei Personen dieses Recht haben.
 

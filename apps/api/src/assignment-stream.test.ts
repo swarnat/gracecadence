@@ -15,6 +15,7 @@ const actor = {
   simulation: false,
   name: "Mitglied",
   totpEnabled: false,
+  secondFactorMissing: false,
   rights: [],
 } satisfies Actor;
 
