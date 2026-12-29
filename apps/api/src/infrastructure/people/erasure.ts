@@ -1,7 +1,7 @@
 import type { PersonDeletionTransaction } from "@gemeinde/backend/people";
 import type { Prisma } from "@prisma/client";
 import type { AccountReads } from "../../account-reads";
-import { identity } from "./transactions";
+import { identity, mergedInto } from "./transactions";
 
 /**
  * What removes everything the other modules store about the people, in the
@@ -23,13 +23,7 @@ export function deletionTransaction(
 ): PersonDeletionTransaction {
   return {
     ...identity(tx),
-    async mergedInto(personIds) {
-      const merged = await tx.person.findMany({
-        where: { mergedIntoId: { in: personIds } },
-        select: { id: true },
-      });
-      return merged.map(({ id }) => id);
-    },
+    mergedInto: (personIds) => mergedInto(tx, personIds),
     async erase(personIds) {
       for (const personId of personIds) {
         const account = await accountReference(personId);

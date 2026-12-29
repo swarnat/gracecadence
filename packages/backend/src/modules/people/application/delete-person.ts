@@ -14,27 +14,17 @@ import {
   type Actor,
   type IdentityLookup,
 } from "./people.js";
+import { withDuplicates, type DuplicateLookup } from "./duplicates.js";
 
-export interface PersonDeletionTransaction extends IdentityLookup {
-  /** Ids of the people merged into one of these. */
-  mergedInto(personIds: string[]): Promise<string[]>;
+export interface PersonDeletionTransaction
+  extends IdentityLookup, DuplicateLookup {
   /** Removes everything about the people; duplicates come first. */
   erase(personIds: string[]): Promise<void>;
 }
 
-/** The person after all duplicates, also those merged in several steps. */
-async function withDuplicates(tx: PersonDeletionTransaction, id: string) {
-  const people = [id];
-  for (let merged = people; merged.length;) {
-    merged = await tx.mergedInto(merged);
-    people.unshift(...merged);
-  }
-  return people;
-}
-
 export async function deletePerson(
-  command: PeopleDeleteCommand,
   actor: Actor,
+  command: PeopleDeleteCommand,
   port: {
     inTransaction<T>(
       work: (tx: PersonDeletionTransaction) => Promise<T>,

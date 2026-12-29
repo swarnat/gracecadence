@@ -8,7 +8,7 @@ import type {
   GuestStatus,
 } from "../../people-use-cases";
 import { dateObject } from "../../primitives";
-import { relationships } from "./transactions";
+import { mergedInto, relationships } from "./transactions";
 
 export function createGuestCreation(
   db: Database,
@@ -61,17 +61,20 @@ export function createGuestReduction(
                 status: { is: { name: guestStatusName } },
                 attempts: { none: {} },
               },
-              select: {
-                id: true,
-                lastName: true,
-                mergedPeople: { select: { id: true, lastName: true } },
-              },
+              select: { id: true },
             });
-            const found = [];
-            for (const { mergedPeople, ...guest } of guests)
-              if (!(await accountReference(guest.id)))
-                found.push(guest, ...mergedPeople);
+            const found: string[] = [];
+            for (const { id } of guests)
+              if (!(await accountReference(id))) found.push(id);
             return found;
+          },
+          mergedInto: (ids) => mergedInto(tx, ids),
+          async lastName(id) {
+            const { lastName } = await tx.person.findUniqueOrThrow({
+              where: { id },
+              select: { lastName: true },
+            });
+            return lastName;
           },
           async reduce(id, lastName) {
             await tx.relationship.deleteMany({
