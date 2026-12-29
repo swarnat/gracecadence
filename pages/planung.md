@@ -20,7 +20,7 @@ Unter **Verwaltung → Eventgruppen** legst du **Name**, **Standort**, **Kalende
 
 Unter **Verwaltung → Orte und Räume** pflegst du mit dem Recht **Veranstaltungsorte verwalten** die Orte deines Standorts. Gib mindestens einen **Raum** oder eine **Adresse** an. Sobald ein Ort in einem Termin verwendet wird, ist sein Standort festgelegt.
 
-Unter **Gruppen** verwaltest du **Teams** für die Dienstbesetzung und **Benutzergruppen** für die Rechtevergabe.
+Unter **Gruppen** verwaltest du **Teams** für die Dienstbesetzung. [Benutzergruppen](./verwaltung.md#benutzergruppen) für die Rechtevergabe findest du unter **Verwaltung**.
 
 ## Dienst anlegen
 

@@ -9,15 +9,8 @@ test("plant Gruppentreffen einzeln und als Serie", async ({
   api,
 }) => {
   const group = await fixtures(api).group("Hauskreis E2E");
-  const users = await fixtures(api).group("Rechte ohne Treffen E2E", "USER");
   await page.goto(url() + "/gruppen");
   const meetings = page.getByRole("region", { name: "Treffen" });
-  // User groups only hand out rights and offer no meetings.
-  const loaded = page.waitForResponse(`**/api/groups/${users.id}/meetings?*`);
-  await page.getByLabel("Gruppe wählen").selectOption(users.id);
-  await (await loaded).finished();
-  await expect(page.getByRole("progressbar")).toHaveCount(0);
-  await expect(meetings).toHaveCount(0);
   await page.getByLabel("Gruppe wählen").selectOption(group.id);
   await expect(meetings).toContainText("Es sind keine Treffen geplant.");
 

@@ -37,6 +37,9 @@ export const adminAreaViews: Record<
   dienste: {
     component: defineAsyncComponent(() => import("./AdminServices.vue")),
   },
+  benutzergruppen: {
+    component: defineAsyncComponent(() => import("./AdminUserGroups.vue")),
+  },
   gruppentypen: {
     component: defineAsyncComponent(() => import("./AdminGroupTypes.vue")),
   },
@@ -155,6 +158,12 @@ export function useAdminAreas() {
       show: session.has(manage.service),
       count: store.services.length,
       warning: warn.services(),
+    },
+    {
+      key: "benutzergruppen",
+      label: t("group.userGroups"),
+      show: session.has(manage.access),
+      count: store.userGroups.length,
     },
     {
       key: "gruppentypen",

@@ -84,6 +84,8 @@ export const admin = {
       "Bündeln Termine. Standort, Kalenderfarbe und Tauschregel gelten für alle Events der Gruppe.",
     dienstkategorien: "Ordnen Dienste im Dienstplan, etwa Musik oder Technik.",
     dienste: "Aufgaben im Dienstplan, jeweils mit Kategorie und Team.",
+    benutzergruppen:
+      "Geben ihren Mitgliedern Rechte in der Anwendung. Welche das sind, legst du unter Rollen und Rechte fest.",
     gruppentypen: "Arten von Gruppen und die Rollen ihrer Mitglieder.",
     personenstatus: "Kennzeichnungen für Personen in der Gemeindekartei.",
     audit: "Die letzten 200 Änderungen an Daten der Gemeinde.",

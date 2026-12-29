@@ -33,6 +33,8 @@ Die **Kategorie** des Gruppentyps bestimmt, wofür die Anwendung seine Gruppen v
 | **Angebot**         | Erscheint unter [Angebote](./angebote.md) und kann eine Anmeldung bekommen. |
 | **Sonstige Gruppe** | Verwaltet Mitglieder und Treffen, zum Beispiel für einen Hauskreis.         |
 
+Gruppen der Kategorie **Benutzergruppe** stehen unter **Verwaltung → Benutzergruppen**, alle anderen unter **Gruppen**.
+
 Gruppentypen verwaltest du unter **Verwaltung → Gruppentypen und Rollen**. Lege einen neuen an, wenn eine Art von Gruppe andere Rollen braucht oder in der Gruppenliste eine eigene Bezeichnung haben soll. Für jede einzelne Veranstaltung oder jedes Jahr legst du dagegen eine neue Gruppe an. Solange Gruppen einen Typ verwenden, lässt sich seine Kategorie nicht ändern.
 
 ### Gruppen und Mitglieder
@@ -41,11 +43,19 @@ Lege unter **Gruppen** eine Gruppe an und wähle ihren Gruppentyp. Angebote legs
 
 Öffne die Gruppe und wähle **Mitglied hinzufügen**. Wähle die Person, die Rolle und den Beginn der Mitgliedschaft. Mit **Stichtag** prüfst du, wer an einem bestimmten Tag zur Gruppe gehört. Über **Austritt erfassen** beendest du eine Mitgliedschaft ab dem angegebenen Datum. Wenn du einen früheren Zeitraum ergänzt, reicht er höchstens bis zum Beginn einer bereits erfassten späteren Änderung. Das Enddatum muss nach dem Beginn liegen. Nach einem befristeten Abschnitt gilt eine zuvor länger laufende Rolle und Mitgliedschaft weiter. Beim Hinzufügen müssen dir die Person und die über diese Gruppe zugänglichen Personendaten bereits freigegeben sein. Die Mitgliedschaftshistorie zeigt archivierte Personen nur mit dem Recht zum Archivieren von Personen.
 
-Die Mitglieder einer **Benutzergruppe** können die Rechte dieser Gruppe erhalten. Zum Ändern ihrer Mitgliedschaften brauchst du zusätzlich **Rechteverwaltung**. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Vor dem Versand fragt die Anwendung im Dialog **E-Mail-Adresse prüfen** nach; du bestätigst mit **Erneut senden**. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
+### Benutzergruppen
+
+Benutzergruppen legen fest, wer welche Rechte in der Anwendung hat, zum Beispiel „Administration“ oder „Gemeindebüro“. Du verwaltest sie unter **Verwaltung → Benutzergruppen**. Den Bereich siehst du nur mit dem globalen Recht **Rollen und Rechte verwalten**.
+
+1. Wähle **Benutzergruppe anlegen**, gib einen Namen ein und klicke auf **Speichern**.
+2. Trage über **Mitglied hinzufügen** die Personen ein. Das funktioniert wie bei den anderen Gruppen.
+3. Gib der Benutzergruppe unter **Rollen und Rechte** ihre [Rechte](#rechte-vergeben-und-prufen).
+
+Die Mitglieder erhalten die Rechte, solange ihre Mitgliedschaft und die Gruppe aktiv sind. Eine bereits durch delegierte Personenverwaltung verschickte Kontoeinladung kann dabei ungültig werden. Anschließend kann die Rechteverwaltung eine neue Einladung versenden. Wenn bereits ein Konto aus einer delegierten Einladung oder einem delegierten Dubletten-Zusammenführen besteht, prüft die Rechteverwaltung die E-Mail-Adresse und verschickt im Personenprofil eine neue Kontoeinladung. Vor dem Versand fragt die Anwendung im Dialog **E-Mail-Adresse prüfen** nach; du bestätigst mit **Erneut senden**. Nach der Annahme der Einladung kann die Benutzergruppen-Mitgliedschaft angelegt werden. Mit der neuen Einladung werden bisherige Anmeldungen und die bisherige Zwei-Faktor-Einrichtung bei Annahme zurückgesetzt.
 
 ### Treffen einer Gruppe
 
-Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel die Abende eines Hauskreises oder die Proben eines Teams. Alle aktiven Mitglieder der Gruppe sehen sie. Andere brauchen dafür das Recht **Gruppentreffen einsehen**, zum Planen das Recht **Gruppentreffen pflegen** für die Gruppe, ihren Standort oder global. Über **Vergangene** siehst du frühere Treffen. Benutzergruppen vergeben nur Rechte und haben deshalb keinen Abschnitt **Treffen**.
+Unter **Treffen** stehen auf der Seite einer Gruppe ihre Termine, zum Beispiel die Abende eines Hauskreises oder die Proben eines Teams. Alle aktiven Mitglieder der Gruppe sehen sie. Andere brauchen dafür das Recht **Gruppentreffen einsehen**, zum Planen das Recht **Gruppentreffen pflegen** für die Gruppe, ihren Standort oder global. Über **Vergangene** siehst du frühere Treffen. Benutzergruppen haben keine Treffen.
 
 1. Wähle **Treffen anlegen**.
 2. Prüfe den **Titel**. Vorgeschlagen ist der Name der Gruppe.
@@ -70,7 +80,7 @@ Für beendete und archivierte Gruppen sowie für Benutzergruppen planst du keine
 
 ## Rechte vergeben und prüfen
 
-Unter **Rollen und Rechte → Rechtefreigaben** wählst du **Recht vergeben**. Gib die empfangende Benutzergruppe an und wähle ein **Einzelrecht** oder ein **Rollenbündel**. Je nach Recht gilt die Freigabe global oder für eine bestimmte Gruppe, Eventgruppe oder einen Standort.
+Unter **Rollen und Rechte → Rechtefreigaben** wählst du **Recht vergeben**. Gib die empfangende [Benutzergruppe](#benutzergruppen) an und wähle ein **Einzelrecht** oder ein **Rollenbündel**. Je nach Recht gilt die Freigabe global oder für eine bestimmte Gruppe, Eventgruppe oder einen Standort.
 
 Mit dem globalen Recht **Rollen und Rechte verwalten** auf Stufe 5 bist du Administrator. Damit erhältst du automatisch alle Anwendungsrechte global auf Stufe 5, einschließlich der Rechte für neue Funktionen. Das gilt auch für bestehende Administratorkonten. Über **Zugriff erklären** kannst du prüfen, aus welcher Benutzergruppe die Freigabe stammt.
 
