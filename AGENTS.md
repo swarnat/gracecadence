@@ -79,7 +79,7 @@ Neue Übergangskanten in `scripts/architecture/` brauchen einen Kommentar mit Be
 
 - Ändere nie eine bestehende Migration. Erzeuge neue Migrationen mit `pnpm --filter @gemeinde/api exec prisma migrate dev --name <name>`.
 - Trage jedes neue Modell im Modellverzeichnis und in der Audit-Richtlinie ein. Ein Test prüft die Vollständigkeit.
-- Personendaten müssen endgültig löschbar sein. Ein Modell mit Bezug zu `Person` gehört in `erasableModels` und in die Löschfunktion seines Moduls (`PERSON_ERASURE`). `person-deletion.test.ts` durchsucht die Datenbank nach Resten.
+- Personendaten müssen endgültig löschbar sein. Ein Modell mit Bezug zu `Person` gehört in `erasableModels` und in die Löschfunktion seines Moduls (`PERSON_ERASURE`). `person-deletion.test.ts` durchsucht die Datenbank nach Resten. Für die Datenauskunft liefert das Modul seine Daten unter `PERSON_DISCLOSURE`. `person-disclosure.test.ts` prüft, dass kein Modell fehlt.
 - Beziehungen zwischen Datensätzen bekommen einen Fremdschlüssel, keine ID-Listen in Array-Spalten.
 
 ## Oberfläche

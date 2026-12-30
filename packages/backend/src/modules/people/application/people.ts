@@ -27,6 +27,7 @@ type Permission =
   | "person.edit"
   | "person.archive"
   | "person.delete"
+  | "person.disclose"
   | "person.invite"
   | "person.import"
   | "person.merge"
@@ -106,7 +107,8 @@ export async function find<Person extends PersonState>(
   if (
     person.archivedAt &&
     !actor.allows("person.archive") &&
-    !actor.allows("person.delete")
+    !actor.allows("person.delete") &&
+    !actor.allows("person.disclose")
   )
     throw UseCaseError.notFound();
   requirePermission(actor, permission, person);
@@ -119,7 +121,7 @@ export async function assertIdentityManagement(
 ) {
   if (!actor.allows("access.manage") && (await tx.hasUserMembership(id)))
     throw UseCaseError.forbidden(
-      "Für Änderungen an dieser Identität fehlt die Rechteverwaltung.",
+      "Bei Mitgliedern von Benutzergruppen brauchst du dafür das Recht „Rollen und Rechte verwalten“.",
     );
 }
 function requiredLevel(data: PersonPatch) {

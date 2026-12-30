@@ -90,6 +90,10 @@ const router = createRouter({
       path: "/personen/:id",
       component: () => import("./pages/PersonPage.vue"),
     },
+    {
+      path: "/personen/:id/auskunft",
+      component: () => import("./pages/DisclosurePage.vue"),
+    },
     { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
     {
       path: "/anmeldungen",

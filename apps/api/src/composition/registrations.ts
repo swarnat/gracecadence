@@ -73,7 +73,8 @@ import {
 } from "../registrations-use-cases";
 import { createRegistrationErasure } from "../infrastructure/registrations/erasure";
 import { recordProvider } from "./record-provider";
-import { PERSON_ERASURE } from "./tokens";
+import { PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import { createRegistrationDisclosure } from "../infrastructure/registrations/disclosure";
 
 const OFFER_USE_CASES = Symbol("offer use cases");
 const OFFER_FIELD_USE_CASES = Symbol("offer field use cases");
@@ -204,6 +205,11 @@ export const registrationProviders: Provider[] = [
     },
     createRegistrationUseCases,
   ),
+  {
+    provide: PERSON_DISCLOSURE.registrations,
+    inject: [Database],
+    useFactory: createRegistrationDisclosure,
+  },
   {
     provide: PERSON_ERASURE.registrations,
     inject: [Database],

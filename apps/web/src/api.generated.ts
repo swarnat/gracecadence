@@ -1243,6 +1243,23 @@ export interface paths {
     patch: operations["PeopleController_archive"];
     trace?: never;
   };
+  "/api/people/{id}/disclosure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Alle gespeicherten Daten einer Person ausgeben und protokollieren */
+    post: operations["PeopleController_disclose"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/people/{id}/activity": {
     parameters: {
       query?: never;
@@ -3225,6 +3242,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -3658,6 +3676,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -3751,6 +3770,7 @@ export interface operations {
               | "person.edit"
               | "person.archive"
               | "person.delete"
+              | "person.disclose"
               | "person.invite"
               | "person.import"
               | "person.export"
@@ -3836,6 +3856,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -3931,6 +3952,7 @@ export interface operations {
               | "person.edit"
               | "person.archive"
               | "person.delete"
+              | "person.disclose"
               | "person.invite"
               | "person.import"
               | "person.export"
@@ -4016,6 +4038,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4122,6 +4145,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4222,6 +4246,7 @@ export interface operations {
                   | "person.edit"
                   | "person.archive"
                   | "person.delete"
+                  | "person.disclose"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4321,6 +4346,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4412,6 +4438,7 @@ export interface operations {
                   | "person.edit"
                   | "person.archive"
                   | "person.delete"
+                  | "person.disclose"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4513,6 +4540,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -4604,6 +4632,7 @@ export interface operations {
                   | "person.edit"
                   | "person.archive"
                   | "person.delete"
+                  | "person.disclose"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4710,6 +4739,7 @@ export interface operations {
                   | "person.edit"
                   | "person.archive"
                   | "person.delete"
+                  | "person.disclose"
                   | "person.invite"
                   | "person.import"
                   | "person.export"
@@ -4807,6 +4837,7 @@ export interface operations {
             | "person.edit"
             | "person.archive"
             | "person.delete"
+            | "person.disclose"
             | "person.invite"
             | "person.import"
             | "person.export"
@@ -4914,6 +4945,7 @@ export interface operations {
                 | "person.edit"
                 | "person.archive"
                 | "person.delete"
+                | "person.disclose"
                 | "person.invite"
                 | "person.import"
                 | "person.export"
@@ -7632,6 +7664,7 @@ export interface operations {
             canInvite: boolean;
             canArchive: boolean;
             canDelete: boolean;
+            canDisclose: boolean;
           };
         };
       };
@@ -7735,6 +7768,220 @@ export interface operations {
         content: {
           "application/json": {
             archived: boolean;
+          };
+        };
+      };
+    };
+  };
+  PeopleController_disclose: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: date-time */
+            createdAt: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            };
+            data: {
+              profiles: {
+                firstName: string;
+                lastName: string;
+                birthDate: string | null;
+                email: string | null;
+                phone: string | null;
+                address: string | null;
+                campus: string | null;
+                status: string | null;
+                leaderNote: string | null;
+                officeNote: string | null;
+                archivedAt: string | null;
+              }[];
+              relationships: {
+                person: string;
+                /** @enum {string} */
+                kind: "SPOUSE" | "PARENT" | "CHILD";
+                archivedAt: string | null;
+              }[];
+              accounts: {
+                email: string;
+                secondFactor: boolean;
+                recoveryCodes: number;
+                archivedAt: string | null;
+              }[];
+              sessions: {
+                /** Format: date-time */
+                expiresAt: string;
+                revokedAt: string | null;
+              }[];
+              accountLinks: {
+                /** @enum {string} */
+                kind: "INVITATION" | "RESET";
+                email: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date-time */
+                expiresAt: string;
+                usedAt: string | null;
+                revokedAt: string | null;
+              }[];
+              calendarFeeds: {
+                eventGroup: string | null;
+                /** Format: date-time */
+                createdAt: string;
+                revokedAt: string | null;
+              }[];
+              savedViews: {
+                name: string;
+                search: string | null;
+                archivedAt: string | null;
+              }[];
+              memberships: {
+                group: string;
+                role: string;
+                /** @enum {string} */
+                state: "ACTIVE" | "PENDING" | "LEFT";
+                /** Format: date */
+                validFrom: string;
+                validTo: string | null;
+                archivedAt: string | null;
+              }[];
+              services: {
+                event: string;
+                /** Format: date-time */
+                startsAt: string;
+                service: string;
+                /** @enum {string} */
+                state:
+                  | "OPEN"
+                  | "REQUESTED"
+                  | "ACCEPTED"
+                  | "DECLINED"
+                  | "SWAP_PENDING"
+                  | "RECONFIRM_PENDING"
+                  | "CANCELED";
+                /** Format: date-time */
+                requestedAt: string;
+                answeredAt: string | null;
+                remindedAt: string | null;
+              }[];
+              swaps: {
+                event: string;
+                /** Format: date-time */
+                startsAt: string;
+                service: string;
+                /** @enum {string} */
+                part: "OFFERED" | "REPLACEMENT" | "PROPOSED" | "ASKED";
+                /** @enum {string} */
+                swapStatus:
+                  | "OFFERED"
+                  | "AWAITING_APPROVAL"
+                  | "ACCEPTED"
+                  | "DECLINED"
+                  | "EXPIRED"
+                  | "CANCELED";
+                answer: ("ACCEPTED" | "DECLINED") | null;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
+              agendaTasks: {
+                event: string;
+                /** Format: date-time */
+                startsAt: string;
+                item: string;
+                task: string;
+              }[];
+              absences: {
+                /** Format: date */
+                from: string;
+                /** Format: date */
+                through: string;
+                reason: string | null;
+                archivedAt: string | null;
+              }[];
+              preferences: {
+                service: string;
+                preference: ("PREFERRED" | "RELUCTANT") | null;
+                monthlyLimit: number | null;
+              }[];
+              registrations: {
+                offer: string;
+                role: string;
+                /** @enum {string} */
+                registrationState:
+                  | "REQUESTED"
+                  | "WAITLISTED"
+                  | "CONFIRMED"
+                  | "REJECTED"
+                  | "CANCELLED";
+                /** Format: date-time */
+                submittedAt: string;
+                submittedBy: string;
+                answers: {
+                  label: string;
+                  value: string | number | boolean;
+                }[];
+              }[];
+              submissions: {
+                offer: string;
+                /** Format: date-time */
+                submittedAt: string;
+                people: string[];
+              }[];
+              bookings: {
+                resource: string;
+                /** Format: date-time */
+                startsAt: string;
+                /** Format: date-time */
+                endsAt: string;
+                /** @enum {string} */
+                bookingState:
+                  "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
+                parts: ("REQUESTED" | "CONTACT" | "DECIDED")[];
+                purpose: string | null;
+                reason: string | null;
+              }[];
+              changes: {
+                /** Format: date-time */
+                at: string;
+                /** @enum {string} */
+                field:
+                  | "firstName"
+                  | "lastName"
+                  | "campusId"
+                  | "statusId"
+                  | "birthDate"
+                  | "email"
+                  | "phone"
+                  | "address"
+                  | "leaderNote"
+                  | "officeNote";
+                before: string | null;
+                after: string | null;
+              }[];
+              activity: {
+                entries: number;
+                /** Format: date-time */
+                first: string;
+                /** Format: date-time */
+                last: string;
+              }[];
+            };
           };
         };
       };

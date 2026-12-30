@@ -39,6 +39,10 @@
       "types": "./dist/people.d.ts",
       "default": "./dist/people.js"
     },
+    "./disclosure": {
+      "types": "./dist/disclosure.d.ts",
+      "default": "./dist/disclosure.js"
+    },
     "./groups": {
       "types": "./dist/groups.d.ts",
       "default": "./dist/groups.js"

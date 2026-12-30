@@ -21,6 +21,8 @@ export const guestRegistrationToken = derivedToken("guest-registration");
 export { hours } from "@gemeinde/foundation";
 export const dateObject = (value: string) => new Date(value + "T00:00:00.000Z");
 export const dateLabel = (value: Date) => value.toISOString().slice(0, 10);
+export const instantLabel = (value: Date | null) =>
+  value?.toISOString() ?? null;
 
 export const dayOf = (value = new Date()) => parishDay(value);
 export function berlinDayEnd(day: string) {

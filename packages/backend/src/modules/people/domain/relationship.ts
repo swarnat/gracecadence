@@ -1,6 +1,7 @@
 import { UseCaseError } from "@gemeinde/foundation";
 
 type Kind = "SPOUSE" | "PARENT" | "CHILD";
+const inverse = { SPOUSE: "SPOUSE", PARENT: "CHILD", CHILD: "PARENT" } as const;
 type Person = { id: string; archivedAt: Date | null };
 
 export function relationshipKey(
@@ -19,3 +20,12 @@ export function relationshipKey(
     kind,
   };
 }
+
+/** The stored relationship as seen from one of the two people. */
+export const relationshipOf = <Label extends { id: string }>(
+  link: { source: Label; target: Label; kind: Kind },
+  isViewer: (id: string) => boolean,
+): { person: Label; kind: Kind } =>
+  isViewer(link.source.id)
+    ? { person: link.target, kind: link.kind }
+    : { person: link.source, kind: inverse[link.kind] };

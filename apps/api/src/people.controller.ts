@@ -1,4 +1,5 @@
 import { audit } from "@gemeinde/contracts/administration";
+import { disclosure } from "@gemeinde/contracts/disclosure";
 import {
   importCommit,
   imported,
@@ -243,6 +244,24 @@ export class PeopleController {
   ) {
     return this.registry.execute(actor, {
       name: "people.delete.v1",
+      personId: params.id,
+    });
+  }
+
+  @Post(":id/disclosure")
+  @Contract({
+    params: idParam,
+    response: disclosure,
+    code: 201,
+    summary:
+      "Alle gespeicherten Daten einer Person ausgeben und protokollieren",
+  })
+  disclose(
+    @Current() actor: Actor,
+    @Input("params") params: Input<typeof idParam>,
+  ) {
+    return this.registry.execute(actor, {
+      name: "people.disclose.v1",
       personId: params.id,
     });
   }
