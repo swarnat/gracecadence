@@ -173,7 +173,7 @@ function bookingRecords(
           resourceId: { in: ids },
           ...interval(period),
           eventId: filter.eventId,
-          status: filter.approvals === "true" ? "REQUESTED" : activeBooking,
+          status: activeBooking,
         },
         include: details,
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
@@ -196,19 +196,21 @@ function bookingRecords(
   };
 }
 
-function seriesRequests(
+function openRequestRecords(
   tx: Tx,
   details: Details,
-): Pick<ResourceStore, "openSeriesRequests"> {
+): Pick<ResourceStore, "openRequests"> {
   return {
-    async openSeriesRequests(resourceIds, seriesIds, after) {
-      const inSeries = { seriesId: { in: seriesIds } };
+    async openRequests(resourceIds, after, seriesId) {
+      const inSeries = { seriesId };
       const rows = await tx.booking.findMany({
         where: {
           resourceId: { in: resourceIds },
           status: "REQUESTED",
           endsAt: { gt: after },
-          OR: [{ meeting: inSeries }, { appointment: inSeries }],
+          OR: seriesId
+            ? [{ meeting: inSeries }, { appointment: inSeries }]
+            : undefined,
         },
         include: details,
         orderBy: [{ startsAt: "asc" }, { id: "asc" }],
@@ -314,7 +316,7 @@ export function store(
   return {
     ...resourceRecords(tx),
     ...bookingRecords(tx, details),
-    ...seriesRequests(tx, details),
+    ...openRequestRecords(tx, details),
     lockBookings: (resourceId) => ports.lock("bookings:" + resourceId),
     validate: (resource) => validateResource(tx, resource),
     validateEvent: (eventId, campusId) =>

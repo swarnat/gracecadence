@@ -27,15 +27,15 @@ Die Aktionen **Bearbeiten** und **Archivieren** stehen mit **Ressourcen verwalte
 
 1. Öffne **Ressource buchen**, wähle die Ressource, gib **Beginn** und **Ende** ein und beschreibe unter **Zweck**, wofür du sie brauchst. Unter **Gebucht für** kannst du zusätzlich eine Person auswählen, die du sehen darfst. Dafür brauchst du **Ressourcen buchen** am Standort.
 2. Mit **Verfügbarkeit prüfen** siehst du, ob bereits eine bestätigte Buchung in diesem Zeitraum liegt. Über **Buchung absenden** wird ein freier Zeitraum für direkt buchbare Ressourcen bestätigt. Bei Überschneidungen oder bei **Mit Zustimmung** wird eine Anfrage gespeichert.
-3. Mit **Buchungen freigeben** für die zuständige Gruppe oder den Standort öffnest du **Offene Buchungsanfragen**. Die Filter **Standort** und **Art** gelten auch für diese Freigabeansicht; ein zusätzliches Recht **Ressourcen sehen** ist dafür nicht erforderlich. Zu jeder Anfrage siehst du den Anlass und wer angefragt hat. Wähle **Buchung bestätigen** oder **Buchung ablehnen**. Bei einer Ablehnung gibst du eine **Begründung** ein. Die anfragende Person erhält die Entscheidung per E-Mail. Wird dieselbe Ressource gleichzeitig für überlappende Zeiträume bestätigt, erhält nur eine Anfrage eine Zusage. Bei der anderen erscheint die Meldung „Die Ressource ist in diesem Zeitraum bereits belegt.“ Diese Anfrage bleibt **Angefragt**. Du kannst sie mit **Buchung ablehnen** und einer **Begründung** abschließen.
+3. Mit **Buchungen freigeben** für die zuständige Gruppe oder den Standort öffnest du **Offene Buchungsanfragen**. Dort stehen alle kommenden Anfragen, unabhängig vom gewählten Tag oder der Woche. Im Menü zeigt eine Zahl neben **Ressourcen**, wie viele es sind; eine Serie zählt einmal. Die Filter **Standort** und **Art** gelten auch für diese Freigabeansicht; ein zusätzliches Recht **Ressourcen sehen** ist dafür nicht erforderlich. Zu jeder Anfrage siehst du den Anlass und wer angefragt hat. Wähle **Buchung bestätigen** oder **Buchung ablehnen**. Bei einer Ablehnung gibst du eine **Begründung** ein. Die anfragende Person erhält die Entscheidung per E-Mail. Wird dieselbe Ressource gleichzeitig für überlappende Zeiträume bestätigt, erhält nur eine Anfrage eine Zusage. Bei der anderen erscheint die Meldung „Die Ressource ist in diesem Zeitraum bereits belegt.“ Diese Anfrage bleibt **Angefragt**. Du kannst sie mit **Buchung ablehnen** und einer **Begründung** abschließen.
 
 ### Anfragen einer Serie auf einmal entscheiden
 
-Gehört eine Anfrage zu einer Terminserie oder zu regelmäßigen Treffen, steht dort **Ganze Serie** mit der Zahl der offenen Anfragen und dem Ende der letzten. Das Häkchen ist gesetzt.
+Gehört eine Anfrage zu einer Terminserie oder zu regelmäßigen Treffen, steht dort **Ganze Serie** mit der Zahl der offenen Anfragen und dem Ende der letzten. Das Häkchen ist gesetzt, und die Serie erscheint nur einmal mit ihrem ersten Termin.
 
 - **Serie bestätigen** bestätigt alle kommenden Anfragen der Serie für diese Ressource. Ist die Ressource zu einzelnen Zeiten schon belegt, bleiben diese Anfragen offen, und die Anwendung nennt dir die Termine.
 - **Serie ablehnen** lehnt alle kommenden Anfragen mit derselben **Begründung** ab.
-- Ohne das Häkchen entscheidest du nur über diese eine Anfrage.
+- Ohne das Häkchen erscheinen alle offenen Anfragen der Serie einzeln, und du entscheidest über jede für sich.
 
 Die anfragende Person erhält eine einzige E-Mail mit allen entschiedenen Terminen. Verlängert sich die Serie später, entstehen für die neuen Termine wieder Anfragen.
 

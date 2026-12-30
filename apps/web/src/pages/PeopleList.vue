@@ -7,13 +7,16 @@ import {
 } from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRouter } from "vue-router";
 import { api, result, saveDownload } from "../api";
+import { useConfirm } from "../confirm";
 import { useLatest } from "../latest";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import Feedback from "../components/Feedback.vue";
 import FormActions from "../components/FormActions.vue";
+import FormDialog from "../components/FormDialog.vue";
 import ImportDialog from "../components/ImportDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
@@ -27,6 +30,8 @@ import type {
 const session = useSession();
 const router = useRouter();
 const { error, busy, notice, run } = useTask();
+const { t } = useI18n();
+const confirm = useConfirm();
 const directory = ref<Directory>();
 const groups = ref<Group[]>([]);
 const people = ref<Person[]>([]);
@@ -121,7 +126,14 @@ function saveView() {
     selectedView.value = view.id;
   }, "common.saved");
 }
-function archiveView() {
+async function archiveView() {
+  const confirmed = await confirm({
+    title: t("person.archiveViewTitle"),
+    message: t("person.archiveViewMessage", { name: savedName.value }),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(
       api.PATCH("/api/people/views/{id}/archive", {
@@ -329,7 +341,7 @@ function download() {
       </table>
     </section>
   </div>
-  <q-dialog v-model="create">
+  <FormDialog v-model="create" :busy="busy">
     <q-card class="dialog-panel">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t("person.new") }}</h2>
@@ -348,15 +360,15 @@ function download() {
         />
       </form>
     </q-card>
-  </q-dialog>
-  <q-dialog v-model="importing"
+  </FormDialog>
+  <FormDialog v-model="importing"
     ><ImportDialog
       @cancel="importing = false"
       @saved="
         importing = false;
         run(load, 'person.imported');
       "
-  /></q-dialog>
+  /></FormDialog>
 </template>
 
 <style scoped>

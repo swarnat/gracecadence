@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import SearchSelect from "../components/SearchSelect.vue";
 import { computed, ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
+import { useConfirm } from "../confirm";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import PageHeading from "../components/PageHeading.vue";
@@ -18,6 +20,8 @@ import type {
 } from "../types";
 const session = useSession();
 const { run, error, busy, notice } = useTask();
+const { t } = useI18n();
+const confirm = useConfirm();
 const groups = ref<Group[]>([]);
 const people = ref<Recipient[]>([]);
 const templates = ref<MailTemplate[]>([]);
@@ -126,7 +130,14 @@ const {
 function saveTemplate() {
   return run(save, "common.saved");
 }
-function archive(id: string) {
+async function archive({ id, name }: MailTemplate) {
+  const confirmed = await confirm({
+    title: t("mail.archiveTitle"),
+    message: t("mail.archiveMessage", { name }),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(
       api.PATCH("/api/mail/templates/{id}", {
@@ -245,7 +256,7 @@ function archive(id: string) {
             flat
             no-caps
             :label="$t('common.archive')"
-            @click="archive(item.id)"
+            @click="archive(item)"
           />
         </div>
       </div>

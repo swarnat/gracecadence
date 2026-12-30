@@ -48,6 +48,7 @@ function resourceOperations({ resources }: { resources: ResourceUseCases }) {
       operation(resourceQueries.options, resources.options),
       operation(resourceQueries.list, resources.list),
       operation(resourceQueries.bookings, resources.bookings),
+      operation(resourceQueries.openRequests, resources.openRequests),
       operation(resourceQueries.check, resources.check),
     ],
   };

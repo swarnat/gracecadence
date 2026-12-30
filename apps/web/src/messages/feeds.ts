@@ -8,4 +8,7 @@ export const feeds = {
   download: "Kalenderdatei herunterladen",
   linkHelp:
     "Kopiere den Link in die Abonnement-Funktion deiner Kalender-App. Der Link wird nur beim Erstellen angezeigt.",
+  revokeTitle: "Abonnement widerrufen",
+  revokeMessage:
+    "Kalender-Apps mit diesem Link bekommen keine Termine mehr. Der Link lässt sich nicht wiederherstellen.",
 };

@@ -61,7 +61,7 @@ export const bookingView = bookingPeriod.extend({
   note: bookingNote.extend({ purpose: z.string() }).nullable().optional(),
   /** Upcoming open requests of the same series; for approvers only. */
   series: z
-    .object({ requests: z.number().int(), until: instant })
+    .object({ id, requests: z.number().int(), until: instant })
     .nullable()
     .optional(),
 });
@@ -86,12 +86,13 @@ export const resourceOptions = z.object({
   venues: resourceOption.extend({ campusId: id }).array(),
   groups: resourceOption.extend({ campusId: id.nullable() }).array(),
 });
+/** Narrows the open requests down to a campus or a kind of resource. */
+export const openRequestsFilter = resourcesFilter.omit({ purpose: true });
 export const bookingListFilter = bookingPeriod.extend({
   campusId: id.optional(),
   kind: resourceKind.optional(),
   resourceId: id.optional(),
   eventId: id.optional(),
-  approvals: z.enum(["true", "false"]).optional(),
 });
 export const availability = z.object({ conflicts: bookingPeriod.array() });
 export const resourceCommands = {
@@ -153,6 +154,15 @@ export const resourceQueries = {
     name: z.literal("resources.bookings.v1"),
     filter: bookingListFilter,
   }),
+  /**
+   * All open requests that have not ended yet, by start, for the resources
+   * that the actor may decide about. Needs `resource.approve` for them; there
+   * is no error without it, only an empty list.
+   */
+  openRequests: z.object({
+    name: z.literal("resources.list-open-requests.v1"),
+    filter: openRequestsFilter,
+  }),
   check: z.object({
     name: z.literal("resources.check-availability.v1"),
     input: availabilityInput,
@@ -165,12 +175,31 @@ export type BookingNote = z.infer<typeof bookingNote>;
 export type AnnotateBookingCommand = z.infer<typeof resourceCommands.annotate>;
 export type BookingDecision = z.infer<typeof bookingDecisionInput>;
 export type BookingListFilter = z.infer<typeof bookingListFilter>;
+export type OpenRequestsQuery = z.infer<typeof resourceQueries.openRequests>;
+export type OpenRequestsFilter = z.infer<typeof openRequestsFilter>;
 export type ResourcesFilter = z.infer<typeof resourcesFilter>;
 export type ResourceView = z.infer<typeof resourceView>;
 export type DecideSeriesCommand = z.infer<typeof resourceCommands.decideSeries>;
 export type SeriesDecision = z.infer<typeof seriesDecision>;
 export type BookingView = z.infer<typeof bookingView>;
 export type ResourceOptions = z.infer<typeof resourceOptions>;
+
+/**
+ * Open requests that one decision settles together: those of a series for the
+ * same resource, or a single one. Keeps the order.
+ */
+export function groupOpenRequests(requests: readonly BookingView[]) {
+  const groups = new Map<string, BookingView[]>();
+  for (const request of requests) {
+    const key = request.series
+      ? request.resourceId + ":" + request.series.id
+      : request.id;
+    const group = groups.get(key);
+    if (group) group.push(request);
+    else groups.set(key, [request]);
+  }
+  return [...groups.values()];
+}
 
 export type ResourceSchedule = {
   startsAt: Date;

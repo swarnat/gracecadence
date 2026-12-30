@@ -41,9 +41,13 @@ Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder üb
 
 Felder für Personen, Gruppen, Events, Ressourcen und Rechte haben eine Suche. Klicke in das Feld und tippe einen Teil des Namens. Groß- und Kleinschreibung, Akzente und Umlautpunkte spielen keine Rolle: „muller“ findet auch „Müller“. Mehrere Wörter dürfen in beliebiger Reihenfolge stehen. Mit den Pfeiltasten und der Eingabetaste wählst du ohne Maus aus.
 
+## Eingaben in Dialogen
+
+Klickst du neben einen Dialog oder drückst **Esc**, nachdem du etwas eingegeben hast, fragt die Anwendung **Eingaben verwerfen?**. Mit **Weiter bearbeiten** bleibt alles stehen, mit **Verwerfen** schließt sich der Dialog. **Abbrechen** im Dialog schließt ihn ohne Rückfrage.
+
 ## Auf Dienstanfragen antworten
 
-Unter **Meine Dienste** siehst du deine bevorstehenden Einsätze mit Zeit, Ort und Status. Mit dem Recht **Auf eigene Dienstanfragen antworten** wählst du bei einer offenen Anfrage **Zusagen** oder **Absagen**. Wenn du einen zugesagten Einsatz abgeben musst, kannst du ihn dort absagen, solange die Aktion angezeigt wird. Die Ansicht aktualisiert deine Einsätze automatisch, wenn sich während deiner Anmeldung etwas ändert. Schlägt die automatische Aktualisierung fehl, erscheint ein Hinweis, dass die Übersicht eventuell nicht aktuell ist. Er verschwindet nach der nächsten erfolgreichen Aktualisierung. Bei mehr als fünf gleichzeitig geöffneten Fenstern mit **Meine Dienste** aktualisieren sich weitere Fenster nur noch etwa alle 15 Sekunden.
+Unter **Meine Dienste** siehst du deine bevorstehenden Einsätze mit Zeit, Ort und Status. Mit dem Recht **Auf eigene Dienstanfragen antworten** wählst du bei einer offenen Anfrage **Zusagen** oder **Absagen**. Vor einer Absage fragt die Anwendung nach, weil du danach nicht mehr selbst zusagen kannst. Im Menü zeigt eine Zahl neben **Meine Dienste**, wie viele Anfragen offen sind. Wenn du einen zugesagten Einsatz abgeben musst, kannst du ihn dort absagen, solange die Aktion angezeigt wird. Die Ansicht aktualisiert deine Einsätze automatisch, wenn sich während deiner Anmeldung etwas ändert. Schlägt die automatische Aktualisierung fehl, erscheint ein Hinweis, dass die Übersicht eventuell nicht aktuell ist. Er verschwindet nach der nächsten erfolgreichen Aktualisierung. Bei mehr als fünf gleichzeitig geöffneten Fenstern mit **Meine Dienste** aktualisieren sich weitere Fenster nur noch etwa alle 15 Sekunden.
 
 Du kannst auch den einmaligen Antwortlink in der Anfrage-E-Mail öffnen und ohne Anmeldung direkt auf die Anfrage antworten.
 
@@ -55,7 +59,7 @@ Unter **Dienstpräferenzen** wählst du für einen Dienst in deinem Team **Bevor
 
 ## Einen Dienst tauschen
 
-Für einen eigenen zugesagten Einsatz wählst du unter **Meine Dienste** **Tausch anbieten**. Mit **Ersatzperson** wählst du ein verfügbares Teammitglied oder **Ganzes Team**. Dafür brauchst du **Diensttausch verwalten** für die Eventgruppe. Bis zur Entscheidung bleibst du eingeteilt und siehst **Tausch ausstehend**. Die angefragte Person kann über den E-Mail-Link oder unter **Meine Dienste** **Tausch annehmen** oder **Tausch ablehnen**. Nach Annahme wird die Einteilung übertragen. Beide Personen erhalten eine Bestätigung per E-Mail.
+Für einen eigenen zugesagten Einsatz wählst du unter **Meine Dienste** **Tausch anbieten**. Mit **Ersatzperson** wählst du ein verfügbares Teammitglied oder **Ganzes Team**. Dafür brauchst du **Diensttausch verwalten** für die Eventgruppe. Bis zur Entscheidung bleibst du eingeteilt und siehst **Tausch ausstehend**. Die angefragte Person kann über den E-Mail-Link oder unter **Meine Dienste** **Tausch annehmen** oder nach einer Rückfrage **Tausch ablehnen**. Nach Annahme wird die Einteilung übertragen. Beide Personen erhalten eine Bestätigung per E-Mail.
 
 Ist unter **Verwaltung → Eventgruppen** **Tausch braucht Freigabe der Leitung** aktiv, erscheint am Event **Tausche zur Freigabe**. Wer dort **Dienstbedarf und Besetzung verwalten** darf, wählt **Tausch freigeben** oder **Tausch ablehnen**. Bei Ablehnung oder Ablauf bleibt die ursprüngliche Einteilung bestehen.
 

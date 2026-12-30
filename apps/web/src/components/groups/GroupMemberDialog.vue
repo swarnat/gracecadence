@@ -8,6 +8,7 @@ import { berlinDay } from "../../date";
 import { effectiveDay } from "../../membership-date";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
+import FormDialog from "../FormDialog.vue";
 import type { Group, Member, MemberInput, PersonLabel } from "../../types";
 
 const props = defineProps<{
@@ -76,7 +77,7 @@ defineExpose({ edit });
 </script>
 
 <template>
-  <q-dialog v-model="open">
+  <FormDialog v-model="open" :busy="busy">
     <q-card class="dialog-panel">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(title) }}</h2>
@@ -130,5 +131,5 @@ defineExpose({ edit });
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>

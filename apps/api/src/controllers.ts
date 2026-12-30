@@ -21,6 +21,7 @@ import { ResourcesController } from "./resources.controller";
 import { ServicePlanController } from "./service-plan.controller";
 import { SongsController } from "./songs.controller";
 import { SwapController } from "./swap.controller";
+import { TasksController } from "./tasks.controller";
 
 /** REST controllers of the API, in the order of the former registration. */
 export const apiControllers = [
@@ -47,4 +48,5 @@ export const apiControllers = [
   AvailabilityController,
   SwapController,
   CalendarFeedsController,
+  TasksController,
 ];

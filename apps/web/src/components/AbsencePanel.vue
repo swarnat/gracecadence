@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { ApiError, api, result } from "../api";
+import { useConfirm } from "../confirm";
 import { berlinDay } from "../date";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
@@ -15,6 +18,8 @@ const rows = ref<AbsenceView[]>([]);
 const visible = ref(false);
 const draft = ref<AbsenceInput & { id?: string }>();
 const { run, busy, error, notice } = useTask();
+const { t } = useI18n();
+const confirm = useConfirm();
 const params = () => ({ path: { id: props.personId } });
 async function load() {
   try {
@@ -56,7 +61,14 @@ function save() {
     await load();
   }, "common.saved");
 }
-function remove(absenceId: string) {
+async function remove(absenceId: string) {
+  const confirmed = await confirm({
+    title: t("availability.remove"),
+    message: t("availability.removeMessage"),
+    action: t("common.delete"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(
       api.DELETE("/api/people/{id}/absences/{absenceId}", {
@@ -108,7 +120,10 @@ function remove(absenceId: string) {
       </div>
     </article>
   </section>
-  <q-dialog :model-value="!!draft" @update:model-value="draft = undefined"
+  <FormDialog
+    :busy="busy"
+    :model-value="!!draft"
+    @update:model-value="draft = undefined"
     ><q-card v-if="draft" class="dialog-panel stack">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(draft.id ? "common.edit" : "availability.add") }}</h2>
@@ -137,5 +152,5 @@ function remove(absenceId: string) {
           @cancel="draft = undefined"
         />
       </form> </q-card
-  ></q-dialog>
+  ></FormDialog>
 </template>

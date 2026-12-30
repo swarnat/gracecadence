@@ -103,11 +103,11 @@ export interface ResourceStore {
     decision: BookingDecision,
     personId: string,
   ): Promise<Booking>;
-  /** Open requests of the series that end after the time, by start. */
-  openSeriesRequests(
+  /** Open requests that end after the time, by start; all or of one series. */
+  openRequests(
     resourceIds: string[],
-    seriesIds: string[],
     after: Date,
+    seriesId?: string,
   ): Promise<Booking[]>;
   notify(booking: Booking, resource: Resource): Promise<void>;
   /** Tells each requester once about the decided bookings of a series. */
@@ -115,7 +115,9 @@ export interface ResourceStore {
 }
 
 export const resourceMissing = "Ressource oder Buchung wurde nicht gefunden.";
-const target = (item: Pick<Resource, "campusId" | "approvalGroupId">) => ({
+export const target = (
+  item: Pick<Resource, "campusId" | "approvalGroupId">,
+) => ({
   campusId: item.campusId,
   groupIds: item.approvalGroupId ? [item.approvalGroupId] : undefined,
 });
@@ -231,58 +233,18 @@ export async function requireContact(
     throw UseCaseError.notFound("Die Person wurde nicht gefunden.");
 }
 
-/** Finds out how many open requests of its series a booking stands for. */
-async function openSeries(
-  store: ResourceStore,
-  bookings: readonly Booking[],
-  now: Date,
-) {
-  const inSeries = bookings.filter(({ seriesId }) => seriesId);
-  const requests = inSeries.length
-    ? await store.openSeriesRequests(
-        [...new Set(inSeries.map(({ resourceId }) => resourceId))],
-        [...new Set(inSeries.flatMap(({ seriesId }) => seriesId ?? []))],
-        now,
-      )
-    : [];
-  return ({ id, seriesId, resourceId }: Booking) => {
-    const open = requests.filter(
-      (item) => item.seriesId === seriesId && item.resourceId === resourceId,
-    );
-    const last = open.at(-1);
-    // A past request is not among them and can only be decided on its own.
-    return last && open.some((item) => item.id === id)
-      ? { requests: open.length, until: last.endsAt.toISOString() }
-      : null;
-  };
-}
-export async function listResourceBookings(
-  store: ResourceStore,
+/** Bookings as the actor may see them in lists of several resources. */
+export function listedBookings(
   actor: ResourceActor,
-  { filter, now }: { filter: BookingListFilter; now: Date },
+  resources: readonly Resource[],
+  bookings: readonly Booking[],
 ) {
-  const period = bookingListPeriod(filter);
-  const approverView = filter.approvals === "true";
-  const resources = (
-    await store.list({ campusId: filter.campusId, kind: filter.kind })
-  ).filter(
-    (resource) =>
-      (!filter.resourceId || filter.resourceId === resource.id) &&
-      actor.can(
-        approverView ? resourceApprove : "resource.read",
-        target(resource),
-      ),
-  );
   const byId = new Map(
     resources.map((resource) => [
       resource.id,
       { name: resource.name, ...bookingRights(actor, resource) },
     ]),
   );
-  const bookings = await store.listBookings([...byId.keys()], period, filter);
-  const seriesOf = approverView
-    ? await openSeries(store, bookings, now)
-    : undefined;
   return bookings.flatMap((booking) => {
     const resource = byId.get(booking.resourceId);
     if (!resource) return [];
@@ -293,14 +255,30 @@ export async function listResourceBookings(
     return {
       ...bookingView(booking, false, visibleOccasion(booking, viewer)),
       note: editableNote(booking, resource),
-      series: seriesOf?.(booking),
       resourceName: resource.name,
-      reason:
-        approverView || booking.requestedById === actor.personId
-          ? booking.reason
-          : null,
+      reason: booking.requestedById === actor.personId ? booking.reason : null,
     };
   });
+}
+export async function listResourceBookings(
+  store: ResourceStore,
+  actor: ResourceActor,
+  filter: BookingListFilter,
+) {
+  const period = bookingListPeriod(filter);
+  const resources = (
+    await store.list({ campusId: filter.campusId, kind: filter.kind })
+  ).filter(
+    (resource) =>
+      (!filter.resourceId || filter.resourceId === resource.id) &&
+      actor.can("resource.read", target(resource)),
+  );
+  const ids = resources.map(({ id }) => id);
+  return listedBookings(
+    actor,
+    resources,
+    await store.listBookings(ids, period, filter),
+  );
 }
 async function available(
   store: ResourceStore,

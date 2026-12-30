@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="Id extends string | null | undefined">
-import { computed, ref, useId } from "vue";
+import { computed, ref, useId, useTemplateRef } from "vue";
 import { matchingChoices, type Choice } from "../option-search";
 
 /**
@@ -18,6 +18,7 @@ const props = defineProps<{
 /** Only after a choice by the user, when the model has the new value. */
 const emit = defineEmits<{ change: [] }>();
 const id = useId();
+const root = useTemplateRef<HTMLElement>("root");
 const typed = ref("");
 const shown = computed(() => matchingChoices(props.choices, typed.value));
 /** Stays empty until the choices are there, instead of showing an id. */
@@ -41,11 +42,13 @@ function selectText(event: Event) {
 function choose(value: Id) {
   model.value = value;
   emit("change");
+  // Like a plain select, for whoever listens to the whole form.
+  root.value?.dispatchEvent(new Event("change", { bubbles: true }));
 }
 </script>
 
 <template>
-  <div class="search-select">
+  <div ref="root" class="search-select">
     <label :for="id">{{ label }}</label>
     <q-select
       :for="id"

@@ -16,4 +16,7 @@ export const arrangements = {
   original: "Originalreihenfolge",
   unassigned: "Nicht zugeordnet:",
   none: "Keine Arrangements vorhanden.",
+  archiveTitle: "Arrangement archivieren",
+  archiveMessage:
+    "Das Arrangement „{name}“ steht für neue Ablaufpläne nicht mehr zur Auswahl.",
 };

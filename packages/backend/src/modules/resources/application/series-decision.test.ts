@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { BookingDecision } from "@gemeinde/contracts/resources";
-import { listResourceBookings } from "./resources.js";
+import {
+  groupOpenRequests,
+  type BookingDecision,
+} from "@gemeinde/contracts/resources";
+import { listOpenRequests } from "./open-requests.js";
 import type {
   Booking,
   Resource,
@@ -57,18 +60,17 @@ function memory(initial: Booking[]) {
     [...bookings.values()].sort((a, b) => +a.startsAt - +b.startsAt);
   const store: Partial<ResourceStore> = {
     list: () => Promise.resolve([hall]),
-    listBookings: () => Promise.resolve(all()),
     lockBookings: () => Promise.resolve(),
     loadBooking(id) {
       const booking = bookings.get(id);
       return Promise.resolve(booking ? { ...booking, resource: hall } : null);
     },
-    openSeriesRequests: (resourceIds, seriesIds, after) =>
+    openRequests: (resourceIds, after, seriesId) =>
       Promise.resolve(
         all().filter(
           (item) =>
             resourceIds.includes(item.resourceId) &&
-            seriesIds.includes(item.seriesId ?? "") &&
+            (!seriesId || item.seriesId === seriesId) &&
             item.status === "REQUESTED" &&
             item.endsAt > after,
         ),
@@ -187,33 +189,50 @@ describe("decisions about a series", () => {
       code: "conflict",
     });
   });
+});
 
-  it("shows approvers how many upcoming requests a series has", async () => {
+describe("open requests", () => {
+  const list = (store: ResourceStore, actor = approver) =>
+    listOpenRequests(
+      actor,
+      { name: "resources.list-open-requests.v1", filter: {} },
+      { ...store, now: () => now },
+    );
+
+  it("lists every upcoming request with what is open in its series", async () => {
     const { store } = memory([
       request("past", 1),
       request("a", 5),
-      request(named, 12),
       request("alone", 6, { seriesId: null }),
+      request(named, 12),
+      request("next year", 400),
+      request("taken", 7, { status: "CONFIRMED", seriesId: null }),
     ]);
-    const filter = {
-      startsAt: "2027-01-01T00:00:00Z",
-      endsAt: "2027-02-01T00:00:00Z",
+    const requests = await list(store);
+    const open = {
+      id: "series",
+      requests: 3,
+      until: day(400).endsAt.toISOString(),
     };
-    const series = async (approvals?: "true") =>
-      (
-        await listResourceBookings(
-          store,
-          { ...approver, can: () => true },
-          { filter: { ...filter, approvals }, now },
-        )
-      ).map((item) => item.series);
-    const open = { requests: 2, until: day(12).endsAt.toISOString() };
-    expect(await series("true")).toEqual([null, open, null, open]);
-    expect(await series()).toEqual([
-      undefined,
-      undefined,
-      undefined,
-      undefined,
+    expect(requests.map(({ id, series }) => [id, series])).toEqual([
+      ["a", open],
+      ["alone", null],
+      [named, open],
+      ["next year", open],
     ]);
+    // One decision settles the series, so it counts once.
+    expect(
+      groupOpenRequests(requests).map((group) => group.map(({ id }) => id)),
+    ).toEqual([["a", named, "next year"], ["alone"]]);
+  });
+
+  it("needs the right to decide, not the right to see resources", async () => {
+    const { store } = memory([request("a", 5)]);
+    expect(
+      await list(store, {
+        ...approver,
+        can: (right) => right !== "resource.approve",
+      }),
+    ).toEqual([]);
   });
 });

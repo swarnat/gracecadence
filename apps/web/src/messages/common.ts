@@ -28,4 +28,10 @@ export const common = {
   previousPage: "Vorherige Seite",
   nextPage: "Nächste Seite",
   page: "Seite {page}",
+  discard: "Verwerfen",
+  discardTitle: "Eingaben verwerfen?",
+  discardMessage:
+    "Du hast etwas eingegeben und noch nicht gespeichert. Wenn du es verwirfst, geht es verloren.",
+  keepEditing: "Weiter bearbeiten",
+  delete: "Löschen",
 };

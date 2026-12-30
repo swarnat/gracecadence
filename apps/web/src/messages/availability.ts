@@ -15,4 +15,6 @@ export const availability = {
   workload: "{count} Zusagen in den letzten 8 Wochen",
   limitReached: "Monatsgrenze erreicht",
   overlap: "Zeitgleiche Einteilung",
+  removeMessage:
+    "In diesem Zeitraum giltst du oder die Person wieder als verfügbar.",
 };

@@ -12,11 +12,13 @@ import {
   resourceInput,
   resourceOptions,
   resourcesFilter,
+  openRequestsFilter,
   resourceView,
   type BookingDecision,
   type BookingInput,
   type BookingListFilter,
   type BookingNote,
+  type OpenRequestsFilter,
   type ResourceInput,
   type ResourcesFilter,
 } from "@gemeinde/contracts/resources";
@@ -104,6 +106,21 @@ export class ResourcesController {
   bookings(@Current() actor: Actor, @Input("query") filter: BookingListFilter) {
     return this.queries.execute(actor, {
       name: "resources.bookings.v1",
+      filter,
+    });
+  }
+  @Get("requests")
+  @Contract({
+    query: openRequestsFilter,
+    response: bookingView.array(),
+    summary: "Alle offenen Anfragen, über die das Konto entscheidet",
+  })
+  openRequests(
+    @Current() actor: Actor,
+    @Input("query") filter: OpenRequestsFilter,
+  ) {
+    return this.queries.execute(actor, {
+      name: "resources.list-open-requests.v1",
       filter,
     });
   }

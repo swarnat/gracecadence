@@ -8,6 +8,7 @@ import { useTask } from "../task";
 import BookingNoteFields from "./BookingNoteFields.vue";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 import type { BookingDraft, ResourceView } from "../types";
 
 /** Undefined closes the dialog. */
@@ -54,7 +55,10 @@ function send() {
 </script>
 
 <template>
-  <q-dialog :model-value="!!book" @update:model-value="book = undefined"
+  <FormDialog
+    :busy="busy"
+    :model-value="!!book"
+    @update:model-value="book = undefined"
     ><q-card v-if="book" class="dialog-panel stack">
       <form class="stack" @submit.prevent="send">
         <h2>{{ $t("resources.book") }}</h2>
@@ -88,5 +92,5 @@ function send() {
           />
         </FormActions>
       </form> </q-card
-  ></q-dialog>
+  ></FormDialog>
 </template>

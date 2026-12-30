@@ -18,6 +18,7 @@ import {
   dateTime,
 } from "../date";
 import { useLatest } from "../latest";
+import { useOpenTasks } from "../open-tasks";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
@@ -29,6 +30,7 @@ import type {
   ResourceView,
 } from "../types";
 const session = useSession();
+const openTasks = useOpenTasks();
 const { run, busy, error, notice } = useTask();
 const owns = computed(() => !session.readOnly);
 const campus = ref("");
@@ -40,6 +42,7 @@ const resources = ref<ResourceView[]>([]);
 const managed = ref<ResourceView[]>([]);
 const bookable = ref<ResourceView[]>([]);
 const bookings = ref<BookingView[]>([]);
+const requests = ref<BookingView[]>([]);
 const campuses = ref<{ id: string; name: string }[]>([]);
 const options = ref<ResourceOptions>({
   campuses: [],
@@ -77,21 +80,31 @@ const latest = useLatest((signal) => {
         signal,
       }),
     );
+  const { from: startsAt, to: endsAt } = period.value;
+  // The requests are there whenever they are, so nobody overlooks one.
+  const [plan, open] = approvals.value
+    ? [
+        [],
+        result(
+          api.GET("/api/resources/requests", {
+            params: { query: filter },
+            signal,
+          }),
+        ),
+      ]
+    : [
+        result(
+          api.GET("/api/resources/bookings", {
+            params: { query: { startsAt, endsAt, ...filter } },
+            signal,
+          }),
+        ),
+        [],
+      ];
   return Promise.all([
-    listed(),
-    result(
-      api.GET("/api/resources/bookings", {
-        params: {
-          query: {
-            startsAt: period.value.from,
-            endsAt: period.value.to,
-            ...filter,
-            approvals: approvals.value ? "true" : undefined,
-          },
-        },
-        signal,
-      }),
-    ),
+    approvals.value ? [] : listed(),
+    plan,
+    open,
     session.has("resource.manage") ? listed("manage") : [],
     session.has("resource.book") ? listed("book") : [],
   ]);
@@ -99,7 +112,13 @@ const latest = useLatest((signal) => {
 async function load() {
   const loaded = await latest.run();
   if (!loaded) return;
-  [resources.value, bookings.value, managed.value, bookable.value] = loaded;
+  [
+    resources.value,
+    bookings.value,
+    requests.value,
+    managed.value,
+    bookable.value,
+  ] = loaded;
 }
 void run(async () => {
   campuses.value = (await result(api.GET("/api/directory"))).campuses;
@@ -107,6 +126,10 @@ void run(async () => {
     options.value = await result(api.GET("/api/resources/options"));
   await load();
 });
+function decided() {
+  void openTasks.refresh();
+  return run(load);
+}
 watch([campus, kind, day, week, approvals], () => {
   if (day.value) void run(load);
 });
@@ -179,10 +202,11 @@ function openBooking(id?: string) {
           </option>
         </select></label
       >
-      <label class="field"
+      <label v-if="!approvals" class="field"
         >{{ $t("resources.day") }}<input v-model="day" type="date" required
       /></label>
       <q-btn-toggle
+        v-if="!approvals"
         v-model="week"
         class="segmented-control"
         no-caps
@@ -195,14 +219,14 @@ function openBooking(id?: string) {
       />
       <label v-if="session.has('resource.approve')" class="check"
         ><input v-model="approvals" type="checkbox" />
-        {{ $t("resources.pending") }}</label
+        {{
+          openTasks.bookings
+            ? $t("resources.pendingCount", { count: openTasks.bookings })
+            : $t("resources.pending")
+        }}</label
       >
     </div>
-    <BookingRequests
-      v-if="approvals"
-      :requests="bookings"
-      @changed="run(load)"
-    />
+    <BookingRequests v-if="approvals" :requests="requests" @changed="decided" />
     <template v-else>
       <p
         v-if="!resources.length && !managed.length && !busy"
@@ -289,7 +313,10 @@ function openBooking(id?: string) {
   <BookingDialog
     v-model="book"
     :bookable="bookable"
-    @saved="run(load, 'common.saved')"
+    @saved="
+      run(load, 'common.saved');
+      openTasks.refresh();
+    "
   />
 </template>
 <style scoped>

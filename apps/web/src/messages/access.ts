@@ -47,4 +47,7 @@ export const access = {
   restoreBundleTitle: "Rollenbündel reaktivieren",
   restoreBundle:
     "Rollenbündel reaktivieren? Lege anschließend die benötigten Freigaben neu an.",
+  archiveGrantTitle: "Rechtevergabe archivieren",
+  archiveGrant:
+    "Die Mitglieder der Empfängergruppe verlieren dieses Recht sofort, wenn sie es nicht noch auf anderem Weg haben.",
 };

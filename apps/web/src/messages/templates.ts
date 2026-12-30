@@ -10,4 +10,7 @@ export const templates = {
   select: "Eventvorlage",
   noTemplate: "Ohne Vorlage",
   minutes: "{count} min",
+  archiveTitle: "Eventvorlage archivieren",
+  archiveMessage:
+    "Die Vorlage „{name}“ steht für neue Events nicht mehr zur Auswahl.",
 };

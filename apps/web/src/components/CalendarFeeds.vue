@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { selectAll } from "../dom";
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
+import { useConfirm } from "../confirm";
 import { dateTime } from "../date";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
@@ -10,6 +12,8 @@ const props = defineProps<{ groupId?: string }>();
 const entries = ref<CalendarFeedView[]>([]);
 const issued = ref<CalendarFeedIssued>();
 const { run, busy, error, notice } = useTask();
+const { t } = useI18n();
+const confirm = useConfirm();
 async function load() {
   entries.value = (await result(api.GET("/api/calendar/feeds"))).filter(
     ({ eventGroupId }) => eventGroupId === (props.groupId ?? null),
@@ -26,7 +30,14 @@ function issue() {
     await load();
   });
 }
-function revoke(id: string) {
+async function revoke(id: string) {
+  const confirmed = await confirm({
+    title: t("feeds.revokeTitle"),
+    message: t("feeds.revokeMessage"),
+    action: t("feeds.revoke"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(
       api.DELETE("/api/calendar/feeds/{id}", { params: { path: { id } } }),

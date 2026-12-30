@@ -109,7 +109,14 @@ async function archiveBundle(item: Bundle) {
     );
   });
 }
-function archiveGrant(id: string) {
+async function archiveGrant(id: string) {
+  const confirmed = await ask({
+    title: t("access.archiveGrantTitle"),
+    message: t("access.archiveGrant"),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return change(async () => {
     await result(
       api.PATCH("/api/access/grants/{id}/archive", {

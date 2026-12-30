@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { reactive, ref } from "vue";
+import { groupOpenRequests } from "@gemeinde/contracts/resources";
+import { computed, reactive, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { dateTime } from "../date";
@@ -9,26 +10,38 @@ import type { BookingView } from "../types";
 import BookingOccasion from "./BookingOccasion.vue";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 
 /** Open booking requests, decided one by one or for a whole series. */
-defineProps<{ requests: BookingView[] }>();
+const props = defineProps<{ requests: BookingView[] }>();
 const emit = defineEmits<{ changed: [] }>();
 const { t } = useI18n();
 const session = useSession();
 const { run, busy, error, notice } = useTask();
 const declining = ref<BookingView>();
 const reason = ref("");
-/** Requests to decide on their own although they belong to a series. */
-const single = reactive(new Set<string>());
+/** Series whose requests are decided one by one. */
+const split = reactive(new Set<string>());
 
-const seriesOf = ({ series }: BookingView) =>
-  series && series.requests > 1 ? series : undefined;
+const seriesKey = ({ resourceId, series }: BookingView) =>
+  series && series.requests > 1 ? resourceId + ":" + series.id : "";
 const wholeSeries = (request: BookingView) =>
-  !!seriesOf(request) && !single.has(request.id);
-function chooseScope({ id }: BookingView, whole: boolean) {
-  if (whole) single.delete(id);
-  else single.add(id);
+  !!seriesKey(request) && !split.has(seriesKey(request));
+function chooseScope(request: BookingView, whole: boolean) {
+  if (whole) split.delete(seriesKey(request));
+  else split.add(seriesKey(request));
 }
+/** A series shows its first request only, until it is split. */
+const rows = computed(() =>
+  groupOpenRequests(props.requests).flatMap((group) =>
+    group
+      .filter((request, index) => !index || !wholeSeries(request))
+      .map((request, index) => ({
+        request,
+        series: !index && seriesKey(request) ? request.series : undefined,
+      })),
+  ),
+);
 
 type Decision = "CONFIRMED" | "REJECTED";
 async function decideSeries(id: string, body: { status: Decision }) {
@@ -78,12 +91,16 @@ function decline(request: BookingView) {
     <p v-if="!requests.length" class="muted">
       {{ $t("resources.noPending") }}
     </p>
-    <article v-for="entry in requests" :key="entry.id" class="toolbar request">
+    <article
+      v-for="{ request: entry, series } in rows"
+      :key="entry.id"
+      class="toolbar request"
+    >
       <div>
         <strong>{{ entry.resourceName }}</strong>
         <p>{{ dateTime(entry.startsAt) }} – {{ dateTime(entry.endsAt) }}</p>
         <BookingOccasion :booking="entry" @saved="emit('changed')" />
-        <label v-if="seriesOf(entry)" class="check">
+        <label v-if="series" class="check">
           <input
             type="checkbox"
             :checked="wholeSeries(entry)"
@@ -94,8 +111,8 @@ function decline(request: BookingView) {
           />
           {{
             $t("resources.wholeSeries", {
-              count: seriesOf(entry)?.requests,
-              until: dateTime(seriesOf(entry)?.until ?? entry.endsAt),
+              count: series.requests,
+              until: dateTime(series.until),
             })
           }}
         </label>
@@ -131,7 +148,8 @@ function decline(request: BookingView) {
       </div>
     </article>
   </section>
-  <q-dialog
+  <FormDialog
+    :busy="busy"
     :model-value="!!declining"
     @update:model-value="declining = undefined"
   >
@@ -165,7 +183,7 @@ function decline(request: BookingView) {
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>

@@ -6,6 +6,8 @@ type ConfirmOptions = {
   message: string;
   /** Label of the main action, for example "Archivieren". */
   action: string;
+  /** Label for keeping things as they are, if "Abbrechen" is unclear. */
+  cancel?: string;
   /** Destructive actions use the danger button. */
   danger?: boolean;
 };

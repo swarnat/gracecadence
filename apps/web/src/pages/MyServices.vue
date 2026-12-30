@@ -3,14 +3,18 @@ import SearchSelect from "../components/SearchSelect.vue";
 import { personChoices } from "../option-search";
 import { onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { awaitsAnswer } from "@gemeinde/contracts/service-planning-views";
 import { ApiError, api, inBackground, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import FormActions from "../components/FormActions.vue";
+import FormDialog from "../components/FormDialog.vue";
 import AbsencePanel from "../components/AbsencePanel.vue";
 import CalendarFeeds from "../components/CalendarFeeds.vue";
 import PreferencesPanel from "../components/PreferencesPanel.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { berlinTime, dateTime } from "../date";
+import { useConfirmDecline } from "../decline";
+import { useOpenTasks } from "../open-tasks";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
@@ -33,6 +37,8 @@ const offering = ref<PersonalService>();
 const replacement = ref<string | null>(null);
 const replacements = ref<PersonLabel[]>([]);
 const { run, error, busy, notice } = useTask();
+const { confirmDecline, confirmDeclineSwap } = useConfirmDecline();
+const openTasks = useOpenTasks();
 let stream: EventSource | undefined;
 let timer: ReturnType<typeof setInterval> | undefined;
 
@@ -96,15 +102,17 @@ function proposeSwap() {
     await load();
   }, "common.saved");
 }
-function respondSwap(id: string, answer: "ACCEPTED" | "DECLINED") {
+async function respondSwap(swap: SwapView, answer: "ACCEPTED" | "DECLINED") {
+  if (answer === "DECLINED" && !(await confirmDeclineSwap(swap))) return;
   return run(async () => {
     await result(
       api.POST("/api/service-swaps/{id}/respond", {
-        params: { path: { id } },
+        params: { path: { id: swap.id } },
         body: { answer },
       }),
     );
     await load();
+    void openTasks.refresh();
   }, "service.answered");
 }
 // Background updates must not interrupt with errors, but the page tells
@@ -142,7 +150,16 @@ onUnmounted(() => {
   stream?.close();
 });
 
-function answer(id: string, status: "ACCEPTED" | "DECLINED") {
+async function answer(
+  { id, serviceName, event }: PersonalService,
+  status: "ACCEPTED" | "DECLINED",
+) {
+  const { startsAt } = event.appointment;
+  if (
+    status === "DECLINED" &&
+    !(await confirmDecline({ serviceName, startsAt }))
+  )
+    return;
   return run(async () => {
     if (publicResponse) {
       const updated = await result(
@@ -160,6 +177,7 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
         }),
       );
       await load();
+      void openTasks.refresh();
     }
   }, "service.answered");
 }
@@ -197,13 +215,13 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
             color="primary"
             no-caps
             :label="$t('swap.accept')"
-            @click="respondSwap(entry.id, 'ACCEPTED')"
+            @click="respondSwap(entry, 'ACCEPTED')"
           /><q-btn
             outline
             color="primary"
             no-caps
             :label="$t('swap.decline')"
-            @click="respondSwap(entry.id, 'DECLINED')"
+            @click="respondSwap(entry, 'DECLINED')"
           />
         </div>
       </article>
@@ -265,14 +283,12 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
         class="actions"
       >
         <q-btn
-          v-if="
-            entry.state === 'REQUESTED' || entry.state === 'RECONFIRM_PENDING'
-          "
+          v-if="awaitsAnswer(entry)"
           color="primary"
           no-caps
           :label="$t('service.accept')"
           :disable="busy"
-          @click="answer(entry.id, 'ACCEPTED')"
+          @click="answer(entry, 'ACCEPTED')"
         />
         <q-btn
           color="primary"
@@ -280,7 +296,7 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
           no-caps
           :label="$t('service.decline')"
           :disable="busy"
-          @click="answer(entry.id, 'DECLINED')"
+          @click="answer(entry, 'DECLINED')"
         />
       </div>
       <div v-if="entry.canSwap && !publicResponse" class="actions">
@@ -306,7 +322,10 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
       $t("service.login")
     }}</RouterLink>
   </div>
-  <q-dialog :model-value="!!offering" @update:model-value="offering = undefined"
+  <FormDialog
+    :busy="busy"
+    :model-value="!!offering"
+    @update:model-value="offering = undefined"
     ><q-card v-if="offering" class="dialog-panel stack">
       <form class="stack" @submit.prevent="proposeSwap">
         <h2>{{ $t("swap.offer") }} · {{ offering.serviceName }}</h2>
@@ -327,5 +346,5 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
           @cancel="offering = undefined"
         />
       </form> </q-card
-  ></q-dialog>
+  ></FormDialog>
 </template>

@@ -21,4 +21,6 @@ Auf kleinen Bildschirmen öffnest du die Navigation über **Menü** in der Kopfl
 - **Gemeinde:** Personen, Gruppen, Anmeldungen, Angebote, Nachrichten, Dokumente, Abkündigungen und Lieddatenbank.
 - **Administration:** Verwaltung sowie Rollen und Rechte.
 
+Neben **Meine Dienste** steht als Zahl, wie viele Dienstanfragen und Tauschangebote auf deine Antwort warten. Neben **Ressourcen** steht, wie viele [Buchungsanfragen](./ressourcen.md#buchen-und-freigeben) du entscheiden kannst. Auf kleinen Bildschirmen zeigt **Menü** die Summe. Die Zahlen aktualisieren sich etwa jede Minute.
+
 Eine Gruppe erscheint nur, wenn du mindestens einen ihrer Bereiche öffnen darfst. **Mein Konto** erreichst du unten in der Navigation über deinen Namen, darunter steht **Abmelden**.

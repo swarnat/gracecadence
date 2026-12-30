@@ -4,17 +4,21 @@ import { api, result } from "../api";
 import PageHeading from "../components/PageHeading.vue";
 import Feedback from "../components/Feedback.vue";
 import { dateTime } from "../date";
+import { useConfirmDecline } from "../decline";
 import { useTask } from "../task";
 import type { SwapView } from "../types";
 const token = new URLSearchParams(location.hash.slice(1)).get("token") ?? "";
 const entry = ref<SwapView>();
 const { run, busy, error } = useTask();
+const { confirmDeclineSwap } = useConfirmDecline();
 void run(async () => {
   entry.value = await result(
     api.POST("/api/service-swap-link/preview", { body: { token } }),
   );
 });
-function respond(answer: "ACCEPTED" | "DECLINED") {
+async function respond(answer: "ACCEPTED" | "DECLINED") {
+  if (!entry.value) return;
+  if (answer === "DECLINED" && !(await confirmDeclineSwap(entry.value))) return;
   return run(async () => {
     entry.value = await result(
       api.POST("/api/service-swap-link/respond", { body: { token, answer } }),

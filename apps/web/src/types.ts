@@ -20,6 +20,7 @@ import type {
   directory,
   named,
   settings,
+  openTasks,
 } from "@gemeinde/contracts/administration";
 import type {
   agendaItem,
@@ -251,6 +252,7 @@ export type SongTag = z.infer<typeof songTag>;
 export type SwapView = z.infer<typeof swapView>;
 export type Venue = z.infer<typeof venue>;
 export type VenueInput = z.infer<typeof venueInput>;
+export type OpenTasks = z.infer<typeof openTasks>;
 export type EnabledModules =
   import("./api.generated").operations["ExtensionsController_modules"]["responses"][200]["content"]["application/json"];
 export type MeetingGroup = z.infer<typeof meetingGroup>;

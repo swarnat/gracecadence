@@ -4,7 +4,9 @@ import {
   arrangementSongBeamerFileName,
 } from "@gemeinde/contracts/songs";
 import { nextTick, ref, useTemplateRef } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result, saveDownload } from "../api";
+import { useConfirm } from "../confirm";
 import { chosenFiles } from "../dom";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
@@ -20,8 +22,12 @@ const rows = ref<ArrangementView[]>([]);
 const edit = ref<ArrangementInput & { id?: string }>();
 const variant = ref("");
 const nameField = useTemplateRef<HTMLInputElement>("nameField");
+/** Renews the file fields, which keep a chosen file after the upload. */
+const uploads = ref(0);
 const files = ref<Record<string, File | undefined>>({});
 const { run, busy, error, notice } = useTask();
+const { t } = useI18n();
+const confirm = useConfirm();
 const saved = "common.saved";
 const keys = arrangementInput.shape.defaultKey.options;
 const params = (arrangementId: string) => ({
@@ -97,7 +103,14 @@ function download(id: string) {
   });
 }
 
-function archive(id: string) {
+async function archive({ id, name }: ArrangementView) {
+  const confirmed = await confirm({
+    title: t("arrangements.archiveTitle"),
+    message: t("arrangements.archiveMessage", { name }),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(
       api.PATCH("/api/songs/{id}/arrangements/{arrangementId}/archive", {
@@ -121,6 +134,7 @@ function upload(id: string) {
       }),
     );
     files.value[id] = undefined;
+    uploads.value++;
     await load();
   }, saved);
 }
@@ -232,7 +246,7 @@ function upload(id: string) {
           flat
           no-caps
           :label="$t('common.archive')"
-          @click="archive(row.id)"
+          @click="archive(row)"
         />
       </div>
       <form
@@ -243,6 +257,7 @@ function upload(id: string) {
         <label class="field"
           >{{ $t("arrangements.score")
           }}<input
+            :key="uploads"
             type="file"
             accept="application/pdf,.pdf"
             @change="files[row.id] = chosenFiles($event)[0]" /></label

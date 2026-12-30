@@ -7,6 +7,7 @@ import type { BookingNote, BookingView } from "../types";
 import BookingNoteFields from "./BookingNoteFields.vue";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 
 /**
  * What a booking is for, for whom and by whom, as far as the server tells.
@@ -59,7 +60,8 @@ function save() {
       "
       @click="editing = { ...booking.note }"
     />
-    <q-dialog
+    <FormDialog
+      :busy="busy"
       :model-value="!!editing"
       @update:model-value="editing = undefined"
     >
@@ -76,7 +78,7 @@ function save() {
           />
         </form>
       </q-card>
-    </q-dialog>
+    </FormDialog>
   </div>
 </template>
 

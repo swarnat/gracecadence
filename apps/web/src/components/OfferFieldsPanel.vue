@@ -16,6 +16,7 @@ import type { OfferField, OfferFields } from "../types";
 import { levelOptions } from "./access/access";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 import FormFieldEditor from "./FormFieldEditor.vue";
 import OfferStandardFields from "./OfferStandardFields.vue";
 
@@ -128,9 +129,9 @@ function save() {
       </div>
     </template>
   </section>
-  <q-dialog
+  <FormDialog
     :model-value="!!drafts"
-    :persistent="busy"
+    :busy="busy"
     @update:model-value="drafts = undefined"
   >
     <q-card v-if="drafts" class="dialog-panel dialog-panel--wide">
@@ -168,5 +169,5 @@ function save() {
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>

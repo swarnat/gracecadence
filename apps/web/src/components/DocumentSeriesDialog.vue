@@ -4,6 +4,7 @@ import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 import type { DocumentSeries } from "../types";
 
 const open = defineModel<boolean>({ required: true });
@@ -43,7 +44,7 @@ function save() {
 </script>
 
 <template>
-  <q-dialog v-model="open" :persistent="busy">
+  <FormDialog v-model="open" :busy="busy">
     <q-card class="panel dialog-panel">
       <form class="stack" @submit.prevent="save">
         <h2>
@@ -76,5 +77,5 @@ function save() {
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>

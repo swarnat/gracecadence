@@ -19,4 +19,5 @@ export const nav = {
   plan_group: "Planen",
   parish_group: "Gemeinde",
   admin_group: "Administration",
+  waiting: "{count} offen",
 };
