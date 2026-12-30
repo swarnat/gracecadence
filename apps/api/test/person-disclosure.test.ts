@@ -119,7 +119,16 @@ describe("Datenauskunft", () => {
       contactId: vera.id,
     });
     const helper = await person("Auskunftshilfe");
-    await services(vera.id, helper.id, "Auskunfts");
+    const { swapId } = await services(vera.id, helper.id, "Auskunfts");
+    // The duplicate was asked for the same swap and answered.
+    await env.db.swapOffer.create({
+      data: {
+        swapId,
+        personId: twin.id,
+        digest: randomUUID(),
+        answer: "DECLINED",
+      },
+    });
 
     const { data, person: subject } = await disclose(vera.id);
     expect(subject.id).toBe(vera.id);
@@ -144,12 +153,9 @@ describe("Datenauskunft", () => {
     expect(data.memberships.map((item) => item.group)).toContain(
       "Auskunftskreis",
     );
-    expect(data.swaps.map(({ part }) => part).sort()).toEqual([
-      "ASKED",
-      "OFFERED",
-      "PROPOSED",
-      "REPLACEMENT",
-    ]);
+    expect(
+      data.swaps.map(({ part, answer }) => part + (answer ?? "")).sort(),
+    ).toEqual(["ASKED", "ASKEDDECLINED", "OFFERED", "PROPOSED", "REPLACEMENT"]);
     expect(data.bookings.flatMap(({ parts }) => parts).sort()).toEqual([
       "CONTACT",
       "DECIDED",

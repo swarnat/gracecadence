@@ -69,21 +69,28 @@ async function swapsOf(
     orderBy: { createdAt: "desc" },
   });
   return swaps.flatMap((swap) => {
-    const involved: [SwapPart, boolean][] = [
-      ["OFFERED", personIds.includes(swap.offeredById)],
-      ["REPLACEMENT", personIds.includes(swap.replacementId ?? "")],
-      ["PROPOSED", personIds.includes(swap.proposedPersonId ?? "")],
-      ["ASKED", swap.offers.length > 0],
+    const entry = (
+      part: SwapPart,
+      answer: PersonData["swaps"][number]["answer"] = null,
+    ) => ({
+      ...serviceOf(swap.position),
+      part,
+      swapStatus: swap.status,
+      answer,
+      createdAt: swap.createdAt.toISOString(),
+    });
+    const involved: [SwapPart, string | null][] = [
+      ["OFFERED", swap.offeredById],
+      ["REPLACEMENT", swap.replacementId],
+      ["PROPOSED", swap.proposedPersonId],
     ];
-    return involved
-      .filter(([, applies]) => applies)
-      .map(([part]) => ({
-        ...serviceOf(swap.position),
-        part,
-        swapStatus: swap.status,
-        answer: (part === "ASKED" && swap.offers[0]?.answer) || null,
-        createdAt: swap.createdAt.toISOString(),
-      }));
+    return [
+      ...involved
+        .filter(([, id]) => id && personIds.includes(id))
+        .map(([part]) => entry(part)),
+      // Merged duplicates may have been asked as well.
+      ...swap.offers.map(({ answer }) => entry("ASKED", answer)),
+    ];
   });
 }
 
