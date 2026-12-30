@@ -22,8 +22,8 @@ const rows = ref<ArrangementView[]>([]);
 const edit = ref<ArrangementInput & { id?: string }>();
 const variant = ref("");
 const nameField = useTemplateRef<HTMLInputElement>("nameField");
-/** Renews the file fields, which keep a chosen file after the upload. */
-const uploads = ref(0);
+/** Renews the file field of an arrangement, which keeps an uploaded file. */
+const uploads = ref<Record<string, number>>({});
 const files = ref<Record<string, File | undefined>>({});
 const { run, busy, error, notice } = useTask();
 const { t } = useI18n();
@@ -134,7 +134,7 @@ function upload(id: string) {
       }),
     );
     files.value[id] = undefined;
-    uploads.value++;
+    uploads.value[id] = (uploads.value[id] ?? 0) + 1;
     await load();
   }, saved);
 }
@@ -257,7 +257,7 @@ function upload(id: string) {
         <label class="field"
           >{{ $t("arrangements.score")
           }}<input
-            :key="uploads"
+            :key="uploads[row.id]"
             type="file"
             accept="application/pdf,.pdf"
             @change="files[row.id] = chosenFiles($event)[0]" /></label

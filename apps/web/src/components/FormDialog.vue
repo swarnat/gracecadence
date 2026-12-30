@@ -13,10 +13,17 @@ const props = defineProps<{ busy?: boolean }>();
 const { t } = useI18n();
 const confirm = useConfirm();
 
-/** Fields the person changed; after saving, their form is usually gone. */
+/** What the person changed; after saving, the form is usually gone. */
 const changed = new Set<Element>();
 function remember({ target }: Event) {
   if (target instanceof Element) changed.add(target);
+}
+/** Buttons in a form add, move or remove something, unless they end it. */
+function rememberButton({ target }: Event) {
+  if (!(target instanceof Element)) return;
+  const button = target.closest("button[type=button]");
+  const form = button?.closest("form");
+  if (form && !button?.closest("[data-form-actions]")) changed.add(form);
 }
 
 async function close() {
@@ -44,6 +51,7 @@ async function close() {
     @before-show="changed.clear()"
     @input="remember"
     @change="remember"
+    @click.capture="rememberButton"
   >
     <slot />
   </q-dialog>

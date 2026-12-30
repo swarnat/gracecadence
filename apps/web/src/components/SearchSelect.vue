@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Id extends string | null | undefined">
 import { computed, ref, useId, useTemplateRef } from "vue";
+import { announceChange } from "../dom";
 import { matchingChoices, type Choice } from "../option-search";
 
 /**
@@ -43,7 +44,7 @@ function choose(value: Id) {
   model.value = value;
   emit("change");
   // Like a plain select, for whoever listens to the whole form.
-  root.value?.dispatchEvent(new Event("change", { bubbles: true }));
+  announceChange(root.value);
 }
 </script>
 

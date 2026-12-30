@@ -12,12 +12,17 @@ async function show() {
   const open = ref(false);
   const busy = ref(false);
   const editing = ref(true);
+  const row = ref(true);
   const wrapper = mount(
     defineComponent({
       components: { FormDialog },
-      setup: () => ({ open, busy, editing }),
+      setup: () => ({ open, busy, editing, row }),
       template: `<FormDialog v-model="open" :busy="busy">
-        <div><input v-if="editing" class="field-under-test" /></div>
+        <form v-if="editing" @submit.prevent>
+          <input class="field-under-test" />
+          <p v-if="row"><button type="button" class="remove" @click="row = false" /></p>
+          <div data-form-actions><button type="button" class="check" /></div>
+        </form>
       </FormDialog>`,
     }),
     { global: { plugins: testPlugins }, attachTo: document.body },
@@ -31,6 +36,10 @@ async function show() {
     type() {
       const input = document.querySelector(".field-under-test");
       input?.dispatchEvent(new Event("input", { bubbles: true }));
+    },
+    async press(button: string) {
+      document.querySelector<HTMLElement>(button)?.click();
+      await flushPromises();
     },
     async clickBeside() {
       document
@@ -78,6 +87,21 @@ describe("FormDialog", () => {
     await dialog.clickBeside();
     expect(pending.value).toBeUndefined();
     expect(dialog.open.value).toBe(false);
+    dialog.unmount();
+  });
+
+  it("notices buttons that change the form, but not those that end it", async () => {
+    const dialog = await show();
+    await dialog.press(".check");
+    await dialog.clickBeside();
+    expect(pending.value).toBeUndefined();
+    expect(dialog.open.value).toBe(false);
+    dialog.open.value = true;
+    await flushPromises();
+    // The button disappears together with its row.
+    await dialog.press(".remove");
+    await dialog.clickBeside();
+    expect(pending.value?.title).toBe("Eingaben verwerfen?");
     dialog.unmount();
   });
 

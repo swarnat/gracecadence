@@ -30,7 +30,7 @@ function submit() {
 </script>
 
 <template>
-  <div class="actions">
+  <div class="actions" data-form-actions>
     <slot />
     <q-btn
       v-if="cancelable"

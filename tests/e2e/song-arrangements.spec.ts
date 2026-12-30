@@ -1,6 +1,7 @@
 import { mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Locator, Page } from "@playwright/test";
+import { pdfFixture } from "../../apps/api/test/document-fixtures";
 import { expect, test, url } from "./fixtures";
 import { requireFixture } from "../fixture";
 
@@ -319,6 +320,20 @@ for (const viewport of [
     await dialog.getByRole("button", { name: "Eintrag 2 entfernen" }).click();
     await save.click();
     await expect(acoustic.getByText("Verse 1 → Verse 2")).toBeVisible();
+
+    // Uploading one score keeps the file chosen for another arrangement.
+    for (const row of [band, acoustic])
+      await row.getByLabel("Noten-PDF").setInputFiles({
+        name: "noten.pdf",
+        mimeType: "application/pdf",
+        buffer: pdfFixture("Noten"),
+      });
+    await band.getByRole("button", { name: "Noten-PDF hochladen" }).click();
+    await expect(
+      band.getByRole("link", { name: "Noten herunterladen" }),
+    ).toBeVisible();
+    await expect(band.getByLabel("Noten-PDF")).toHaveValue("");
+    await expect(acoustic.getByLabel("Noten-PDF")).toHaveValue(/noten\.pdf$/);
 
     await saveEvidence(dialog, viewport.label.toLowerCase());
     const bandFile = await download(page, band);

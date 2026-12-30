@@ -15,3 +15,8 @@ export function selectAll(event: Event) {
   )
     event.target.select();
 }
+
+/** Tells the surrounding form about a change that fires no native event. */
+export function announceChange(element: Element | null) {
+  element?.dispatchEvent(new Event("change", { bubbles: true }));
+}

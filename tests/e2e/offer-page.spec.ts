@@ -191,6 +191,11 @@ test("legt Formularfelder an und blendet eines wieder aus", async ({
 
   await fields.getByRole("button", { name: "Felder bearbeiten" }).click();
   await dialog.getByRole("button", { name: "Ausblenden" }).first().click();
+  // A change by button alone must not get lost either.
+  await page.mouse.click(5, 300);
+  const question = page.getByRole("alertdialog");
+  await question.getByRole("button", { name: "Weiter bearbeiten" }).click();
+  await expect(question).toBeHidden();
   await save();
   await expect(fields).not.toContainText("Essen");
   await expect(fields).toContainText("Allergien");

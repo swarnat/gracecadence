@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { songTagKey } from "@gemeinde/contracts/songs";
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
+import { announceChange } from "../dom";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
@@ -26,6 +27,7 @@ const emit = defineEmits<{ saved: [song: SongDetail] }>();
 const { t } = useI18n();
 const { run, busy, error, notice } = useTask();
 const draft = ref<Draft>();
+const form = useTemplateRef<HTMLFormElement>("form");
 const tagOptions = ref<string[]>([]);
 const typed = ref("");
 const knownNames = computed(() => props.knownTags.map(({ name }) => name));
@@ -154,7 +156,7 @@ function save() {
         />
       </div>
     </template>
-    <form v-else class="stack" @submit.prevent="save">
+    <form v-else ref="form" class="stack" @submit.prevent="save">
       <div class="fields">
         <label class="field">
           {{ $t("songs.details.youtube") }}
@@ -202,6 +204,7 @@ function save() {
         :hint="$t('songs.details.tagHint')"
         @filter="filterTags"
         @new-value="createTag"
+        @update:model-value="announceChange(form)"
         @input-value="typed = $event"
       >
         <template #no-option>
