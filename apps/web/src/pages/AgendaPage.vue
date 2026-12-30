@@ -98,7 +98,7 @@ function edit() {
     if (current.canAssign && session.has("person.read"))
       people.value = mergeById(
         current.people,
-        await result(api.GET("/api/people")),
+        await result(api.GET("/api/people/names")),
       );
     draft.value = structuredClone(current.items);
   });

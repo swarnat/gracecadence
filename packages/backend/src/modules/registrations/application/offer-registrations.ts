@@ -11,6 +11,7 @@ import {
   type RegistrationState,
 } from "@gemeinde/contracts/registrations";
 import {
+  assertWritable,
   csvText,
   parseInput,
   requireAllowed,
@@ -100,14 +101,25 @@ export async function exportRegistrationsCsv(
   port: Port & {
     /** The parish day of an instant as `YYYY-MM-DD`. */
     dayOf(instant: string): string;
+    /** Records in the audit log what the actor took along. */
+    logExport(
+      offerId: string,
+      details: { records: number; fields: string[] },
+    ): Promise<void>;
   },
 ) {
+  // The log would name the simulated person.
+  assertWritable(actor);
   const { offerId } = parseInput(registrationsExportCsvQuery, query);
   const { fields, registrations } = await visibleRegistrations(
     actor,
     offerId,
     port,
   );
+  await port.logExport(offerId, {
+    records: registrations.length,
+    fields: fields.map(({ label }) => label),
+  });
   return csvText([
     [
       "Vorname",

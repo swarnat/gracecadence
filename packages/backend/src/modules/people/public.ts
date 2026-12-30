@@ -25,7 +25,7 @@ export {
   disclosePerson,
   type PersonDisclosureTransaction,
 } from "./application/disclose-person.js";
-export { changedFields, disclosureOperation } from "./domain/disclosure.js";
+export { changedFields } from "./domain/disclosure.js";
 export { relationshipOf } from "./domain/relationship.js";
 export {
   mergePeople,
@@ -40,6 +40,7 @@ export {
 export { mayExportPeople } from "./application/export-access.js";
 export {
   searchPeople,
+  listPersonNames,
   getPersonDetails,
   getPersonActivity,
   getPersonHistory,

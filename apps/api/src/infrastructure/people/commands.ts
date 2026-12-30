@@ -231,7 +231,7 @@ function peopleDeps(
       disclosures,
       accountReference: (personId) => accounts.accountReference(personId),
       audit,
-      logDisclosure: (...entry) => db.logDisclosure(...entry),
+      logAccess: (entry) => db.logAccess(entry),
     },
   };
 }

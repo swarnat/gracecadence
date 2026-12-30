@@ -4,8 +4,9 @@ import { Prisma, PrismaClient } from "@prisma/client";
 import {
   auditWrite,
   eraseHistory,
-  logDisclosure,
+  logAccess,
   modelDelegate,
+  type AccessEntry,
 } from "./database-audit";
 import { isAudited } from "./database-audit-policy";
 import {
@@ -194,21 +195,15 @@ export class Database implements OnApplicationShutdown {
     );
   }
 
-  /** Logs in the current transaction that the actor saw all of a record. */
-  async logDisclosure(
-    model: Prisma.ModelName,
-    operation: string,
-    recordId: string,
-  ) {
-    await logDisclosure(
+  /** Logs in the current transaction that the actor saw data. */
+  async logAccess(entry: AccessEntry) {
+    await logAccess(
       {
         tx: this.requireWriteTransaction(),
         actorId: this.context.getStore()?.actorId ?? null,
-        model,
         asAuditOwner: (callback) => this.asAuditOwner(callback),
       },
-      operation,
-      recordId,
+      entry,
     );
   }
 

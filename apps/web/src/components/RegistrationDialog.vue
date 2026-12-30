@@ -66,7 +66,7 @@ watch([() => offer.value?.id, mode, contactId], ([id, chosen, contact]) => {
   void run(async () => {
     if (chosen === "known" && !contact) {
       if (!contacts.value.length)
-        contacts.value = await result(api.GET("/api/people"));
+        contacts.value = await result(api.GET("/api/people/names"));
       return;
     }
     const loaded = await latest.run(

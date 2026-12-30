@@ -71,7 +71,7 @@ Jede eingetragene Person wird einzeln unter **Personen** mit dem Status **Gast**
 
 Bei Anmeldungen von Gästen steht **Ohne Konto angemeldet**. Melden sie sich über die öffentliche Seite an, erscheinen sie erst, wenn die E-Mail-Adresse bestätigt ist. Dabei legt das System die Kontaktperson und alle Angemeldeten als neue Personen mit dem Status **Gast** an. Mit vorhandenen Personen führt es sie nie zusammen. Verwandtschaft trägt es nicht ein.
 
-Steht dort **Vielleicht schon erfasst**, gibt es eine andere Person mit demselben Namen oder derselben E-Mail-Adresse. Öffne die genannte Person und prüfe das. Ist es dieselbe, führe die beiden Datensätze zusammen. Ist es jemand anderes, ändere den Status **Gast**. Danach verschwindet der Hinweis.
+Steht dort **Vielleicht schon erfasst**, gibt es eine andere Person mit demselben Namen oder derselben E-Mail-Adresse. Öffne die genannte Person und prüfe das. Ist es dieselbe, führe die beiden Datensätze zusammen. Ist es jemand anderes, ändere den Status **Gast**. Danach verschwindet der Hinweis. Er erscheint nur, wenn du die andere Person unter **Personen** sehen darfst, bei gleicher E-Mail-Adresse ab der Stufe **Kontaktdetails**.
 
 Den Status **Gast** legt das System bei Bedarf an. Benenne ihn nicht um, sonst entsteht er neu und der Hinweis fehlt bei früheren Gästen.
 

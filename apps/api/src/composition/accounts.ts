@@ -27,6 +27,8 @@ import {
 } from "../infrastructure/accounts/calendar-feeds";
 import { createAuth } from "../infrastructure/accounts/use-cases";
 import { Mail } from "../mail";
+import { AUDIT_READS, type AuditReads } from "../audit-reads";
+import { createSimulationLog } from "../infrastructure/accounts/simulation-log";
 import { accountLinkMail } from "../mail-kinds";
 import { limited, rateLimits } from "../rate-limits";
 import { verifyWriteActor } from "../security";
@@ -36,6 +38,7 @@ import { PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
 import { createAccountDisclosure } from "../infrastructure/accounts/disclosure";
 
 const CALENDAR_FEEDS = Symbol("calendar subscriptions");
+const SIMULATION_LOG = Symbol("simulation log");
 export const ACCOUNT_OPERATIONS = Symbol("account operations");
 
 type PublicContext = { ip?: string };
@@ -114,10 +117,22 @@ export const accountProviders: Provider[] = [
     useFactory: createAccountReads,
   },
   {
-    provide: Auth,
-    inject: [Database, Access, AppConfig, Mail],
-    useFactory: createAuth,
+    provide: SIMULATION_LOG,
+    inject: [Database, AUDIT_READS],
+    useFactory: (db: Database, audit: AuditReads) =>
+      createSimulationLog(db, (...entry) => audit.accessLogged(...entry)),
   },
+  recordProvider(
+    Auth,
+    {
+      db: Database,
+      access: Access,
+      config: AppConfig,
+      mail: Mail,
+      logSimulation: SIMULATION_LOG,
+    },
+    createAuth,
+  ),
   {
     provide: CALENDAR_FEEDS,
     inject: [Database, Access, AppConfig, Auth],

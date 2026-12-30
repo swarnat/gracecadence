@@ -1,6 +1,5 @@
 import {
   changedFields,
-  disclosureOperation,
   relationshipOf,
   type PersonDisclosureTransaction,
 } from "@gemeinde/backend/people";
@@ -36,7 +35,7 @@ export interface DisclosureDeps {
   readonly disclosures: PersonDisclosures;
   readonly accountReference: AccountReads["accountReference"];
   readonly audit: AuditReads;
-  readonly logDisclosure: Database["logDisclosure"];
+  readonly logAccess: Database["logAccess"];
 }
 
 const fields = keysOf(personFields);
@@ -172,7 +171,7 @@ export function disclosureTransaction(
   tx: Tx,
   deps: DisclosureDeps,
 ): PersonDisclosureTransaction {
-  const { disclosures, logDisclosure } = deps;
+  const { disclosures, logAccess } = deps;
   return {
     ...identity(tx),
     mergedInto: (personIds) => mergedInto(tx, personIds),
@@ -185,6 +184,11 @@ export function disclosureTransaction(
       ...(await disclosures.registrations(personIds)),
       ...(await disclosures.resources(personIds)),
     }),
-    log: (personId) => logDisclosure("Person", disclosureOperation, personId),
+    log: (personId) =>
+      logAccess({
+        model: "Person",
+        operation: "DISCLOSE",
+        recordId: personId,
+      }),
   };
 }

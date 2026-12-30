@@ -23,7 +23,7 @@ import type {
   EventGroup,
   Grant,
   Group,
-  Person,
+  PersonLabel,
 } from "../types";
 const session = useSession();
 const router = useRouter();
@@ -36,7 +36,7 @@ const writable = computed(() => !session.readOnly);
 const directory = ref<Directory>();
 const groups = ref<Group[]>([]);
 const eventGroups = ref<EventGroup[]>([]);
-const people = ref<Person[]>([]);
+const people = ref<PersonLabel[]>([]);
 const bundles = ref<Bundle[]>([]);
 const grants = ref<Grant[]>([]);
 const editBundle = ref(false);
@@ -71,7 +71,9 @@ void run(async () => {
       result(api.GET("/api/directory")),
       result(api.GET("/api/groups")),
       result(api.GET("/api/event-groups")),
-      simulate.value ? result(api.GET("/api/people")) : Promise.resolve([]),
+      simulate.value
+        ? result(api.GET("/api/people/names"))
+        : Promise.resolve([]),
     ],
   );
   directory.value = info;

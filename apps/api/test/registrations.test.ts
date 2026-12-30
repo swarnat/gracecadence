@@ -111,7 +111,11 @@ describe("Anmeldungen", () => {
       await grant(users.id, "registration.apply", "GROUP", groupId);
 
     const { offers } = await session.json<OwnRegistrations>(path + "/own");
-    expect(offers.map(({ name }) => name)).toEqual(["Mit Recht"]);
+    // Published offers of other test files are visible to everybody.
+    const mine = [offer, hidden, over].map(({ id }) => id);
+    expect(
+      offers.filter(({ id }) => mine.includes(id)).map(({ name }) => name),
+    ).toEqual(["Mit Recht"]);
     expect(await status(session, body(hidden, [id]))).toBe(403);
     expect(await status(session, body(over, [id]))).toBe(400);
     expect(await status(session, body(offer, [id]))).toBe(201);

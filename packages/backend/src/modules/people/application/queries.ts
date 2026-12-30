@@ -1,3 +1,4 @@
+import { accessOperation } from "@gemeinde/contracts/administration";
 import {
   personFields,
   type PeopleQuery,
@@ -5,6 +6,7 @@ import {
   type PersonInput,
 } from "@gemeinde/contracts/people";
 import {
+  assertWritable,
   csvText,
   keysOf,
   requireAllowed,
@@ -12,7 +14,6 @@ import {
   UseCaseError,
 } from "@gemeinde/foundation";
 import { relationshipOf } from "../domain/relationship.js";
-import { disclosureOperation } from "../domain/disclosure.js";
 import {
   find,
   type Actor,
@@ -88,6 +89,13 @@ export async function searchPeople<
     const visible = level(actor, person);
     return visible ? [port.view(person, visible)] : [];
   });
+}
+
+export function listPersonNames(port: {
+  /** Active people within the scopes of the right, only by name. */
+  visibleNames(permission: typeof personRead): Promise<PersonLabel[]>;
+}) {
+  return port.visibleNames(personRead);
 }
 
 export async function getPersonDetails<
@@ -209,7 +217,7 @@ export async function getPersonHistory<Audit extends AuditEntry>(
     }))
     .filter(
       (event) =>
-        event.operation === disclosureOperation ||
+        accessOperation.safeParse(event.operation).success ||
         JSON.stringify(event.before) !== JSON.stringify(event.after),
     );
 }
@@ -221,8 +229,13 @@ export async function exportPeopleCsv<
   query: Query<"people.export-csv.v1">,
   actor: Actor,
   canExport: boolean,
-  port: SearchPort<Person, View>,
+  port: SearchPort<Person, View> & {
+    /** Records in the audit log what the actor took along. */
+    logExport(details: { records: number; fields: string[] }): Promise<void>;
+  },
 ) {
+  // The log would name the simulated person.
+  assertWritable(actor);
   requireAllowed(canExport);
   const records = (
     await search(actor, query.filter, port, { permission: "person.export" })
@@ -236,6 +249,7 @@ export async function exportPeopleCsv<
   const columns = fields.filter((field) =>
     records.some((record) => Object.hasOwn(record, field)),
   );
+  await port.logExport({ records: records.length, fields: columns });
   return csvText([
     columns,
     ...records.map((row) =>

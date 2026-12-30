@@ -12,6 +12,7 @@ import {
   peopleGetActivityQuery,
   peopleGetDetailsQuery,
   peopleGetHistoryQuery,
+  peopleListNamesQuery,
   peopleListViewsQuery,
   peopleRestoreCommand,
   peopleSaveViewCommand,
@@ -87,6 +88,7 @@ function peopleOperations({
     ],
     queries: [
       operation(peopleSearchQuery, queries.list),
+      operation(peopleListNamesQuery, queries.names),
       operation(peopleGetDetailsQuery, queries.detail),
       operation(peopleGetActivityQuery, queries.activity),
       operation(peopleGetHistoryQuery, queries.history),

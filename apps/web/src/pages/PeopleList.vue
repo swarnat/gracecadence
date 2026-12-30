@@ -167,7 +167,7 @@ function download() {
 <template>
   <PageHeading :title="$t('person.title')" :summary="$t('person.summary')">
     <q-btn
-      v-if="session.has('person.export')"
+      v-if="write && session.has('person.export')"
       outline
       no-caps
       color="primary"

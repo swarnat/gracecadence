@@ -111,5 +111,10 @@ export interface AccountPorts {
   sealEnrollment(enrollment: Enrollment): string;
   sealSecret(secret: string): string;
   openSecret(value: string): string;
+  /**
+   * Records in the audit log that the actor looked at the application as
+   * somebody else, unless the log has such an entry since the given time.
+   */
+  logSimulation(actorId: string, personId: string, since: Date): Promise<void>;
   resolveRights(personId: string): Promise<AccountActor["rights"]>;
 }

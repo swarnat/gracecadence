@@ -1,3 +1,8 @@
+import { hours } from "@gemeinde/foundation";
+
+/** Every request of a simulation counts; the log names it once per interval. */
+export const simulationLogInterval = hours(1);
+
 type Right = {
   permission: string;
   level: number;

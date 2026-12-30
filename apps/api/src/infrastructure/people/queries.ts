@@ -4,6 +4,7 @@ import {
   getPersonDetails,
   getPersonHistory,
   listMailRecipients,
+  listPersonNames,
   mayExportPeople,
   searchPeople,
   type PeopleFilter,
@@ -263,6 +264,15 @@ export function createPeopleQueries(database: Database, audit: AuditReads) {
         peopleActor(actor),
         searchable(database.readClient("people"), actor),
       ),
+    names: (actor: Actor) =>
+      listPersonNames({
+        visibleNames: (permission) =>
+          database.readClient("people").person.findMany({
+            where: { archivedAt: null, ...personWhere(actor, permission) },
+            select: { id: true, firstName: true, lastName: true },
+            orderBy: personOrder,
+          }),
+      }),
     detail: (actor: Actor, query: UseCaseInput<typeof getPersonDetails>) => {
       const db = database.readClient("people");
       return getPersonDetails<ScopedPerson, PersonView>(
@@ -300,7 +310,18 @@ export function createPeopleQueries(database: Database, audit: AuditReads) {
         query,
         peopleActor(actor),
         mayExportPeople(actor.rights),
-        searchable(database.readClient("people"), actor),
+        {
+          ...searchable(database.readClient("people"), actor),
+          logExport: (details) =>
+            database.writeOwned("people", actor.personId, () =>
+              database.logAccess({
+                model: "Person",
+                operation: "EXPORT",
+                recordId: "all",
+                details,
+              }),
+            ),
+        },
       ),
     /** Mail recipients for the messaging module, within the actor's scopes. */
     recipients: (actor: Actor, groupId?: string, q?: string) =>

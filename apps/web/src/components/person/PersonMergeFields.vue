@@ -3,22 +3,41 @@ import SearchSelect from "../SearchSelect.vue";
 import { personChoices } from "../../option-search";
 import { type PersonField, personFields } from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
-import { computed } from "vue";
+import { computed, ref, watch } from "vue";
+import { api, result } from "../../api";
+import { useLatest } from "../../latest";
 import { displayField } from "../../person-display";
-import type { Directory, Person, PersonDetail } from "../../types";
+import type { Directory, Person, PersonDetail, PersonLabel } from "../../types";
 
 const props = defineProps<{
   person: PersonDetail;
-  people: Person[];
+  people: PersonLabel[];
   title?: string;
   directory?: Directory;
+  run: (callback: () => Promise<void>) => Promise<void>;
 }>();
 const sourceId = defineModel<string>("sourceId", { required: true });
 const selected = defineModel<PersonField[]>("selected", { required: true });
 const fields = keysOf(personFields);
-const source = computed(() =>
-  props.people.find((item) => item.id === sourceId.value),
+const source = ref<PersonDetail>();
+const latest = useLatest((signal, id: string) =>
+  result(api.GET("/api/people/{id}", { params: { path: { id } }, signal })),
 );
+watch(sourceId, (id) => {
+  selected.value = [];
+  source.value = undefined;
+  latest.abort();
+  if (!id) return;
+  void props.run(async () => {
+    try {
+      source.value = (await latest.run(id)) ?? source.value;
+    } catch (error) {
+      // Nobody merges a person whose data did not appear.
+      sourceId.value = "";
+      throw error;
+    }
+  });
+});
 const conflicts = computed(() =>
   source.value
     ? fields.filter((field) => source.value?.[field] !== props.person[field])
@@ -39,7 +58,6 @@ const display = (row: Person | undefined, field: PersonField) =>
     :label="$t('person.source')"
     :choices="personChoices(people)"
     required
-    @change="selected = []"
   />
   <div v-if="source" class="table-scroll">
     <table>

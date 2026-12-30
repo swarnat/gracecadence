@@ -9,7 +9,8 @@ import { registrationBuilders, type Camp } from "./support/registrations";
 import { waitFor } from "./support/wait";
 
 const api = apiTest();
-const { env, office, client, person } = api;
+const { env, office, client, login, person, group, member, grant, invite } =
+  api;
 const { camp, members } = registrationBuilders(api);
 const visitor = client();
 const link = "/api/registration-link/";
@@ -195,15 +196,39 @@ describe("Anmeldung ohne Konto", () => {
     const offer = await publicCamp("Dublettenfreizeit", 3);
     const email = "bekannt@example.test";
     const known = await person("Gisela", email, { lastName: "Alt" });
-    await send(offer, form(offer, email, ["Dora"]));
+    const input = form(offer, email, ["Dora"]);
+    // Only the mail address is known, no other test uses this name.
+    input.contact.lastName = "Einmalig";
+    await send(offer, input);
     await open("confirm", await tokenOf(offer, email));
     const [registration] = await listed(offer);
     expect(registration).toMatchObject({
       person: { firstName: "Dora" },
-      possibleDuplicates: [{ firstName: "Gisela", lastName: "Neu" }],
+      possibleDuplicates: [{ firstName: "Gisela", lastName: "Einmalig" }],
     });
     const duplicate = registration?.submittedBy.id ?? "";
     expect(duplicate).not.toBe(known.id);
+
+    // Without access to the other person, the hint would give them away.
+    const staff = await person("Dublettenteam", "dublettenteam@example.test");
+    const users = await group("Dublettenrechte", "USER");
+    await member(users.id, staff.id, requireFixture(users.roles[0]).id);
+    await grant(users.id, "registration.manage");
+    await invite(staff.id, "dublettenteam@example.test");
+    const session = await login("dublettenteam@example.test");
+    const hint = async () =>
+      (
+        await session.json<OfferRegistrations>(
+          `/api/offers/${offer.id}/registrations`,
+        )
+      ).registrations[0]?.possibleDuplicates.length;
+    expect(await hint()).toBe(0);
+    // Names alone do not tell whose mail address it is.
+    await grant(users.id, "person.read", "GLOBAL", undefined, 2);
+    expect(await hint()).toBe(0);
+    await grant(users.id, "person.read", "GLOBAL", undefined, 3);
+    expect(await hint()).toBe(1);
+
     // The hint ends once the staff has decided that this is somebody else.
     await office.json("/api/people/" + duplicate, "PATCH", { statusId: null });
     expect((await listed(offer))[0]?.possibleDuplicates).toEqual([]);
