@@ -20,6 +20,7 @@ import {
   isSessionToken,
   needsSecondFactor,
   sessionAge,
+  sessionTouchInterval,
   signInLimits,
   usableAccount,
   wideNetwork,
@@ -27,7 +28,11 @@ import {
   type PersonIdentity,
   type SessionIdentity,
 } from "../domain/account.js";
-import { maySimulate, simulationLogInterval } from "../domain/simulation.js";
+import {
+  maySimulate,
+  simulatedPersonId,
+  simulationLogInterval,
+} from "../domain/simulation.js";
 import type { AccountPorts, CredentialContext } from "./ports.js";
 import { consumeFactor } from "./totp.js";
 import { withUniformFailureTime } from "./uniform-failure.js";
@@ -153,7 +158,12 @@ async function simulateAccount(
     personId,
     new Date(+port.now() - simulationLogInterval),
   );
-  return { ...simulated, accountId: original.accountId };
+  return {
+    ...simulated,
+    personId: simulatedPersonId,
+    accountId: original.accountId,
+    totpEnabled: false,
+  };
 }
 
 export function sessions(port: AccountPorts) {
@@ -164,11 +174,18 @@ export function sessions(port: AccountPorts) {
       parseInput(signOutCommand, command);
       await revoke(port, context.previousToken);
     },
-    /** The actor of an active session token, or null. */
-    async resolveSession(raw: unknown) {
+    /**
+     * The actor of an active session token, or null. A request that a page
+     * sends by itself in the background does not keep the session alive.
+     */
+    async resolveSession(raw: unknown, background = false) {
       if (!isSessionToken(raw)) return null;
       const session = await port.read.sessionByDigest(port.digest(raw));
-      if (!activeSession(session, port.now())) return null;
+      const now = port.now();
+      if (!activeSession(session, now)) return null;
+      const outdated = new Date(+now - sessionTouchInterval);
+      if (!background && session.lastUsedAt <= outdated)
+        await port.touchSession(session.id, now, outdated);
       return actorFor(port, session.account.person, {
         account: session.account,
         sessionId: session.id,
@@ -183,7 +200,10 @@ export function sessions(port: AccountPorts) {
       );
     },
     getCurrentAccount: (current: AccountActor) => actor.parse(current),
-    /** The read-only actor of another person, for the permission simulation. */
+    /**
+     * The read-only actor with the rights of another person, but without
+     * access to what belongs to them.
+     */
     async simulateAccount(
       original: AccountActor,
       personId: string,

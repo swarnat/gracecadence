@@ -18,6 +18,8 @@ Erscheint bei einer vorübergehenden Verbindungsstörung **Sitzung oder Bereichs
 
 Erscheint bei der Anmeldung **Zu viele Versuche. Bitte warte einen Moment.**, warte bis zu 15 Minuten, bevor du es erneut versuchst. Auch erfolgreiche Anmeldungen zählen für dieses Limit.
 
+Eine Anmeldung gilt höchstens 14 Tage. Benutzt du die Anwendung drei Tage lang nicht, endet sie schon vorher und du meldest dich neu an. Eine Seite, die nur offen steht, zählt nicht als Nutzung. Melde dich auf gemeinsam genutzten Geräten trotzdem immer mit **Abmelden** ab.
+
 ## Zwei-Faktor-Anmeldung einrichten
 
 Mit der Zwei-Faktor-Anmeldung reicht dein Passwort allein nicht mehr zum Anmelden. Du brauchst zusätzlich einen Code aus einer Authenticator-App.

@@ -46,7 +46,9 @@ export const personData = z.object({
       archivedAt: archiveDate,
     })
     .array(),
-  sessions: z.object({ expiresAt: instant, revokedAt: archiveDate }).array(),
+  sessions: z
+    .object({ lastUsedAt: instant, expiresAt: instant, revokedAt: archiveDate })
+    .array(),
   accountLinks: z
     .object({
       kind: z.enum(["INVITATION", "RESET"]),

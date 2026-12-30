@@ -48,7 +48,7 @@ export function administrationReads(
     },
     async listForOffer(offerId) {
       const registrations = await db.registration.findMany({
-        where: { bundle: { is: { offerId } } },
+        where: { bundle: { is: { offerId } }, person: { archivedAt: null } },
         select: {
           id: true,
           state: true,
@@ -122,6 +122,7 @@ export function decisions(
           submittedAt: true,
           offer: { select: scopedOffer },
           registrations: {
+            where: { person: { archivedAt: null } },
             select: { id: true, state: true, person: label },
             orderBy: { person: { firstName: "asc" } },
           },

@@ -133,6 +133,7 @@ function accountPorts(
         execute(accountTransaction(db, tx, mail)),
       ),
     now: () => new Date(),
+    touchSession: (...use) => db.touchSession(...use),
     pause: (ms) => sleep(ms),
     invitationDeliveryFailed: (id) =>
       mail.failed(accountLinkMail.key({ tokenId: id })),

@@ -94,7 +94,7 @@ function disable() {
 
 <template>
   <PageHeading :title="$t('nav.account')" :summary="session.actor?.name" />
-  <section class="panel stack">
+  <section v-if="!session.readOnly" class="panel stack">
     <h2>
       {{ $t("auth.totp") }}
       <span class="pill">{{
@@ -116,85 +116,83 @@ function disable() {
       />
       <q-btn flat no-caps :label="$t('common.close')" @click="codes = []" />
     </div>
-    <template v-if="!session.readOnly">
-      <form
-        v-if="!session.actor?.totpEnabled && !setup"
-        class="stack"
-        @submit.prevent="begin"
-      >
-        <label class="field">
-          {{ $t("auth.password") }}
+    <form
+      v-if="!session.actor?.totpEnabled && !setup"
+      class="stack"
+      @submit.prevent="begin"
+    >
+      <label class="field">
+        {{ $t("auth.password") }}
+        <input
+          v-model="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        />
+      </label>
+      <div>
+        <q-btn
+          type="submit"
+          color="primary"
+          no-caps
+          :label="$t('auth.setup')"
+          :disable="busy"
+        />
+      </div>
+    </form>
+    <form v-else-if="setup" class="stack" @submit.prevent="confirm">
+      <p>{{ $t("auth.totpIntro") }}</p>
+      <img
+        v-if="qrCode"
+        :src="qrCode"
+        :alt="$t('account.qrCode')"
+        width="224"
+        height="224"
+      />
+      <p>
+        {{ $t("auth.secret") }} <code>{{ setup.secret }}</code>
+      </p>
+      <a :href="setup.uri">{{ $t("auth.openAuthenticator") }}</a>
+      <label class="field"
+        >{{ $t("auth.code") }}
+        <input
+          v-model="code"
+          autocomplete="one-time-code"
+          inputmode="numeric"
+          required
+      /></label>
+      <FormActions
+        :label="$t('auth.confirm')"
+        :busy="busy"
+        cancelable
+        @cancel="cancelSetup"
+      />
+    </form>
+    <form v-else class="stack" @submit.prevent="disable">
+      <div class="fields">
+        <label class="field"
+          >{{ $t("auth.password") }}
           <input
             v-model="password"
             type="password"
             autocomplete="current-password"
             required
-          />
-        </label>
-        <div>
-          <q-btn
-            type="submit"
-            color="primary"
-            no-caps
-            :label="$t('auth.setup')"
-            :disable="busy"
-          />
-        </div>
-      </form>
-      <form v-else-if="setup" class="stack" @submit.prevent="confirm">
-        <p>{{ $t("auth.totpIntro") }}</p>
-        <img
-          v-if="qrCode"
-          :src="qrCode"
-          :alt="$t('account.qrCode')"
-          width="224"
-          height="224"
-        />
-        <p>
-          {{ $t("auth.secret") }} <code>{{ setup.secret }}</code>
-        </p>
-        <a :href="setup.uri">{{ $t("auth.openAuthenticator") }}</a>
+        /></label>
         <label class="field"
           >{{ $t("auth.code") }}
-          <input
-            v-model="code"
-            autocomplete="one-time-code"
-            inputmode="numeric"
-            required
+          <input v-model="code" autocomplete="one-time-code" required
         /></label>
-        <FormActions
-          :label="$t('auth.confirm')"
-          :busy="busy"
-          cancelable
-          @cancel="cancelSetup"
+      </div>
+      <div>
+        <q-btn
+          outline
+          color="primary"
+          type="submit"
+          no-caps
+          :label="$t('auth.disable')"
+          :disable="busy"
         />
-      </form>
-      <form v-else class="stack" @submit.prevent="disable">
-        <div class="fields">
-          <label class="field"
-            >{{ $t("auth.password") }}
-            <input
-              v-model="password"
-              type="password"
-              autocomplete="current-password"
-              required
-          /></label>
-          <label class="field"
-            >{{ $t("auth.code") }}
-            <input v-model="code" autocomplete="one-time-code" required
-          /></label>
-        </div>
-        <div>
-          <q-btn
-            outline
-            color="primary"
-            type="submit"
-            no-caps
-            :label="$t('auth.disable')"
-            :disable="busy"
-          />
-        </div>
-      </form>
-    </template>
+      </div>
+    </form>
   </section>
 </template>

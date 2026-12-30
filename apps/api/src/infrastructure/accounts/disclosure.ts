@@ -24,7 +24,7 @@ export const createAccountDisclosure =
     const codes = await db.recoveryCode.count({ where: own });
     const sessions = await db.session.findMany({
       where: ofAccount,
-      select: { expiresAt: true, revokedAt: true },
+      select: { lastUsedAt: true, expiresAt: true, revokedAt: true },
       orderBy: { expiresAt: "desc" },
     });
     const links = await db.accountToken.findMany({
@@ -55,7 +55,8 @@ export const createAccountDisclosure =
         recoveryCodes: codes,
         archivedAt: instantLabel(archivedAt),
       })),
-      sessions: sessions.map(({ expiresAt, revokedAt }) => ({
+      sessions: sessions.map(({ lastUsedAt, expiresAt, revokedAt }) => ({
+        lastUsedAt: lastUsedAt.toISOString(),
         expiresAt: expiresAt.toISOString(),
         revokedAt: instantLabel(revokedAt),
       })),

@@ -128,6 +128,7 @@ export function registrationReads(
     async listRegistrations(submittedById, personIds) {
       const registrations = await db.registration.findMany({
         where: {
+          person: { archivedAt: null },
           OR: [
             { personId: { in: personIds } },
             { bundle: { is: { submittedById } } },

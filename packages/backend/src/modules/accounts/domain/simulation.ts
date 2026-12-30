@@ -3,6 +3,13 @@ import { hours } from "@gemeinde/foundation";
 /** Every request of a simulation counts; the log names it once per interval. */
 export const simulationLogInterval = hours(1);
 
+/**
+ * Stands for the person during a simulation, which shows what their rights
+ * allow, but nothing that is theirs: services, absences or registrations.
+ * Nobody has this id, so no rule about own data ever applies.
+ */
+export const simulatedPersonId = "00000000-0000-0000-0000-000000000000";
+
 type Right = {
   permission: string;
   level: number;

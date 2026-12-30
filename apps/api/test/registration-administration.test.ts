@@ -37,6 +37,41 @@ async function staff(
 }
 
 describe("Anmeldungen verwalten", () => {
+  it("lässt archivierte Personen in Listen und Export weg", async () => {
+    const offer = await camp("Archivliste", 5, { approval: "MANUAL" });
+    const parent = requireFixture((await parents(1, "Archivliste"))[0]);
+    const gone = await child(parent.id, "Archiviertes");
+    const stays = await child(parent.id, "Bleibendes");
+    const request = body(offer, [gone.id, stays.id]);
+    await submit(parent.session, request);
+    const archive = (archived: boolean) =>
+      office.json(`/api/people/${gone.id}/archive`, "PATCH", { archived });
+    const names = async () => {
+      const staffList = await list(office, offer);
+      const ownList = await own(parent.session, offer);
+      return [staffList.registrations, ownList?.registrations ?? []].map(
+        (rows) => rows.map(({ person }) => person.firstName),
+      );
+    };
+    await archive(true);
+    expect(await names()).toEqual([["Bleibendes"], ["Bleibendes"]]);
+    const csv = await office.call(
+      `/api/offers/${offer.id}/registrations/export.csv`,
+    );
+    expect(await csv.text()).not.toContain("Archiviertes");
+    // Nobody decides about a registration that the list does not show.
+    expect(await submission(request.id, "approve")).toMatchObject([
+      { state: "CONFIRMED", person: { id: stays.id } },
+    ]);
+
+    await archive(false);
+    const both = ["Archiviertes", "Bleibendes"];
+    expect(await names()).toEqual([both, both]);
+    expect(
+      (await list(office, offer)).registrations.map(({ state }) => state),
+    ).toEqual(["REQUESTED", "CONFIRMED"]);
+  });
+
   it("wahrt bei manueller Freigabe die Kapazität und die Reihenfolge", async () => {
     const offer = await camp("Freigabe", 1, { approval: "MANUAL" });
     const parent = requireFixture((await parents(1, "Freigabe"))[0]);

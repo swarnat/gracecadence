@@ -56,11 +56,11 @@ enum RelationshipKind {
 }
 
 model Settings {
-  id            String @id @default("parish")
-  name          String
-  reminderHours Int    @default(48)
+  id                  String @id @default("parish")
+  name                String
+  reminderHours       Int    @default(48)
   /// Days after the end of an offer until the answers of its form are deleted.
-  answerRetentionDays Int @default(30)
+  answerRetentionDays Int    @default(30)
 }
 
 model Campus {
@@ -108,7 +108,7 @@ model Person {
   recovery     RecoveryCode[]
 
   requestedBookings  Booking[]           @relation("BookingRequester")
-  bookingContacts Booking[] @relation("BookingContact")
+  bookingContacts    Booking[]           @relation("BookingContact")
   decidedBookings    Booking[]           @relation("BookingDecider")
   absences           Absence[]
   servicePreferences ServicePreference[]
@@ -154,12 +154,13 @@ model UserAccount {
 }
 
 model Session {
-  id        String      @id @default(uuid())
-  digest    String      @unique
-  accountId String
-  expiresAt DateTime
-  revokedAt DateTime?
-  account   UserAccount @relation(fields: [accountId], references: [id])
+  id         String      @id @default(uuid())
+  digest     String      @unique
+  accountId  String
+  expiresAt  DateTime
+  lastUsedAt DateTime    @default(now())
+  revokedAt  DateTime?
+  account    UserAccount @relation(fields: [accountId], references: [id])
 
   @@index([accountId, revokedAt])
 }

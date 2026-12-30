@@ -292,6 +292,14 @@ export class Database implements OnApplicationShutdown {
     });
   }
 
+  /** Not a change anybody has to follow, so the audit log leaves it out. */
+  async touchSession(id: string, lastUsedAt: Date, before: Date) {
+    await this.base.session.updateMany({
+      where: { id, lastUsedAt: { lte: before } },
+      data: { lastUsedAt },
+    });
+  }
+
   /** Waits for an exclusive lock on the key and holds it until the commit. */
   async lockUntilCommit(key: string) {
     if (!this.context.getStore()) throw new Error("No active transaction");

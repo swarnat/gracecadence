@@ -69,6 +69,7 @@ export class Security implements CanActivate {
   private async authenticate(req: AppRequest, setsUpAccount: boolean) {
     const actor = await this.auth.resolveSession(
       sessionCookie(req, this.config.sessionCookie),
+      isBackground(req),
     );
     if (!actor) throw UseCaseError.unauthorized();
     if (actor.secondFactorMissing && !setsUpAccount)
@@ -100,6 +101,10 @@ function checkRequirement(actor: Actor, { permission }: Requirement) {
 
 const isRead = (req: AppRequest) =>
   req.method === "GET" || req.method === "HEAD";
+
+/** Requests that an open page repeats without anybody using it. */
+const isBackground = (req: AppRequest) =>
+  !!req.get("x-background") || req.get("accept") === "text/event-stream";
 
 function verifyWriteRequest(
   req: AppRequest,

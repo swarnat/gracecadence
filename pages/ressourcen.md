@@ -7,7 +7,7 @@ Unter **Ressourcen** siehst du die Belegung von Räumen, Fahrzeugen und Technik.
 Zu jeder Buchung steht im Belegungsplan der Anlass: der Titel des Termins, das Treffen mit seiner Gruppe oder der eingegebene **Zweck**. Darunter steht, wer gebucht hat. Was du davon siehst, hängt von deinen Rechten ab:
 
 - Mit **Buchungen freigeben** oder **Ressourcen verwalten** für die Ressource siehst du Anlass und Namen bei allen Buchungen. Bei deinen eigenen Buchungen siehst du beides immer.
-- Sonst siehst du den Anlass nur bei Terminen und Treffen, die du auch im Kalender oder in der Gruppe sehen darfst. Alle anderen Buchungen erscheinen nur mit Zeit und Status.
+- Sonst siehst du den Anlass nur bei Terminen und Treffen, die du auch im Kalender oder in der Gruppe sehen darfst. Alle anderen Buchungen erscheinen nur mit Zeit und Status. Musst du dich mit jemandem abstimmen, frage im Büro nach, wer gebucht hat.
 
 Bei Buchungen von Hand kommt unter **Gebucht für** die ausgewählte Person dazu. Für sie gelten dieselben Regeln wie für den Zweck.
 

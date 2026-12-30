@@ -1,12 +1,17 @@
+import type { actor } from "@gemeinde/contracts/accounts";
 import type { PersonLabel } from "@gemeinde/contracts/people";
+import type { OwnRegistrations } from "@gemeinde/contracts/registrations";
 import { describe, expect, it } from "vitest";
+import type { z } from "zod";
 import { requireFixture } from "../../../tests/fixture";
 import { apiTest } from "./support/api";
 import { registrationBuilders } from "./support/registrations";
 
 const api = apiTest();
 const { env, office, login, person, group, member, grant, invite } = api;
-const { camp, body } = registrationBuilders(api);
+const { camp, body, parents, submit, own } = registrationBuilders(api);
+
+type Actor = z.infer<typeof actor>;
 
 /** Somebody with an account and the given global rights. */
 async function colleague(firstName: string, rights: [string, number?][]) {
@@ -100,6 +105,42 @@ describe("Zugriffe auf Personendaten", () => {
         path,
       ).toBe(403);
     expect(await entries(id, "EXPORT")).toHaveLength(2);
+  });
+
+  it("zeigt in einer Simulation keine eigenen Daten der Person", async () => {
+    const offer = await camp("Simulationsfreizeit", 3);
+    const [parent] = await parents(1, "Verborgen");
+    const { id, session } = requireFixture(parent);
+    await submit(session, body(offer, [id]));
+    expect((await own(session, offer))?.registrations).toHaveLength(1);
+
+    const read = async <T>(path: string) => {
+      const response = await office.call(path, "GET", undefined, {
+        "x-simulate-person": id,
+      });
+      expect(response.status, path).toBe(200);
+      return (await response.json()) as T;
+    };
+    // The rights of the person still show what they open.
+    const { people, offers } = await read<OwnRegistrations>(
+      "/api/registrations/own",
+    );
+    const shown = offers.find((item) => item.id === offer.id);
+    expect(shown?.registrations).toEqual([]);
+    expect(people).toEqual([]);
+    expect(await read<Actor>("/api/auth/me")).toMatchObject({
+      name: "Verborgen0 Integration",
+      personId: "00000000-0000-0000-0000-000000000000",
+    });
+    const absences = `/api/people/${id}/absences`;
+    expect((await session.call(absences)).status).toBe(200);
+    expect(
+      (
+        await office.call(absences, "GET", undefined, {
+          "x-simulate-person": id,
+        })
+      ).status,
+    ).toBe(403);
   });
 
   it("hält eine Simulation einmal je Stunde im Verlauf der Person fest", async () => {
