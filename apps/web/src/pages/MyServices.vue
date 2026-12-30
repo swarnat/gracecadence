@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchSelect from "../components/SearchSelect.vue";
+import { personChoices } from "../option-search";
 import { onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { ApiError, api, result } from "../api";
@@ -304,19 +306,14 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
       <form class="stack" @submit.prevent="proposeSwap">
         <h2>{{ $t("swap.offer") }} · {{ offering.serviceName }}</h2>
         <Feedback :busy="busy" :error="error" />
-        <label class="field"
-          >{{ $t("swap.replacement")
-          }}<select v-model="replacement">
-            <option :value="null">{{ $t("swap.team") }}</option>
-            <option
-              v-for="person in replacements"
-              :key="person.id"
-              :value="person.id"
-            >
-              {{ person.firstName }} {{ person.lastName }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-model="replacement"
+          :label="$t('swap.replacement')"
+          :choices="[
+            { id: null, name: $t('swap.team') },
+            ...personChoices(replacements),
+          ]"
+        />
         <FormActions
           :label="$t('swap.offer')"
           :busy="busy"

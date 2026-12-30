@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchSelect from "../SearchSelect.vue";
+import { personChoices } from "../../option-search";
 import { memberState } from "@gemeinde/contracts/groups";
 import { computed, ref } from "vue";
 import { api, result } from "../../api";
@@ -79,15 +81,13 @@ defineExpose({ edit });
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(title) }}</h2>
         <Feedback :error="error" :busy="busy" />
-        <label v-if="!fixedMember" class="field"
-          >{{ $t("access.person") }}
-          <select v-model="form.personId" required>
-            <option value="">{{ $t("common.choose") }}</option>
-            <option v-for="item in people" :key="item.id" :value="item.id">
-              {{ item.firstName }} {{ item.lastName }}
-            </option>
-          </select>
-        </label>
+        <SearchSelect
+          v-if="!fixedMember"
+          v-model="form.personId"
+          :label="$t('access.person')"
+          :choices="personChoices(people)"
+          required
+        />
         <div class="fields">
           <label v-if="!leaving" class="field"
             >{{ $t("group.role") }}

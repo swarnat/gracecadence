@@ -1,5 +1,6 @@
 import { expect, test, url } from "./fixtures";
 import { fixtures, post, role, type Group } from "./support/api";
+import { choose } from "./support/select";
 
 test("meldet ein Kind ohne Konto für die Eltern an", async ({
   adminPage: page,
@@ -57,9 +58,7 @@ test("meldet ein Kind ohne Konto für die Eltern an", async ({
   const dialog = page.getByRole("dialog");
   const open = async () => {
     await panel.getByRole("button", { name: "Person anmelden" }).click();
-    await dialog
-      .getByLabel("Kontaktperson")
-      .selectOption({ label: "Bernd Telefonat" });
+    await choose(dialog.getByLabel("Kontaktperson"), "Bernd Telefonat");
   };
   await open();
   await dialog.getByRole("checkbox", { name: "Bea Telefonat" }).check();
@@ -148,9 +147,7 @@ test("meldet einen Gast an, der noch nicht erfasst ist", async ({
 
   // The contact is on record now and can be chosen.
   await members.getByRole("button", { name: "Person anmelden" }).click();
-  await dialog
-    .getByLabel("Kontaktperson")
-    .selectOption({ label: "Gunther Neuling" });
+  await choose(dialog.getByLabel("Kontaktperson"), "Gunther Neuling");
   await expect(
     dialog.getByRole("checkbox", { name: "Gunther Neuling" }),
   ).toBeVisible();

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchSelect from "../SearchSelect.vue";
 import { groupState } from "@gemeinde/contracts/groups";
 import { computed, ref } from "vue";
 import { api, result } from "../../api";
@@ -112,15 +113,11 @@ defineExpose({ edit });
               </option>
             </select></label
           >
-          <label class="field"
-            >{{ $t("group.parent") }}
-            <select v-model="form.parentId">
-              <option :value="null">{{ $t("common.none") }}</option>
-              <option v-for="item in parents" :key="item.id" :value="item.id">
-                {{ item.name }}
-              </option>
-            </select></label
-          >
+          <SearchSelect
+            v-model="form.parentId"
+            :label="$t('group.parent')"
+            :choices="[{ id: null, name: $t('common.none') }, ...parents]"
+          />
         </div>
         <FormActions
           :label="$t('common.save')"

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchSelect from "./SearchSelect.vue";
 import { resourceInput, resourceKind } from "@gemeinde/contracts/resources";
 import { computed } from "vue";
 import { api, result } from "../api";
@@ -98,15 +99,13 @@ function archive(id: string) {
             <option value="APPROVAL">{{ $t("resources.APPROVAL") }}</option>
           </select></label
         >
-        <label v-if="editing.mode === 'APPROVAL'" class="field"
-          >{{ $t("resources.approvalGroup")
-          }}<select v-model="editing.approvalGroupId" required>
-            <option :value="null">{{ $t("common.choose") }}</option>
-            <option v-for="entry in groups" :key="entry.id" :value="entry.id">
-              {{ entry.name }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-if="editing.mode === 'APPROVAL'"
+          v-model="editing.approvalGroupId"
+          :label="$t('resources.approvalGroup')"
+          :choices="groups"
+          required
+        />
         <label v-if="editing.kind === 'ROOM'" class="field"
           >{{ $t("resources.venue")
           }}<select v-model="editing.venueId">

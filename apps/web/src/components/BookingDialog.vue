@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchSelect from "./SearchSelect.vue";
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
@@ -58,14 +59,12 @@ function send() {
       <form class="stack" @submit.prevent="send">
         <h2>{{ $t("resources.book") }}</h2>
         <Feedback :busy="busy" :error="error" />
-        <label class="field"
-          >{{ $t("resources.title")
-          }}<select v-model="book.id" required>
-            <option v-for="item in bookable" :key="item.id" :value="item.id">
-              {{ item.name }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-model="book.id"
+          :label="$t('resources.title')"
+          :choices="bookable"
+          required
+        />
         <label class="field"
           >{{ $t("calendar.begins")
           }}<input v-model="book.start" type="datetime-local" required

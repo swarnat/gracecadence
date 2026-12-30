@@ -35,6 +35,10 @@ Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und ei
 
 Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder übertrage den Einrichtungsschlüssel. Beim Bestätigen akzeptiert der Bestätigungscode auch eine Schreibweise mit Leerzeichen. Mit **Abbrechen** schließt du die Einrichtung. Nach dem Aktivieren kannst du die einmalig angezeigten Wiederherstellungscodes über **Codes herunterladen** sichern. Verlässt du **Mein Konto**, solange die Codes angezeigt werden, fragt die Anwendung nach: Mit **Abbrechen** bleibst du auf der Seite, mit **Seite verlassen** gehst du weiter. Die Codes lassen sich danach nicht erneut anzeigen.
 
+## In Auswahlfeldern suchen
+
+Felder für Personen, Gruppen, Events, Ressourcen und Rechte haben eine Suche. Klicke in das Feld und tippe einen Teil des Namens. Groß- und Kleinschreibung, Akzente und Umlautpunkte spielen keine Rolle: „muller“ findet auch „Müller“. Mehrere Wörter dürfen in beliebiger Reihenfolge stehen. Mit den Pfeiltasten und der Eingabetaste wählst du ohne Maus aus.
+
 ## Auf Dienstanfragen antworten
 
 Unter **Meine Dienste** siehst du deine bevorstehenden Einsätze mit Zeit, Ort und Status. Mit dem Recht **Auf eigene Dienstanfragen antworten** wählst du bei einer offenen Anfrage **Zusagen** oder **Absagen**. Wenn du einen zugesagten Einsatz abgeben musst, kannst du ihn dort absagen, solange die Aktion angezeigt wird. Die Ansicht aktualisiert deine Einsätze automatisch, wenn sich während deiner Anmeldung etwas ändert. Schlägt die automatische Aktualisierung fehl, erscheint ein Hinweis, dass die Übersicht eventuell nicht aktuell ist. Er verschwindet nach der nächsten erfolgreichen Aktualisierung. Bei mehr als fünf gleichzeitig geöffneten Fenstern mit **Meine Dienste** aktualisieren sich weitere Fenster nur noch etwa alle 15 Sekunden.

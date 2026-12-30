@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import SearchSelect from "../SearchSelect.vue";
+import { personChoices } from "../../option-search";
 import {
   type Permission,
-  permissions,
   type ScopeKind,
   scopes,
 } from "@gemeinde/contracts/access";
@@ -11,7 +12,7 @@ import { ref } from "vue";
 import { api, result } from "../../api";
 import FormActions from "../FormActions.vue";
 import type { AccessExplanation, EventGroup, Person } from "../../types";
-import { explainTarget, permissionKeys, type TargetsOf } from "./access";
+import { explainTarget, permissionChoices, type TargetsOf } from "./access";
 
 const props = defineProps<{
   people: Person[];
@@ -57,29 +58,21 @@ function explain() {
     <h2>{{ $t("access.explain") }}</h2>
     <form class="stack" @submit.prevent="explain">
       <div class="fields">
-        <label class="field"
-          >{{ $t("access.person") }}
-          <select v-model="personId" required>
-            <option value="">{{ $t("common.choose") }}</option>
-            <option v-for="item in people" :key="item.id" :value="item.id">
-              {{ item.firstName }} {{ item.lastName }}
-            </option>
-          </select></label
-        >
-        <label class="field"
-          >{{ $t("access.permission") }}
-          <select
-            v-model="selectedPermission"
-            @change="
-              selectedField = '';
-              targetPersonId = '';
-            "
-          >
-            <option v-for="key in permissionKeys" :key="key" :value="key">
-              {{ key }} · {{ permissions[key].description }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-model="personId"
+          :label="$t('access.person')"
+          :choices="personChoices(people)"
+          required
+        />
+        <SearchSelect
+          v-model="selectedPermission"
+          :label="$t('access.permission')"
+          :choices="permissionChoices"
+          @change="
+            selectedField = '';
+            targetPersonId = '';
+          "
+        />
         <label v-if="selectedPermission.startsWith('person.')" class="field"
           >{{ $t("access.field") }}
           <select v-model="selectedField">
@@ -89,15 +82,15 @@ function explain() {
             </option>
           </select></label
         >
-        <label v-if="selectedPermission.startsWith('person.')" class="field"
-          >{{ $t("access.targetPerson") }}
-          <select v-model="targetPersonId">
-            <option value="">{{ $t("common.none") }}</option>
-            <option v-for="item in people" :key="item.id" :value="item.id">
-              {{ item.firstName }} {{ item.lastName }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-if="selectedPermission.startsWith('person.')"
+          v-model="targetPersonId"
+          :label="$t('access.targetPerson')"
+          :choices="[
+            { id: '', name: $t('common.none') },
+            ...personChoices(people),
+          ]"
+        />
         <label v-if="!targetPersonId" class="field"
           >{{ $t("access.scope") }}
           <select v-model="selectedScope" @change="selectedTarget = ''">
@@ -106,21 +99,13 @@ function explain() {
             </option>
           </select></label
         >
-        <label
+        <SearchSelect
           v-if="!targetPersonId && selectedScope !== 'GLOBAL'"
-          class="field"
-          >{{ $t("access.target") }}
-          <select v-model="selectedTarget" required>
-            <option value="">{{ $t("common.choose") }}</option>
-            <option
-              v-for="item in targets(selectedScope)"
-              :key="item.id"
-              :value="item.id"
-            >
-              {{ item.name }}
-            </option>
-          </select></label
-        >
+          v-model="selectedTarget"
+          :label="$t('access.target')"
+          :choices="targets(selectedScope)"
+          required
+        />
         <label class="field"
           >{{ $t("group.asOf") }} <input v-model="at" type="date"
         /></label>

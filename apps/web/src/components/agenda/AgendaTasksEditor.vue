@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import SearchSelect from "../SearchSelect.vue";
+import { personChoices } from "../../option-search";
 import type { AgendaItem } from "../../types";
 import { useAgenda } from "./agenda-plan";
 
 defineProps<{ canAssign: boolean }>();
 const item = defineModel<AgendaItem>({ required: true });
-const { people, peopleById, teamName, assignee } = useAgenda();
+const { people, teamName, assignee } = useAgenda();
 const taskLimit = 20;
 </script>
 
@@ -17,21 +19,14 @@ const taskLimit = 20;
           >{{ $t("agenda.task") }}
           <input v-model="task.title" required maxlength="150"
         /></label>
-        <label class="field">
-          {{ $t("agenda.person") }}
-          <select v-model="task.personId">
-            <option :value="null">
-              {{ teamName(item) ?? $t("agenda.open") }}
-            </option>
-            <option
-              v-for="person in people"
-              :key="person.id"
-              :value="person.id"
-            >
-              {{ peopleById.get(person.id) }}
-            </option>
-          </select>
-        </label>
+        <SearchSelect
+          v-model="task.personId"
+          :label="$t('agenda.person')"
+          :choices="[
+            { id: null, name: teamName(item) ?? $t('agenda.open') },
+            ...personChoices(people),
+          ]"
+        />
         <q-btn
           flat
           no-caps

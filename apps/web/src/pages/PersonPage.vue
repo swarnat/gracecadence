@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchSelect from "../components/SearchSelect.vue";
+import { personChoices } from "../option-search";
 import {
   type PersonField,
   personFields,
@@ -334,15 +336,12 @@ async function showHistory() {
         </template>
         <template v-else-if="dialog === 'relation'">
           <h2>{{ $t("person.link") }}</h2>
-          <label class="field"
-            >{{ $t("person.relationPerson") }}
-            <select v-model="relation.targetId" required>
-              <option value="">{{ $t("common.choose") }}</option>
-              <option v-for="item in people" :key="item.id" :value="item.id">
-                {{ item.firstName }} {{ item.lastName }}
-              </option>
-            </select>
-          </label>
+          <SearchSelect
+            v-model="relation.targetId"
+            :label="$t('person.relationPerson')"
+            :choices="personChoices(people)"
+            required
+          />
           <label class="field"
             >{{ $t("person.relationKind") }}
             <select v-model="relation.kind">

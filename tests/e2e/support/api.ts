@@ -10,7 +10,11 @@ import { expect, mail, url } from "../fixtures";
 
 export type ID = { id: string };
 export type Group = ID & { roles: { id: string; name: string }[] };
-export type Person = ID & { email: string };
+export type Person = ID & {
+  firstName: string;
+  lastName: string;
+  email: string;
+};
 export type Position = ID & { state: string };
 
 /** Adapts a Playwright request context to the REST builders of the API tests. */
@@ -50,6 +54,8 @@ export function fixtures(api: APIRequestContext) {
         (firstName + "-" + label).toLowerCase() + "@example.test",
         { lastName: label, ...extra },
       )),
+      firstName,
+      lastName: label,
       email: (firstName + "-" + label).toLowerCase() + "@example.test",
     }),
   };

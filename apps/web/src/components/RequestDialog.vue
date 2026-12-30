@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchSelect from "./SearchSelect.vue";
+import { useI18n } from "vue-i18n";
 import FormActions from "./FormActions.vue";
 import { ref } from "vue";
 
@@ -12,6 +14,7 @@ const emit = defineEmits<{ saved: []; cancel: [] }>();
 const people = ref<AssignmentCandidate[]>([]);
 const personId = ref("");
 const { run, error, busy } = useTask();
+const { t } = useI18n();
 void run(async () => {
   people.value = await result(
     api.GET("/api/positions/{id}/candidates", {
@@ -19,6 +22,19 @@ void run(async () => {
     }),
   );
 });
+/** Name and everything that speaks for or against asking the person. */
+function describe(person: AssignmentCandidate) {
+  return [
+    `${person.firstName} ${person.lastName}`,
+    person.absent && t("availability.absent"),
+    person.preference && t("availability." + person.preference),
+    t("availability.workload", { count: person.acceptedLastEightWeeks }),
+    person.aboveMonthlyLimit && t("availability.limitReached"),
+    person.hasOverlap && t("availability.overlap"),
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 function save() {
   return run(async () => {
     await result(
@@ -37,33 +53,14 @@ function save() {
     <form class="stack" @submit.prevent="save">
       <h2>{{ $t(replacement ? "service.replacement" : "service.request") }}</h2>
       <Feedback :error="error" :busy="busy" />
-      <label class="field"
-        >{{ $t("service.candidates") }}
-        <select v-model="personId" required>
-          <option value="">{{ $t("common.choose") }}</option>
-          <option v-for="person in people" :key="person.id" :value="person.id">
-            {{ person.firstName }} {{ person.lastName }}
-            {{ person.absent ? " · " + $t("availability.absent") : "" }}
-            {{
-              person.preference
-                ? " · " + $t("availability." + person.preference)
-                : ""
-            }}
-            ·
-            {{
-              $t("availability.workload", {
-                count: person.acceptedLastEightWeeks,
-              })
-            }}
-            {{
-              person.aboveMonthlyLimit
-                ? " · " + $t("availability.limitReached")
-                : ""
-            }}
-            {{ person.hasOverlap ? " · " + $t("availability.overlap") : "" }}
-          </option>
-        </select>
-      </label>
+      <SearchSelect
+        v-model="personId"
+        :label="$t('service.candidates')"
+        :choices="
+          people.map((person) => ({ id: person.id, name: describe(person) }))
+        "
+        required
+      />
       <p v-if="!busy && !people.length" class="muted">
         {{ $t("service.noCandidates") }}
       </p>

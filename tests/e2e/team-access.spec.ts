@@ -2,6 +2,7 @@ import { expect, test, url, signIn } from "./fixtures";
 import { post, get, fixtures, role, invite, type ID } from "./support/api";
 import { berlinAt, today } from "../../apps/api/test/support/dates";
 import { requireFixture } from "../fixture";
+import { choose } from "./support/select";
 
 /** A year that lies completely in the past, whatever today is. */
 const pastYear = Number(today.slice(0, 4)) - 1;
@@ -76,10 +77,10 @@ test("begrenzt eine Teamleitung auf Einzelrechte ihres Teams und wertet den hist
   await page.getByRole("link", { name: "Rollen und Rechte" }).click();
   await page.getByRole("button", { name: "Recht vergeben" }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByLabel("Empfängergruppe").selectOption(editorial.id);
-  await dialog.getByLabel("Berechtigung").selectOption("song.assign");
+  await choose(dialog.getByLabel("Empfängergruppe"), "Musikredaktion");
+  await choose(dialog.getByLabel("Berechtigung"), "song.assign");
   await dialog.getByLabel("Geltungsbereich").selectOption("EVENT_GROUP");
-  await dialog.getByLabel("Ziel").selectOption(sunday.id);
+  await choose(dialog.getByLabel("Ziel"), "Sonntagsgottesdienste M1");
   await dialog.getByRole("button", { name: "Speichern" }).click();
   await expect(page.getByRole("cell", { name: "song.assign" })).toBeVisible();
 
@@ -98,7 +99,7 @@ test("begrenzt eine Teamleitung auf Einzelrechte ihres Teams und wertet den hist
     await invite(office, leadPage, leader);
     await signIn(leadPage, leader.email, "/gruppen");
     const selectGroup = leadPage.getByLabel("Gruppe wählen");
-    await selectGroup.selectOption(own.id);
+    await choose(selectGroup, "Team Lesung");
     const helperRow = leadPage
       .getByRole("row")
       .filter({ hasText: "Tom Leitung" });
@@ -111,7 +112,7 @@ test("begrenzt eine Teamleitung auf Einzelrechte ihres Teams und wertet den hist
     await expect(
       helperRow.getByRole("cell", { name: "Leitung", exact: true }),
     ).toBeVisible();
-    await selectGroup.selectOption(other.id);
+    await choose(selectGroup, "Team Technik");
     await expect(
       leadPage.getByRole("heading", { name: "Team Technik" }),
     ).toBeVisible();

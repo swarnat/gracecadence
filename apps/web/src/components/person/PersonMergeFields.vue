@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SearchSelect from "../SearchSelect.vue";
+import { personChoices } from "../../option-search";
 import { type PersonField, personFields } from "@gemeinde/contracts/people";
 import { keysOf } from "@gemeinde/foundation";
 import { computed } from "vue";
@@ -32,15 +34,13 @@ const display = (row: Person | undefined, field: PersonField) =>
   <p>
     <strong>{{ $t("person.keep") }}</strong> · {{ title }}
   </p>
-  <label class="field"
-    >{{ $t("person.source") }}
-    <select v-model="sourceId" required @change="selected = []">
-      <option value="">{{ $t("common.choose") }}</option>
-      <option v-for="item in people" :key="item.id" :value="item.id">
-        {{ item.firstName }} {{ item.lastName }}
-      </option>
-    </select>
-  </label>
+  <SearchSelect
+    v-model="sourceId"
+    :label="$t('person.source')"
+    :choices="personChoices(people)"
+    required
+    @change="selected = []"
+  />
   <div v-if="source" class="table-scroll">
     <table>
       <thead>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchSelect from "../components/SearchSelect.vue";
 import { computed, ref, watch } from "vue";
 import { api, result } from "../api";
 import { useSession } from "../session";
@@ -148,15 +149,11 @@ function archive(id: string) {
     <Feedback :error="error" :busy="busy" :notice="notice" />
     <section v-if="session.has('mail.send')" class="panel stack">
       <div class="fields">
-        <label class="field"
-          >{{ $t("nav.groups") }}
-          <select v-model="groupId">
-            <option value="">{{ $t("common.all") }}</option>
-            <option v-for="group in groups" :key="group.id" :value="group.id">
-              {{ group.name }}
-            </option>
-          </select></label
-        >
+        <SearchSelect
+          v-model="groupId"
+          :label="$t('nav.groups')"
+          :choices="[{ id: '', name: $t('common.all') }, ...groups]"
+        />
         <form class="actions" @submit.prevent="run(loadPeople)">
           <label class="field"
             >{{ $t("common.search") }}

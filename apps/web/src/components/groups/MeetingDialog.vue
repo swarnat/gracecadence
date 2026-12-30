@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SearchSelect from "../SearchSelect.vue";
 import { calendarPermissions } from "@gemeinde/contracts/access";
 import { computed, reactive, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
@@ -234,14 +235,12 @@ const archive = useMeetingArchive(run, () => emit("saved"));
           </select>
           <small v-if="scope === 'all'">{{ $t("meetings.allHint") }}</small>
         </label>
-        <label v-if="groups" class="field"
-          >{{ $t("meetings.group") }}
-          <select v-model="groupId">
-            <option v-for="item in groups" :key="item.id" :value="item.id">
-              {{ item.name }}
-            </option>
-          </select>
-        </label>
+        <SearchSelect
+          v-if="groups"
+          v-model="groupId"
+          :label="$t('meetings.group')"
+          :choices="groups"
+        />
         <label class="field"
           >{{ $t("meetings.name") }}
           <input v-model="draft.title" maxlength="150" required
@@ -279,19 +278,16 @@ const archive = useMeetingArchive(run, () => emit("saved"));
           v-model="rule"
           :start-date="draft.starts.slice(0, 10)"
         />
-        <label v-else-if="eventOptions.length" class="field"
-          >{{ $t("meetings.event") }}
-          <select v-model="draft.eventId" @change="takeEventTimes">
-            <option value="">{{ $t("meetings.noEvent") }}</option>
-            <option
-              v-for="option in eventOptions"
-              :key="option.id"
-              :value="option.id"
-            >
-              {{ option.title }}
-            </option>
-          </select>
-        </label>
+        <SearchSelect
+          v-else-if="eventOptions.length"
+          v-model="draft.eventId"
+          :label="$t('meetings.event')"
+          :choices="[
+            { id: '', name: $t('meetings.noEvent') },
+            ...eventOptions.map(({ id, title }) => ({ id, name: title })),
+          ]"
+          @change="takeEventTimes"
+        />
         <FormActions
           :label="$t('common.save')"
           :busy="busy"
