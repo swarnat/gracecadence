@@ -11,11 +11,11 @@ import { keysOf } from "@gemeinde/foundation";
 import { ref } from "vue";
 import { api, result } from "../../api";
 import FormActions from "../FormActions.vue";
-import type { AccessExplanation, EventGroup, Person } from "../../types";
+import type { AccessExplanation, EventGroup, PersonLabel } from "../../types";
 import { explainTarget, permissionChoices, type TargetsOf } from "./access";
 
 const props = defineProps<{
-  people: Person[];
+  people: PersonLabel[];
   eventGroups: EventGroup[];
   targets: TargetsOf;
   busy: boolean;

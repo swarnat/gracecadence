@@ -201,7 +201,7 @@ async function write(groups: RegistrationGroup[]) {
           @click="register"
         />
         <q-btn
-          v-if="sections.length"
+          v-if="sections.length && !session.readOnly"
           outline
           no-caps
           color="primary"

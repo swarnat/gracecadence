@@ -57,7 +57,7 @@ function edit(item?: Member, leave = false, roleId?: string) {
   open.value = true;
   if (!item)
     void props.run(async () => {
-      people.value = await result(api.GET("/api/people"));
+      people.value = await result(api.GET("/api/people/names"));
     });
 }
 function save() {

@@ -4,6 +4,7 @@ import type {
 } from "@gemeinde/backend/registrations";
 import { customValues } from "@gemeinde/contracts/event-data";
 import type { Prisma } from "@prisma/client";
+import type { Actor } from "../../access";
 import type { DatabaseReadClient } from "../../database";
 import { guestDuplicates } from "./guest-duplicates";
 import { loadFields } from "./offer-fields";
@@ -33,6 +34,7 @@ function scopedView({
 /** What the staff reads about the registrations of an offer. */
 export function administrationReads(
   db: DatabaseReadClient,
+  actor: Actor,
 ): OfferRegistrationReads {
   return {
     loadMembers: (groupId, day) => loadMembers(db, groupId, day),
@@ -68,7 +70,7 @@ export function administrationReads(
           { id: "asc" },
         ],
       });
-      const duplicates = await guestDuplicates(db, offerId);
+      const duplicates = await guestDuplicates(db, actor, offerId);
       return registrations.map(({ bundle, values, ...registration }) => ({
         ...registration,
         submissionId: bundle.id,

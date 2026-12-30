@@ -1,14 +1,21 @@
 import { possibleDuplicates } from "@gemeinde/backend/registrations";
-import { guestStatusName } from "@gemeinde/contracts/people";
+import { guestStatusName, personFields } from "@gemeinde/contracts/people";
+import { personWhere, type Actor } from "../../access";
 import type { DatabaseReadClient } from "../../database";
 import { personLabel } from "../../primitives";
 
 /**
  * The people of registrations without an account who may be known already, by
  * their submission. Only those who still have the status for guests count, so
- * the hint ends once the staff has merged them or changed their status.
+ * the hint ends once the staff has merged them or changed their status. A
+ * match counts only if the actor may see the other person, by mail address
+ * only if they may see the address.
  */
-export async function guestDuplicates(db: DatabaseReadClient, offerId: string) {
+export async function guestDuplicates(
+  db: DatabaseReadClient,
+  actor: Actor,
+  offerId: string,
+) {
   const guest = { is: { offerId, guest: { isNot: null } } };
   const created = await db.person.findMany({
     where: {
@@ -33,16 +40,32 @@ export async function guestDuplicates(db: DatabaseReadClient, offerId: string) {
   if (!created.length) return result;
   const text = (value: string) =>
     ({ equals: value, mode: "insensitive" }) as const;
-  const known = await db.person.findMany({
+  const name = { id: true, firstName: true, lastName: true } as const;
+  const namesakes = await db.person.findMany({
     where: {
       archivedAt: null,
-      OR: created.flatMap(({ firstName, lastName, email }) => [
-        { firstName: text(firstName), lastName: text(lastName) },
-        ...(email ? [{ email: text(email) }] : []),
-      ]),
+      AND: [personWhere(actor)],
+      OR: created.map(({ firstName, lastName }) => ({
+        firstName: text(firstName),
+        lastName: text(lastName),
+      })),
     },
-    select: { id: true, firstName: true, lastName: true, email: true },
+    select: name,
   });
+  const sameAddress = await db.person.findMany({
+    where: {
+      archivedAt: null,
+      AND: [personWhere(actor, "person.read", personFields.email)],
+      OR: created.flatMap(({ email }) =>
+        email ? [{ email: text(email) }] : [],
+      ),
+    },
+    select: { ...name, email: true },
+  });
+  const known = [
+    ...namesakes.map((person) => ({ ...person, email: null })),
+    ...sameAddress,
+  ];
   for (const person of possibleDuplicates(created, known)) {
     const bundles = new Set([
       ...person.registrations.map(({ bundleId }) => bundleId),

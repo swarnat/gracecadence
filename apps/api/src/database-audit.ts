@@ -1,3 +1,4 @@
+import type { AccessOperation } from "@gemeinde/contracts/administration";
 import { Prisma } from "@prisma/client";
 import {
   auditSelect,
@@ -67,19 +68,26 @@ export async function eraseHistory(
   );
 }
 
-/** Logs that somebody saw everything about a record. */
-export async function logDisclosure(
-  write: Pick<AuditedWrite, "tx" | "actorId" | "model" | "asAuditOwner">,
-  operation: string,
-  recordId: string,
+export type AccessEntry = {
+  model: Prisma.ModelName;
+  operation: AccessOperation;
+  /** The record, or `all` for a list of records. */
+  recordId: string;
+  /** What was handed over, without any personal data. */
+  details?: Prisma.InputJsonObject;
+};
+
+/** Logs that somebody saw data without changing it. */
+export async function logAccess(
+  write: Pick<AuditedWrite, "tx" | "actorId" | "asAuditOwner">,
+  { details, ...entry }: AccessEntry,
 ) {
   await write.asAuditOwner(() =>
     write.tx.auditLog.create({
       data: {
         actorId: write.actorId,
-        model: write.model,
-        recordId,
-        operation,
+        ...entry,
+        after: details,
       },
     }),
   );

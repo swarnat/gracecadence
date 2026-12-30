@@ -30,7 +30,7 @@ const choices = computed(() => {
 onMounted(() => {
   if (session.has("person.read"))
     void run(async () => {
-      people.value = await result(api.GET("/api/people"));
+      people.value = await result(api.GET("/api/people/names"));
     });
 });
 </script>

@@ -263,6 +263,13 @@ export const peopleSearchQuery = z.object({
   name: z.literal("people.search.v1"),
   filter: peopleQuery,
 });
+/**
+ * Names of all active people the actor may see, for choosing somebody. Other
+ * fields stay out, so that a simple choice does not hand over contact data.
+ */
+export const peopleListNamesQuery = z.object({
+  name: z.literal("people.list-names.v1"),
+});
 export const peopleGetDetailsQuery = z.object({
   name: z.literal("people.get-details.v1"),
   personId: id,
@@ -289,6 +296,7 @@ export const peopleListViewsQuery = z.object({
 });
 export const peopleQueries = z.discriminatedUnion("name", [
   peopleSearchQuery,
+  peopleListNamesQuery,
   peopleGetDetailsQuery,
   peopleGetActivityQuery,
   peopleGetHistoryQuery,
@@ -311,6 +319,7 @@ export const personLabel = person.pick({
   firstName: true,
   lastName: true,
 });
+export type PersonLabel = z.infer<typeof personLabel>;
 
 export const relationship = z.object({
   id,

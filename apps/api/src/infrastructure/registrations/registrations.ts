@@ -33,7 +33,7 @@ import type {
 } from "@gemeinde/contracts/registrations";
 import type { Prisma } from "@prisma/client";
 import { principal, type Actor } from "../../access";
-import type { DatabaseReadClient } from "../../database";
+import type { Database, DatabaseReadClient } from "../../database";
 import type { GuestReduction } from "../../people-use-cases";
 import { dateObject, dayOf } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
@@ -305,6 +305,32 @@ const unneededGuests =
   async (personIds: string[]) =>
     shortenGuests(await guestsWithoutRegistration(db, personIds));
 
+/** What the staff reads about the registrations for an offer. */
+function staffQueries(db: Database, today: () => string) {
+  const reads = (actor: Actor) => ({
+    ...administrationReads(db.readClient("registrations"), actor),
+    today,
+  });
+  return {
+    list: (actor: Actor, query: RegistrationsListQuery) =>
+      listRegistrations(principal(actor), query, reads(actor)),
+    exportCsv: (actor: Actor, query: RegistrationsExportCsvQuery) =>
+      exportRegistrationsCsv(principal(actor), query, {
+        ...reads(actor),
+        dayOf: (instant) => dayOf(new Date(instant)),
+        logExport: (offerId, details) =>
+          db.writeOwned("registrations", actor.personId, () =>
+            db.logAccess({
+              model: "Offer",
+              operation: "EXPORT",
+              recordId: offerId,
+              details,
+            }),
+          ),
+      }),
+  };
+}
+
 export function createRegistrationUseCases(deps: RegistrationDeps) {
   const { db, effects } = deps;
   const today = () => dayOf();
@@ -327,7 +353,6 @@ export function createRegistrationUseCases(deps: RegistrationDeps) {
     of: Affected,
     work: (tx: Store, client: Prisma.TransactionClient) => Promise<T>,
   ) => change(actor, (await offerOf(client, of)) ?? "", work);
-  const staffReads = { ...administrationReads(client), today };
   return {
     ...staffCommands((actor) => ({
       today,
@@ -374,13 +399,7 @@ export function createRegistrationUseCases(deps: RegistrationDeps) {
         ...registrationReads(client),
         today,
       }),
-    list: (actor: Actor, query: RegistrationsListQuery) =>
-      listRegistrations(principal(actor), query, staffReads),
-    exportCsv: (actor: Actor, query: RegistrationsExportCsvQuery) =>
-      exportRegistrationsCsv(principal(actor), query, {
-        ...staffReads,
-        dayOf: (instant) => dayOf(new Date(instant)),
-      }),
+    ...staffQueries(db, today),
   };
 }
 export type RegistrationUseCases = ReturnType<

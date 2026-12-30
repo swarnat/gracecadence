@@ -28,8 +28,8 @@ import PersonMergeFields from "../components/person/PersonMergeFields.vue";
 import type {
   AuditEntry,
   Directory,
-  Person,
   PersonDetail,
+  PersonLabel,
   RelationshipInput,
 } from "../types";
 
@@ -49,7 +49,7 @@ const change = (callback: () => Promise<void>) =>
   }, "common.saved");
 const person = ref<PersonDetail>();
 const directory = ref<Directory>();
-const people = ref<Person[]>([]);
+const people = ref<PersonLabel[]>([]);
 const history = ref<AuditEntry[]>();
 /** Counts saves so that child sections reload what they show. */
 const revision = ref(0);
@@ -179,7 +179,7 @@ async function changeArchive() {
 }
 function openPicker(mode: "relation" | "merge") {
   return run(async () => {
-    people.value = (await result(api.GET("/api/people"))).filter(
+    people.value = (await result(api.GET("/api/people/names"))).filter(
       (row) => row.id !== id,
     );
     sourceId.value = "";
@@ -371,6 +371,7 @@ async function showHistory() {
           :people="people"
           :title="title"
           :directory="directory"
+          :run="run"
         />
         <FormActions
           :label="$t(dialog === 'merge' ? 'person.mergeAction' : 'common.save')"

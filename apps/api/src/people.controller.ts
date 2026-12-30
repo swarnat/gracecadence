@@ -11,6 +11,7 @@ import {
   person,
   personDetail,
   personInput,
+  personLabel,
   personPatch,
   relationship,
   relationshipInput,
@@ -98,6 +99,15 @@ export class PeopleController {
       name: "people.export-csv.v1",
       filter: query,
     });
+  }
+
+  @Get("names")
+  @Contract({
+    response: personLabel.array(),
+    summary: "Namen der sichtbaren Personen für Auswahlfelder",
+  })
+  names(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "people.list-names.v1" });
   }
 
   @Get("views")

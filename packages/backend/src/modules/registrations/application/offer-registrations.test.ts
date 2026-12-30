@@ -133,14 +133,23 @@ it("refuses other rights and unknown offers", async () => {
 });
 
 it("exports the same answers as the list", async () => {
+  const logged: unknown[] = [];
   const csv = await exportRegistrationsCsv(
     actor("registration.read", 3),
     { name: "registrations.export-csv.v1", offerId },
-    { ...port, dayOf: () => "2027-05-02" },
+    {
+      ...port,
+      dayOf: () => "2027-05-02",
+      logExport(id, { records, fields }) {
+        logged.push([id, records, fields.length]);
+        return Promise.resolve();
+      },
+    },
   );
   expect(csv.replace("\uFEFF", "").split("\r\n")).toEqual([
     '"Vorname";"Nachname";"Rolle";"Stand";"Angemeldet am";"Angemeldet von";"Essen";"Schwimmer";"Größe";"Alt"',
     `"Ada";"Test";"Teilnehmer";"Bestätigt";"2027-05-02";"Eva Test";"'=vegetarisch";"Ja";"1,5";"x"`,
     '"Ben";"Test";"Teilnehmer";"Ausgetreten";"2027-05-02";"Eva Test";"";"";"";""',
   ]);
+  expect(logged).toEqual([[offerId, 2, 4]]);
 });

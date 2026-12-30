@@ -1,4 +1,3 @@
-import { disclosureOperation } from "@gemeinde/backend/people";
 import { requireFixture } from "../../../tests/fixture";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -466,7 +465,7 @@ CsvFehlstandort,Import,${randomUUID()}`;
         // A disclosure says nothing about the state of the person.
         {
           model: "Person",
-          operation: disclosureOperation,
+          operation: "DISCLOSE",
           recordId: requireFixture(parents[1]).id,
           at: new Date("2020-03-20T10:00:00.000Z"),
         },

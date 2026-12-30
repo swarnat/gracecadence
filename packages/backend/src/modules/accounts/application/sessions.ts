@@ -27,7 +27,7 @@ import {
   type PersonIdentity,
   type SessionIdentity,
 } from "../domain/account.js";
-import { maySimulate } from "../domain/simulation.js";
+import { maySimulate, simulationLogInterval } from "../domain/simulation.js";
 import type { AccountPorts, CredentialContext } from "./ports.js";
 import { consumeFactor } from "./totp.js";
 import { withUniformFailureTime } from "./uniform-failure.js";
@@ -148,6 +148,11 @@ async function simulateAccount(
     throw UseCaseError.forbidden(
       "Diese Person hat Rechte, die du selbst nicht hast. Die Simulation ist daher nicht möglich.",
     );
+  await port.logSimulation(
+    original.personId,
+    personId,
+    new Date(+port.now() - simulationLogInterval),
+  );
   return { ...simulated, accountId: original.accountId };
 }
 

@@ -67,6 +67,12 @@ Unter **Familie und Beziehungen** kannst du über **Beziehung hinzufügen** eine
 
 Unter **Verlauf → Anzeigen** siehst du die Änderungen an den Personendaten, für die du Leserechte hast. Das **Audit-Log** unter **Verwaltung** zeigt die letzten 200 Einträge und erfordert sowohl Zugriff auf das Audit-Log als auch die globale Lesestufe 5 für Personen.
 
+Neben Änderungen stehen dort auch Zugriffe auf Personendaten:
+
+- `DISCLOSE`: Jemand hat eine [Datenauskunft](#datenauskunft-erstellen) erstellt.
+- `EXPORT`: Jemand hat Personen oder die Anmeldungen eines Angebots als CSV gespeichert. Der Eintrag nennt Zahl und Felder der Datensätze, aber keine Inhalte. Er steht nur im **Audit-Log**, nicht im Verlauf der einzelnen Personen.
+- `SIMULATE`: Jemand hat die Anwendung mit den Rechten dieser Person angesehen.
+
 ## Gruppen und Mitgliedschaften pflegen
 
 ### Gruppentyp, Gruppe und Rolle
@@ -152,7 +158,7 @@ Mit dem globalen Recht **Rollen und Rechte verwalten** auf Stufe 5 bist du Admin
 
 Beim Bearbeiten einer Rechtefreigabe wird die bisherige Freigabe beendet und eine neue angelegt. Archivierst du ein Rollenbündel und bestätigst die Rückfrage mit **Archivieren**, werden die zugehörigen Freigaben beendet. Wenn du das Bündel später reaktivierst, kannst du es erneut vergeben.
 
-Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Berechtigung hat. Mit **Person simulieren** kannst du die Oberfläche mit den Rechten dieser Person schreibgeschützt ansehen. Simulieren kannst du nur Personen, deren Rechte du selbst mindestens in derselben Stufe und für denselben oder einen globalen Geltungsbereich hast. Hat die Person weitergehende Rechte, lehnt die Anwendung die Simulation ab.
+Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Berechtigung hat. Mit **Person simulieren** kannst du die Oberfläche mit den Rechten dieser Person schreibgeschützt ansehen. Simulieren kannst du nur Personen, deren Rechte du selbst mindestens in derselben Stufe und für denselben oder einen globalen Geltungsbereich hast. Hat die Person weitergehende Rechte, lehnt die Anwendung die Simulation ab. Jede Simulation steht im **Verlauf** der Person und im **Audit-Log**, höchstens einmal je Stunde. CSV-Exporte sind während einer Simulation gesperrt.
 
 Bei einer frischen Installation enthält das Rollenbündel **Büro** Rechte für die Verwaltung, Buchung und Freigabe von Ressourcen, für Abwesenheiten, für die Einrichtung der [Angebote](./angebote.md) sowie für das Verwalten und Herunterladen der [Abkündigungen](./abkuendigungen.md). **Büro** und **Leitung** dürfen außerdem [Treffen einer Gruppe](#treffen-einer-gruppe) planen. **Leitung** enthält Rechte für den Diensttausch, das Buchen von Ressourcen und die Pflege von Abwesenheiten. Für die Pflege im eigenen Team lässt sich **Abwesenheiten pflegen** als Einzelrecht für die Gruppe vergeben. **Mitglied** enthält die Rechte für den Diensttausch und das Anzeigen von Ressourcen. Bei bestehenden Installationen prüfst und ergänzt du die Rechte in den vorhandenen Bündeln.
 

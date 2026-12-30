@@ -1,4 +1,4 @@
-import { disclosureOperation } from "@gemeinde/backend/people";
+import { accessOperation } from "@gemeinde/contracts/administration";
 import type { Prisma } from "@prisma/client";
 import type { AuditReads, PersonArchiveState } from "../../audit-reads";
 import type { Database } from "../../database";
@@ -36,7 +36,7 @@ async function archivedPeopleAt(
       recordId: { in: [...new Set(people.map((person) => person.id))] },
       at: { lte: at },
       // Tells who saw the data, not how it was.
-      operation: { not: disclosureOperation },
+      operation: { notIn: accessOperation.options },
     },
     orderBy,
     distinct: ["recordId"],
@@ -64,6 +64,15 @@ export function createAuditReads(db: Database): AuditReads {
           where: { model: "Person", recordId: personId },
           orderBy,
         }),
+      ),
+    accessLogged: (access, since) =>
+      db.readOwned(
+        "audit",
+        async ({ auditLog }) =>
+          !!(await auditLog.findFirst({
+            where: { ...access, model: "Person", at: { gte: since } },
+            select: { id: true },
+          })),
       ),
     async activityOf(personIds) {
       const { _count, _min, _max } = await db.readOwned(

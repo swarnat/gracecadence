@@ -46,6 +46,7 @@ describe("group right resolution", () => {
       {
         recent: vi.fn(),
         personChanges: vi.fn(),
+        accessLogged: vi.fn(),
         activityOf: vi.fn(),
         archivedPeopleAt: vi.fn(),
       },

@@ -27,6 +27,13 @@ export const settings = z.object({
 
 export const settingsResult = settings.extend({ id: z.string() });
 
+/**
+ * Operations in the audit log that change nothing but tell who saw personal
+ * data: a disclosure, an export or the simulation of somebody.
+ */
+export const accessOperation = z.enum(["DISCLOSE", "EXPORT", "SIMULATE"]);
+export type AccessOperation = z.infer<typeof accessOperation>;
+
 export const audit = z.object({
   id,
   actorId: id.nullable(),

@@ -32,6 +32,7 @@ interface AuthDeps {
   readonly access: Access;
   readonly config: AppConfig;
   readonly mail: Mail;
+  readonly logSimulation: AccountPorts["logSimulation"];
 }
 
 const enrollment = z.object({
@@ -122,7 +123,7 @@ function secrets(config: AppConfig) {
 }
 
 function accountPorts(
-  { db, access, config, mail }: AuthDeps,
+  { db, access, config, mail, logSimulation }: AuthDeps,
   rateLimit: AccountPorts["rateLimit"],
 ): AccountPorts {
   return {
@@ -142,6 +143,7 @@ function accountPorts(
     token: newToken,
     digest,
     ...secrets(config),
+    logSimulation,
     resolveRights: (personId) => access.resolve(personId),
   };
 }
@@ -182,14 +184,12 @@ function requiresAccessVerification(db: Database, personId: string) {
 }
 
 export function createAuth(
-  db: Database,
-  access: Access,
-  config: AppConfig,
-  mail: Mail,
+  deps: AuthDeps,
 ): Auth & OnModuleInit & OnModuleDestroy {
+  const { db, mail } = deps;
   const rateLimit = rateLimiter(db);
   const { issueInvitation, ...accounts } = createAccountUseCases(
-    accountPorts({ db, access, config, mail }, rateLimit),
+    accountPorts(deps, rateLimit),
   );
   return {
     ...accounts,

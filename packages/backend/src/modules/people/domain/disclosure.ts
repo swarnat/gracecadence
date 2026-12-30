@@ -1,6 +1,3 @@
-/** Operation in the audit log when somebody created a disclosure. */
-export const disclosureOperation = "DISCLOSE";
-
 type Snapshot = Record<string, unknown>;
 type FieldChange<Field> = {
   field: Field;
