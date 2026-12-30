@@ -87,6 +87,8 @@ export interface AccountPorts {
     execute: (tx: AccountTransaction) => Promise<T>,
   ): Promise<T>;
   now(): Date;
+  /** Stores that the session was used now, unless it was after `before`. */
+  touchSession(sessionId: string, now: Date, before: Date): Promise<void>;
   /** Resolves after `ms` milliseconds; used to equalise failure times. */
   pause(ms: number): Promise<void>;
   invitationDeliveryFailed(id: string): Promise<boolean>;

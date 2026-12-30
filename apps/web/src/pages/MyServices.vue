@@ -3,7 +3,7 @@ import SearchSelect from "../components/SearchSelect.vue";
 import { personChoices } from "../option-search";
 import { onMounted, onUnmounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { ApiError, api, result } from "../api";
+import { ApiError, api, inBackground, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import FormActions from "../components/FormActions.vue";
 import AbsencePanel from "../components/AbsencePanel.vue";
@@ -36,7 +36,8 @@ const { run, error, busy, notice } = useTask();
 let stream: EventSource | undefined;
 let timer: ReturnType<typeof setInterval> | undefined;
 
-async function load() {
+async function load(background = false) {
+  const options = background ? inBackground : {};
   try {
     if (publicResponse) {
       entries.value = [
@@ -46,10 +47,12 @@ async function load() {
       ];
     } else {
       [entries.value, tasks.value, swaps.value] = await Promise.all([
-        result(api.GET("/api/my-services")),
-        session.modules?.agenda ? result(api.GET("/api/my-agenda-tasks")) : [],
+        result(api.GET("/api/my-services", options)),
+        session.modules?.agenda
+          ? result(api.GET("/api/my-agenda-tasks", options))
+          : [],
         session.has("service.swap")
-          ? result(api.GET("/api/my-services/swaps"))
+          ? result(api.GET("/api/my-services/swaps", options))
           : [],
       ]);
     }
@@ -108,7 +111,7 @@ function respondSwap(id: string, answer: "ACCEPTED" | "DECLINED") {
 // that it may show an old state until the next successful update.
 const stale = ref(false);
 function update() {
-  void load().then(
+  void load(true).then(
     () => (stale.value = false),
     () => (stale.value = true),
   );
@@ -121,7 +124,7 @@ function refresh() {
     });
 }
 onMounted(() => {
-  void run(load);
+  void run(() => load());
   if (!publicResponse) {
     if (!session.readOnly) {
       stream = new EventSource("/api/my-services/updates");
@@ -221,7 +224,9 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
       </ul>
     </section>
     <p
-      v-if="!busy && !error && !entries.length && !tasks.length"
+      v-if="
+        !busy && !error && !entries.length && !tasks.length && !session.readOnly
+      "
       class="panel muted"
     >
       {{ $t("service.noMine") }}
@@ -290,12 +295,12 @@ function answer(id: string, status: "ACCEPTED" | "DECLINED") {
       </div>
     </article>
     <AbsencePanel
-      v-if="!publicResponse && session.actor"
+      v-if="!publicResponse && session.actor && !session.readOnly"
       :person-id="session.actor.personId"
-      :writable="!session.readOnly"
+      writable
       show-reason
     />
-    <PreferencesPanel v-if="!publicResponse" :writable="!session.readOnly" />
+    <PreferencesPanel v-if="!publicResponse && !session.readOnly" />
     <CalendarFeeds v-if="!publicResponse && !session.readOnly" />
     <RouterLink v-if="publicResponse" to="/meine-dienste">{{
       $t("service.login")

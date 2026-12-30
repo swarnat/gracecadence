@@ -7867,6 +7867,8 @@ export interface operations {
               }[];
               sessions: {
                 /** Format: date-time */
+                lastUsedAt: string;
+                /** Format: date-time */
                 expiresAt: string;
                 revokedAt: string | null;
               }[];

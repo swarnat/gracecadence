@@ -18,6 +18,9 @@ api.use({
   },
 });
 
+/** For requests a page repeats by itself; they do not count as its use. */
+export const inBackground = { headers: { "x-background": "1" } };
+
 export class ApiError extends Error {
   constructor(
     public status: number,

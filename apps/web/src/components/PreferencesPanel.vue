@@ -4,7 +4,6 @@ import { api, result } from "../api";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import type { PreferenceView } from "../types";
-const props = defineProps<{ writable: boolean }>();
 const entries = ref<PreferenceView[]>([]);
 const { run, busy, error, notice } = useTask();
 void run(async () => {
@@ -12,7 +11,6 @@ void run(async () => {
 });
 function save(entry: PreferenceView) {
   return run(async () => {
-    if (!props.writable) return;
     await result(
       api.PUT("/api/my-services/preferences/{id}", {
         params: { path: { id: entry.serviceId } },
@@ -39,7 +37,7 @@ function save(entry: PreferenceView) {
       <div class="fields">
         <label class="field"
           >{{ $t("availability.preferences")
-          }}<select v-model="entry.preference" :disabled="!writable">
+          }}<select v-model="entry.preference">
             <option :value="null">{{ $t("availability.neutral") }}</option>
             <option value="PREFERRED">
               {{ $t("availability.PREFERRED") }}
@@ -56,10 +54,9 @@ function save(entry: PreferenceView) {
             type="number"
             min="1"
             max="50"
-            :disabled="!writable"
         /></label>
       </div>
-      <div v-if="writable">
+      <div>
         <q-btn
           type="submit"
           outline

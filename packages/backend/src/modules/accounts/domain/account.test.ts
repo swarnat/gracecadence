@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   activeLink,
+  activeSession,
   invitationOutdated,
   needsSecondFactor,
+  sessionIdle,
   usesFormerAddress,
   wideNetwork,
   type Account,
@@ -32,6 +34,34 @@ const account: Account = {
   totpPending: null,
   totpStep: null,
 };
+
+describe("sessions", () => {
+  const person = {
+    id: "person",
+    firstName: "Anna",
+    lastName: "Test",
+    email: account.email,
+    archivedAt: null,
+  };
+  const session = {
+    id: "session",
+    revokedAt: null,
+    expiresAt: new Date("2027-01-10T12:00:00Z"),
+    lastUsedAt: now,
+    account: { ...account, person },
+  };
+  const after = (ms: number) => new Date(+now + ms);
+
+  it("end when nobody used them for a while", () => {
+    expect(activeSession(session, after(sessionIdle - 1))).toBe(true);
+    expect(activeSession(session, after(sessionIdle))).toBe(false);
+  });
+
+  it("end at their full age even in use", () => {
+    const lastUsedAt = session.expiresAt;
+    expect(activeSession({ ...session, lastUsedAt }, lastUsedAt)).toBe(false);
+  });
+});
 
 describe("second factor", () => {
   it("is required to manage access and optional otherwise", () => {

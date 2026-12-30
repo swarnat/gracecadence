@@ -38,7 +38,8 @@ export const access = {
   strength: "Wirksame Stufe {level} · benötigt {required}",
   simulation: "Person simulieren",
   begin: "Simulation starten",
-  simulating: "Schreibgeschützte Simulation für {name}",
+  simulating:
+    "Schreibgeschützte Simulation mit den Rechten von {name}. Eigene Daten der Person bleiben verborgen.",
   stop: "Simulation beenden",
   archiveBundleTitle: "Rollenbündel archivieren",
   archiveBundle:

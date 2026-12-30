@@ -55,6 +55,7 @@ export const disclosure = {
     kind: "Art",
     secondFactor: "Zwei-Faktor-Anmeldung",
     recoveryCodes: "Zahl der Wiederherstellungscodes",
+    lastUsedAt: "Zuletzt verwendet am",
     expiresAt: "Gültig bis",
     revokedAt: "Beendet am",
     createdAt: "Erstellt am",

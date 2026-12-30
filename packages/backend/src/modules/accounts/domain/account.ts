@@ -1,6 +1,10 @@
 import { days, hours, minutes, UseCaseError } from "@gemeinde/foundation";
 
 export const sessionAge = days(14);
+/** A session that nobody uses for this long ends before its full age. */
+export const sessionIdle = days(3);
+/** How exactly the last use is stored, to save a write per request. */
+export const sessionTouchInterval = hours(1);
 export const resetLinkAge = hours(1);
 export const invitationAge = days(7);
 export const enrollmentAge = minutes(10);
@@ -36,6 +40,7 @@ export type Session = {
   id: string;
   revokedAt: Date | null;
   expiresAt: Date;
+  lastUsedAt: Date;
   account: LinkedAccount;
 };
 export type LinkKind = "INVITATION" | "RESET";
@@ -74,6 +79,7 @@ export function activeSession(
     !!session &&
     !session.revokedAt &&
     session.expiresAt > now &&
+    +session.lastUsedAt + sessionIdle > +now &&
     usableAccount(session.account)
   );
 }

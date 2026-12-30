@@ -77,6 +77,8 @@ Den Status **Gast** legt das System bei Bedarf an. Benenne ihn nicht um, sonst e
 
 ### Anmeldung endgültig löschen
 
+Archivierte Personen erscheinen weder in der Liste noch im CSV-Export. Reaktivierst du die Person, steht ihre Anmeldung wieder da. War eine archivierte Person die Kontaktperson, bleibt ihr Name bei den Anmeldungen der anderen stehen. Sollen auch die Daten weg, [lösche die Person endgültig](./verwaltung.md#person-endgultig-loschen).
+
 Neben jeder Person steht **Löschen**. Nach der Bestätigung entfernt die Anwendung die Anmeldung mit allen Antworten, auch aus dem Audit-Log. Eine zurückgezogene oder abgelehnte Anmeldung behält ihre Antworten, bis du sie löschst oder die [Löschfrist](#antworten-automatisch-loschen) abläuft.
 
 Läuft das Angebot noch, wird ein belegter Platz frei und geht an die Warteliste. Die Mitgliedschaft in der Gruppe wird dabei beendet, bleibt aber mit ihrem Zeitraum gespeichert. Nach dem Ende des Angebots ändert sich an der Mitgliedschaft nichts. Damit die Teilnehmerliste nachvollziehbar bleibt, verschwindet sie erst, wenn du die Person löschst.

@@ -36,6 +36,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Sicherheit:** Wer Anmeldungen verwaltet, kann niemanden mehr anmelden, um dadurch mehr Personendaten zu sehen, und erfährt aus Altersgrenzen kein verborgenes Geburtsdatum.
 - **Datenschutz:** Der Hinweis **Vielleicht schon erfasst** bei Anmeldungen ohne Konto erscheint nur noch, wenn du die andere Person sehen darfst.
 - **Datenschutz:** Auswahlfelder für Personen laden nur noch Namen und keine Kontaktdaten mehr.
+- **Datenschutz:** Beim Simulieren einer Person bleiben ihre eigenen Dienste, Abwesenheiten und Anmeldungen verborgen.
+- **Datenschutz:** Archivierte Personen erscheinen nicht mehr in Anmeldelisten und deren CSV-Export.
 - **Sicherheit:** Im Personenprofil und in der Personensuche sind Benutzergruppen nur noch für die Rechteverwaltung sichtbar.
 - **Sicherheit:** Fremde können die Anmeldung ohne Konto nicht mehr mit erfundenen Angeboten für eine E-Mail-Adresse sperren. Anmeldeversuche aus großen Netzen sind stärker begrenzt.
 - Wird eine Buchungsanfrage nach dem Verlegen eines Events erneut bestätigt, bekommt die anfragende Person wieder eine E-Mail. Bisher blieb sie aus.
@@ -54,6 +56,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Neue Installationen geben dem Rollenbündel **Büro** zusätzlich die Rechte **Anmeldungen sehen** und **Anmeldeangebote veröffentlichen**. In bestehenden Installationen ergänzt du sie unter **Rollen und Rechte**, damit das Büro die Antworten auf Formularfelder sieht und Angebote veröffentlichen kann.
 - Das neue Recht **Personen endgültig löschen** haben Konten mit **Rollen und Rechte verwalten** automatisch. Neue Installationen geben es auch dem Rollenbündel **Büro**. In bestehenden Installationen ergänzt du es bei Bedarf unter **Rollen und Rechte**.
 - Das neue Recht **Datenauskunft zu Personen erstellen** haben Konten mit **Rollen und Rechte verwalten** automatisch. Neue Installationen geben es auch dem Rollenbündel **Büro**. In bestehenden Installationen ergänzt du es bei Bedarf unter **Rollen und Rechte**.
+- Wer die Anwendung drei Tage lang nicht benutzt, wird abgemeldet. Bisher galt jede Anmeldung 14 Tage. Mehr dazu unter [Konto aktivieren und anmelden](./einstieg.md#konto-aktivieren-und-anmelden).
 - CSV-Exporte von Personen und Anmeldungen sowie das Simulieren einer Person stehen jetzt im **Audit-Log**. Während einer Simulation sind Exporte gesperrt. Mehr dazu unter [Familie und Verlauf](./verwaltung.md#familie-und-verlauf).
 - Das öffentliche Anmeldeformular sagt genauer, was mit den Angaben passiert.
 - Der Menüpunkt **Anmeldungen** erscheint für alle mit Konto.
