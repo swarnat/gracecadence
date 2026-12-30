@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
+import { useConfirm } from "../confirm";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 import type {
   EventTemplateInput,
   EventTemplateOptions,
@@ -14,6 +17,8 @@ const entries = ref<EventTemplateView[]>([]);
 const options = ref<EventTemplateOptions>();
 const form = ref<EventTemplateInput & { id?: string }>();
 const { run, busy, error, notice } = useTask();
+const { t } = useI18n();
+const confirm = useConfirm();
 async function load() {
   entries.value = await result(
     api.GET("/api/event-groups/{id}/templates", {
@@ -67,7 +72,14 @@ function save() {
     await load();
   }, "common.saved");
 }
-function archive(templateId: string) {
+async function archive({ id: templateId, name }: EventTemplateView) {
+  const confirmed = await confirm({
+    title: t("templates.archiveTitle"),
+    message: t("templates.archiveMessage", { name }),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(
       api.PATCH("/api/event-groups/{id}/templates/{templateId}/archive", {
@@ -117,12 +129,15 @@ function archive(templateId: string) {
           flat
           no-caps
           :label="$t('common.archive')"
-          @click="archive(entry.id)"
+          @click="archive(entry)"
         />
       </div>
     </article>
   </section>
-  <q-dialog :model-value="!!form" @update:model-value="form = undefined"
+  <FormDialog
+    :busy="busy"
+    :model-value="!!form"
+    @update:model-value="form = undefined"
     ><q-card v-if="form && options" class="dialog-panel stack">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(form.id ? "common.edit" : "templates.add") }}</h2>
@@ -231,5 +246,5 @@ function archive(templateId: string) {
           @cancel="form = undefined"
         />
       </form> </q-card
-  ></q-dialog>
+  ></FormDialog>
 </template>

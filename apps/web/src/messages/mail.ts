@@ -13,4 +13,7 @@ export const mail = {
   unreachable:
     "{count} der gewünschten Personen fehlen, weil sie keine E-Mail-Adresse haben oder du ihnen nicht schreiben darfst.",
   placeholders: "Verfügbare Platzhalter sind {first}, {last} und {email}.",
+  archiveTitle: "Vorlage archivieren",
+  archiveMessage:
+    "Die Vorlage „{name}“ steht für neue Nachrichten nicht mehr zur Auswahl.",
 };

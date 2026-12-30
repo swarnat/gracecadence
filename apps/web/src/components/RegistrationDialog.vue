@@ -9,6 +9,7 @@ import { useSession } from "../session";
 import { useTask } from "../task";
 import type { PersonLabel, Registration, RegistrationForm } from "../types";
 import Feedback from "./Feedback.vue";
+import FormDialog from "./FormDialog.vue";
 import GuestRegistrationForm from "./GuestRegistrationForm.vue";
 import KnownRegistrationForm from "./KnownRegistrationForm.vue";
 
@@ -97,9 +98,9 @@ async function finish(work: (id: string) => Promise<Registration[]>) {
 
 <template>
   <!-- Stays open while sending, so that no answer gets lost. -->
-  <q-dialog
+  <FormDialog
     :model-value="!!offer"
-    :persistent="sending"
+    :busy="sending"
     @update:model-value="close"
   >
     <q-card v-if="offer" class="dialog-panel stack">
@@ -167,7 +168,7 @@ async function finish(work: (id: string) => Promise<Registration[]>) {
         />
       </template>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>
 
 <style scoped src="./registration-form.css"></style>

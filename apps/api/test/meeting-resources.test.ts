@@ -147,16 +147,18 @@ describe("Ressourcen für Gruppentreffen", () => {
     const band = await group("Band mit Freigabe");
     await office.add(path(band.id), planned);
 
-    const query = new URLSearchParams({
-      startsAt: time(3).startsAt,
-      endsAt: time(4).endsAt,
-      approvals: "true",
-      campusId: campus.id,
-    });
     const list = () =>
-      office.json<BookingView[]>("/api/resources/bookings?" + query.toString());
+      office.json<BookingView[]>(
+        "/api/resources/requests?campusId=" + campus.id,
+      );
+    // All six requests are there, but the menu counts two decisions.
+    const waiting = async () =>
+      (await office.json<{ bookings: number }>("/api/tasks")).bookings;
+    const others = (await waiting()) - 2;
     const requests = await list();
-    expect(requests.map(({ series }) => series?.requests)).toEqual([3, 3]);
+    expect(requests.map(({ series }) => series?.requests)).toEqual(
+      Array<number>(6).fill(3),
+    );
     const decide = (id: string, body: object) =>
       office.json<SeriesDecision>(
         `/api/resources/bookings/${id}/series`,
@@ -178,6 +180,7 @@ describe("Ressourcen für Gruppentreffen", () => {
       }),
     ).toEqual({ decided: 3, occupied: [] });
     expect(await list()).toEqual([]);
+    expect(await waiting()).toBe(others);
     expect(
       [...(await states(choir.id)), ...(await states(band.id))].sort(),
     ).toEqual([

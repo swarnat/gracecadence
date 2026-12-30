@@ -50,4 +50,7 @@ export const resources = {
   CONFIRMED: "Bestätigt",
   REJECTED: "Abgelehnt",
   CANCELED: "Storniert",
+  archiveTitle: "Ressource archivieren",
+  archiveMessage: "„{name}“ kann danach nicht mehr gebucht werden.",
+  pendingCount: "Offene Buchungsanfragen ({count})",
 };

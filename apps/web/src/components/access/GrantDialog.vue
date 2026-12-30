@@ -4,6 +4,7 @@ import { computed, ref, watch } from "vue";
 import { api, result } from "../../api";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
+import FormDialog from "../FormDialog.vue";
 import type { Bundle, Grant, GrantInput, Group } from "../../types";
 import {
   grantScopes,
@@ -91,7 +92,7 @@ defineExpose({ edit });
 </script>
 
 <template>
-  <q-dialog v-model="open">
+  <FormDialog v-model="open" :busy="busy">
     <q-card class="dialog-panel">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(grantId ? "common.edit" : "access.newGrant") }}</h2>
@@ -177,5 +178,5 @@ defineExpose({ edit });
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>

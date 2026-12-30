@@ -77,14 +77,16 @@ test("entscheidet Buchungsanfragen einer Serie auf einmal", async ({
     name: "Serienfreigabe E2E",
   });
   const approvers = await fixtures(api).group("Hausteam E2E");
-  const room = await post(api, "/api/resources", {
-    name: "Saal Serienfreigabe E2E",
-    campusId: campus.id,
-    kind: "ROOM",
-    mode: "APPROVAL",
-    approvalGroupId: approvers.id,
-    venueId: null,
-  });
+  const addRoom = (name: string) =>
+    post(api, "/api/resources", {
+      name,
+      campusId: campus.id,
+      kind: "ROOM",
+      mode: "APPROVAL",
+      approvalGroupId: approvers.id,
+      venueId: null,
+    });
+  const room = await addRoom("Saal Serienfreigabe E2E");
   const { id } = await fixtures(api).group("Hauskreis Serienfreigabe E2E");
   const day = nextSunday();
   await post(api, `/api/groups/${id}/meetings`, {
@@ -104,11 +106,20 @@ test("entscheidet Buchungsanfragen einer Serie auf einmal", async ({
       count: 3,
     },
   });
-  await page.goto(url() + "/ressourcen");
-  await page
-    .getByLabel("Tag", { exact: true })
-    .and(page.locator("input[type=date]"))
-    .fill(day);
+  // Stays open, so that the menu still has something to tell at the end.
+  await post(api, "/api/resources/bookings", {
+    resourceId: (await addRoom("Nebenraum Serienfreigabe E2E")).id,
+    purpose: "Vorstandssitzung",
+    startsAt: fromBerlin(day + "T18:00"),
+    endsAt: fromBerlin(day + "T19:00"),
+  });
+  // The menu tells about the request, and the list shows it on any day.
+  await page.goto(url() + "/kalender");
+  const menu = page.getByRole("link", { name: "Ressourcen" });
+  const badge = menu.getByRole("img", { name: "offen" });
+  await expect(badge).toBeVisible();
+  const waiting = Number(await badge.textContent());
+  await menu.click();
   await page.getByLabel("Offene Buchungsanfragen").check();
   const requests = page.getByRole("region", {
     name: "Offene Buchungsanfragen",
@@ -116,16 +127,18 @@ test("entscheidet Buchungsanfragen einer Serie auf einmal", async ({
   const request = requests
     .getByRole("article")
     .filter({ hasText: "Saal Serienfreigabe E2E" });
+  await expect(request).toHaveCount(1);
   const whole = request.getByLabel("Ganze Serie: 3 offene Anfragen");
   await expect(whole).toBeChecked();
 
-  // One request can still be decided on its own.
+  // Every request can still be decided on its own.
   await whole.uncheck();
   await expect(
     request.getByRole("button", { name: "Buchung bestätigen" }),
-  ).toBeVisible();
+  ).toHaveCount(3);
   await whole.check();
   await request.getByRole("button", { name: "Serie bestätigen" }).click();
   await expect(requests.getByText("Entschiedene Anfragen: 3.")).toBeVisible();
   await expect(request).toHaveCount(0);
+  await expect(badge).toHaveText(String(waiting - 1));
 });

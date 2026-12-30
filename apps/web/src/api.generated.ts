@@ -2710,6 +2710,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/resources/requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Alle offenen Anfragen, über die das Konto entscheidet */
+    get: operations["ResourcesController_openRequests"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/resources/availability": {
     parameters: {
       query?: never;
@@ -3045,6 +3062,23 @@ export interface paths {
     };
     /** Einzelnes Event als Kalenderdatei herunterladen */
     get: operations["CalendarFeedsController_event"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/tasks": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Zahl der Anfragen, die auf eine Antwort warten */
+    get: operations["TasksController_open"];
     put?: never;
     post?: never;
     delete?: never;
@@ -13388,7 +13422,6 @@ export interface operations {
         kind?: "ROOM" | "VEHICLE" | "EQUIPMENT";
         resourceId?: string;
         eventId?: string;
-        approvals?: "true" | "false";
       };
       header?: never;
       path?: never;
@@ -13426,6 +13459,8 @@ export interface operations {
               contactId: string | null;
             } | null;
             series?: {
+              /** Format: uuid */
+              id: string;
               requests: number;
               /** Format: date-time */
               until: string;
@@ -13489,11 +13524,66 @@ export interface operations {
               contactId: string | null;
             } | null;
             series?: {
+              /** Format: uuid */
+              id: string;
               requests: number;
               /** Format: date-time */
               until: string;
             } | null;
           };
+        };
+      };
+    };
+  };
+  ResourcesController_openRequests: {
+    parameters: {
+      query?: {
+        campusId?: string;
+        kind?: "ROOM" | "VEHICLE" | "EQUIPMENT";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            resourceId: string;
+            eventId: string | null;
+            /** @enum {string} */
+            status: "REQUESTED" | "CONFIRMED" | "REJECTED" | "CANCELED";
+            reason: string | null;
+            resourceName?: string;
+            occasion: {
+              title: string;
+              groupName: string | null;
+            } | null;
+            requestedBy: string | null;
+            bookedFor: string | null;
+            note?: {
+              purpose: string;
+              contactId: string | null;
+            } | null;
+            series?: {
+              /** Format: uuid */
+              id: string;
+              requests: number;
+              /** Format: date-time */
+              until: string;
+            } | null;
+          }[];
         };
       };
     };
@@ -13588,6 +13678,8 @@ export interface operations {
               contactId: string | null;
             } | null;
             series?: {
+              /** Format: uuid */
+              id: string;
               requests: number;
               /** Format: date-time */
               until: string;
@@ -14305,6 +14397,28 @@ export interface operations {
         };
         content: {
           "text/calendar": string;
+        };
+      };
+    };
+  };
+  TasksController_open: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            services: number;
+            bookings: number;
+          };
         };
       };
     };

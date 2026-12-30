@@ -6,9 +6,11 @@ import {
   type Permission,
 } from "@gemeinde/contracts/access";
 import { songReadPermissions } from "@gemeinde/contracts/songs";
+import type { useOpenTasks } from "./open-tasks";
 import type { useSession } from "./session";
 
 type Session = ReturnType<typeof useSession>;
+type OpenTasks = ReturnType<typeof useOpenTasks>;
 type NavGroup = "plan" | "parish" | "admin";
 type NavLink = {
   to: string;
@@ -17,6 +19,8 @@ type NavLink = {
   label: string;
   glyph: string;
   show: (session: Session) => boolean;
+  /** Requests on the page that wait for an answer. */
+  waiting?: (tasks: OpenTasks) => number;
 };
 
 /** Any administration area; session.hasAny checks the default level of each right. */
@@ -62,6 +66,7 @@ export const navLinks: readonly NavLink[] = [
     label: "nav.mine",
     glyph: "✓",
     show: () => true,
+    waiting: ({ services }) => services,
   },
   {
     to: "/ressourcen",
@@ -75,6 +80,7 @@ export const navLinks: readonly NavLink[] = [
         "resource.book",
         "resource.approve",
       ]),
+    waiting: ({ bookings }) => bookings,
   },
   {
     to: "/personen",

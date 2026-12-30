@@ -277,6 +277,9 @@ test("nutzt Vorlagen, meldet Raumkonflikte, bündelt Mails und tauscht Dienste i
     await expect(
       page.getByText("Antonia M4Test", { exact: true }),
     ).toBeVisible();
+    expect(await get(replacementPage.request, "/api/tasks")).toMatchObject({
+      services: 1,
+    });
     await replacementPage.goto(
       await emailLink(replacement.email, "Diensttausch: M4 Begrüßung"),
     );

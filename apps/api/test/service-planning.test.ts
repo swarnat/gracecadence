@@ -315,6 +315,13 @@ describe("Dienstplanung", () => {
     await office.add("/api/positions/" + position.id + "/request", {
       personId: original.id,
     });
+    const nothing = { services: 0, bookings: 0 };
+    expect(await browser.json("/api/tasks")).toEqual(nothing);
+    await grant(grants.id, "service.respond", "EVENT_GROUP", eventGroup.id);
+    expect(await browser.json("/api/tasks")).toEqual({
+      services: 1,
+      bookings: 0,
+    });
     await client().json("/api/service-link/answer", "POST", {
       token: tokenFrom(
         await mailText(
@@ -337,6 +344,8 @@ describe("Dienstplanung", () => {
       personId: replacement.id,
     });
     expect(swap.status).toBe("OFFERED");
+    // Neither the accepted service nor the own offer waits for an answer.
+    expect(await browser.json("/api/tasks")).toEqual(nothing);
     expect(await office.json("/api/events/" + event.id)).toMatchObject({
       positions: [
         {

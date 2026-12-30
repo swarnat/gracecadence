@@ -18,6 +18,7 @@ import { useSession } from "../session";
 import { useTask } from "../task";
 import Feedback from "../components/Feedback.vue";
 import FormActions from "../components/FormActions.vue";
+import FormDialog from "../components/FormDialog.vue";
 import AbsencePanel from "../components/AbsencePanel.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
@@ -25,6 +26,7 @@ import AuditHistory from "../components/AuditHistory.vue";
 import PersonActivity from "../components/person/PersonActivity.vue";
 import PersonInvitation from "../components/person/PersonInvitation.vue";
 import PersonMergeFields from "../components/person/PersonMergeFields.vue";
+import PersonRelations from "../components/person/PersonRelations.vue";
 import type {
   AuditEntry,
   Directory,
@@ -188,15 +190,6 @@ function openPicker(mode: "relation" | "merge") {
     dialog.value = mode;
   });
 }
-function archiveRelation(relationId: string) {
-  return change(async () => {
-    await result(
-      api.PATCH("/api/people/{id}/relationships/{relationId}/archive", {
-        params: { path: { id, relationId } },
-      }),
-    );
-  });
-}
 async function showHistory() {
   history.value = await result(api.GET("/api/people/{id}/history", { params }));
 }
@@ -261,39 +254,14 @@ async function showHistory() {
           @click="openPicker('merge')"
         />
       </section>
-      <section
+      <PersonRelations
         v-if="person.relationships.length || canLink"
-        class="panel stack"
-      >
-        <div class="toolbar">
-          <h2>{{ $t("person.relations") }}</h2>
-          <q-btn
-            v-if="canLink"
-            outline
-            color="primary"
-            no-caps
-            :label="$t('person.link')"
-            @click="openPicker('relation')"
-          />
-        </div>
-        <ul v-if="person.relationships.length">
-          <li v-for="item in person.relationships" :key="item.id">
-            {{ $t("person." + item.kind) }} ·
-            <RouterLink :to="'/personen/' + item.person.id"
-              >{{ item.person.firstName }}
-              {{ item.person.lastName }}</RouterLink
-            >
-            <q-btn
-              v-if="canLink"
-              flat
-              no-caps
-              :label="$t('common.remove')"
-              @click="archiveRelation(item.id)"
-            />
-          </li>
-        </ul>
-        <p v-else class="muted">{{ $t("common.empty") }}</p>
-      </section>
+        :person-id="person.id"
+        :relationships="person.relationships"
+        :writable="!!canLink"
+        :change="change"
+        @link="openPicker('relation')"
+      />
       <PersonInvitation
         v-if="person.canInvite"
         :person-id="person.id"
@@ -329,7 +297,7 @@ async function showHistory() {
       />
     </template>
   </div>
-  <q-dialog v-model="dialogOpen">
+  <FormDialog v-model="dialogOpen" :busy="busy">
     <q-card class="dialog-panel stack">
       <Feedback :error="error" :busy="busy" />
       <form class="stack" @submit.prevent="submitDialog">
@@ -382,7 +350,7 @@ async function showHistory() {
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>

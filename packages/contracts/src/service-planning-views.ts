@@ -76,6 +76,13 @@ export const personalService = z.object({
   number: z.number(),
 });
 
+/** Whether the person still has to answer the request for the service. */
+export const awaitsAnswer = ({
+  canRespond,
+  state,
+}: Pick<z.infer<typeof personalService>, "canRespond" | "state">) =>
+  canRespond && (state === "REQUESTED" || state === "RECONFIRM_PENDING");
+
 /** Memberships and service assignments shown on a person's page. */
 export const personActivity = z.object({
   memberships: z.array(

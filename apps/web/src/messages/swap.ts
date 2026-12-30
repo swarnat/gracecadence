@@ -14,4 +14,7 @@ export const swap = {
   DECLINED: "Tausch abgelehnt",
   EXPIRED: "Angebot abgelaufen",
   CANCELED: "Tausch aufgehoben",
+  declineTitle: "Tausch ablehnen",
+  declineMessage:
+    "Du lehnst ab, den Dienst „{service}“ am {date} zu übernehmen. Danach kannst du ihn über diese Anfrage nicht mehr annehmen.",
 };

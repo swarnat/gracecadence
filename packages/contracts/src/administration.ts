@@ -147,3 +147,11 @@ export const pluginCommand = pluginTarget.extend({
   input: pluginInput,
 });
 export type PluginCommand = z.infer<typeof pluginCommand>;
+
+/** What waits for a decision of the signed-in person, for the menu. */
+export const openTasks = z.object({
+  /** Service requests and swap offers without an answer. */
+  services: z.number().int(),
+  /** Booking requests; those of a series count once. */
+  bookings: z.number().int(),
+});

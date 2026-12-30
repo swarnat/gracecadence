@@ -2,10 +2,13 @@
 import SearchSelect from "./SearchSelect.vue";
 import { resourceInput, resourceKind } from "@gemeinde/contracts/resources";
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
+import { useConfirm } from "../confirm";
 import { useTask } from "../task";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 import type { ResourceInput, ResourceOptions } from "../types";
 
 /** Resource being created or edited; undefined closes the dialog. */
@@ -13,6 +16,8 @@ const editing = defineModel<ResourceInput & { id?: string }>();
 const props = defineProps<{ options: ResourceOptions }>();
 const emit = defineEmits<{ saved: [] }>();
 const { run, busy, error } = useTask();
+const { t } = useI18n();
+const confirm = useConfirm();
 const groups = computed(() =>
   props.options.groups.filter(
     (item) => !item.campusId || item.campusId === editing.value?.campusId,
@@ -47,7 +52,14 @@ function save() {
     emit("saved");
   }, "common.saved");
 }
-function archive(id: string) {
+async function archive(id: string) {
+  const confirmed = await confirm({
+    title: t("resources.archiveTitle"),
+    message: t("resources.archiveMessage", { name: editing.value?.name }),
+    action: t("common.archive"),
+    danger: true,
+  });
+  if (!confirmed) return;
   return run(async () => {
     await result(
       api.PATCH("/api/resources/{id}/archive", { params: { path: { id } } }),
@@ -59,7 +71,10 @@ function archive(id: string) {
 </script>
 
 <template>
-  <q-dialog :model-value="!!editing" @update:model-value="editing = undefined"
+  <FormDialog
+    :busy="busy"
+    :model-value="!!editing"
+    @update:model-value="editing = undefined"
     ><q-card v-if="editing" class="dialog-panel stack">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(editing.id ? "common.edit" : "resources.add") }}</h2>
@@ -130,5 +145,5 @@ function archive(id: string) {
           />
         </FormActions>
       </form> </q-card
-  ></q-dialog>
+  ></FormDialog>
 </template>

@@ -28,6 +28,7 @@ import {
 } from "../calendar/schedule-rule";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
+import FormDialog from "../FormDialog.vue";
 import { useMeetingArchive } from "./meeting-archive";
 import MeetingResources from "./MeetingResources.vue";
 
@@ -222,7 +223,7 @@ const archive = useMeetingArchive(run, () => emit("saved"));
 </script>
 
 <template>
-  <q-dialog model-value @update:model-value="emit('close')">
+  <FormDialog :busy="busy" model-value @update:model-value="emit('close')">
     <q-card class="dialog-panel">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(meeting ? "meetings.edit" : "meetings.new") }}</h2>
@@ -315,5 +316,5 @@ const archive = useMeetingArchive(run, () => emit("saved"));
         </FormActions>
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>

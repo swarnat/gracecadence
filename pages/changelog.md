@@ -21,6 +21,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Personendaten endgültig löschen:** Archivierte Personen löschst du mit Konto, Mitgliedschaften, Diensten, Anmeldungen und zusammengeführten Dubletten. Einzelne Anmeldungen löschst du auf der Seite des Angebots samt Antworten. Von Gästen ohne weitere Anmeldung bleiben dann nur der Vorname und der erste Buchstabe des Nachnamens in der Mitgliedschaft. Auch frühere Werte im Audit-Log werden dabei entfernt. Mehr dazu unter [Person endgültig löschen](./verwaltung.md#person-endgultig-loschen) und [Anmeldung endgültig löschen](./angebote.md#anmeldung-endgultig-loschen).
 - **Datenauskunft:** Fragt jemand nach seinen gespeicherten Daten, erstellst du im Personenprofil eine vollständige Auskunft zum Drucken oder als Datei. Jede Auskunft wird im Audit-Log festgehalten. Mehr dazu unter [Datenauskunft erstellen](./verwaltung.md#datenauskunft-erstellen).
 - **Löschfrist für Antworten:** Antworten auf die Formularfelder einer Anmeldung, zum Beispiel Allergien, werden 30 Tage nach dem Ende des Angebots automatisch gelöscht. Die Frist stellst du unter **Verwaltung → Allgemein** ein. Mehr dazu unter [Antworten automatisch löschen](./angebote.md#antworten-automatisch-loschen).
+- **Offene Aufgaben im Menü:** Neben **Meine Dienste** und **Ressourcen** steht, wie viele Dienstanfragen, Tauschangebote und Buchungsanfragen auf dich warten. Mehr dazu auf der [Startseite](./index.md).
 - **Gruppen und Angebote:** Beide Listen lassen sich nach Gruppentyp filtern.
 - **Suche in Auswahlfeldern:** Personen, Gruppen, Events, Ressourcen und Rechte findest du in Auswahlfeldern jetzt durch Tippen. Mehr dazu unter [In Auswahlfeldern suchen](./einstieg.md#in-auswahlfeldern-suchen).
 - **Formularfelder:** Auf der Seite eines Angebots legst du fest, welche Angaben die Anmeldung zusätzlich abfragt, zum Beispiel Essen oder Allergien, und ab welcher Sicherheitsstufe die Antworten sichtbar sind. Eine Liste zeigt, was ohnehin immer abgefragt wird. Felder lassen sich vorbelegen, auch bei Veranstaltungstypen. Mehr dazu unter [Formularfelder festlegen](./angebote.md#formularfelder-festlegen).
@@ -40,6 +41,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Datenschutz:** Archivierte Personen erscheinen nicht mehr in Anmeldelisten und deren CSV-Export.
 - **Sicherheit:** Im Personenprofil und in der Personensuche sind Benutzergruppen nur noch für die Rechteverwaltung sichtbar.
 - **Sicherheit:** Fremde können die Anmeldung ohne Konto nicht mehr mit erfundenen Angeboten für eine E-Mail-Adresse sperren. Anmeldeversuche aus großen Netzen sind stärker begrenzt.
+- **Offene Buchungsanfragen** zeigt jetzt alle kommenden Anfragen. Bisher erschienen nur die Anfragen des gewählten Tages oder der Woche.
+- Ein Klick neben einen Dialog oder **Esc** verwirft keine Eingaben mehr ohne Rückfrage. Mehr dazu unter [Eingaben in Dialogen](./einstieg.md#eingaben-in-dialogen).
 - Wird eine Buchungsanfrage nach dem Verlegen eines Events erneut bestätigt, bekommt die anfragende Person wieder eine E-Mail. Bisher blieb sie aus.
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
@@ -63,6 +66,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Personen, die sich ohne Konto anmelden, bekommen den Personenstatus **Gast**. Er wird bei der ersten solchen Anmeldung angelegt.
 - In bestehenden Installationen legt `pnpm db:seed` den Gruppentyp **Freizeit** nachträglich an. Gibt es ihn schon, werden nur fehlende Rollen ergänzt.
 - Das Archivieren von Personen und Rollenbündeln sowie das Veröffentlichen und Zurückziehen von Dokumenten verlangen eine Bestätigung.
+- Auch das Absagen eines Dienstes, das Ablehnen eines Tauschs, das Löschen einer Abwesenheit, das Widerrufen eines Kalenderabonnements, das Entfernen einer Beziehung sowie das Archivieren von Ressourcen, Eventvorlagen, Nachrichtenvorlagen, Arrangements, Ansichten und Rechtevergaben verlangen eine Bestätigung.
 - Die Menüpunkte sind in die Gruppen **Planen**, **Gemeinde** und **Administration** geordnet.
 
 ### Dependencies

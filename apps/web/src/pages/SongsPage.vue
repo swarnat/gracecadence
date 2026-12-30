@@ -7,6 +7,7 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result, saveDownload } from "../api";
 import Feedback from "../components/Feedback.vue";
+import FormDialog from "../components/FormDialog.vue";
 import SongArrangements from "../components/SongArrangements.vue";
 import SongDetails from "../components/SongDetails.vue";
 import SongLyrics from "../components/SongLyrics.vue";
@@ -219,7 +220,7 @@ if (canRead.value) void run(() => Promise.all([load(1), loadTags()]).then());
       />
     </div>
     <Feedback v-if="detailError" :error="detailError" />
-    <q-dialog
+    <FormDialog
       :model-value="!!selectedSong"
       aria-labelledby="song-lyrics-title"
       @update:model-value="selectedSong = undefined"
@@ -256,7 +257,7 @@ if (canRead.value) void run(() => Promise.all([load(1), loadTags()]).then());
           @click="selectedSong = undefined"
         />
       </q-card>
-    </q-dialog>
+    </FormDialog>
   </div>
 </template>
 

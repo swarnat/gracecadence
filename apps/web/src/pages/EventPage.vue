@@ -7,6 +7,7 @@ import { api, result } from "../api";
 import { berlinDay, berlinTime, dateTime } from "../date";
 import BookingPill from "../components/BookingPill.vue";
 import Feedback from "../components/Feedback.vue";
+import FormDialog from "../components/FormDialog.vue";
 import EventDataPanel from "../components/EventDataPanel.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PositionCard from "../components/PositionCard.vue";
@@ -359,7 +360,7 @@ async function withdraw(positionId: string) {
       <p v-else class="muted">{{ $t("service.noAccess") }}</p>
     </template>
   </div>
-  <q-dialog v-model="editing" @hide="change = undefined">
+  <FormDialog v-model="editing" :busy="busy" @hide="change = undefined">
     <q-card v-if="event" class="dialog-panel stack">
       <Feedback :error="error" :busy="busy" />
       <ScheduleForm
@@ -391,13 +392,13 @@ async function withdraw(positionId: string) {
         @click="archive"
       />
     </q-card>
-  </q-dialog>
-  <q-dialog v-model="asking"
+  </FormDialog>
+  <FormDialog v-model="asking"
     ><RequestDialog
       v-if="ask"
       :id="ask.id"
       :replacement="!!ask.attempts.length"
       @saved="requested"
       @cancel="ask = undefined"
-  /></q-dialog>
+  /></FormDialog>
 </template>

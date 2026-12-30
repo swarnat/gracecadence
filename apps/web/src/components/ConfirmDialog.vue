@@ -27,6 +27,7 @@ const open = computed({
         class="gp-dialog__actions"
         :label="pending.action"
         :danger="pending.danger"
+        :cancel-label="pending.cancel"
         cancelable
         submit-type="button"
         @cancel="answer(false)"

@@ -5,6 +5,7 @@ import { computed, ref } from "vue";
 import { api, result } from "../../api";
 import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
+import FormDialog from "../FormDialog.vue";
 import type { Group, GroupInput, GroupType, NamedRecord } from "../../types";
 
 const props = defineProps<{
@@ -71,7 +72,7 @@ defineExpose({ edit });
 </script>
 
 <template>
-  <q-dialog v-model="open">
+  <FormDialog v-model="open" :busy="busy">
     <q-card class="dialog-panel">
       <form class="stack" @submit.prevent="save">
         <h2>{{ $t(editId ? "common.edit" : newLabel) }}</h2>
@@ -127,5 +128,5 @@ defineExpose({ edit });
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>

@@ -227,7 +227,13 @@ test("plant Dienstbedarf, nimmt Antworten ohne Anmeldung an, fragt Ersatz an und
         volunteer.getByText("Rückmeldung gespeichert"),
       ).toBeVisible();
       await volunteer.goto(second);
-      await volunteer.getByRole("button", { name: "Absagen" }).click();
+      const decline = volunteer.getByRole("button", { name: "Absagen" });
+      const question = volunteer.getByRole("alertdialog");
+      await decline.click();
+      await question.getByRole("button", { name: "Zurück" }).click();
+      await expect(question).toBeHidden();
+      await decline.click();
+      await question.getByRole("button", { name: "Absagen" }).click();
       await expect(
         volunteer.getByText("Rückmeldung gespeichert"),
       ).toBeVisible();

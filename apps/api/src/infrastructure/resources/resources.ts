@@ -7,6 +7,7 @@ import {
   checkAvailability,
   decideBooking,
   decideBookingSeries,
+  listOpenRequests,
   listResourceBookings,
   listResources,
   saveResource,
@@ -137,8 +138,10 @@ export function createResources(db: Database, ports: Ports) {
     list: (actor: AccountActor, { filter }: Query<"list">) =>
       read(deps, actor, (repo, who) => listResources(repo, who, filter)),
     bookings: (actor: AccountActor, { filter }: Query<"bookings">) =>
+      read(deps, actor, (repo, who) => listResourceBookings(repo, who, filter)),
+    openRequests: (actor: AccountActor, query: Query<"openRequests">) =>
       read(deps, actor, (repo, who) =>
-        listResourceBookings(repo, who, { filter, now: new Date() }),
+        listOpenRequests(who, query, { ...repo, ...systemClock }),
       ),
     check: (actor: AccountActor, { input }: Query<"check">) =>
       read(deps, actor, (repo, who) => checkAvailability(repo, who, input)),

@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, result } from "./api";
 import { formatToday } from "./date";
 import { useLatest } from "./latest";
 import { enabled, navGroups, navLinks } from "./navigation";
+import { openTasksInterval, useOpenTasks } from "./open-tasks";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
+import WaitingCount from "./components/WaitingCount.vue";
 import { useSession } from "./session";
 import { useTask } from "./task";
 
 const session = useSession();
+const openTasks = useOpenTasks();
 const router = useRouter();
 const route = useRoute();
 const drawer = ref(false);
@@ -71,6 +74,28 @@ watch(
   },
 );
 onMounted(() => session.checkHealth());
+
+/**
+ * Whose requests the menu counts; empty as long as there is no menu. The name
+ * tells simulated people apart, who all share one id.
+ */
+const tasksOf = computed(() =>
+  groups.value.length
+    ? session.actor?.personId + ":" + session.actor?.name
+    : "",
+);
+watch(
+  [tasksOf, () => route.path],
+  ([person], [previous]) => {
+    if (person !== previous) openTasks.clear();
+    if (person) void openTasks.refresh();
+  },
+  { immediate: true },
+);
+const timer = setInterval(() => {
+  if (tasksOf.value && !document.hidden) void openTasks.refresh();
+}, openTasksInterval);
+onUnmounted(() => clearInterval(timer));
 
 function retrySession() {
   return run(async () => {
@@ -142,7 +167,10 @@ function stop() {
           <RouterLink v-for="link in entry.links" :key="link.to" :to="link.to">
             <span class="nav-glyph" aria-hidden="true">{{ link.glyph }}</span>{{
               $t(link.label)
-            }}
+            }}<WaitingCount
+              v-if="link.waiting"
+              :count="link.waiting(openTasks)"
+            />
           </RouterLink>
         </div>
       </nav>
@@ -179,7 +207,8 @@ function stop() {
           :aria-expanded="drawer"
           :label="$t('nav.title')"
           @click="drawer = !drawer"
-        />
+          ><WaitingCount :count="openTasks.total"
+        /></q-btn>
         <span>{{ parish || $t("app") }}</span>
         <span class="today">{{ today }}</span>
       </header>

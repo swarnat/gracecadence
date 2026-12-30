@@ -24,7 +24,7 @@ type SeriesDecisions = Clock &
     ResourceStore,
     | "loadBooking"
     | "lockBookings"
-    | "openSeriesRequests"
+    | "openRequests"
     | "conflicts"
     | "recordDecision"
     | "notifySeries"
@@ -50,7 +50,7 @@ export async function decideBookingSeries(
   const confirms = decision.status === "CONFIRMED";
   if (confirms) await port.lockBookings(resourceId);
   const requests = seriesId
-    ? await port.openSeriesRequests([resourceId], [seriesId], port.now())
+    ? await port.openRequests([resourceId], port.now(), seriesId)
     : [];
   if (!requests.length)
     throw UseCaseError.conflict(

@@ -6,6 +6,7 @@ import PageHeading from "../components/PageHeading.vue";
 import PositionCard from "../components/PositionCard.vue";
 import RequestDialog from "../components/RequestDialog.vue";
 import Feedback from "../components/Feedback.vue";
+import FormDialog from "../components/FormDialog.vue";
 import { addDays, berlinDay, dateTime, berlinMidnight } from "../date";
 import { useLatest } from "../latest";
 import { useWithdrawPosition } from "../position-actions";
@@ -205,12 +206,12 @@ async function withdraw(positionId: string) {
       </table>
     </div>
   </div>
-  <q-dialog v-model="asking"
+  <FormDialog v-model="asking"
     ><RequestDialog
       v-if="ask"
       :id="ask.id"
       :replacement="!!ask.attempts.length"
       @saved="requested"
       @cancel="ask = undefined"
-  /></q-dialog>
+  /></FormDialog>
 </template>

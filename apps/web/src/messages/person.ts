@@ -68,4 +68,10 @@ export const person = {
   formerLogin:
     "Das Konto verwendet noch die frühere Adresse {email}. Dorthin verschicken wir keine Links mehr. Die Rechteverwaltung kann den Zugang neu einrichten.",
   invitationNeedsEmail: "Zum Einladen fehlt die E-Mail-Adresse.",
+  removeRelationTitle: "Beziehung entfernen",
+  removeRelationMessage:
+    "Die Verknüpfung mit {name} wird entfernt. Beide Personen bleiben erhalten.",
+  archiveViewTitle: "Ansicht archivieren",
+  archiveViewMessage:
+    "Die gespeicherte Ansicht „{name}“ steht nicht mehr zur Auswahl.",
 };

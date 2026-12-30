@@ -1,11 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bookingListFilter } from "@gemeinde/contracts/resources";
-import {
-  listResourceBookings,
-  type Resource,
-  type ResourceActor,
-  type ResourceStore,
-} from "./resources.js";
+import { listOpenRequests } from "./open-requests.js";
+import type { Resource, ResourceActor, ResourceStore } from "./resources.js";
 
 describe("booking filters", () => {
   it("limits the approval view by campus and kind too without resource.read", async () => {
@@ -47,7 +42,7 @@ describe("booking filters", () => {
           ),
         );
       },
-      listBookings(ids) {
+      openRequests(ids) {
         return Promise.resolve(
           ids.map((resourceId) => ({
             id: "booking-" + resourceId,
@@ -68,18 +63,17 @@ describe("booking filters", () => {
           })),
         );
       },
-    } satisfies Pick<ResourceStore, "list" | "listBookings">;
-    const filter = bookingListFilter.parse({
-      startsAt: "2026-03-01T00:00:00Z",
-      endsAt: "2026-03-02T00:00:00Z",
-      approvals: "true",
-      campusId: "11111111-1111-4111-8111-111111111111",
-      kind: "ROOM",
-    });
-    const result = await listResourceBookings(
-      store as unknown as ResourceStore,
+    } satisfies Pick<ResourceStore, "list" | "openRequests">;
+    const result = await listOpenRequests(
       actor,
-      { filter, now: new Date("2026-02-01T00:00:00Z") },
+      {
+        name: "resources.list-open-requests.v1",
+        filter: {
+          campusId: "11111111-1111-4111-8111-111111111111",
+          kind: "ROOM",
+        },
+      },
+      { ...store, now: () => new Date("2026-02-01T00:00:00Z") },
     );
     expect(result.map(({ resourceId }) => resourceId)).toEqual(["room-a"]);
   });

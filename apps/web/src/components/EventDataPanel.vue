@@ -8,6 +8,7 @@ import ArchivedValueChecks from "./ArchivedValueChecks.vue";
 import EventEntriesTable from "./EventEntriesTable.vue";
 import EventFieldInputs from "./EventFieldInputs.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
 import type { EventData, EventEntry, FieldValues } from "../types";
@@ -303,7 +304,7 @@ function changePage(next: number) {
     @page="changePage"
   />
 
-  <q-dialog v-model="open" :persistent="busy">
+  <FormDialog v-model="open" :busy="busy">
     <q-card v-if="type" class="dialog-panel stack">
       <Feedback :error="error" :busy="busy" :notice="notice" />
       <form
@@ -388,7 +389,7 @@ function changePage(next: number) {
         </div>
       </template>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>

@@ -38,4 +38,7 @@ export const service = {
   categoryFilter: "Dienstkategorie filtern",
   allCategories: "Alle Dienstkategorien",
   agendaTasks: "Aufgaben im Ablaufplan",
+  declineTitle: "Dienst absagen",
+  declineMessage:
+    "Du sagst den Dienst „{service}“ am {date} ab. Die Position wird wieder offen, und du kannst danach nicht mehr selbst zusagen.",
 };

@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import { useRoute, useRouter } from "vue-router";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
+import FormDialog from "../components/FormDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import ScheduleForm from "../components/ScheduleForm.vue";
 import EventChangePreview from "../components/EventChangePreview.vue";
@@ -365,7 +366,7 @@ function confirmChange(reconfirm: boolean) {
       @drop="drop"
     />
   </div>
-  <q-dialog v-model="dialogVisible">
+  <FormDialog v-model="dialogVisible" :busy="busy">
     <q-card v-if="dialog" class="dialog-panel stack">
       <Feedback :error="error" :busy="busy" />
       <ScheduleForm
@@ -395,5 +396,5 @@ function confirmChange(reconfirm: boolean) {
         @cancel="change = undefined"
       />
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>

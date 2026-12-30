@@ -38,6 +38,8 @@ Kanonische Bausteine:
 | Nur die neueste Antwort übernehmen              | `useLatest()`                                                                                     |
 | Rechte und Simulation im Web                    | `session.canAny()`, `session.readOnly`                                                            |
 | Bestätigung vor einer Aktion                    | `useConfirm()`, nie `window.confirm` (ESLint `no-alert`)                                          |
+| Dialog mit Eingaben, schützt vor Datenverlust   | `FormDialog.vue`, `q-dialog` nur für Dialoge ohne Formular                                        |
+| Dienst oder Tausch absagen                      | `useConfirmDecline()`                                                                             |
 | Anlegen und Bearbeiten in Verwaltungslisten     | `useEntityForm()`                                                                                 |
 | Auswahl aus langen Listen (Personen, Gruppen …) | `SearchSelect.vue`, Einträge für Personen mit `personChoices` aus `apps/web/src/option-search.ts` |
 | Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                 |

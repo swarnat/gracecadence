@@ -14,6 +14,7 @@ import { useTask } from "../task";
 import type { NamedRecord, OfferGroup, OfferInput, OfferType } from "../types";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import FormDialog from "./FormDialog.vue";
 
 /** An emptied number field yields an empty string. */
 type Draft = Omit<OfferInput, "minAge" | "maxAge"> & {
@@ -133,9 +134,9 @@ function save() {
 
 <template>
   <!-- A late answer must not reopen a dialog closed while saving. -->
-  <q-dialog
+  <FormDialog
     :model-value="!!group"
-    :persistent="busy"
+    :busy="busy"
     @update:model-value="group = undefined"
   >
     <q-card v-if="group" class="dialog-panel">
@@ -279,7 +280,7 @@ function save() {
         />
       </form>
     </q-card>
-  </q-dialog>
+  </FormDialog>
 </template>
 
 <style scoped>
