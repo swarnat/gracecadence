@@ -68,13 +68,14 @@ watch(
 );
 watch([() => props.groupId, folderId], () => show(1), { immediate: true });
 
-async function send(file: File) {
+type Destination = { groupId: string; folderId: string };
+async function send(file: File, destination: Destination) {
   if (file.size > imageFileLimit)
     throw new Error(t("images.tooLarge", { limit }));
-  const { groupId } = props;
+  const { groupId } = destination;
   const body = new FormData();
   body.append("groupId", groupId);
-  if (folderId.value) body.append("folderId", folderId.value);
+  if (destination.folderId) body.append("folderId", destination.folderId);
   body.append("image", file);
   await result(
     api.POST("/api/images", {
@@ -87,11 +88,17 @@ async function upload(event: Event) {
   const files = chosenFiles(event);
   if (picker.value) picker.value.value = "";
   if (!files.length) return;
+  // All files go where they were chosen for, even if another folder opens.
+  const destination = { groupId: props.groupId, folderId: folderId.value };
   await run(async () => {
     failures.value = [];
     uploading.value = files.length;
     try {
-      failures.value = await uploadEach(files, send, t("images.uploadFailed"));
+      failures.value = await uploadEach(
+        files,
+        (file) => send(file, destination),
+        t("images.uploadFailed"),
+      );
     } finally {
       uploading.value = 0;
     }
