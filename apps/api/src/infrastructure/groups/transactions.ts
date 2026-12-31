@@ -91,6 +91,10 @@ export function groups(
         (await tx.post.findFirst({
           where: { groupId: id },
           select: idOnly,
+        })) ||
+        (await tx.image.findFirst({
+          where: { groupId: id },
+          select: idOnly,
         }))
       );
     },

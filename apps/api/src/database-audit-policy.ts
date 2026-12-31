@@ -135,6 +135,8 @@ export const auditPolicy = {
   RegistrationOutbox: { visible: ["payload"] },
   Post: { redact: ["title", "text"] },
   PostRole: {},
+  Image: { redact: ["name"] },
+  ImageFolder: { redact: ["name"] },
   Resource: {},
   Booking: { redact: ["purpose"] },
 } as const satisfies Record<Prisma.ModelName, ModelAuditPolicy>;

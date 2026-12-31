@@ -30,9 +30,12 @@ test("trennt Benutzergruppen von den Gruppen der Gemeinde", async ({
 
   await page.goto(url() + "/gruppen");
   const groups = page.getByLabel("Gruppe wählen");
+  // Searching, because a long list only holds the entries in view.
   const listed = await openChoice(groups);
-  await expect(listed.filter({ hasText: team })).toBeVisible();
-  await expect(listed.filter({ hasText: "Gemeindebüro E2E" })).toHaveCount(0);
+  await groups.fill(team);
+  await expect(listed).toHaveText([team]);
+  await groups.fill("Gemeindebüro E2E");
+  await expect(listed).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Gruppe anlegen" }).click();
   await expect(dialog.getByLabel("Gruppentyp")).toContainText("Team");

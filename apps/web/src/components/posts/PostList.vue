@@ -112,6 +112,13 @@ void run(load);
           </option>
         </select>
         <q-btn
+          v-if="isEditor"
+          flat
+          no-caps
+          :label="$t('images.title')"
+          :to="{ path: '/bilder', query: { gruppe: group?.id } }"
+        />
+        <q-btn
           v-if="canWrite"
           color="primary"
           no-caps

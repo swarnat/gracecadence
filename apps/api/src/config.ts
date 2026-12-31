@@ -52,6 +52,8 @@ const environmentShape = {
           ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
     );
   }, "Außerhalb von localhost muss APP_URL ein HTTPS-Origin sein."),
+  /** Uploaded files that do not lie in the database. */
+  FILES_DIR: z.string().trim().min(1).default("data/files"),
   API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   API_HOST: z.string().trim().min(1).default("127.0.0.1"),
   TRUST_PROXY: z

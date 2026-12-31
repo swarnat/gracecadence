@@ -6,6 +6,7 @@ import { api, result } from "../api";
 import { addDays, berlinDay } from "../date";
 import { chosenFiles } from "../dom";
 import { useTask } from "../task";
+import { uploadEach } from "../uploads";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
 
@@ -37,18 +38,11 @@ async function uploadFile(image: File) {
 
 function upload() {
   return run(async () => {
-    failures.value = [];
-    // One after the other, so the list keeps the chosen order.
-    for (const image of files.value)
-      try {
-        await uploadFile(image);
-      } catch (cause) {
-        const reason =
-          cause instanceof Error
-            ? cause.message
-            : t("announcements.uploadFailed");
-        failures.value.push(image.name + " · " + reason);
-      }
+    failures.value = await uploadEach(
+      files.value,
+      uploadFile,
+      t("announcements.uploadFailed"),
+    );
     const complete = !failures.value.length;
     files.value = [];
     if (input.value) input.value.value = "";

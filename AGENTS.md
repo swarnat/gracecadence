@@ -34,6 +34,8 @@ Kanonische Bausteine:
 | Optionale Bereiche und lokale Erweiterungen     | `features` aus `apps/api/src/config.ts`, `Plugin` aus `apps/api/src/plugin-api.ts`                |
 | Öffentliche Endpunkte begrenzen                 | `limited`, `rateLimits` aus `apps/api/src/rate-limits.ts`                                         |
 | Datei-Upload im Controller                      | `singleFileUpload`, `@RequiredFile` aus `apps/api/src/upload.ts`                                  |
+| Bilder einer Gruppe verwalten                   | `ImageLibrary.vue`, Adresse mit `imageUrl`, Dateien nur über `infrastructure/images/files.ts`     |
+| Mehrere Dateien nacheinander hochladen          | `uploadEach` aus `apps/web/src/uploads.ts`                                                        |
 | Datum und Zeit im Web anzeigen                  | `apps/web/src/date.ts`                                                                            |
 | Lade- und Fehlerzustand im Web                  | `useTask()`                                                                                       |
 | Nur die neueste Antwort übernehmen              | `useLatest()`                                                                                     |

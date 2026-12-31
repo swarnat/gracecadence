@@ -29,7 +29,9 @@ FROM base
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends ffmpeg \
   && rm -rf /var/lib/apt/lists/*
-ENV NODE_ENV=production CHECKPOINT_DISABLE=1
+# A new volume for the uploaded images takes over this owner.
+RUN mkdir /files && chown node:node /files
+ENV NODE_ENV=production CHECKPOINT_DISABLE=1 FILES_DIR=/files
 COPY --from=dependencies /app/node_modules node_modules
 COPY --from=dependencies /app/packages packages
 COPY --from=dependencies /app/apps/api apps/api

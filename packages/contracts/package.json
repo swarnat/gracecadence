@@ -86,6 +86,10 @@
     "./posts": {
       "types": "./dist/posts.d.ts",
       "default": "./dist/posts.js"
+    },
+    "./images": {
+      "types": "./dist/images.d.ts",
+      "default": "./dist/images.js"
     }
   },
   "scripts": {

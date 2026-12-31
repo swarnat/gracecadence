@@ -49,3 +49,16 @@ Adressen von Webseiten und E-Mail-Adressen werden von selbst zu Links. Bilder la
 - **Löschen:** Entwürfe und archivierte Beiträge löschst du endgültig. Für archivierte brauchst du das Recht zum Veröffentlichen. Der Text bleibt auch im Audit-Log nicht zurück.
 
 Wird eine Person [endgültig gelöscht](./verwaltung.md#person-endgultig-loschen), bleiben ihre Beiträge der Gruppe erhalten, aber ohne ihren Namen. Nennt ein Text die Person, ändere oder lösche den Beitrag selbst.
+
+## Bilder
+
+Jede Gruppe hat einen eigenen Bilderordner. Du öffnest ihn unter **Beiträge** oder auf der Seite der Gruppe mit **Bilder**. Zum Hochladen, Sortieren und Löschen brauchst du das Recht **Gruppenbeiträge bearbeiten** für die Gruppe. Mit **Gruppenbeiträge veröffentlichen** siehst du die Bilder nur an. Beendete Gruppen stehen zur Auswahl, solange sie noch Bilder haben.
+
+- **Hochladen:** Wähle zuerst den Ordner und dann **Bilder hochladen**. Du kannst mehrere Dateien auf einmal auswählen. Möglich sind JPG, PNG und WebP bis 15 MB je Datei und bis zu 2.000 Bilder je Gruppe.
+- **Ordner:** Mit **Neuer Ordner** sortierst du Bilder, zum Beispiel nach Anlass. Bilder ohne Ordner stehen unter **Ohne Ordner**. Einen Ordner löschst du unter **Ordner umbenennen**, sobald er leer ist.
+- **Umbenennen und verschieben:** Wähle ein Bild an. Der Name hilft nur beim Wiederfinden.
+- **Löschen:** Wähle ein Bild an und dann **Löschen**. Das Bild und sein Name verschwinden endgültig. In [Sicherungen](./betrieb.md#sicherungen-und-geloschte-personen) bleibt es, bis diese ablaufen.
+
+Gespeichert wird nur eine verkleinerte Fassung. Aufnahmeort, Gerät und andere versteckte Angaben eines Fotos werden dabei entfernt. Bewahre das Original deshalb selbst auf.
+
+Zeigt ein Bild erkennbare Personen, brauchst du in der Regel ihre Einwilligung, bei Kindern die der Eltern. Lösche das Bild, wenn jemand sie zurückzieht.
