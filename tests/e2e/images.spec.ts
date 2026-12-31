@@ -1,5 +1,5 @@
 import { expect, test, url } from "./fixtures";
-import { fixtures } from "./support/api";
+import { fixtures, post } from "./support/api";
 import { photo } from "./support/files";
 import { choose } from "./support/select";
 
@@ -58,4 +58,38 @@ test("sortiert die Bilder einer Gruppe in Ordner und löscht sie", async ({
   await library.getByRole("button", { name: "Ordner umbenennen" }).click();
   await dialog.getByRole("button", { name: "Ordner löschen" }).click();
   await expect(folder).toHaveCount(0);
+});
+
+test("lädt alle Bilder in den Ordner, für den sie ausgewählt wurden", async ({
+  adminPage: page,
+  api,
+}) => {
+  const { group } = fixtures(api);
+  const music = await group("Musik Bilderstapel E2E");
+  await post(api, "/api/images/folders", {
+    groupId: music.id,
+    name: "Konzert",
+  });
+  await page.goto(`${url()}/bilder?gruppe=${music.id}`);
+  const library = page.getByRole("region", { name: "Bilder" });
+  await library.getByRole("button", { name: "Konzert" }).click();
+
+  // The first upload waits until another folder is open.
+  let release = () => {};
+  const moved = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/api/images", async (route) => {
+    await moved;
+    await route.continue();
+  });
+  await library
+    .locator("input[type=file]")
+    .setInputFiles([photo, { ...photo, name: "Zweites.png" }]);
+  await expect(library).toContainText("2 Bilder werden hochgeladen.");
+  await library.getByRole("button", { name: "Ohne Ordner" }).click();
+  release();
+  await expect(library).toContainText("Bilder hochgeladen.");
+  await expect(library).toContainText("Hier gibt es noch keine Bilder.");
+  await expect(
+    library.getByRole("button", { name: "Konzert (2)" }),
+  ).toBeVisible();
 });
