@@ -297,7 +297,7 @@ Die Empfehlungen E4-1 bis E4-7 gelten für diese Implementierung als technische 
 | E5-5 | Wie werden Etiketten gedruckt? | Über den Druckdialog des Browsers mit festen Etikettenformaten (z. B. 62 mm Endlos, 89 × 36 mm). Eine native Druckerbrücke folgt erst bei nachgewiesenem Bedarf. |
 | E5-6 | Wie entstehen Bescheinigungen? | Aus einer hochgeladenen PDF-Vorlage mit Formularfeldern (AcroForm), die serverseitig mit `pdf-lib` gefüllt wird. Es braucht keinen Headless-Browser. |
 | E5-7 | Wie lange bleiben sensible Kinderdaten gespeichert? | Allergien, Notfallkontakte und ähnliche Felder werden eine festgelegte Frist nach Angebotsende geleert (entschieden: 30 Tage). Die Frist legt die Gemeinde fest. |
-| E5-8 | Erfassen alle Gruppen Anwesenheit? | **Nein.** Die meisten Gruppen und Veranstaltungen erfassen keine. Die Anwesenheit ist je Gruppe zuschaltbar und standardmäßig aus. Ohne sie sind Treffen reine Termine der Gruppe, und Anwesenheitslisten, Check-in und Bescheinigungen erscheinen nicht. Eingeschaltet eignet sie sich auch für Seminare. |
+| E5-8 | Erfassen alle Gruppen Anwesenheit? | **Idee für später**, zunächst nicht eingeplant. Falls sie kommt: **Nein.** Die meisten Gruppen und Veranstaltungen erfassen keine. Die Anwesenheit ist je Gruppe zuschaltbar und standardmäßig aus. Ohne sie sind Treffen reine Termine der Gruppe, und Anwesenheitslisten, Check-in und Bescheinigungen erscheinen nicht. Eingeschaltet eignet sie sich auch für Seminare. |
 
 #### Datenmodell und Module
 
@@ -328,9 +328,11 @@ Die Empfehlungen E4-1 bis E4-7 gelten für diese Implementierung als technische 
 
 ##### Treffen und Anwesenheit
 
+Die Anwesenheit (M5-11 und M5-12) ist eine **Idee für später** und zunächst nicht eingeplant. Darauf bauen Check-in und Abholung (M5-14 bis M5-16) und die Teilnahmebescheinigungen (M5-17) auf. Sie warten deshalb ebenfalls, genauso wie der nur für den Check-in nötige Anmeldecode (M5-13).
+
 - **M5-10 Treffen und Treffenvorlagen** — `meetings.create|update|archive.v1` und Vorlagen mit Regel aus M4-03. Ein Treffen kann sich auf einen Termin beziehen, mehrere Treffen auf denselben Termin sind erlaubt (Termin ≠ Treffen). Rechte: `meeting.edit`. *api, web* · Abh.: M5-01, M4-03 · Größe: 2 PT · Status: umgesetzt als einzelne Treffen und Serien auf der Seite der Gruppe, sichtbar auch im Kalender und im persönlichen Kalenderabonnement, mit automatischer Buchung von Räumen und Ressourcen · Akzeptanz: Zwei Kindergruppentreffen zur Gottesdienstzeit führen getrennte Listen. Eine Vorlage „mittwochs 18 Uhr“ erzeugt Treffen ohne Dubletten.
-- **M5-11 Anwesenheit erfassen** — Je Gruppe zuschaltbar, standardmäßig aus (E5-8). Die erwarteten Personen sind die aktiven Mitglieder zum Zeitpunkt des Treffens plus bestätigte Anmeldungen. Erfasst wird anwesend, entschuldigt oder abwesend, Gäste lassen sich ergänzen. Die Liste bleibt historisch stabil. Rechte: `attendance.edit`. *api, web* · Abh.: M5-10 · Größe: 1,5 PT · Akzeptanz: Nach einem Austritt im Mai zeigt die Märzliste weiter die damals erfasste Anwesenheit.
-- **M5-12 „Wer wird noch erwartet?“** — Live-Ansicht „erwartet minus angekommen“ je Treffen. Mehrere Geräte bekommen Aktualisierungen über den vorhandenen Stream-Mechanismus. *api, web* · Abh.: M5-11 · Größe: 1 PT · Akzeptanz: Ein Check-in auf Gerät A erscheint innerhalb von 2 Sekunden auf Gerät B.
+- **M5-11 Anwesenheit erfassen** — *Idee für später.* Je Gruppe zuschaltbar, standardmäßig aus (E5-8). Die erwarteten Personen sind die aktiven Mitglieder zum Zeitpunkt des Treffens plus bestätigte Anmeldungen. Erfasst wird anwesend, entschuldigt oder abwesend, Gäste lassen sich ergänzen. Die Liste bleibt historisch stabil. Rechte: `attendance.edit`. *api, web* · Abh.: M5-10 · Größe: 1,5 PT · Akzeptanz: Nach einem Austritt im Mai zeigt die Märzliste weiter die damals erfasste Anwesenheit.
+- **M5-12 „Wer wird noch erwartet?“** — *Idee für später.* Live-Ansicht „erwartet minus angekommen“ je Treffen. Mehrere Geräte bekommen Aktualisierungen über den vorhandenen Stream-Mechanismus. *api, web* · Abh.: M5-11 · Größe: 1 PT · Akzeptanz: Ein Check-in auf Gerät A erscheint innerhalb von 2 Sekunden auf Gerät B.
 
 ##### Check-in und Abholung
 

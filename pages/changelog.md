@@ -48,6 +48,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Wird eine Buchungsanfrage nach dem Verlegen eines Events erneut bestätigt, bekommt die anfragende Person wieder eine E-Mail. Bisher blieb sie aus.
 - Geben mehrere Personen gleichzeitig überlappende Buchungsanfragen frei, wird genau eine bestätigt. Bisher konnte das selten viele Sekunden dauern, mit einem Serverfehler enden oder keine der Anfragen bestätigen.
 - Die Personensuche und ihre Filter berücksichtigen nur noch Angaben, die du sehen darfst. Bisher ließ sich über die Suche erkennen, ob eine E-Mail-Adresse, Telefonnummer oder Anschrift zu einer sichtbaren Person gehört, auch wenn diese Angabe für dich ausgeblendet ist.
+- **Terminserien verlegen:** Bei monatlichen Serien bleiben entfernte Termine nach dem Verlegen entfernt, und kein Monat geht mehr verloren. Bisher konnte der erste oder letzte Termin fehlen, und bei Abständen von mehreren Monaten rutschte die Serie manchmal in falsche Monate. Für Gruppentreffen gilt dasselbe.
+- **Terminserien ändern:** Nimmst du eine geänderte Wiederholungsregel wieder zurück, sind alle Termine wieder da. Bisher fehlte zum Beispiel jeder zweite Termin, wenn du von wöchentlich auf alle zwei Wochen und zurück gewechselt hast.
 - Fehlt am Standort einer Eventgruppe noch ein Ort, erklärt das Formular für Events den Grund und verlinkt die passende Stelle in der Verwaltung.
 - Während der Sperre nach zu vielen Anmeldeversuchen mit zweitem Faktor erscheint die gewöhnliche Meldung für eine fehlgeschlagene Anmeldung.
 - Die Weboberfläche wird auch dann ausgeliefert, wenn die Anwendung in einem Verzeichnis liegt, dessen Pfad einen Ordner mit führendem Punkt enthält.

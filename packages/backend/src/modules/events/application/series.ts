@@ -5,17 +5,20 @@ import type {
 import {
   assertWritable,
   changedRule,
-  dayDifference,
+  movedCutoff,
   parishDay,
   Recurrence,
   requireAllowed,
   requireFound,
   seriesHorizon,
   shiftDay,
+  slotMover,
   UseCaseError,
+  type MoveSlot,
   type RecurrenceFields,
 } from "@gemeinde/foundation";
 import { eventSchedule, type EventSchedule } from "../domain/schedule.js";
+import { exceptionSlots, skipMoves } from "../domain/series-slots.js";
 
 type Target = { eventGroupId: string; campusId: string };
 type Actor = { simulation: boolean; canEdit(target: Target): boolean };
@@ -54,7 +57,10 @@ export interface SeriesStore {
     change: OccurrenceChange,
     reconfirm: boolean,
   ): Promise<void>;
-  archive(occurrence: SeriesOccurrence, releaseSlot: boolean): Promise<void>;
+  /** Archives an occurrence the series no longer has and releases its slot. */
+  archive(occurrence: SeriesOccurrence): Promise<void>;
+  /** Takes an occurrence out of its series. */
+  releaseSlot(occurrence: SeriesOccurrence): Promise<void>;
   setOccurrenceSlot(
     occurrence: SeriesOccurrence,
     seriesId: string,
@@ -163,10 +169,10 @@ type UpdatePlan = {
   /** New occurrences by date that the update creates or moves to. */
   plan: Map<string, ScheduledOccurrence>;
   affected: SeriesOccurrence[];
-  exceptions: SeriesOccurrence[];
+  /** Occurrences changed or removed on their own, with their new slots. */
+  exceptions: { occurrence: SeriesOccurrence; date: string | null }[];
   skipped: string[];
-  exceptionSlots: Set<string>;
-  movedDays: number;
+  moveSlot: MoveSlot;
   split: boolean;
 };
 
@@ -192,19 +198,21 @@ function retainArchivedVenue(
   }
 }
 
-async function moveExceptionSlots(
+/** Lets the exceptions follow the series, so that removed dates stay removed. */
+async function moveExceptions(
   store: SeriesStore,
-  { previous, exceptions, skipped, movedDays }: UpdatePlan,
+  { previous, exceptions, skipped, moveSlot, split }: UpdatePlan,
   nextId: string,
 ) {
-  // Free destinations in movement order before reusing them in the same series.
-  const inMoveOrder = (a: string, b: string) =>
-    movedDays > 0 ? b.localeCompare(a) : a.localeCompare(b);
-  exceptions.sort((a, b) => inMoveOrder(a.date, b.date));
-  for (const item of exceptions)
-    await store.setOccurrenceSlot(item, nextId, shiftDay(item.date, movedDays));
-  for (const date of skipped.sort(inMoveOrder))
-    await store.moveSkip(previous.id, date, nextId, shiftDay(date, movedDays));
+  const moving = exceptions.filter(
+    ({ occurrence, date }) => split || date !== occurrence.date,
+  );
+  // One may move to the old slot of another, so all of them give way first.
+  for (const { occurrence } of moving) await store.releaseSlot(occurrence);
+  for (const { occurrence, date } of moving)
+    if (date) await store.setOccurrenceSlot(occurrence, nextId, date);
+  for (const { from, to } of skipMoves(skipped, moveSlot, split))
+    await store.moveSkip(previous.id, from, nextId, to);
 }
 
 /** Loads the edited occurrence and checks rights, venue and revision. */
@@ -251,10 +259,12 @@ async function planUpdate(
     scope: input.scope,
     explicit: input.rule,
   });
-  // An implicit date move shifts the split cutoff and the logical exception slots.
-  const movedDays = input.rule
-    ? 0
-    : dayDifference(occurrence.date, parishDay(schedule.startsAt));
+  // A moved date also moves the split cutoff and the slots of the exceptions.
+  // An explicit rule names its own days, so removed dates keep their slots.
+  const newDay = parishDay(schedule.startsAt);
+  const moveSlot = input.rule
+    ? (day: string) => day
+    : slotMover(previous.rule, occurrence.date, newDay);
   const split = input.scope === "following";
   const inScope = (date: string) => !split || date >= occurrence.date;
   const nextData = {
@@ -262,7 +272,15 @@ async function planUpdate(
     title: schedule.title,
     venueId: schedule.venueId,
     rule,
-    endsBefore: previous.endsBefore && shiftDay(previous.endsBefore, movedDays),
+    endsBefore:
+      previous.endsBefore && !input.rule
+        ? movedCutoff(
+            previous.rule,
+            previous.endsBefore,
+            occurrence.date,
+            newDay,
+          )
+        : previous.endsBefore,
   };
   const earliest = [rule.startDate, previous.rule.startDate].sort()[0];
   const from = split ? rule.startDate : (earliest ?? rule.startDate);
@@ -272,15 +290,13 @@ async function planUpdate(
   const affected = (await store.occurrences(previous.id)).filter(({ date }) =>
     inScope(date),
   );
-  const exceptions = affected.filter(
-    ({ detached, archived }) => detached || archived,
+  const exceptions = exceptionSlots(
+    affected.filter(({ detached, archived }) => detached || archived),
+    moveSlot,
   );
   const skipped = (await store.skipped(previous.id)).filter(inScope);
-  const exceptionSlots = new Set(
-    exceptions.map(({ date }) => shiftDay(date, movedDays)),
-  );
-  for (const date of exceptionSlots) plan.delete(date);
-  for (const date of skipped) plan.delete(shiftDay(date, movedDays));
+  for (const { date } of exceptions) if (date) plan.delete(date);
+  for (const skip of skipped) plan.delete(moveSlot(skip) ?? skip);
   return {
     previous,
     occurrence,
@@ -290,8 +306,7 @@ async function planUpdate(
     affected,
     exceptions,
     skipped,
-    exceptionSlots,
-    movedDays,
+    moveSlot,
     split,
   };
 }
@@ -319,11 +334,9 @@ async function applyUpdate(
       );
       plan.delete(item.date);
       eventIds.push(item.id);
-    } else
-      await store.archive(item, !split && update.exceptionSlots.has(item.date));
+    } else await store.archive(item);
   }
-  if (split || update.movedDays)
-    await moveExceptionSlots(store, update, next.id);
+  await moveExceptions(store, update, next.id);
   for (const entry of plan.values())
     eventIds.push(await store.add(next.id, entry));
   return { id: next.id, eventIds };

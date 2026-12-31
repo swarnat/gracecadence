@@ -319,8 +319,9 @@ it.each([
         id: original.eventIds[archivedIndex],
         appointment: {
           archivedAt: expect.any(Date) as unknown,
-          seriesId: original.id,
-          occurrenceDate: new Date(dateAt(archivedIndex * 7) + "T00:00:00Z"),
+          // The series may need the day again after another change.
+          seriesId: null,
+          occurrenceDate: null,
         },
       },
     ]);

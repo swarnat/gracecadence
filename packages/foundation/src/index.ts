@@ -37,6 +37,7 @@ export {
 export {
   changedRule,
   dayDifference,
+  movedCutoff,
   seriesHorizon,
   shiftDay,
   slotMover,
