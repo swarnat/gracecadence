@@ -74,7 +74,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Dependencies
 
-- **Vor dem Aktualisieren beachten:** Zweite Faktoren und wartende E-Mails werden beim ersten Start mit einem eigenen, aus `APP_SECRET` abgeleiteten Schlüssel neu verschlüsselt. Erstelle vorher eine Sicherung. Eine ältere Version kann die Daten danach nicht mehr lesen. Eine gerade begonnene Einrichtung der Zwei-Faktor-Anmeldung musst du neu beginnen.
+- **Vor dem Aktualisieren beachten:** Zweite Faktoren und wartende E-Mails werden beim ersten Start mit einem eigenen, aus `APP_SECRET` abgeleiteten Schlüssel neu verschlüsselt. Erstelle vorher eine Sicherung. Eine ältere Version kann die Daten danach nicht mehr lesen.
 - Passt `APP_SECRET` nicht zu den gespeicherten Daten, startet die Anwendung nicht mehr. Bisher scheiterten danach einzelne Anmeldungen und E-Mails.
 - Bekannte Sicherheitslücken in Entwicklungswerkzeugen sind durch aktualisierte Pakete behoben. Die ausgelieferte Anwendung war nicht betroffen.
 - **Vor dem Aktualisieren beachten:** In der ersten Nacht nach dem Update werden die Antworten aller Angebote gelöscht, die vor mehr als 30 Tagen geendet haben. Exportiere vorher, was du noch brauchst.

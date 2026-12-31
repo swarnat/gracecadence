@@ -8,6 +8,8 @@ import { connectEnvironment } from "./support/environment";
 import { tokenFrom } from "./support/http-client";
 import { registrationBuilders } from "./support/registrations";
 
+const generate = (secret: string) =>
+  new TOTP({ secret: Secret.fromBase32(secret), period: 30 }).generate();
 const newSecret = () => randomBytes(32).toString("hex");
 
 it("stellt zweite Faktoren, wartende E-Mails und Links auf einen neuen Schlüssel um", async () => {
@@ -19,14 +21,13 @@ it("stellt zweite Faktoren, wartende E-Mails und Links auf einen neuen Schlüsse
   try {
     const env = connectEnvironment(info);
     const api = apiFor(env);
-    const { office, client, login } = api;
+    const { office, client, login, person, invite } = api;
     const { secret } = await office.json<{ secret: string }>(
       "/api/auth/totp/setup",
       "POST",
       { password: PASSWORD },
     );
-    const code = () =>
-      new TOTP({ secret: Secret.fromBase32(secret), period: 30 }).generate();
+    const code = () => generate(secret);
     await office.json("/api/auth/totp/confirm", "POST", { code: code() });
     const signIn = async () => {
       // Each code works once; the test does not wait for the next one.
@@ -71,6 +72,15 @@ it("stellt zweite Faktoren, wartende E-Mails und Links auf einen neuen Schlüsse
     await register("vorher@example.test");
     const oldLink = await token("vorher@example.test");
     expect(await preview(oldLink)).toBe(200);
+
+    const starter = "einrichtung@example.test";
+    await invite((await person("Einrichtung", starter)).id, starter);
+    const starting = await login(starter);
+    const setup = await starting.json<{ secret: string }>(
+      "/api/auth/totp/setup",
+      "POST",
+      { password: PASSWORD },
+    );
     await env.smtp.block(true);
     await register("wartend@example.test");
 
@@ -81,6 +91,10 @@ it("stellt zweite Faktoren, wartende E-Mails und Links auf einen neuen Schlüsse
 
     await restart({ APP_SECRET: second, APP_SECRET_PREVIOUS: first });
     await env.smtp.block(false);
+    // A setup in progress continues.
+    await starting.json("/api/auth/totp/confirm", "POST", {
+      code: generate(setup.secret),
+    });
     expect(await preview(oldLink)).toBe(404);
     expect(await preview(await token("wartend@example.test"))).toBe(200);
     await signIn();
