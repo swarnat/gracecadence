@@ -14,14 +14,17 @@ it("ergänzt nach einem Update nur fehlende Rollenbündel", async () => {
     where: { name: "Mitglied" },
   });
   const entries = [{ permission: "calendar.read" }];
-  await office.json(`/api/access/bundles/${member.id}`, "PATCH", {
-    name: member.name,
-    entries,
+  const change = (wanted: unknown) =>
+    office.json(`/api/access/bundles/${member.id}`, "PATCH", {
+      name: member.name,
+      entries: wanted,
+    });
+  await change(entries);
+  // Other test files share the database and may have granted the bundle.
+  await env.db.bundle.update({
+    where: { name: "Gruppenleitung" },
+    data: { name: "Frühere Gruppenleitung" },
   });
-  await env.db.bundleRevision.deleteMany({
-    where: { bundle: { name: "Gruppenleitung" } },
-  });
-  await env.db.bundle.delete({ where: { name: "Gruppenleitung" } });
   const accounts = await env.db.userAccount.count();
 
   // The first account got another address, and its password left the settings.
@@ -37,4 +40,5 @@ it("ergänzt nach einem Update nur fehlende Rollenbündel", async () => {
   expect(await bundle("Gruppenleitung")).not.toBeNull();
   expect((await bundle("Mitglied"))?.entries).toEqual(entries);
   expect(await env.db.userAccount.count()).toBe(accounts);
+  await change(member.entries);
 });
