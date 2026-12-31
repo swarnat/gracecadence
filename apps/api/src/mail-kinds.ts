@@ -39,6 +39,11 @@ export const scheduleCanceledMail = mailKind("schedule-canceled", [
   "version",
   "personId",
 ]);
+/** Names what is new for a person; `mailId` only keeps the keys apart. */
+export const notificationMail = mailKind("notification", [
+  "personId",
+  "mailId",
+]);
 /** `registrationId` is one of the promoted submission. */
 export const registrationPromotedMail = mailKind("registration-promoted", [
   "registrationId",

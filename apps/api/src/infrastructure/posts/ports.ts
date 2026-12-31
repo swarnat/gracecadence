@@ -35,5 +35,7 @@ export type PostPorts = {
   activeMemberships(): Prisma.MembershipWhereInput;
   notifier: Notifier;
   /** Has `release` called after the transaction or at the given time. */
-  schedule(postId: string, at?: Date): Promise<void>;
+  schedule(postId: string, at: Date): Promise<void>;
+  /** Has the readers told after the transaction. */
+  announce(postId: string): Promise<void>;
 };

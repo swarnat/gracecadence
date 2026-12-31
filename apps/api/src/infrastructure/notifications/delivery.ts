@@ -1,5 +1,5 @@
-import { randomUUID } from "node:crypto";
 import {
+  mailedSubjects,
   mailNotification,
   notify,
   sendDigests,
@@ -91,17 +91,21 @@ const mailPort = (
       mail: channelsOf(personId, row.category).mail,
     }));
   },
-  async send(personId, subjects) {
+  async send(personId, notifications) {
     const { email } = await tx.person.findUniqueOrThrow({
       where: { id: personId },
       select: { email: true },
     });
     if (!email) return;
     // The transaction marks the notifications, so nothing goes out twice.
-    await mail.enqueue("notification:" + randomUUID(), {
+    await mail.send({
       to: email,
       recipientId: personId,
-      ...notificationMessage(subjects, (path) => mail.page(path)),
+      about: notifications.map(({ id }) => id),
+      ...notificationMessage(
+        notifications.map(({ subject }) => subject),
+        (path) => mail.page(path),
+      ),
     });
   },
   async markMailed(ids, mailedAt) {
@@ -109,6 +113,40 @@ const mailPort = (
       await tx.notification.update({ where: { id }, data: { mailedAt } });
   },
 });
+
+/**
+ * Looks again at what a queued mail names. Somebody may have left the group
+ * or the record may be gone while the mail waited.
+ */
+export const createNotificationMailCheck =
+  (
+    db: NotificationDatabase,
+    mail: Pick<NotificationMailer, "page">,
+    ports: NotificationPorts,
+  ) =>
+  (
+    { personId }: { personId: string },
+    { to, about = [] }: { to: string; about?: string[] },
+  ) =>
+    db.readOwned("notifications", async (tx) => {
+      const recipient = await tx.person.findFirst({
+        where: { id: personId, email: to, ...withAccount },
+        select: { id: true },
+      });
+      if (!recipient) return false;
+      const subjects = await mailedSubjects(personId, {
+        describe: describe(ports.sources),
+        mailed: () =>
+          tx.notification.findMany({
+            where: { id: { in: about }, personId },
+            orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+          }),
+      });
+      return (
+        subjects.length > 0 &&
+        notificationMessage(subjects, (path) => mail.page(path))
+      );
+    });
 
 export function createNotificationMails(
   db: NotificationDatabase,
