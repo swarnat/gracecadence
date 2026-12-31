@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { Database } from "./database";
 import { MAIL_RETRY_LIMIT, queueNames, type JobQueue } from "./job-queue";
 import type { MailKind } from "./mail-kinds";
-import type { MailTransport } from "./mail-transport";
+import type { MailContents, MailTransport } from "./mail-transport";
 import { seal, unseal } from "./primitives";
 
 /** A queued message as it is sealed in OutboundMail.encrypted. */
@@ -21,14 +21,6 @@ export const queuedMessage = z.object({
 });
 export type Message = z.infer<typeof queuedMessage>;
 export type MailRecipient = Pick<Message, "to" | "recipientId" | "about">;
-/** What a mail says when it goes out. */
-export type MailContents = Pick<Message, "subject" | "text"> & {
-  html?: string;
-  /** Shown in the HTML as "cid:" and the id. */
-  images?: { id: string; content: Uint8Array }[];
-  /** Ends a subscription with a single request (RFC 8058). */
-  unsubscribeUrl?: string;
-};
 /** Whether a mail may go out, or what it has to say by now. */
 export type Verdict = boolean | MailContents;
 

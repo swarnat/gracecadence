@@ -27,6 +27,7 @@ Kanonische Bausteine:
 | Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`, Blättern im Web mit `PageButtons.vue`         |
 | Wiederholungsregel und Serien                   | `Recurrence`, `changedRule`, `seriesHorizon` aus `@gemeinde/foundation`, `RecurrenceFields.vue`     |
 | Selbst definierte Formularfelder und ihre Werte | `updateFields`, `validateValues` aus `@gemeinde/foundation`, `FormFieldEditor.vue`                  |
+| Text in der Datenbank ohne Groß/Klein finden    | `sameText` aus `@gemeinde/foundation`                                                               |
 | CSV-Datei erzeugen                              | `csvText` aus `@gemeinde/foundation`                                                                |
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                                 |
 | Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`                    |

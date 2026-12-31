@@ -17,7 +17,7 @@ import {
   type RegistrationsRegisterGuestCommand,
   type RegistrationsRequestGuestCommand,
 } from "@gemeinde/contracts/guest-registrations";
-import { systemClock } from "@gemeinde/foundation";
+import { systemClock, sameText } from "@gemeinde/foundation";
 import { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { principal, type Actor } from "../../access";
@@ -25,7 +25,7 @@ import type { Database, DatabaseReadClient } from "../../database";
 import type { Mail } from "../../mail";
 import { guestRegistrationMail } from "../../mail-kinds";
 import type { GuestCreation } from "../../people-use-cases";
-import { dayOf, digest, sameEmail } from "../../primitives";
+import { dayOf, digest } from "../../primitives";
 import type { WriteDeps } from "../write-transaction";
 import { clearExpiredAnswers } from "./answer-retention";
 import { loadMembers, type PlacementEffects } from "./placement";
@@ -104,7 +104,7 @@ async function loadRequest(tx: Tx, id: string) {
 
 async function loadByEmail(tx: Tx, offerId: string, email: string) {
   const sameAddress = {
-    email: sameEmail(email),
+    email: sameText(email),
   } as const;
   const registrations = await tx.registration.findMany({
     where: {

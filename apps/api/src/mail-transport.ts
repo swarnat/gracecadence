@@ -1,7 +1,6 @@
 import { Logger } from "@nestjs/common";
 import { second } from "@gemeinde/foundation";
 import nodemailer from "nodemailer";
-import type { MailContents } from "./mail-outbox";
 import type { AppConfig } from "./config";
 
 type Environment = AppConfig["env"];
@@ -9,6 +8,16 @@ type Environment = AppConfig["env"];
 const localRelays = ["localhost", "127.0.0.1", "::1"];
 const smtpTimeouts = { connection: 8 * second, socket: 15 * second } as const;
 
+/** What a mail says when it goes out. */
+export type MailContents = {
+  subject: string;
+  text: string;
+  html?: string;
+  /** Shown in the HTML as "cid:" and the id. */
+  images?: { id: string; content: Uint8Array }[];
+  /** Ends a subscription with a single request (RFC 8058). */
+  unsubscribeUrl?: string;
+};
 type OutgoingMail = MailContents & { id: string; to: string };
 
 /** Technical SMTP fields only: SMTP responses may contain addresses. */
