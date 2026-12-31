@@ -188,15 +188,18 @@ describe("Benachrichtigungen", () => {
     const never = await memberOf(music, "Glockenstill");
     const atOnce = await memberOf(music, "Glockensofort");
     const service = { category: "SERVICE", mail: null, push: true };
+    const task = { category: "TASK", mail: "IMMEDIATE", push: true };
     expect(await never.client.json(base + "/settings")).toEqual([
       { category: "POST", mail: "DAILY", push: true },
       service,
+      task,
     ]);
     await chooseMail(never.client, "NEVER");
     await chooseMail(atOnce.client, "IMMEDIATE");
     expect(await never.client.json(base + "/settings")).toEqual([
       { category: "POST", mail: "NEVER", push: true },
       service,
+      task,
     ]);
     // The mails about services cannot be turned off.
     const refused = await never.client.call(base + "/settings", "PATCH", {
