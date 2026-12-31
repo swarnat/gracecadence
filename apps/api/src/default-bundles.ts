@@ -16,6 +16,7 @@ const personRead = "person.read" satisfies Permission;
 const groupRead = "group.read" satisfies Permission;
 const membershipEdit = "membership.edit" satisfies Permission;
 const absenceEdit = "absence.edit" satisfies Permission;
+const wikiEdit = "wiki.edit" satisfies Permission;
 const mailSend = "mail.send" satisfies Permission;
 /** Leaders see people up to the contact details. */
 const leaderPersonLevel = 3;
@@ -54,6 +55,8 @@ const office = [
   membershipEdit,
   ...meetingPermissions,
   ...postPermissions,
+  "wiki.read",
+  wikiEdit,
   "eventGroup.manage",
   ...calendarWork,
   "venue.manage",
@@ -76,6 +79,7 @@ const leaders = [
   membershipEdit,
   ...meetingPermissions,
   ...postEditorPermissions,
+  wikiEdit,
   ...calendarWork,
   "service.read",
   "service.assign",
@@ -96,6 +100,7 @@ const groupLeaders = [
   membershipEdit,
   ...meetingPermissions,
   ...postEditorPermissions,
+  wikiEdit,
   "registration.read",
   absenceEdit,
   mailSend,

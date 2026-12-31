@@ -215,15 +215,21 @@ function* elements(
 
 const separate = new Set(["paragraph", "heading", "hardBreak", "tableRow"]);
 
-/** The words without any formatting, for overviews and mails. */
-export function richTextPlain(document: { content: readonly Element[] }) {
-  let text = "";
+type Contents = { content: readonly Element[] };
+/** The words without any formatting, one entry for each line of text. */
+export function richTextLines(document: Contents) {
+  const lines = [""];
   for (const { element } of elements(document.content)) {
-    if (separate.has(element.type) && text) text += " ";
-    text += element.text ?? "";
+    if (separate.has(element.type)) lines.push("");
+    lines.push((lines.pop() ?? "") + (element.text ?? ""));
   }
-  return text.replace(/\s+/gu, " ").trim();
+  return lines
+    .map((line) => line.replace(/\s+/gu, " ").trim())
+    .filter((line) => line);
 }
+/** The same words in a row, for overviews and mails. */
+export const richTextPlain = (document: Contents) =>
+  richTextLines(document).join(" ");
 
 /** The ids of all images in a text, each once. */
 export function richTextImages(document: RichText) {

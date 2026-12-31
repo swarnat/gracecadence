@@ -52,6 +52,14 @@ import type {
   postState,
 } from "@gemeinde/contracts/posts";
 import type {
+  wikiArea,
+  wikiOption,
+  wikiPage,
+  wikiPageList,
+  wikiVersionDetail,
+  wikiVersionList,
+} from "@gemeinde/contracts/wiki";
+import type {
   notificationPage,
   notificationSetting,
   PushDevices,
@@ -294,5 +302,11 @@ export type Post = z.infer<typeof post>;
 export type PostAction = z.infer<typeof postAction>;
 export type PostGroup = z.infer<typeof postGroup>;
 export type PostPage = z.infer<typeof postPage>;
+export type WikiArea = z.infer<typeof wikiArea>;
+export type WikiOption = z.infer<typeof wikiOption>;
+export type WikiPage = z.infer<typeof wikiPage>;
+export type WikiPageList = z.infer<typeof wikiPageList>;
+export type WikiVersion = z.infer<typeof wikiVersionDetail>;
+export type WikiVersionList = z.infer<typeof wikiVersionList>;
 export type PostState = z.infer<typeof postState>;
 export type Disclosure = z.infer<typeof disclosure>;

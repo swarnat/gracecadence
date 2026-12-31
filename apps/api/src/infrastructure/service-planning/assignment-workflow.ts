@@ -29,7 +29,10 @@ import { servicePlanningWrite, systemWrite } from "./write";
 
 const attemptInclude = {
   position: {
-    include: { event: { include: eventScheduleInclude }, service: true },
+    include: {
+      event: { include: eventScheduleInclude },
+      service: { include: { wikiPage: { select: { id: true, title: true } } } },
+    },
   },
   person: true,
 } as const;
@@ -163,6 +166,8 @@ function personalService(
     },
     serviceName: position.service.name,
     number: position.number,
+    // The answer link opens nothing else, so it does not name the page either.
+    instructions: actor ? position.service.wikiPage : null,
   };
 }
 

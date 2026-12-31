@@ -831,6 +831,165 @@ export interface paths {
     patch: operations["PostsController_archive"];
     trace?: never;
   };
+  "/api/wiki/areas": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lesbare Bereiche des Wikis auflisten */
+    get: operations["WikiController_areas"];
+    put?: never;
+    /** Einen Bereich für eine Gruppe oder für alle anlegen */
+    post: operations["WikiController_createArea"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wiki/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gruppen auflisten, für die das Konto Bereiche anlegen darf */
+    get: operations["WikiController_groups"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wiki/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Seiten auflisten, die alle Mitglieder einer Gruppe lesen */
+    get: operations["WikiController_options"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wiki/areas/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Einen Bereich ohne Seiten löschen */
+    delete: operations["WikiController_removeArea"];
+    options?: never;
+    head?: never;
+    /** Einen Bereich und seine Kategorien ändern */
+    patch: operations["WikiController_updateArea"];
+    trace?: never;
+  };
+  "/api/wiki/pages": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lesbare Seiten auflisten oder durchsuchen */
+    get: operations["WikiController_pages"];
+    put?: never;
+    /** Eine Seite schreiben */
+    post: operations["WikiController_createPage"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wiki/pages/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eine Seite lesen */
+    get: operations["WikiController_page"];
+    put?: never;
+    post?: never;
+    /** Eine Seite mit allen Fassungen endgültig löschen */
+    delete: operations["WikiController_removePage"];
+    options?: never;
+    head?: never;
+    /** Eine Seite ändern und als neue Fassung speichern */
+    patch: operations["WikiController_updatePage"];
+    trace?: never;
+  };
+  "/api/wiki/pages/{id}/versions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fassungen einer Seite auflisten, die neueste zuerst */
+    get: operations["WikiController_versions"];
+    put?: never;
+    post?: never;
+    /** Alle früheren Fassungen endgültig löschen */
+    delete: operations["WikiController_removeHistory"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wiki/pages/{id}/versions/{number}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eine Fassung mit der vorherigen lesen */
+    get: operations["WikiController_version"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/wiki/pages/{id}/restore": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Eine frühere Fassung als neue Fassung wiederherstellen */
+    post: operations["WikiController_restore"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/images": {
     parameters: {
       query?: never;
@@ -6905,6 +7064,500 @@ export interface operations {
       };
     };
   };
+  WikiController_areas: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            revision: number;
+            group: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            categories: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            pages: number;
+            canEdit: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  WikiController_createArea: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+          categories: {
+            /** Format: uuid */
+            id?: string;
+            name: string;
+          }[];
+          groupId: string | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  WikiController_groups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+          }[];
+        };
+      };
+    };
+  };
+  WikiController_options: {
+    parameters: {
+      query: {
+        groupId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+          }[];
+        };
+      };
+    };
+  };
+  WikiController_removeArea: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  WikiController_updateArea: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+          categories: {
+            /** Format: uuid */
+            id?: string;
+            name: string;
+          }[];
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  WikiController_pages: {
+    parameters: {
+      query?: {
+        areaId?: string;
+        search?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            pages: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              area: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              category: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              } | null;
+              /** Format: date-time */
+              editedAt: string;
+              excerpt: string | null;
+            }[];
+            hasMore: boolean;
+          };
+        };
+      };
+    };
+  };
+  WikiController_createPage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          title: string;
+          categoryId: string | null;
+          text: {
+            /** @constant */
+            type: "doc";
+            content: components["schemas"]["RichTextBlocks"];
+          };
+          /** Format: uuid */
+          areaId: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  WikiController_page: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            text: {
+              /** @constant */
+              type: "doc";
+              content: components["schemas"]["RichTextBlocks"];
+            };
+            revision: number;
+            area: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              groupId: string | null;
+            };
+            category: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            /** Format: date-time */
+            editedAt: string;
+            author: string | null;
+            canEdit: boolean;
+          };
+        };
+      };
+    };
+  };
+  WikiController_removePage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  WikiController_updatePage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          title: string;
+          categoryId: string | null;
+          text: {
+            /** @constant */
+            type: "doc";
+            content: components["schemas"]["RichTextBlocks"];
+          };
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  WikiController_versions: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            versions: {
+              number: number;
+              title: string;
+              /** Format: date-time */
+              createdAt: string;
+              author: string | null;
+              restoredFrom: number | null;
+            }[];
+            hasMore: boolean;
+          };
+        };
+      };
+    };
+  };
+  WikiController_removeHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  WikiController_version: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+        number: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            number: number;
+            title: string;
+            /** Format: date-time */
+            createdAt: string;
+            author: string | null;
+            restoredFrom: number | null;
+            text: {
+              /** @constant */
+              type: "doc";
+              content: components["schemas"]["RichTextBlocks"];
+            };
+            previous: {
+              title: string;
+              text: {
+                /** @constant */
+                type: "doc";
+                content: components["schemas"]["RichTextBlocks"];
+              };
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  WikiController_restore: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+          number: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
   ImagesController_list: {
     parameters: {
       query: {
@@ -7105,7 +7758,7 @@ export interface operations {
         content: {
           "application/json": {
             /** @enum {string} */
-            kind: "post";
+            kind: "post" | "wiki";
             /** Format: uuid */
             id: string;
             title: string;
@@ -9161,6 +9814,13 @@ export interface operations {
                 createdAt: string;
                 publishedAt: string | null;
               }[];
+              wikiVersions: {
+                area: string;
+                title: string;
+                text: string;
+                /** Format: date-time */
+                createdAt: string;
+              }[];
               notifications: {
                 /** @enum {string} */
                 category: "POST" | "SERVICE";
@@ -10690,6 +11350,7 @@ export interface operations {
                 categoryId: string;
                 /** Format: uuid */
                 teamId: string;
+                wikiPageId: string | null;
                 /** Format: uuid */
                 id: string;
                 archivedAt: string | null;
@@ -11181,6 +11842,7 @@ export interface operations {
                 categoryId: string;
                 /** Format: uuid */
                 teamId: string;
+                wikiPageId: string | null;
                 /** Format: uuid */
                 id: string;
                 archivedAt: string | null;
@@ -11347,6 +12009,7 @@ export interface operations {
             categoryId: string;
             /** Format: uuid */
             teamId: string;
+            wikiPageId: string | null;
             /** Format: uuid */
             id: string;
             archivedAt: string | null;
@@ -11376,6 +12039,7 @@ export interface operations {
           categoryId: string;
           /** Format: uuid */
           teamId: string;
+          wikiPageId?: string | null;
         };
       };
     };
@@ -11391,6 +12055,7 @@ export interface operations {
             categoryId: string;
             /** Format: uuid */
             teamId: string;
+            wikiPageId: string | null;
             /** Format: uuid */
             id: string;
             archivedAt: string | null;
@@ -11422,6 +12087,7 @@ export interface operations {
           categoryId: string;
           /** Format: uuid */
           teamId: string;
+          wikiPageId?: string | null;
         };
       };
     };
@@ -11437,6 +12103,7 @@ export interface operations {
             categoryId: string;
             /** Format: uuid */
             teamId: string;
+            wikiPageId: string | null;
             /** Format: uuid */
             id: string;
             archivedAt: string | null;
@@ -11668,6 +12335,11 @@ export interface operations {
             };
             serviceName: string;
             number: number;
+            instructions: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+            } | null;
           }[];
         };
       };
@@ -11761,6 +12433,11 @@ export interface operations {
             };
             serviceName: string;
             number: number;
+            instructions: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+            } | null;
           };
         };
       };
@@ -11851,6 +12528,11 @@ export interface operations {
             };
             serviceName: string;
             number: number;
+            instructions: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+            } | null;
           };
         };
       };
@@ -11943,6 +12625,11 @@ export interface operations {
             };
             serviceName: string;
             number: number;
+            instructions: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+            } | null;
           };
         };
       };

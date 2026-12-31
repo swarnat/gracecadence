@@ -30,6 +30,8 @@ export const admin = {
   category: "Dienstkategorie",
   services: "Dienste",
   team: "Zugehöriges Team",
+  wikiPage: "Anleitung im Wiki",
+  noWikiPage: "Keine Anleitung",
   audit: "Audit-Log",
   entity: "Objekt",
   operation: "Änderung",

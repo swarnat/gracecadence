@@ -6,6 +6,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Wiki:** Anleitungen und Wissen sammelst du in Bereichen für eine Gruppe oder für alle, mit Kategorien, Suche und demselben Editor wie bei Beiträgen. Frühere Fassungen bleiben erhalten und lassen sich vergleichen und wiederherstellen. Dienste verknüpfst du mit ihrer Anleitung, die Eingeteilte dann unter **Meine Dienste** finden. Mehr dazu unter [Wiki](./wiki.md).
 - **Hinweise auf Handy und Rechner:** Auf Wunsch melden sich neue Beiträge und Dienstanfragen auch bei geschlossener App. Der Hinweis nennt weder Titel noch Namen. Mehr dazu unter [Hinweise auf Handy und Rechner](./benachrichtigungen.md#hinweise-auf-handy-und-rechner).
 - **Benachrichtigungen:** Eine Glocke zeigt neue Beiträge deiner Gruppen und offene Dienstanfragen. Einmal am Tag kommt eine E-Mail, wenn es Neues gibt. Unter **Mein Konto** stellst du sie auf sofort, wöchentlich oder gar nicht um. Mehr dazu unter [Benachrichtigungen](./benachrichtigungen.md).
 - **Beiträge planen:** Beiträge erscheinen auf Wunsch zu einem späteren Zeitpunkt. Mehr dazu unter [Später veröffentlichen](./kommunikation.md#spater-veroffentlichen).
@@ -91,9 +92,10 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Vor dem Aktualisieren beachten:** Bilder der Gruppen liegen in einem neuen Docker-Volume `files` und in den Sicherungen im Unterordner `files`. Kopierst du nur einzelne `.dump`-Dateien auf ein anderes Gerät, nimm diesen Ordner dazu. Mehr dazu unter [Sichern](./betrieb.md#sichern).
 - Neue Einstellung `FILES_DIR` für das Verzeichnis der Bilder. Das mitgelieferte Docker-Image setzt sie selbst.
 - Neue Einstellung `PUSH_PRIVATE_KEY` für Hinweise auf Geräten. Ohne sie bleiben die Hinweise abgeschaltet. Mehr dazu unter [Hinweise auf Geräten einschalten](./betrieb.md#hinweise-auf-geraten-einschalten).
+- Neue Abhängigkeit `diff` zum Vergleichen von Wiki-Fassungen.
 - Neue Abhängigkeit `web-push` zum Zustellen der Hinweise.
 - Neue Abhängigkeit `sharp` zum Verkleinern von Bildern.
 - Neue Abhängigkeiten `@tiptap/*` für den Editor der Beiträge und `@quasar/extras` für dessen Symbole.
-- Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für Benachrichtigungen, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
+- Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für Benachrichtigungen, für das Wiki, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

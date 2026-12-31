@@ -87,6 +87,10 @@
       "types": "./dist/posts.d.ts",
       "default": "./dist/posts.js"
     },
+    "./wiki": {
+      "types": "./dist/wiki.d.ts",
+      "default": "./dist/wiki.js"
+    },
     "./images": {
       "types": "./dist/images.d.ts",
       "default": "./dist/images.js"

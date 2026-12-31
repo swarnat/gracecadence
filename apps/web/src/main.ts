@@ -98,6 +98,11 @@ const router = createRouter({
     { path: "/beitraege", component: () => import("./pages/PostsPage.vue") },
     { path: "/bilder", component: () => import("./pages/ImagesPage.vue") },
     { path: "/beitraege/:id", component: () => import("./pages/PostPage.vue") },
+    { path: "/wiki", component: () => import("./pages/WikiPage.vue") },
+    {
+      path: "/wiki/:id",
+      component: () => import("./pages/WikiArticlePage.vue"),
+    },
     {
       path: "/benachrichtigungen",
       component: () => import("./pages/NotificationsPage.vue"),

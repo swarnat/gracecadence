@@ -40,6 +40,7 @@ const sectionOf: Partial<Record<Prisma.ModelName, keyof PersonData>> = {
   RegistrationBundle: "submissions",
   Booking: "bookings",
   Post: "posts",
+  WikiVersion: "wikiVersions",
   Notification: "notifications",
   NotificationPreference: "notificationSettings",
   PushSubscription: "pushDevices",

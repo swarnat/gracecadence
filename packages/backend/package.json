@@ -71,6 +71,10 @@
       "types": "./dist/modules/posts/public.d.ts",
       "default": "./dist/modules/posts/public.js"
     },
+    "./wiki": {
+      "types": "./dist/modules/wiki/public.d.ts",
+      "default": "./dist/modules/wiki/public.js"
+    },
     "./images": {
       "types": "./dist/modules/images/public.d.ts",
       "default": "./dist/modules/images/public.js"

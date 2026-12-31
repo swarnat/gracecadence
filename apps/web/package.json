@@ -19,6 +19,7 @@
     "@tiptap/pm": "^3.35.4",
     "@tiptap/starter-kit": "^3.35.4",
     "@tiptap/vue-3": "^3.35.4",
+    "diff": "^8.0.4",
     "openapi-fetch": "^0.15.0",
     "pinia": "^3.0.3",
     "qrcode": "1.5.4",

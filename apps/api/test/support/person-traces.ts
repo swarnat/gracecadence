@@ -132,6 +132,22 @@ export function serviceTraces({
         authorId: owner,
       },
     });
+    const page = {
+      title: `${label}anleitung`,
+      text: paragraphs("Zuerst die Tür"),
+    };
+    await env.db.wikiArea.create({
+      data: {
+        name: `${label}wissen`,
+        pages: {
+          create: {
+            ...page,
+            plain: "Zuerst die Tür",
+            versions: { create: { ...page, number: 1, authorId: owner } },
+          },
+        },
+      },
+    });
     await env.db.notification.create({
       data: {
         personId: owner,

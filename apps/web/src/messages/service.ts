@@ -2,6 +2,7 @@ export const service = {
   title: "Dienstplan",
   summary: "Besetzung und offene Positionen je Gottesdienst",
   mine: "Meine Dienste",
+  instructions: "Anleitung: {title}",
   mineSummary: "Deine aktuellen Einsätze mit Zeit, Ort und Rückmeldung",
   link: "Dienstanfrage",
   demand: "Dienstbedarf festlegen",

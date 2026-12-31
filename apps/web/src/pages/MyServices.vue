@@ -280,6 +280,11 @@ async function answer(
             .join(" · ")
         }}
       </p>
+      <p v-if="entry.instructions">
+        <RouterLink :to="'/wiki/' + entry.instructions.id">{{
+          $t("service.instructions", { title: entry.instructions.title })
+        }}</RouterLink>
+      </p>
       <div
         v-if="entry.canRespond && (publicResponse || !session.readOnly)"
         class="actions"

@@ -12,6 +12,7 @@ export default defineConfig({
       { text: "Ressourcen", link: "/ressourcen" },
       { text: "Personen, Gruppen und Rechte", link: "/verwaltung" },
       { text: "Beiträge für Gruppen", link: "/kommunikation" },
+      { text: "Wiki", link: "/wiki" },
       { text: "Benachrichtigungen", link: "/benachrichtigungen" },
       { text: "Angebote", link: "/angebote" },
       { text: "Anmeldungen", link: "/anmeldung" },

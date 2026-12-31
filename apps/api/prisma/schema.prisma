@@ -124,6 +124,7 @@ model Person {
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   pushSubscriptions       PushSubscription[]
+  wikiVersions WikiVersion[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -248,6 +249,7 @@ model Group {
   posts              Post[]
   images             Image[]
   imageFolders       ImageFolder[]
+  wikiAreas WikiArea[]
 
   @@index([campusId])
 }
@@ -513,6 +515,86 @@ enum PostState {
 
 /// News for the members of a group. The text is a document as in the contract
 /// `rich-text`.
+/// Part of the wiki. Members of its group read it; everybody without a group.
+model WikiArea {
+  id         String         @id @default(uuid())
+  name       String
+  groupId    String?
+  revision   Int            @default(0)
+  group      Group?         @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  categories WikiCategory[]
+  pages      WikiPage[]
+
+  @@index([groupId])
+}
+
+model WikiCategory {
+  id       String     @id @default(uuid())
+  areaId   String
+  name     String
+  position Int
+  area     WikiArea   @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  pages    WikiPage[]
+
+  @@index([areaId])
+}
+
+/// Holds the present version; WikiVersion holds all of them.
+model WikiPage {
+  id         String                   @id @default(uuid())
+  areaId     String
+  categoryId String?
+  title      String
+  text       Json
+  /// The words of the text for the search.
+  plain      String
+  search     Unsupported("tsvector")?
+  editedAt   DateTime                 @default(now())
+  /// Number of the present version.
+  revision   Int                      @default(1)
+  area       WikiArea                 @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  category   WikiCategory?            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  versions   WikiVersion[]
+  images     WikiPageImage[]
+  services   Service[]
+
+  @@index([search], type: Gin)
+  @@index([areaId, title])
+  @@index([categoryId])
+}
+
+/// Only added and deleted, never changed.
+model WikiVersion {
+  id           String   @id @default(uuid())
+  pageId       String
+  number       Int
+  title        String
+  text         Json
+  createdAt    DateTime @default(now())
+  /// Number of the version that this one brought back.
+  restoredFrom Int?
+  /// Empty once the person was deleted.
+  authorId     String?
+  page         WikiPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+  author       Person?  @relation(fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@unique([pageId, number])
+  @@index([authorId])
+}
+
+/// The images in the present version of a page, so that its readers may see
+/// them. Goes with the image, which has to be deletable at any time.
+model WikiPageImage {
+  id      String   @id @default(uuid())
+  pageId  String
+  imageId String
+  page    WikiPage @relation(fields: [pageId], references: [id], onDelete: Restrict)
+  image   Image    @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@unique([pageId, imageId])
+  @@index([imageId])
+}
+
 model Post {
   id          String      @id @default(uuid())
   groupId     String
@@ -647,6 +729,7 @@ model Image {
   group     Group        @relation(fields: [groupId], references: [id], onDelete: Restrict)
   folder    ImageFolder? @relation(fields: [folderId], references: [id], onDelete: Restrict)
   posts     PostImage[]
+  wikiPages WikiPageImage[]
 
   @@index([groupId, folderId, createdAt])
   @@index([folderId])
@@ -707,13 +790,17 @@ model Service {
   categoryId String
   teamId     String
   archivedAt DateTime?
+  /// Instructions for whoever does the service.
+  wikiPageId String?
   category   ServiceCategory @relation(fields: [categoryId], references: [id])
+  wikiPage   WikiPage?       @relation(fields: [wikiPageId], references: [id], onDelete: SetNull)
   team       Group           @relation(fields: [teamId], references: [id])
   positions  Position[]
 
   preferences ServicePreference[]
 
   @@unique([categoryId, name])
+  @@index([wikiPageId])
 }
 
 model Position {

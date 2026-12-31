@@ -54,6 +54,11 @@ function catalog(
         select: { id: true },
       }));
     },
+    teamReadsPage: async (teamId, id) =>
+      !!(await tx.wikiPage.findFirst({
+        where: { id, area: { OR: [{ groupId: null }, { groupId: teamId }] } },
+        select: { id: true },
+      })),
     async loadExistingTeam(id) {
       const service = await tx.service.findUnique({
         where: { id },
