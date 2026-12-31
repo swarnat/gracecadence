@@ -77,7 +77,8 @@ article:not([hidden]) {
     0 12px 40px #17372e15,
     0 0 0 1px #17372e12;
 }
-.shot span {
+.shot::after {
+  content: "⤢";
   position: absolute;
   bottom: 14px;
   right: 14px;
@@ -86,7 +87,7 @@ article:not([hidden]) {
   padding: 10px;
   border-radius: 50%;
 }
-.shot:hover span {
+.shot:hover::after {
   background: var(--green);
 }
 ul {
@@ -152,4 +153,11 @@ body:has(dialog[open]) {
 }
 .choices a:focus-visible {
   outline-offset: -3px;
+}
+#gast .shot {
+  width: min(100%, 420px);
+  justify-self: center;
+}
+dialog img[src$="gast.webp"]:not(.zoom) {
+  width: min(94vw, 78dvh);
 }

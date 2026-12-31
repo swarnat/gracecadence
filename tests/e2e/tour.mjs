@@ -12,6 +12,11 @@ for (const width of [320, 390, 860, 1440]) {
     page.setDefaultTimeout(4000);
     await page.goto(url);
     await page.evaluate(() => document.fonts.ready);
+    assert.ok(
+      await page
+        .locator("header nav")
+        .evaluate((nav) => nav.clientHeight <= 44),
+    );
     const slot = page.getByRole("button", { name: /Mia im Beispiel/ });
     await slot.press("Enter");
     assert.equal(await page.locator(".plan button").innerText(), "MS");
@@ -71,4 +76,31 @@ test("open a bookmarked tour entry from the original homepage", async (t) => {
   await page.goto(url + "#lieder");
   await page.waitForURL("**/tour.html#lieder", { timeout: 4000 });
   await page.locator("#lieder").waitFor();
+});
+
+test("follow the family retreat from the public listing to the waiting list", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(4000);
+  await page.goto(url);
+  await page.getByRole("link", { name: "Freizeiten", exact: true }).click();
+  await page.locator("#freizeiten .example").click();
+  await page.locator("#gast").waitFor();
+  await page.locator("#gast .shot").click();
+  const image = page.locator("dialog img");
+  await image.evaluate((el) => el.decode());
+  assert.ok(await image.evaluate((el) => el.clientHeight <= innerHeight));
+  await page.keyboard.press("Escape");
+  await page.getByText("Zur Funktionsübersicht").click();
+  await page
+    .getByText("Von der Ausschreibung zur Warteliste", { exact: false })
+    .click();
+  await page.locator("#angebote").waitFor();
+  for (const step of ["gast", "anmeldungen", "warteliste"]) {
+    await page.getByRole("button", { name: "Nächste Ansicht" }).click();
+    await page.locator("#" + step).waitFor();
+  }
 });
