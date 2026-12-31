@@ -79,10 +79,62 @@ async function controlServer(
   return { server, port: await listen(server) };
 }
 
+/** Starts the built API and waits until it answers. */
+async function launchApp(
+  env: NodeJS.ProcessEnv & { APP_URL: string },
+  log: (data: string) => void,
+) {
+  let output = "";
+  const app = spawn(process.execPath, ["dist/main.js"], {
+    cwd: resolve(root, "apps/api"),
+    env,
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  for (const stream of [app.stdout, app.stderr])
+    stream.on("data", (data) => {
+      output = (output + String(data)).slice(-16000);
+      log(String(data));
+    });
+  const exited = () => app.exitCode !== null || app.signalCode !== null;
+  async function stop() {
+    if (exited()) return;
+    app.kill("SIGTERM");
+    try {
+      await waitFor(exited, "Testanwendung beendet sich nicht", {
+        timeout: 12000,
+      });
+    } catch {
+      const exit = once(app, "exit");
+      app.kill("SIGKILL");
+      await exit;
+    }
+  }
+  const healthy = () =>
+    fetch(env.APP_URL + "/health")
+      .then((response) => response.ok)
+      .catch(() => false);
+  const state = await waitFor(
+    async () => (exited() ? "exited" : (await healthy()) && "ready"),
+    "Testanwendung antwortet nicht",
+    { timeout: 30000, interval: 200 },
+  ).catch(() => "timeout");
+  if (state !== "ready") {
+    await stop();
+    throw new Error("Testanwendung konnte nicht gestartet werden.\n" + output);
+  }
+  return { stop };
+}
+
 export async function startEnvironment(
   prepareDatabase?: (url: string) => Promise<void>,
   settings: Readonly<Record<string, string>> = {},
-): Promise<EnvironmentInfo & { stop: () => Promise<void> }> {
+): Promise<
+  EnvironmentInfo & {
+    /** Starts the app again with other settings on the same database. */
+    restart: (changes: Readonly<Record<string, string>>) => Promise<void>;
+    stop: () => Promise<void>;
+  }
+> {
   const cleanups: (() => Promise<unknown>)[] = [];
   async function stop() {
     for (const cleanup of cleanups.reverse())
@@ -153,6 +205,9 @@ export async function startEnvironment(
       await new Promise<void>((resolve) => smtpRelay.close(() => resolve()));
     });
     let output = "";
+    const log = (data: string) => {
+      output = (output + data).slice(-16000);
+    };
     const control = await controlServer(smtp, () => output);
     cleanups.push(() => close(control.server));
     const port = await freePort();
@@ -186,49 +241,18 @@ export async function startEnvironment(
       cwd: resolve(root, "apps/api"),
       env,
     });
-    const app = spawn(process.execPath, ["dist/main.js"], {
-      cwd: resolve(root, "apps/api"),
-      env,
-      stdio: ["ignore", "pipe", "pipe"],
-    });
-    const exited = () => app.exitCode !== null || app.signalCode !== null;
-    cleanups.push(async () => {
-      if (exited()) return;
-      app.kill("SIGTERM");
-      try {
-        await waitFor(exited, "Testanwendung beendet sich nicht", {
-          timeout: 12000,
-        });
-      } catch {
-        const exit = once(app, "exit");
-        app.kill("SIGKILL");
-        await exit;
-      }
-    });
-    app.stdout.on("data", (data) => {
-      output = (output + String(data)).slice(-16000);
-    });
-    app.stderr.on("data", (data) => {
-      output = (output + String(data)).slice(-16000);
-    });
-    const healthy = () =>
-      fetch(url + "/health")
-        .then((response) => response.ok)
-        .catch(() => false);
-    const state = await waitFor(
-      async () => (exited() ? "exited" : (await healthy()) && "ready"),
-      "Testanwendung antwortet nicht",
-      { timeout: 30000, interval: 200 },
-    ).catch(() => "timeout");
-    if (state !== "ready")
-      throw new Error(
-        "Testanwendung konnte nicht gestartet werden.\n" + output,
-      );
+    let app = await launchApp(env, log);
+    cleanups.push(() => app.stop());
     return {
       url,
       mailUrl,
       databaseUrl,
       controlUrl: "http://127.0.0.1:" + control.port,
+      restart: async (changes) => {
+        await app.stop();
+        output = "";
+        app = await launchApp({ ...env, ...changes }, log);
+      },
       stop,
     };
   } catch (error) {

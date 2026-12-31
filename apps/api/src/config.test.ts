@@ -103,6 +103,14 @@ describe("other settings", () => {
     expect(withEnv({ ENABLE_API_DOCS: "false" }).apiDocsEnabled).toBe(false);
   });
 
+  it("treats an empty previous secret as none", () => {
+    const previous = (value: string) =>
+      withEnv({ APP_SECRET_PREVIOUS: value }).env.APP_SECRET_PREVIOUS;
+    expect(previous("")).toBeUndefined();
+    expect(previous("c".repeat(64))).toBe("c".repeat(64));
+    expect(() => previous("zu kurz")).toThrow();
+  });
+
   it("validates the seed data with the environment schema", () => {
     expect(
       readSeedEnvironment({

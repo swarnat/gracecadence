@@ -11,6 +11,7 @@ Mit der Gemeindeplanung organisierst du Termine, besetzt Dienste und verwaltest 
 - [Lieddatenbank](./lieder.md) – SongBeamer-Dateien importieren, durchsuchen und herunterladen.
 - [Dokumente veröffentlichen](./dokumente.md) – PDFs hochladen und Ausgaben einer Serie teilen.
 - [Abkündigungen](./abkuendigungen.md) – Bilder mit Löschdatum hochladen und daraus ein Video erzeugen.
+- [Betrieb und Sicherung](./betrieb.md) – Für die Technik: installieren, aktualisieren, sichern und wiederherstellen.
 - [Changelog](./changelog.md) – Neuerungen und behobene Fehler nachlesen.
 
 Welche Menüpunkte, Daten und Aktionen dir zur Verfügung stehen, hängt von den Berechtigungen deines Kontos ab. Wenn dir ein benötigter Bereich fehlt, wende dich an die zuständige Rechteverwaltung deiner Gemeinde.

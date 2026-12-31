@@ -1,0 +1,36 @@
+name: Sicherheitsprüfung
+# Looks every day for known vulnerabilities in the dependencies. GitHub mails a
+# failed run to whoever changed the schedule last. In a public repository it
+# pauses the schedule after 60 days without a commit.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - "**/package.json"
+      - .github/workflows/security-audit.yml
+permissions:
+  contents: read
+jobs:
+  audit:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    strategy:
+      # Both results matter: one failure does not hide the other.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Ausgelieferte Abhängigkeiten
+            scope: --prod
+          - name: Entwicklungswerkzeuge
+            scope: --dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm audit ${{ matrix.scope }}

@@ -1,4 +1,4 @@
-import { createHmac, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type {
   SwapPerson,
   SwapTransaction,
@@ -9,7 +9,7 @@ import type { Database } from "../../database";
 import type { Mail } from "../../mail";
 import { swapOfferMail } from "../../mail-kinds";
 import type { PersonalServiceUpdates } from "../../personal-service-updates";
-import { digest, serviceResponseToken } from "../../primitives";
+import { digest, serviceResponseToken, swapOfferToken } from "../../primitives";
 import { reader } from "./swap-reader";
 import { swapInclude, swapState, type Swap, type SwapRow } from "./swap-state";
 
@@ -21,15 +21,10 @@ export interface SwapDeps {
   readonly updates: PersonalServiceUpdates;
 }
 
-const tokenFor = (deps: SwapDeps, id: string) =>
-  createHmac("sha256", deps.config.env.APP_SECRET)
-    .update("service-swap:" + id)
-    .digest("base64url");
-
 /** Creates the offer for one candidate and mails the answer link. */
 async function offer(tx: Tx, deps: SwapDeps, swap: Swap, person: SwapPerson) {
   const id = randomUUID();
-  const token = tokenFor(deps, id);
+  const token = swapOfferToken(deps.config.env.APP_SECRET, id);
   await tx.swapOffer.create({
     data: { id, swapId: swap.id, personId: person.id, digest: digest(token) },
   });

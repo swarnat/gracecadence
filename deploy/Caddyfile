@@ -1,0 +1,9 @@
+{$DOMAIN} {
+	# A document with its cover image takes up to 19 MiB.
+	request_body {
+		max_size 20MiB
+	}
+	@files not path /api/*
+	encode @files zstd gzip
+	reverse_proxy app:3000
+}

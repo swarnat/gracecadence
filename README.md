@@ -90,7 +90,11 @@ Der CI-Runner ist auf Ubuntu 24.04 festgelegt, damit die im Projekt gebundene Pl
 
 `pnpm api:generate` aktualisiert das API-Schema und die Version des Web-Clients. Prisma-Schema und SQL-Migrationen liegen unter `apps/api/prisma`. Für eine neue Schemaänderung erstellst du mit `pnpm --filter @gemeinde/api exec prisma migrate dev --name <name>` und gesetzter `DATABASE_URL` eine weitere Migration.
 
-Der Build wird mit `pnpm --filter @gemeinde/api start` auf einem gemeinsamen Origin ausgeliefert. Setze `APP_URL` auf die genaue Browser-Adresse dieses Origins. Für einen HTTPS-Origin verwendet die Anwendung sichere Session-Cookies. Der Service Worker erlaubt die Installation der PWA und zeigt bei Verbindungsabbruch eine Offline-Seite. Personen- und Einsatzdaten bleiben auf dem Server.
+Für den Betrieb auf einem Server gibt es ein Docker-Image und eine Compose-Konfiguration unter `deploy/`. Die Anleitung mit Sicherung, Wiederherstellung und Schlüsselwechsel steht unter [Betrieb und Sicherung](pages/betrieb.md). `pnpm test:deployment` installiert diese Konfiguration in einem eigenen Projekt, stellt eine Sicherung wieder her und räumt danach auf. Die CI führt den Test bei jeder Änderung aus.
+
+Der Workflow `.github/workflows/security-audit.yml` prüft die Abhängigkeiten täglich mit `pnpm audit`. Behebe eine Meldung mit einem Update oder einer Vorgabe unter `overrides` in `pnpm-workspace.yaml`.
+
+Ohne Docker wird der Build mit `pnpm --filter @gemeinde/api start` auf einem gemeinsamen Origin ausgeliefert. Setze `APP_URL` auf die genaue Browser-Adresse dieses Origins. Für einen HTTPS-Origin verwendet die Anwendung sichere Session-Cookies. Der Service Worker erlaubt die Installation der PWA und zeigt bei Verbindungsabbruch eine Offline-Seite. Personen- und Einsatzdaten bleiben auf dem Server.
 
 HTTP ist nur für lokale Browser-Adressen zulässig. Für den Betrieb hinter einem Reverse Proxy setzt du `APP_URL` auf dessen HTTPS-Origin und `TRUST_PROXY` auf die tatsächlichen IP-Adressen oder Netze des Proxys. Die API lauscht standardmäßig auf Loopback. Wenn der Proxy in einem separaten Container läuft, setzt du `API_HOST` auf die passende Adresse im privaten Netz. SMTP-Verbindungen zu entfernten Servern und Verbindungen mit SMTP-Anmeldung müssen verschlüsselt sein. Setze bei HTTPS `MAIL_FROM` auf eine gültige Absenderadresse deiner Domain. Die lokale Beispieladresse ist dafür unzulässig.
 

@@ -6,6 +6,7 @@ Diese Regeln gelten für Menschen und KI-Agenten. Wo eine Regel maschinell gepr�
 
 - Eine Änderung ist erst fertig, wenn `pnpm check` ohne Fehler läuft.
 - Bei Änderungen an API, Prisma, Commands oder Use Cases läuft zusätzlich `pnpm test:integration`, bei Änderungen an Oberflächenabläufen `pnpm test:e2e`.
+- Bei Änderungen unter `deploy/` läuft zusätzlich `pnpm test:deployment`.
 - Funktionale Änderungen brauchen einen Test, der ohne die Änderung fehlschlägt. Reine Regeln testest du als Unit-Test neben dem Code (`*.test.ts`), Abläufe über REST in `apps/api/test/`, Oberflächenabläufe in `tests/e2e/`.
 - Nach einer Änderung an Verträgen oder Controllern führst du `pnpm api:generate` aus. `apps/api/openapi.json` und `apps/web/src/api.generated.ts` änderst du nie von Hand.
 - Melde fehlgeschlagene, übersprungene oder nicht ausgeführte Prüfungen ausdrücklich.
@@ -37,6 +38,7 @@ Kanonische Bausteine:
 | Lade- und Fehlerzustand im Web                  | `useTask()`                                                                                       |
 | Nur die neueste Antwort übernehmen              | `useLatest()`                                                                                     |
 | Rechte und Simulation im Web                    | `session.canAny()`, `session.readOnly`                                                            |
+| Mit `APP_SECRET` verschlüsseln, Links ableiten  | `seal` und Token-Funktionen in `primitives.ts`, immer auch in `secret-rotation.ts`                |
 | Bestätigung vor einer Aktion                    | `useConfirm()`, nie `window.confirm` (ESLint `no-alert`)                                          |
 | Dialog mit Eingaben, schützt vor Datenverlust   | `FormDialog.vue`, `q-dialog` nur für Dialoge ohne Formular                                        |
 | Dienst oder Tausch absagen                      | `useConfirmDecline()`                                                                             |

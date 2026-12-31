@@ -26,7 +26,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 | S-22 | niedrig | Abhängigkeit | `cross-spawn` < 7.1 über `argon2` → `cross-env` (nur Windows betroffen)   | behoben |
 | S-23 | niedrig | Anmeldung    | Fremde können das Reset-Limit einer Adresse ausschöpfen                   | behoben |
 | S-24 | niedrig | Anmeldung    | Antwortzeit verrät bei 2FA-Konten, ob das Passwort stimmt                 | behoben |
-| S-25 | niedrig | Kryptografie | `APP_SECRET` dient ohne Schlüsselableitung als AES- und HMAC-Schlüssel    | offen, Migration nötig |
+| S-25 | niedrig | Kryptografie | `APP_SECRET` dient ohne Schlüsselableitung als AES- und HMAC-Schlüssel    | behoben |
 | S-26 | niedrig | API          | Keine Begrenzung gleichzeitiger SSE-Verbindungen                          | behoben |
 | S-27 | info    | Ressourcen   | Raum mit Direktbuchung wird ohne `resource.book` bestätigt                | fachlich zu entscheiden |
 | S-28 | info    | Downloads    | `Content-Disposition` per String-Interpolation                            | behoben |
@@ -92,7 +92,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 - **Ort:** `apps/api/src/primitives.ts`, `apps/api/src/infrastructure/accounts/use-cases.ts`, `apps/api/src/mail.ts`, `apps/api/src/infrastructure/service-planning/swaps.ts`
 - **Problem:** Derselbe Schlüssel dient als AES-256-GCM-Schlüssel (TOTP, Mails) und als HMAC-Schlüssel (Rückmelde- und Tauschlinks). Teils wird er hex-dekodiert, teils als UTF-8-Text verwendet. Ein praktischer Angriff ist nicht bekannt. Die Schlüssel lassen sich aber nicht getrennt rotieren.
 - **Behebung:** Zweckgebundene Schlüssel per HKDF ableiten. Gespeicherte Geheimnisse sind dafür zu migrieren, weil vorhandene TOTP-Geheimnisse sonst unlesbar werden.
-- **Status-Hinweis:** Nur mit Migration und Betriebsfenster umsetzen. Das wird in dieser Runde nicht automatisch behoben.
+- **Status-Hinweis:** Behoben, siehe unten.
 
 ### S-26: Keine Begrenzung gleichzeitiger SSE-Verbindungen
 
@@ -233,7 +233,7 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 | S-22 | Behoben. pnpm-Override `cross-env>cross-spawn: ^7.1.2`. `pnpm audit --prod` ohne Befund. |
 | S-23 | Behoben. Über dem Adresslimit wird die Anfrage still verworfen. Das IP-Limit bleibt sichtbar. |
 | S-24 | Behoben. Abgelehnte Anmeldungen dauern mindestens eine Sekunde. |
-| S-25 | Offen. Eine Schlüsselableitung braucht eine Migration der gespeicherten TOTP-Geheimnisse und Mailinhalte und ein Betriebsfenster. |
+| S-25 | Behoben. Gespeicherte Geheimnisse verwenden einen per HKDF abgeleiteten Schlüssel, die Links HMAC-Schlüssel mit eigenem Zweck. `secret-rotation.ts` stellt vorhandene Daten beim Start um und wechselt mit `APP_SECRET_PREVIOUS` auf ein neues `APP_SECRET`. |
 | S-26 | Behoben. Höchstens 5 gleichzeitige Streams pro Konto. Weitere Fenster aktualisieren sich über die Abfrage alle 15 Sekunden. |
 | S-27 | Offen. Fachliche Entscheidung, ob Direktbuchung über den Ort `resource.book` verlangen soll. |
 | S-28 | Behoben. `attachment()` in `http.ts` setzt einen festen ASCII-Namen und `filename*`. |
@@ -255,7 +255,6 @@ Grundlage ist der Stand von Commit `198a562`. Geprüft wurde zuerst die Sicherhe
 ### Reihenfolge der Behebung
 
 1. **Sicherheit:** S-17, S-18, S-19, S-20, S-21, S-22, S-23, S-24, S-26, S-28.
-   - S-25 nur mit Migration.
    - S-27 ist eine fachliche Entscheidung.
 2. **Kleine Wartbarkeitspunkte:** W-13, W-16, W-17, W-18, W-19.
 3. **Größere Umbauten:** W-01 bis W-12, W-14, W-15 und W-20. Jeweils modulweise und abgestimmt, wie im Architekturumbau beschrieben.
