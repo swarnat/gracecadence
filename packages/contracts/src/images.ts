@@ -25,6 +25,8 @@ export const imageFolder = z.object({
   name: folderName,
   images: z.number().int(),
 });
+/** A group whose images can be shown. */
+export const imageGroupOption = z.object({ id, name: z.string() });
 export const imagesFilter = z.object({
   groupId: id,
   /** A folder of the group; images outside of any folder without it. */
@@ -113,6 +115,13 @@ export const imageFoldersDeleteCommand = z.object({
   folderId: id,
 });
 /**
+ * The groups whose images the person may see, by name. Needs `post.edit` or
+ * `post.publish` for each of them. Ended groups appear while they have images.
+ */
+export const imagesListGroupsQuery = z.object({
+  name: z.literal("images.list-groups.v1"),
+});
+/**
  * One folder of a group with the folders beside it, latest images first. Needs
  * `post.edit` or `post.publish` for the group, otherwise `not_found`.
  */
@@ -163,5 +172,6 @@ export type ImageFoldersRenameCommand = z.infer<
 export type ImageFoldersDeleteCommand = z.infer<
   typeof imageFoldersDeleteCommand
 >;
+export type ImageGroupOption = z.infer<typeof imageGroupOption>;
 export type ImagesListQuery = z.infer<typeof imagesListQuery>;
 export type ImagesReadFileQuery = z.infer<typeof imagesReadFileQuery>;

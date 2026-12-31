@@ -1,9 +1,11 @@
+import { isRunningParishGroup } from "@gemeinde/contracts/groups";
 import {
   imagesListQuery,
   imagesListUsesQuery,
   imagesReadFileQuery,
   type Image,
   type ImageFolder,
+  type ImageGroupOption,
   type ImagePage,
   type ImageSize,
   type ImagesListQuery,
@@ -29,6 +31,8 @@ const imagePageSize = 48;
 type ListedImage = Omit<Image, "createdAt"> & { createdAt: Date };
 export interface ImageReads {
   loadGroup(id: string): Promise<ImageGroup | null>;
+  /** All groups by name. */
+  listGroups(): Promise<(ImageGroup & { name: string; hasImages: boolean })[]>;
   loadImage(id: string): Promise<{ id: string; group: ImageGroup } | null>;
   /** All folders of a group by name. */
   listFolders(groupId: string): Promise<ImageFolder[]>;
@@ -38,6 +42,21 @@ export interface ImageReads {
       typeof pageWindow
     >,
   ): Promise<ListedImage[]>;
+}
+
+/** Groups that write posts, and others for as long as they have images. */
+export async function listImageGroups(
+  actor: ImageActor,
+  port: Pick<ImageReads, "listGroups">,
+): Promise<ImageGroupOption[]> {
+  const groups = await port.listGroups();
+  return groups
+    .filter(
+      (group) =>
+        (group.hasImages || isRunningParishGroup(group)) &&
+        imageRights(actor, group).view,
+    )
+    .map(({ id, name }) => ({ id, name }));
 }
 
 export async function listImages(

@@ -3,6 +3,7 @@ import {
   createImageFolder,
   deleteImage,
   deleteImageFolder,
+  listImageGroups,
   listImages,
   listImageUses,
   readImageFile,
@@ -70,6 +71,22 @@ function records(tx: Tx) {
 function reads(tx: Tx): ImageReads {
   return {
     ...records(tx),
+    async listGroups() {
+      const groups = await tx.group.findMany({
+        select: { ...groupSelect, name: true },
+        orderBy: [{ name: "asc" }, { id: "asc" }],
+      });
+      const used = await tx.image.findMany({
+        distinct: ["groupId"],
+        select: { groupId: true },
+      });
+      const withImages = new Set(used.map(({ groupId }) => groupId));
+      return groups.map(({ type: { purpose }, ...group }) => ({
+        ...group,
+        purpose,
+        hasImages: withImages.has(group.id),
+      }));
+    },
     async listFolders(groupId) {
       const folders = await tx.imageFolder.findMany({
         where: { groupId },
@@ -179,6 +196,8 @@ export function createImageUseCases(db: ImageDatabase, ports: ImagePorts) {
       renameImageFolder(ports.principal(actor), command, writes(actor)),
     deleteFolder: (actor: AccountActor, command: ImageFoldersDeleteCommand) =>
       deleteImageFolder(ports.principal(actor), command, writes(actor)),
+    listGroups: (actor: AccountActor) =>
+      read((images) => listImageGroups(ports.principal(actor), images)),
     list: (actor: AccountActor, query: ImagesListQuery) =>
       read((images) => listImages(ports.principal(actor), query, images)),
     readFile: (actor: AccountActor, query: ImagesReadFileQuery) =>
