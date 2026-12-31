@@ -28,6 +28,7 @@ export interface SubscriptionTransaction {
   addressOf(personId: string): Promise<string | null>;
   /** Changes nothing for somebody who is subscribed. */
   subscribe(newsletterId: string, personId: string): Promise<void>;
+  /** Also ends what the person ordered as a guest. */
   unsubscribe(newsletterId: string, personId: string): Promise<void>;
   /** The subscription of an address, new and unconfirmed if there is none. */
   requestFor(
@@ -37,6 +38,7 @@ export interface SubscriptionTransaction {
   mailConfirmation(subscriptionId: string, email: string): Promise<void>;
   /** False for an unknown link or an ended newsletter. */
   confirm(token: string): Promise<boolean>;
+  /** Ends every subscription that serves the address of the link. */
   end(token: string): Promise<void>;
 }
 interface SubscriptionWrites {
@@ -118,18 +120,26 @@ export function endSubscription(
 }
 
 /** Part of merging people: both had what the remaining person keeps. */
+/** Keeps each subscription with its links, unless the other one has it too. */
 export async function transferSubscriptions(
   command: TransferNewslettersCommand,
-  tx: Pick<SubscriptionTransaction, "subscribe" | "unsubscribe"> & {
-    subscribedTo(personId: string): Promise<string[]>;
+  tx: {
+    subscriptionsOf(
+      personId: string,
+    ): Promise<{ id: string; newsletterId: string }[]>;
+    move(id: string, personId: string): Promise<void>;
+    remove(id: string): Promise<void>;
   },
 ) {
   const { fromPersonId, toPersonId } = parseInput(
     transferNewslettersCommand,
     command,
   );
-  for (const newsletterId of await tx.subscribedTo(fromPersonId)) {
-    await tx.subscribe(newsletterId, toPersonId);
-    await tx.unsubscribe(newsletterId, fromPersonId);
-  }
+  const present = new Set(
+    (await tx.subscriptionsOf(toPersonId)).map(
+      ({ newsletterId }) => newsletterId,
+    ),
+  );
+  for (const { id, newsletterId } of await tx.subscriptionsOf(fromPersonId))
+    await (present.has(newsletterId) ? tx.remove(id) : tx.move(id, toPersonId));
 }

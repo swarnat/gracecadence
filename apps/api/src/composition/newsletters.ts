@@ -53,7 +53,7 @@ import {
   newsletterTestMail,
 } from "../mail-kinds";
 import { NEWSLETTER_TRANSFERS } from "../newsletters-use-cases";
-import { digest, newToken } from "../primitives";
+import { newToken } from "../primitives";
 import {
   limited,
   limitMails,
@@ -155,13 +155,12 @@ const newsletterMails = (mail: Mail): NewsletterPorts["mails"] => {
   const empty = { subject: "", text: "" };
   return {
     issue: (issueId, { subscriptionId, ...recipient }) =>
-      mail.enqueue(
-        newsletterMail.key({
-          issueId,
-          address: digest(recipient.to.toLowerCase()),
-        }),
-        { ...empty, ...recipient, about: [subscriptionId] },
-      ),
+      mail.enqueue(newsletterMail.key({ issueId, subscriptionId }), {
+        ...empty,
+        ...recipient,
+      }),
+    areWaiting: (issueId) =>
+      mail.areWaiting(newsletterMail.prefix + ":" + issueId + ":"),
     test: (issueId, recipient) =>
       mail.enqueue(newsletterTestMail.key({ issueId, mailId: randomUUID() }), {
         ...empty,
@@ -221,7 +220,7 @@ export const newsletterProviders: Provider[] = [
   },
   {
     provide: NEWSLETTER_TRANSFERS,
-    inject: [Database, NEWSLETTER_PORTS],
+    inject: [Database],
     useFactory: createNewsletterTransfers,
   },
   {

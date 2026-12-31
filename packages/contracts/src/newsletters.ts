@@ -105,8 +105,8 @@ export const newsletterConfirmDays = 7;
 
 /**
  * Opens a newsletter. Needs `newsletter.manage` for the group, or globally
- * without one. Errors: `not_found` for a group outside of the right,
- * `invalid` for user groups and ended ones. One transaction.
+ * without one. Errors: `not_found` for a group outside of the right and for
+ * user groups, `invalid` for ended ones, `forbidden` without a group. One transaction.
  */
 export const newslettersCreateCommand = z.object({
   name: z.literal("newsletters.create.v1"),
@@ -126,7 +126,8 @@ export const newslettersUpdateCommand = z.object({
 });
 /**
  * Ends a newsletter or takes it up again. Nobody can subscribe to an ended
- * one and nothing goes out, not even the rest of an issue on its way. Rights
+ * one, and an issue on its way ends for good. Whoever is subscribed stays so
+ * and can still end it. Rights
  * and errors as for the change. One transaction.
  */
 export const newslettersArchiveCommand = z.object({
@@ -203,7 +204,10 @@ export const newslettersSubscribeCommand = z.object({
   name: z.literal("newsletters.subscribe.v1"),
   newsletterId: id,
 });
-/** Ends the subscription of the actor and nothing else. One transaction. */
+/**
+ * Ends what brings the newsletter to the address of the actor, also what they
+ * ordered as a guest, and nothing else. One transaction.
+ */
 export const newslettersUnsubscribeCommand = z.object({
   name: z.literal("newsletters.unsubscribe.v1"),
   newsletterId: id,
@@ -218,13 +222,17 @@ export const newslettersRequestCommand = z.object({
   name: z.literal("newsletters.request-subscription.v1"),
   input: newsletterSubscribeInput,
 });
-/** Confirms the subscription of a mailed link. Errors: `not_found`. */
+/**
+ * Confirms the subscription of a mailed link. Errors: `not_found`, also once
+ * the newsletter ended or is no longer public.
+ */
 export const newslettersConfirmCommand = z.object({
   name: z.literal("newsletters.confirm-subscription.v1"),
   input: newsletterTokenInput,
 });
 /**
- * Ends the one subscription of a mailed link without sign-in, also with one
+ * Ends the subscription of a mailed link and others of the same newsletter to
+ * that address, without sign-in, also with one
  * click from the mail program (RFC 8058). Repeating it changes nothing, so an
  * unknown link is no error. Limited per client.
  */

@@ -22,7 +22,7 @@ export const newsletters = {
   resume: "Fortsetzen",
   endTitle: "Newsletter beenden?",
   endMessage:
-    "„{name}“ kann dann niemand mehr abonnieren. Auch eine Ausgabe, die gerade verschickt wird, geht nicht weiter hinaus. Die Abos bleiben gespeichert.",
+    "„{name}“ kann dann niemand mehr abonnieren. Auch eine Ausgabe, die gerade verschickt wird, geht nicht weiter hinaus, auch nicht nach dem Fortsetzen. Die Abos bleiben gespeichert.",
   removeAddress: "Adresse austragen",
   removeHint:
     "Beendet alle Abos dieser Adresse, zum Beispiel wenn jemand im Büro darum bittet.",

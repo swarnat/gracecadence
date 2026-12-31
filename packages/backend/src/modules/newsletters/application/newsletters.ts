@@ -66,6 +66,7 @@ async function checkGroup(
   tx: NewsletterTransaction,
 ) {
   const group = groupId ? requireFound(await tx.loadGroup(groupId)) : null;
+  if (group && !canManage(actor, group)) throw UseCaseError.notFound();
   requireAllowed(canManage(actor, group));
   if (group && !isRunningParishGroup(group))
     throw UseCaseError.invalid(

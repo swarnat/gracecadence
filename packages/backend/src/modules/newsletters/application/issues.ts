@@ -56,6 +56,8 @@ export interface IssueTransaction extends Loads {
     input: NewsletterIssueInput,
     imageIds: string[],
   ): Promise<void>;
+  /** Whether mails of the issue still wait for their delivery. */
+  hasWaitingMails(id: string): Promise<boolean>;
   removeIssue(id: string): Promise<void>;
   hasSubscribers(newsletterId: string): Promise<boolean>;
   /** Marks the issue as on its way and queues the first mails. */
@@ -145,7 +147,7 @@ export function deleteIssue(
   assertWritable(actor);
   return port.inTransaction(async (tx) => {
     const { issue } = await managedIssue(actor, issueId, tx);
-    if (issue.state === "SENDING")
+    if (issue.state === "SENDING" || (await tx.hasWaitingMails(issueId)))
       throw UseCaseError.conflict("Diese Ausgabe wird gerade verschickt.");
     await tx.removeIssue(issueId);
     return done;

@@ -12,6 +12,15 @@ import { hours, parishDay } from "@gemeinde/foundation";
 
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");
+/**
+ * Finds an address in any spelling. The database compares with a pattern, so
+ * its wildcards are escaped; "a_b" must not find "a.b".
+ */
+export const sameEmail = (email: string) =>
+  ({
+    equals: email.replaceAll(/[\\_%]/gu, String.raw`\$&`),
+    mode: "insensitive",
+  }) as const;
 export const newToken = () => randomBytes(32).toString("base64url");
 const derivedToken = (purpose: string) => (key: string, id: string) =>
   createHmac("sha256", Buffer.from(key, "hex"))

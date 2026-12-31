@@ -24,6 +24,8 @@ export type MailRecipient = Pick<Message, "to" | "recipientId" | "about">;
 /** What a mail says when it goes out. */
 export type MailContents = Pick<Message, "subject" | "text"> & {
   html?: string;
+  /** Shown in the HTML as "cid:" and the id. */
+  images?: { id: string; content: Uint8Array }[];
   /** Ends a subscription with a single request (RFC 8058). */
   unsubscribeUrl?: string;
 };
@@ -146,6 +148,20 @@ export class MailOutbox {
       select: { key: true, sentAt: true, failedAt: true, canceledAt: true },
     });
     return new Map(mails.map((mail) => [mail.key, deliveryStateOf(mail)]));
+  }
+
+  /** Whether mails whose keys start with the prefix still wait. */
+  async areWaiting(prefix: string) {
+    const mail = await this.db.readClient("mail").outboundMail.findFirst({
+      where: {
+        key: { startsWith: prefix },
+        sentAt: null,
+        failedAt: null,
+        canceledAt: null,
+      },
+      select: { id: true },
+    });
+    return !!mail;
   }
 
   async failed(key: string) {
