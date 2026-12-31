@@ -14,7 +14,6 @@ import {
   requireAllowed,
   requireFound,
   requirePermission,
-  sameText,
   slicePage,
   UseCaseError,
 } from "./index.js";
@@ -197,14 +196,5 @@ describe("durations and clock", () => {
     const before = Date.now();
     const now = systemClock.now().getTime();
     expect(now).toBeGreaterThanOrEqual(before);
-  });
-});
-
-describe("sameText", () => {
-  it("escapes the wildcards of a pattern", () => {
-    expect(sameText(String.raw`a_b%\c`)).toEqual({
-      equals: String.raw`a\_b\%\\c`,
-      mode: "insensitive",
-    });
   });
 });

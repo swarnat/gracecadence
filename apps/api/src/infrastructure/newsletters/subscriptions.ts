@@ -61,7 +61,10 @@ const accountWrites = (tx: Tx, ports: NewsletterPorts) =>
       await tx.newsletterSubscription.deleteMany({
         where: {
           newsletterId,
-          OR: [{ personId }, ...(address ? [deliveringTo(address)] : [])],
+          OR: [
+            { personId },
+            ...(address ? [deliveringTo(ports, address)] : []),
+          ],
         },
       });
     },
@@ -122,7 +125,7 @@ const linkWrites = (tx: Tx, ports: NewsletterPorts) =>
       await tx.newsletterSubscription.deleteMany({
         where: {
           newsletterId,
-          OR: [{ id }, ...(address ? [deliveringTo(address)] : [])],
+          OR: [{ id }, ...(address ? [deliveringTo(ports, address)] : [])],
         },
       });
     },
@@ -165,7 +168,10 @@ export function createSubscriptionUseCases(
         const address = await addressOf(tx, personId);
         const mine = {
           confirmedAt: { not: null },
-          OR: [{ personId }, ...(address ? [deliveringTo(address)] : [])],
+          OR: [
+            { personId },
+            ...(address ? [deliveringTo(ports, address)] : []),
+          ],
         };
         const rows = await tx.newsletter.findMany({
           // Whoever is subscribed can end that for an ended one, too.

@@ -1,7 +1,6 @@
 import type { NewsletterGroup } from "@gemeinde/backend/newsletters";
-import { sameText } from "@gemeinde/foundation";
 import type { Prisma } from "@prisma/client";
-import type { Tx } from "./ports";
+import type { NewsletterPorts, Tx } from "./ports";
 
 const groupSelect = {
   id: true,
@@ -66,7 +65,7 @@ export const receiving = {
 } satisfies Prisma.NewsletterSubscriptionWhereInput;
 
 /** Subscriptions whose mails go to the address, by guests and by profiles. */
-export const deliveringTo = (email: string) => {
+export const deliveringTo = ({ sameText }: NewsletterPorts, email: string) => {
   const theirs = sameText(email);
   return {
     OR: [{ email: theirs }, { person: { email: theirs } }],
