@@ -225,6 +225,7 @@ describe("Benachrichtigungen", () => {
     const reader = await memberOf(left, "Postleser");
     await member(kept.id, reader.id, roleOf(kept));
     const leaver = await memberOf(left, "Postaustritt");
+    const informed = await memberOf(left, "Postgelesen");
     const queued = (personId: string) =>
       env.db.outboundMail.findFirst({
         where: { key: { startsWith: `notification:${personId}:` } },
@@ -242,6 +243,11 @@ describe("Benachrichtigungen", () => {
       await digest();
       await waitFor(() => queued(reader.id), "Die E-Mail wartet nicht");
       await waitFor(() => queued(leaver.id), "Die E-Mail wartet nicht");
+      await waitFor(() => queued(informed.id), "Die E-Mail wartet nicht");
+      const { notifications } =
+        await informed.client.json<NotificationPage>(base);
+      const ids = notifications.map(({ id }) => id);
+      await informed.client.json(base + "/read", "PATCH", { ids });
       await leave(left, reader.id);
       await leave(left, leaver.id);
     } finally {
@@ -253,10 +259,11 @@ describe("Benachrichtigungen", () => {
       "Bleibende Musik: Weiter lesbar",
     );
     expect(text).not.toContain("Nicht mehr lesbar");
-    await waitFor(
-      async () => (await queued(leaver.id))?.canceledAt,
-      "Die E-Mail wurde nicht verworfen",
-    );
+    for (const { id } of [leaver, informed])
+      await waitFor(
+        async () => (await queued(id))?.canceledAt,
+        "Die E-Mail wurde nicht verworfen",
+      );
   });
 
   it("meldet einen früher veröffentlichten Beitrag nicht noch einmal", async () => {
