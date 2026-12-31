@@ -1,6 +1,6 @@
 import type { Permission } from "@gemeinde/contracts/access";
 import {
-  defaultNotificationMail,
+  notificationDefaults,
   notificationCategory,
   notificationsListQuery,
   notificationsMarkReadCommand,
@@ -16,6 +16,7 @@ import {
   pageWindow,
   parseInput,
   slicePage,
+  UseCaseError,
   type Clock,
   type Principal,
 } from "@gemeinde/foundation";
@@ -30,7 +31,7 @@ const notificationPageSize = 20;
 /** The counter stops there. */
 const countedAtMost = 99;
 
-type NotificationActor = Pick<Principal<Permission>, "simulation"> & {
+export type NotificationActor = Pick<Principal<Permission>, "simulation"> & {
   personId: string;
 };
 export interface NotificationReads extends SubjectReads {
@@ -119,14 +120,15 @@ export async function listNotificationSettings(
   port: { settings(personId: string): Promise<NotificationSetting[]> },
 ): Promise<NotificationSetting[]> {
   const chosen = new Map(
-    (await port.settings(actor.personId)).map(({ category, mail }) => [
-      category,
-      mail,
+    (await port.settings(actor.personId)).map((setting) => [
+      setting.category,
+      setting,
     ]),
   );
   return notificationCategory.options.map((category) => ({
     category,
-    mail: chosen.get(category) ?? defaultNotificationMail[category],
+    ...notificationDefaults[category],
+    ...chosen.get(category),
   }));
 }
 
@@ -137,6 +139,11 @@ export async function updateNotificationSetting(
 ) {
   const { input } = parseInput(notificationsUpdateSettingCommand, command);
   assertWritable(actor);
+  const mailable = notificationDefaults[input.category].mail !== null;
+  if (mailable !== (input.mail !== null))
+    throw UseCaseError.invalid(
+      "Diese E-Mail-Einstellung gibt es für den Bereich nicht.",
+    );
   await port.saveSetting(actor.personId, input);
   return done;
 }

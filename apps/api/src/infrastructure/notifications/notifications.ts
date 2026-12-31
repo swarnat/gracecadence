@@ -58,7 +58,10 @@ export function createNotificationUseCases(
       listNotificationSettings(actor, {
         settings: (personId) =>
           db.readOwned("notifications", ({ notificationPreference }) =>
-            notificationPreference.findMany({ where: { personId } }),
+            notificationPreference.findMany({
+              where: { personId },
+              select: { category: true, mail: true, push: true },
+            }),
           ),
       }),
     updateSetting: (
@@ -66,12 +69,12 @@ export function createNotificationUseCases(
       command: NotificationsUpdateSettingCommand,
     ) =>
       updateNotificationSetting(actor, command, {
-        saveSetting: (personId, { category, mail }) =>
+        saveSetting: (personId, { category, mail, push }) =>
           write(actor, ({ notificationPreference }) =>
             notificationPreference.upsert({
               where: { personId_category: { personId, category } },
-              create: { personId, category, mail },
-              update: { mail },
+              create: { personId, category, mail, push },
+              update: { mail, push },
             }),
           ),
       }),

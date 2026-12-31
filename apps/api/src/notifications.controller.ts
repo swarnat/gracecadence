@@ -3,9 +3,11 @@ import {
   notificationSetting,
   notificationsFilter,
   notificationsReadInput,
+  pushDevices,
+  pushSubscriptionInput,
 } from "@gemeinde/contracts/notifications";
-import { ok } from "@gemeinde/contracts/scalars";
-import { Controller, Get, Inject, Patch } from "@nestjs/common";
+import { idParam, ok } from "@gemeinde/contracts/scalars";
+import { Controller, Delete, Get, Inject, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import type { Actor } from "./access";
 import { COMMAND_REGISTRY, type CommandRegistry } from "./commands";
@@ -50,6 +52,50 @@ export class NotificationsController {
     return this.commands.execute(actor, {
       name: "notifications.mark-read.v1",
       input,
+    });
+  }
+
+  @Get("devices")
+  @Contract({
+    response: pushDevices,
+    summary: "Eigene Geräte auflisten, die Hinweise zeigen",
+  })
+  devices(@Current() actor: Actor) {
+    return this.queries.execute(actor, {
+      name: "notifications.list-devices.v1",
+    });
+  }
+
+  @Post("devices")
+  @Contract({
+    body: pushSubscriptionInput,
+    response: ok,
+    code: 201,
+    summary: "Hinweise auf einem Gerät zeigen",
+  })
+  subscribe(
+    @Current() actor: Actor,
+    @Input("body") input: Input<typeof pushSubscriptionInput>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "notifications.subscribe-push.v1",
+      input,
+    });
+  }
+
+  @Delete("devices/:id")
+  @Contract({
+    params: idParam,
+    response: ok,
+    summary: "Hinweise auf einem Gerät beenden",
+  })
+  unsubscribe(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "notifications.unsubscribe-push.v1",
+      subscriptionId: id,
     });
   }
 

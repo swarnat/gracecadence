@@ -3348,6 +3348,41 @@ export interface paths {
     patch: operations["NotificationsController_markRead"];
     trace?: never;
   };
+  "/api/notifications/devices": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eigene Geräte auflisten, die Hinweise zeigen */
+    get: operations["NotificationsController_devices"];
+    put?: never;
+    /** Hinweise auf einem Gerät zeigen */
+    post: operations["NotificationsController_subscribe"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/devices/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Hinweise auf einem Gerät beenden */
+    delete: operations["NotificationsController_unsubscribe"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/notifications/settings": {
     parameters: {
       query?: never;
@@ -9128,16 +9163,20 @@ export interface operations {
               }[];
               notifications: {
                 /** @enum {string} */
-                category: "POST";
+                category: "POST" | "SERVICE";
                 /** Format: date-time */
                 createdAt: string;
                 readAt: string | null;
               }[];
               notificationSettings: {
                 /** @enum {string} */
-                category: "POST";
-                /** @enum {string} */
-                mail: "IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER";
+                category: "POST" | "SERVICE";
+                mail: ("IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER") | null;
+                push: boolean;
+              }[];
+              pushDevices: {
+                /** Format: date-time */
+                createdAt: string;
               }[];
               changes: {
                 /** Format: date-time */
@@ -15555,7 +15594,7 @@ export interface operations {
               detail: string;
               path: string;
               /** @enum {string} */
-              category: "POST";
+              category: "POST" | "SERVICE";
               /** Format: date-time */
               createdAt: string;
               readAt: string | null;
@@ -15594,6 +15633,91 @@ export interface operations {
       };
     };
   };
+  NotificationsController_devices: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            publicKey: string | null;
+            devices: {
+              /** Format: uuid */
+              id: string;
+              endpoint: string;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  NotificationsController_subscribe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** Format: uri */
+          endpoint: string;
+          keys: {
+            p256dh: string;
+            auth: string;
+          };
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  NotificationsController_unsubscribe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
   NotificationsController_settings: {
     parameters: {
       query?: never;
@@ -15610,9 +15734,9 @@ export interface operations {
         content: {
           "application/json": {
             /** @enum {string} */
-            category: "POST";
-            /** @enum {string} */
-            mail: "IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER";
+            category: "POST" | "SERVICE";
+            mail: ("IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER") | null;
+            push: boolean;
           }[];
         };
       };
@@ -15629,9 +15753,9 @@ export interface operations {
       content: {
         "application/json": {
           /** @enum {string} */
-          category: "POST";
-          /** @enum {string} */
-          mail: "IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER";
+          category: "POST" | "SERVICE";
+          mail: ("IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER") | null;
+          push: boolean;
         };
       };
     };

@@ -143,6 +143,14 @@ export function serviceTraces({
     await env.db.notificationPreference.create({
       data: { personId: owner, category: "POST", mail: "WEEKLY" },
     });
+    await env.db.pushSubscription.create({
+      data: {
+        personId: owner,
+        endpoint: "https://fcm.googleapis.com/fcm/send/" + owner,
+        p256dh: "key",
+        auth: "auth",
+      },
+    });
     const bookedFor = await env.db.booking.create({
       data: {
         resourceId: resource.id,

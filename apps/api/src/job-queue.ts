@@ -17,6 +17,7 @@ export const queueNames = {
   postPublications: "gemeinde-post-publication",
   postAnnouncements: "gemeinde-post-announcement",
   notificationMails: "gemeinde-notification-mail",
+  notificationPushes: "gemeinde-notification-push",
   notificationDigest: "gemeinde-notification-digest",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
@@ -49,7 +50,8 @@ type RecordQueue = (typeof queueNames)[
   | "swapExpirations"
   | "postPublications"
   | "postAnnouncements"
-  | "notificationMails"];
+  | "notificationMails"
+  | "notificationPushes"];
 
 export type ServiceJobTask = "expire" | "remind";
 

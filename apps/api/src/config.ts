@@ -38,6 +38,11 @@ const environmentShape = {
     .union([z.literal(""), secretKey])
     .optional()
     .transform((value) => value || undefined),
+  /** Signs hints on devices; without it the installation sends none. */
+  PUSH_PRIVATE_KEY: z
+    .union([z.literal(""), secretKey])
+    .optional()
+    .transform((value) => value || undefined),
   APP_URL: z.url().refine((value) => {
     const url = URL.parse(value);
     return (

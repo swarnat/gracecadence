@@ -123,6 +123,7 @@ model Person {
 
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
+  pushSubscriptions       PushSubscription[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -543,6 +544,7 @@ model Post {
 
 enum NotificationCategory {
   POST
+  SERVICE
 }
 
 enum NotificationMail {
@@ -577,10 +579,25 @@ model NotificationPreference {
   id       String               @id @default(uuid())
   personId String
   category NotificationCategory
-  mail     NotificationMail
+  /// Null where the category sends its own mails.
+  mail     NotificationMail?
+  push     Boolean              @default(true)
   person   Person               @relation(fields: [personId], references: [id], onDelete: Restrict)
 
   @@unique([personId, category])
+}
+
+/// A device that shows hints. The endpoint and the keys come from its browser.
+model PushSubscription {
+  id        String   @id @default(uuid())
+  personId  String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@index([personId])
 }
 
 model PostRole {

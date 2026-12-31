@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
+import type { Notifier } from "@gemeinde/contracts/notifications";
 import {
   cancelEventAssignmentsCommand,
   type ReconcileEventAssignmentsCommand,
@@ -17,6 +18,7 @@ import {
   activeAssignmentStates,
   recordAssignmentAnswer,
 } from "../../service-assignment-record";
+import { noticeRequest } from "./service-request-notice";
 import type { EventAssignmentReconciliation } from "../../service-planning-command";
 
 export async function cancelAssignments(
@@ -93,7 +95,7 @@ export async function cancelAssignments(
 }
 
 type Tx = Prisma.TransactionClient;
-type Deps = { mail: Mail; config: AppConfig };
+type Deps = { mail: Mail; config: AppConfig; notifier: Notifier };
 
 function assignmentsTransaction(
   tx: Tx,
@@ -189,6 +191,7 @@ async function requestReconfirmation(
     where: { id: previous.positionId },
     data: { state: "RECONFIRM_PENDING" },
   });
+  await noticeRequest(deps.notifier, { id, personId: previous.personId });
   await deps.mail.scheduleReminder(id, expiresAt, "expire");
   if (reminderAt < expiresAt)
     await deps.mail.scheduleReminder(id, reminderAt, "remind");
@@ -255,11 +258,12 @@ export function createEventAssignmentReconciliation(
   db: Database,
   mail: Mail,
   config: AppConfig,
+  notifier: Notifier,
 ): EventAssignmentReconciliation {
   return (command) =>
     db.joinOwnedWrite("service-planning", async (tx) => {
       if (command.name !== "service-assignments.cancel-event.v1")
-        return reconcile(tx, { mail, config }, command);
+        return reconcile(tx, { mail, config, notifier }, command);
       const parsed = parseInput(cancelEventAssignmentsCommand, command);
       const changedPeople = await cancelAssignments(
         tx,

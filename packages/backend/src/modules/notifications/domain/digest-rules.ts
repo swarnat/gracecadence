@@ -15,7 +15,7 @@ const weekday = (now: Date) =>
  * Whether the digest of today covers a category with this rhythm. An immediate
  * mail that never went out is made up for.
  */
-export const isDigestDue = (rhythm: Rhythm, now: Date) =>
+export const isDigestDue = (rhythm: Rhythm | null, now: Date) =>
   rhythm === "IMMEDIATE" ||
   rhythm === "DAILY" ||
   (rhythm === "WEEKLY" && weekday(now) === monday);

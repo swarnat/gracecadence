@@ -176,7 +176,7 @@ test("plant einen Beitrag und meldet ihn den Mitgliedern", async ({
   await expect(bell(0)).toBeVisible();
 
   await reader.goto(url() + "/konto");
-  const mail = reader.getByLabel("Beiträge deiner Gruppen");
+  const mail = reader.getByLabel("Beiträge deiner Gruppen: E-Mail");
   await expect(mail).toHaveValue("DAILY");
   await mail.selectOption("Montags, wenn es Neues gibt");
   await expect(reader.getByText("Gespeichert")).toBeVisible();

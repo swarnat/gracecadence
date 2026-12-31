@@ -54,6 +54,7 @@ import type {
 import type {
   notificationPage,
   notificationSetting,
+  PushDevices,
 } from "@gemeinde/contracts/notifications";
 import type { disclosure } from "@gemeinde/contracts/disclosure";
 import type { announcementItem } from "@gemeinde/contracts/announcements";
@@ -223,6 +224,7 @@ export type MemberInput = z.infer<typeof memberInput>;
 export type NamedRecord = z.infer<typeof named>;
 export type NotificationPage = z.infer<typeof notificationPage>;
 export type Notification = NotificationPage["notifications"][number];
+export type { PushDevices };
 export type NotificationSetting = z.infer<typeof notificationSetting>;
 export type FormField = z.infer<typeof formField>;
 export type OfferField = z.infer<typeof offerField>;

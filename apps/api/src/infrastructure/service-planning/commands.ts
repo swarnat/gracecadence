@@ -11,6 +11,7 @@ import {
   type ServiceDemandTransaction,
   serviceCapabilities,
 } from "@gemeinde/backend/service-planning";
+import type { Notifier } from "@gemeinde/contracts/notifications";
 import type { Prisma, ServiceCategory } from "@prisma/client";
 import { principal, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
@@ -29,6 +30,7 @@ import {
 
 import { cancelAssignments } from "./event-assignment-reconciliation";
 import { executeAssignmentAnswer } from "./assignment-workflow";
+import { noticeRequest } from "./service-request-notice";
 import { serviceRequestMessage } from "./service-request-mail";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
@@ -130,8 +132,7 @@ type RequestPosition = RequestRow & {
 
 function requests(
   tx: Prisma.TransactionClient,
-  mail: Mail,
-  appSecret: string,
+  { mail, notifier, config }: CommandDeps,
 ): RequestAssignmentTransaction<RequestPosition> {
   return {
     async loadPosition(id) {
@@ -164,9 +165,10 @@ function requests(
         data: {
           ...data,
           id,
-          digest: digest(serviceResponseToken(appSecret, id)),
+          digest: digest(serviceResponseToken(config.env.APP_SECRET, id)),
         },
       });
+      await noticeRequest(notifier, { id, personId: data.personId });
       return id;
     },
     async markPositionRequested(id) {
@@ -194,6 +196,7 @@ function requests(
 interface CommandDeps extends WriteDeps {
   readonly mail: Mail;
   readonly config: AppConfig;
+  readonly notifier: Notifier;
   readonly updates: PersonalServiceUpdates;
 }
 
@@ -293,9 +296,7 @@ async function requestAssignment(
   const result = await requestServiceAssignment<RequestPosition>(
     command,
     assignActor(actor),
-    writePort(deps, actor, (tx) =>
-      requests(tx, deps.mail, deps.config.env.APP_SECRET),
-    ),
+    writePort(deps, actor, (tx) => requests(tx, deps)),
   );
   publish(deps, [command.personId]);
   return result;
@@ -309,12 +310,21 @@ type CommandInjections = [
   mail: Mail,
   config: AppConfig,
   updates: PersonalServiceUpdates,
+  notifier: Notifier,
 ];
 
 export function createServicePlanningCommands(
-  ...[db, auth, access, mail, config, updates]: CommandInjections
+  ...[db, auth, access, mail, config, updates, notifier]: CommandInjections
 ) {
-  const deps: CommandDeps = { db, auth, access, mail, config, updates };
+  const deps: CommandDeps = {
+    db,
+    auth,
+    access,
+    mail,
+    config,
+    updates,
+    notifier,
+  };
   return {
     changeCategory: (
       actor: Actor,

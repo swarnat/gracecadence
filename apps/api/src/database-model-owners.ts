@@ -72,6 +72,7 @@ export const modelWriteOwners = {
   PostImage: "posts",
   Notification: "notifications",
   NotificationPreference: "notifications",
+  PushSubscription: "notifications",
   Image: "images",
   ImageFolder: "images",
   Resource: "resources",
@@ -108,6 +109,7 @@ const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "ImageFolder",
   "Notification",
   "NotificationPreference",
+  "PushSubscription",
 ]);
 /**
  * Models whose records are deleted while the audit log keeps them.

@@ -165,6 +165,14 @@ export class Mail
     return this.jobs.sendInTransaction(queueNames.notificationMails, { id });
   }
 
+  notificationPushes(send: (id: string) => Promise<void>) {
+    return this.jobs.forEachRecord(queueNames.notificationPushes, send);
+  }
+
+  queueNotificationPush(id: string) {
+    return this.jobs.sendInTransaction(queueNames.notificationPushes, { id });
+  }
+
   dailyNotificationDigest(send: () => Promise<void>) {
     return this.jobs.daily(queueNames.notificationDigest, send);
   }

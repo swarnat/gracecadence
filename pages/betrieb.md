@@ -33,6 +33,14 @@ Diese Seite richtet sich an alle, die die Gemeindeplanung auf einem Server insta
 
 Welche Bereiche die Anwendung zeigt, legst du bei Bedarf mit `GEMEINDE_FEATURES` in `.env` fest, zum Beispiel `GEMEINDE_FEATURES={"modules":{"songs":false,"agenda":false}}`.
 
+### Hinweise auf Geräten einschalten
+
+Damit Mitglieder [Hinweise auf Handy oder Rechner](./benachrichtigungen.md#hinweise-auf-handy-und-rechner) bekommen, trage in `.env` bei `PUSH_PRIVATE_KEY` einen Wert aus `openssl rand -hex 32` ein und starte die Anwendung neu. Ohne Wert fehlt die Einstellung in der App.
+
+- Der Server stellt Hinweise über die Dienste der Browser zu, also über Google, Mozilla, Apple oder Microsoft. Er braucht dafür ausgehende HTTPS-Verbindungen.
+- Diese Dienste erfahren die Adresse deiner Anwendung und den Zeitpunkt. Der Inhalt ist für das Gerät verschlüsselt und nennt weder Titel noch Namen. Nimm die Dienste in deine Datenschutzhinweise auf.
+- Bewahre auch diesen Schlüssel in deiner Kopie von `.env` auf. Nach einem Wechsel müssen alle die Hinweise auf ihren Geräten neu einschalten.
+
 ## Aktualisieren
 
 Lies vorher im [Changelog](./changelog.md) den Abschnitt **Dependencies**. Hole danach den neuen Quellcode und führe aus:

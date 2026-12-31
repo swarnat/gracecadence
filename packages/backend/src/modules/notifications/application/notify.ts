@@ -15,11 +15,16 @@ import {
 
 type Known = { id: string; personId: string; version: number };
 type NewNotification = Omit<Notice, "personIds"> & { personId: string };
-export type Recipient = { personId: string; mail: NotificationMail };
+export type Recipient = {
+  personId: string;
+  mail: NotificationMail | null;
+  /** Whether a device of the person shows a hint. */
+  push: boolean;
+};
 
 /** Writes of one transaction, which may belong to another module. */
 export interface NotifyPort {
-  /** The people among them with an account, and when they want mails. */
+  /** The people among them with an account, and what they want to get. */
   recipients(
     category: NotificationCategory,
     personIds: readonly string[],
@@ -33,7 +38,9 @@ export interface NotifyPort {
   /** Makes a notification new again. */
   renew(id: string, version: number): Promise<void>;
   /** Has the mail sent after the transaction. */
-  deliver(id: string): Promise<void>;
+  queueMail(id: string): Promise<void>;
+  /** Has the hint sent to the devices after the transaction. */
+  queuePush(id: string): Promise<void>;
 }
 
 /** Tells each person once about a version of a record. */
@@ -41,16 +48,18 @@ export async function notify(input: Notice, port: NotifyPort) {
   const { personIds, ...subject } = parseInput(notice, input);
   const { category, subjectId, version } = subject;
   const known = await port.known(category, subjectId, personIds);
-  for (const { personId, mail } of await port.recipients(category, personIds)) {
+  const recipients = await port.recipients(category, personIds);
+  for (const { personId, mail, push } of recipients) {
     const earlier = known.find((entry) => entry.personId === personId);
     if (earlier && earlier.version >= version) continue;
     if (earlier) await port.renew(earlier.id, version);
     const { id } = earlier ?? (await port.create({ ...subject, personId }));
-    if (mail === "IMMEDIATE") await port.deliver(id);
+    if (mail === "IMMEDIATE") await port.queueMail(id);
+    if (push) await port.queuePush(id);
   }
 }
 
-type Pending = StoredNotification & { mail: NotificationMail };
+type Pending = StoredNotification & { mail: NotificationMail | null };
 /** Reads and writes for the mails of one person in one transaction. */
 export interface MailPort extends SubjectReads {
   /** Unread notifications since then that no mail has covered yet. */
