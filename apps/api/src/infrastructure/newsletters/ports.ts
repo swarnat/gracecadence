@@ -26,6 +26,8 @@ export type NewsletterPorts = {
   verify(actor: AccountActor): () => Promise<void>;
   principal(actor: AccountActor): NewsletterActor;
   newToken(): string;
+  /** Filter that finds an address in any spelling. */
+  sameText: (value: string) => { equals: string; mode: "insensitive" };
   /** Fails once an address got too many mails. */
   limitMails(email: string): Promise<void>;
   /** These queue in the open transaction. */

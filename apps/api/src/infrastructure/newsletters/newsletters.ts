@@ -95,7 +95,10 @@ function newsletterCommands(db: NewsletterDatabase, ports: NewsletterPorts) {
             "newsletters",
             actor.personId,
             (tx) =>
-              work({ ...newsletterWrites(tx), ...issueWrites(tx, ports) }),
+              work({
+                ...newsletterWrites(tx, ports),
+                ...issueWrites(tx, ports),
+              }),
             ports.verify(actor),
           ),
       });

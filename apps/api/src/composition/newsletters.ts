@@ -26,7 +26,7 @@ import { randomUUID } from "node:crypto";
 import { Access, principal } from "../access";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
-import { Database } from "../database";
+import { Database, sameText } from "../database";
 import type { ImageFileStore } from "../infrastructure/images/files";
 import { asJpeg } from "../infrastructure/images/reduce";
 import {
@@ -190,6 +190,7 @@ export const newsletterProviders: Provider[] = [
         personId: actor.personId,
       }),
       newToken,
+      sameText,
       limitMails: (email) => limitMails(auth.rateLimit, email),
       mails: newsletterMails(mail),
       queueIssue: (issueId, startAfter) =>

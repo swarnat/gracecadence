@@ -51,7 +51,7 @@ const transaction = (tx: Tx, ports: NewsletterPorts): DeliveryTransaction => ({
     // An address that is subscribed twice gets the mail of the first one.
     const earlier = await tx.newsletterSubscription.findFirst({
       where: {
-        AND: [receiving, deliveringTo(email)],
+        AND: [receiving, deliveringTo(ports, email)],
         newsletter: { issues: { some: { id: issueId } } },
         confirmedAt: { lte: startedAt },
         id: { lt: subscriptionId },

@@ -13,7 +13,10 @@ import {
   receiving,
 } from "./records";
 
-export const newsletterWrites = (tx: Tx): NewsletterTransaction => ({
+export const newsletterWrites = (
+  tx: Tx,
+  ports: NewsletterPorts,
+): NewsletterTransaction => ({
   loadGroup: async (id) => (await groups(tx, { id }))[0] ?? null,
   loadNewsletter: (id) => loadNewsletter(tx, id),
   hasIssues: async (newsletterId) =>
@@ -45,7 +48,7 @@ export const newsletterWrites = (tx: Tx): NewsletterTransaction => ({
   },
   async removeAddress(newsletterId, email) {
     await tx.newsletterSubscription.deleteMany({
-      where: { newsletterId, ...deliveringTo(email) },
+      where: { newsletterId, ...deliveringTo(ports, email) },
     });
   },
 });
