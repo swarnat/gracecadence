@@ -1,5 +1,5 @@
 import { expect, test, url } from "./fixtures";
-import { fixtures } from "./support/api";
+import { fixtures, role } from "./support/api";
 import { choose } from "./support/select";
 
 test("erstellt Serienbriefe für die Leitungen einer Gruppe", async ({
@@ -42,4 +42,24 @@ test("erstellt Serienbriefe für die Leitungen einer Gruppe", async ({
   await entry.getByRole("button", { name: "Empfänger und Text" }).click();
   await expect(entry).toContainText("Lena Briefleitung");
   await expect(entry).toContainText("Liebe {{Vorname}}");
+});
+
+test("zeigt ohne Neuladen, dass eine Rundmail zugestellt ist", async ({
+  adminPage: page,
+  api,
+}) => {
+  const { person, group, member } = fixtures(api);
+  const choir = await group("Mailkreis");
+  const reader = await person("Mara", "Mailkreis");
+  await member(choir.id, reader.id, role(choir));
+
+  await page.goto(url() + "/nachrichten");
+  const form = page.getByRole("region", { name: "Nachricht schreiben" });
+  await choose(form.getByLabel("Gruppen", { exact: true }), "Mailkreis");
+  await form.getByLabel("Mara Mailkreis").check();
+  await form.getByLabel("Betreff", { exact: true }).fill("Probe am Montag");
+  await form.getByLabel("Nachricht", { exact: true }).fill("Bis dann!");
+  await form.getByRole("button", { name: "E-Mail einplanen" }).click();
+  const entry = page.getByRole("article", { name: "Probe am Montag" });
+  await expect(entry).toContainText("1 zugestellt", { timeout: 30_000 });
 });

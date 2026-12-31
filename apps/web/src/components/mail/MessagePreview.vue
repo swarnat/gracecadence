@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { api, result } from "../../api";
+import { useLatest } from "../../latest";
 import { personChoices } from "../../option-search";
 import { useTask } from "../../task";
 import type { MessageChannel, MessagePreview, Recipient } from "../../types";
@@ -25,18 +26,26 @@ const personId = computed(
     )?.id ?? "",
 );
 const preview = ref<MessagePreview>();
+const latest = useLatest((signal) => {
+  const { channel, subject, text } = props;
+  return result(
+    api.POST("/api/mail/preview", {
+      body: { channel, subject, text, personId: personId.value },
+      signal,
+    }),
+  );
+});
+// An answer for what the form said before must not appear.
 watch(
   () => [props.channel, props.subject, props.text, personId.value],
-  () => (preview.value = undefined),
+  () => {
+    latest.abort();
+    preview.value = undefined;
+  },
 );
 const show = () =>
   run(async () => {
-    const { channel, subject, text } = props;
-    preview.value = await result(
-      api.POST("/api/mail/preview", {
-        body: { channel, subject, text, personId: personId.value },
-      }),
-    );
+    preview.value = await latest.run();
   });
 </script>
 

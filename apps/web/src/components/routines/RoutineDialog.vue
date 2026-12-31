@@ -47,14 +47,19 @@ const templates = computed(() => {
 });
 const assignees = ref<PersonLabel[]>([]);
 const responsible = computed(() => {
+  const chosen = routine?.followUp?.responsibleId;
   const present = routine?.responsible;
-  const missing =
-    present && !assignees.value.some(({ id }) => id === present.id)
-      ? [present]
-      : [];
+  const missing = chosen && !assignees.value.some(({ id }) => id === chosen);
   return [
     { id: null, name: t("followUps.noResponsible") },
-    ...personChoices([...missing, ...assignees.value]),
+    // Whoever may not be seen here stays chosen as well.
+    ...(missing && !present
+      ? [{ id: chosen, name: t("routines.hiddenResponsible") }]
+      : []),
+    ...personChoices([
+      ...(missing && present ? [present] : []),
+      ...assignees.value,
+    ]),
   ];
 });
 void run(async () => {

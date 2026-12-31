@@ -9,6 +9,7 @@ import {
   type RoutineWrites,
 } from "@gemeinde/backend/routines";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
+import { personFields } from "@gemeinde/contracts/people";
 import type {
   Routine,
   RoutineOptions,
@@ -83,18 +84,40 @@ const manageable = (
     ? {}
     : { group: { is: ports.groupsWith(actor, manageRoutines) } };
 
-async function list(tx: Tx, where: Prisma.RoutineWhereInput) {
+/** Labels of the people whom the actor sees. */
+async function visiblePeople(
+  tx: Tx,
+  ports: RoutinePorts,
+  actor: AccountActor,
+  ids: (string | null)[],
+) {
+  const people = await tx.person.findMany({
+    where: {
+      id: { in: ids.filter((id) => id !== null) },
+      AND: [ports.peopleWith(actor, personRead)],
+    },
+    select: personName,
+  });
+  return new Map(people.map((person) => [person.id, person]));
+}
+
+async function list(tx: Tx, ports: RoutinePorts, actor: AccountActor) {
   const rows = await tx.routine.findMany({
-    where,
+    where: manageable(ports, actor),
     include: {
       group: { select: { name: true } },
       fromStatus: { select: { name: true } },
       toStatus: { select: { name: true } },
       template: { select: { name: true } },
-      responsible: { select: personName },
     },
     orderBy: [byName, { id: "asc" }],
   });
+  const responsible = await visiblePeople(
+    tx,
+    ports,
+    actor,
+    rows.map(({ responsibleId }) => responsibleId),
+  );
   return rows.map((row): Routine => ({
     ...definitionOf(row),
     id: row.id,
@@ -104,7 +127,7 @@ async function list(tx: Tx, where: Prisma.RoutineWhereInput) {
     fromStatus: row.fromStatus?.name ?? null,
     toStatus: row.toStatus?.name ?? null,
     templateName: row.template?.name ?? null,
-    responsible: row.responsible,
+    responsible: responsible.get(row.responsibleId ?? "") ?? null,
   }));
 }
 
@@ -154,17 +177,16 @@ async function listRuns(
     orderBy: [{ createdAt: "desc" }, { id: "asc" }],
     take: shownRuns,
   });
-  const people = await tx.person.findMany({
-    where: {
-      id: { in: runs.map(({ personId }) => personId) },
-      AND: [ports.peopleWith(actor, personRead)],
-    },
-    select: personName,
-  });
+  const people = await visiblePeople(
+    tx,
+    ports,
+    actor,
+    runs.map(({ personId }) => personId),
+  );
   return runs.map(({ personId, createdAt, ...run }) => ({
     ...run,
     createdAt: createdAt.toISOString(),
-    person: people.find(({ id }) => id === personId) ?? null,
+    person: people.get(personId) ?? null,
   }));
 }
 
@@ -188,16 +210,21 @@ const preview = (
         },
         select: { ...personName, email: true },
       }),
+    seesAddress: async (id) =>
+      !!(await tx.person.findFirst({
+        where: {
+          id,
+          AND: [ports.peopleWith(actor, personRead, personFields.email)],
+        },
+        select: { id: true },
+      })),
     loadTemplate: (id) =>
       tx.mailTemplate.findUnique({
         where: { id },
         select: { subject: true, text: true },
       }),
-    label: (id) =>
-      tx.person.findFirst({
-        where: { id, AND: [ports.peopleWith(actor, personRead)] },
-        select: personName,
-      }),
+    label: async (id) =>
+      (await visiblePeople(tx, ports, actor, [id])).get(id) ?? null,
   });
 
 export function createRoutineUseCases(
@@ -230,8 +257,7 @@ export function createRoutineUseCases(
     create: command(createRoutine),
     update: command(updateRoutine),
     archive: command(archiveRoutine),
-    list: (actor: AccountActor) =>
-      read((tx) => list(tx, manageable(ports, actor))),
+    list: (actor: AccountActor) => read((tx) => list(tx, ports, actor)),
     options: (actor: AccountActor) => read((tx) => options(tx, ports, actor)),
     listRuns: (actor: AccountActor, { routineId }: RoutinesListRunsQuery) =>
       read((tx) => listRuns(tx, ports, actor, routineId)),

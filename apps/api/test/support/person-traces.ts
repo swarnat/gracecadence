@@ -138,6 +138,8 @@ export function serviceTraces({
     };
     await env.db.wikiArea.create({
       data: {
+        // Everybody reads areas without a group, also in other tests.
+        groupId: team.id,
         name: `${label}wissen`,
         pages: {
           create: {

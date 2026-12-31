@@ -19,7 +19,7 @@ const page = ref(1);
 const details = ref<SentMessageDetails>();
 const states = ["SENT", "WAITING", "FAILED", "CANCELED"] as const;
 
-/** Letters take a moment; look again until they are there. */
+/** Mails and letters take a moment; look again until they are done. */
 const pause = 3000;
 const attempts = 40;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -33,13 +33,26 @@ const latest = useLatest((signal) =>
     }),
   ),
 );
+const isPending = ({ letters, deliveries }: SentMessage) =>
+  letters === "WAITING" || !!deliveries.WAITING;
+const readDetails = (id: string) =>
+  result(api.GET("/api/mail/messages/{id}", { params: { path: { id } } }));
 async function load(left = attempts) {
   clearTimeout(timer);
   const loaded = await latest.run();
   if (!loaded) return;
+  const open = details.value?.id;
+  // The states of an open entry change together with the counts.
+  if (
+    open &&
+    messages.value?.some((entry) => entry.id === open && isPending(entry))
+  ) {
+    const fresh = await readDetails(open);
+    if (details.value?.id === open) details.value = fresh;
+  }
   messages.value = loaded.messages;
   hasMore.value = loaded.hasMore;
-  if (left && loaded.messages.some(({ letters }) => letters === "WAITING"))
+  if (left && loaded.messages.some(isPending))
     timer = setTimeout(() => void run(() => load(left - 1)), pause);
 }
 function show(next: number) {
@@ -58,9 +71,7 @@ const toggle = (id: string) =>
       details.value = undefined;
       return;
     }
-    details.value = await result(
-      api.GET("/api/mail/messages/{id}", { params: { path: { id } } }),
-    );
+    details.value = await readDetails(id);
   });
 </script>
 

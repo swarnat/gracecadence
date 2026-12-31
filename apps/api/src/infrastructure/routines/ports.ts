@@ -29,6 +29,7 @@ export type RoutinePorts = {
   peopleWith(
     actor: AccountActor,
     permission: Permission,
+    level?: number,
   ): Prisma.PersonWhereInput;
   groupsWith(
     actor: AccountActor,

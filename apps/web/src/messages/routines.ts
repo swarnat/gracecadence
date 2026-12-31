@@ -52,7 +52,9 @@ export const routines = {
   previewFor: "Für wen?",
   previewMail: "E-Mail an {name}",
   previewNoAddress: "{name} hat keine E-Mail-Adresse und bekommt keine E-Mail.",
-  previewMissing: "Diese Platzhalter bleiben leer: {fields}",
+  previewMissing:
+    "Diese Platzhalter bleiben leer, weil die Angabe fehlt oder du sie nicht sehen darfst: {fields}",
+  hiddenResponsible: "Nicht sichtbare Person",
   previewTask: "Aufgabe, fällig am {day}",
   previewResponsible: "Zuständig: {name}",
 };
