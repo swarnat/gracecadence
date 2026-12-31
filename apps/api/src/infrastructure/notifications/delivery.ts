@@ -111,7 +111,7 @@ const mailPort = (
 
 /**
  * Looks again at what a queued mail names. Somebody may have left the group
- * or the record may be gone while the mail waited.
+ * or read the record while the mail waited, or the record may be gone.
  */
 export const createNotificationMailCheck =
   (
@@ -133,7 +133,7 @@ export const createNotificationMailCheck =
         describe: describe(ports.sources),
         mailed: () =>
           tx.notification.findMany({
-            where: { id: { in: about }, personId },
+            where: { id: { in: about }, personId, readAt: null },
             orderBy: [{ createdAt: "desc" }, { id: "asc" }],
           }),
       });
