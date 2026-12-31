@@ -49,7 +49,7 @@ const sections = computed(() => {
   return [...found].map(([key, section]) => ({ key, ...section }));
 });
 
-const latestPages = useLatest((signal) =>
+const pages = (signal: AbortSignal) =>
   result(
     api.GET("/api/wiki/pages", {
       params: {
@@ -61,12 +61,20 @@ const latestPages = useLatest((signal) =>
       },
       signal,
     }),
-  ),
-);
+  );
+const latest = useLatest(async (signal) => {
+  const filtered = !!(areaId.value || term.value);
+  const [known, found] = await Promise.all([
+    result(api.GET("/api/wiki/areas", { signal })),
+    filtered ? pages(signal) : undefined,
+  ]);
+  return { known, found };
+});
 async function load() {
-  areas.value = await result(api.GET("/api/wiki/areas"));
-  if (areaId.value || term.value) list.value = await latestPages.run();
-  else list.value = undefined;
+  const loaded = await latest.run();
+  if (!loaded) return;
+  areas.value = loaded.known;
+  list.value = loaded.found;
 }
 function show(next: number) {
   page.value = next;
