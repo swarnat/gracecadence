@@ -18,11 +18,20 @@ Du brauchst das Recht **Gruppenbeiträge bearbeiten** für die Gruppe, ihren Sta
 1. Wähle unter **Beiträge** oder auf der Seite der Gruppe **Beitrag schreiben**.
 2. Wähle die **Gruppe**, gib den **Titel** ein und schreibe den Text. Er sieht schon beim Schreiben so aus wie später beim Lesen.
 3. Setze bei Bedarf unter **Nur für bestimmte Rollen** die Rollen, für die der Beitrag gedacht ist. Ohne Auswahl lesen ihn alle aktiven Mitglieder.
-4. Wähle **Veröffentlichen** oder **Als Entwurf speichern**.
+4. Soll der Beitrag erst später erscheinen, setze **Später veröffentlichen** und gib unter **Erscheint am** Tag und Uhrzeit an.
+5. Wähle **Veröffentlichen**, **Veröffentlichung planen** oder **Als Entwurf speichern**.
 
 Fehlt dir das Recht zum Veröffentlichen, speicherst du einen Entwurf. Wer es hat, findet ihn, wenn er bei der Liste **Entwürfe** auswählt, und veröffentlicht ihn dort.
 
-Beim Veröffentlichen wird zurzeit keine E-Mail verschickt.
+### Später veröffentlichen
+
+Geplante Beiträge findest du, wenn du bei der Liste **Geplante** auswählst. Bis zum Zeitpunkt sehen sie nur alle, die Beiträge der Gruppe bearbeiten oder veröffentlichen dürfen. Über **Bearbeiten** änderst du den Zeitpunkt. Mit **Als Entwurf speichern** hebst du die Planung auf. Ist die Gruppe zum Zeitpunkt schon beendet, wird aus dem Beitrag wieder ein Entwurf.
+
+### Wer benachrichtigt wird
+
+Beim ersten Veröffentlichen bekommen alle Mitglieder mit Konto, die den Beitrag lesen dürfen, eine [Benachrichtigung](./benachrichtigungen.md). Entscheidend ist, wer in diesem Moment aktives Mitglied ist. Du selbst bekommst für deinen eigenen Beitrag keine.
+
+Änderst du einen veröffentlichten Beitrag, wird niemand benachrichtigt, außer du setzt **Mitglieder über die Änderung benachrichtigen**.
 
 Für beendete und archivierte Gruppen sowie für Benutzergruppen schreibst du keine Beiträge.
 
@@ -53,7 +62,7 @@ Auf Smartphones stehen Bilder und Spalten untereinander. Lesende vergrößern ei
 
 - **Bearbeiten:** Bei einem veröffentlichten Beitrag brauchst du auch das Recht zum Veröffentlichen, weil Mitglieder die Änderung sofort lesen. Danach steht dort **bearbeitet am**.
 - **Archivieren:** Mitglieder sehen den Beitrag nicht mehr. Du findest ihn unter **Archivierte** und kannst ihn mit **Veröffentlichen** zurückholen.
-- **Löschen:** Entwürfe und archivierte Beiträge löschst du endgültig. Für archivierte brauchst du das Recht zum Veröffentlichen. Der Text bleibt auch im Audit-Log nicht zurück.
+- **Löschen:** Entwürfe, geplante und archivierte Beiträge löschst du endgültig. Für geplante und archivierte brauchst du das Recht zum Veröffentlichen. Der Text bleibt auch im Audit-Log nicht zurück.
 
 Wird eine Person [endgültig gelöscht](./verwaltung.md#person-endgultig-loschen), bleiben ihre Beiträge der Gruppe erhalten, aber ohne ihren Namen. Nennt ein Text die Person, ändere oder lösche den Beitrag selbst.
 

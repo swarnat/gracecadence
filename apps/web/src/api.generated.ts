@@ -780,6 +780,23 @@ export interface paths {
     patch: operations["PostsController_update"];
     trace?: never;
   };
+  "/api/posts/{id}/schedule": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Einen Entwurf zu einem späteren Zeitpunkt veröffentlichen */
+    patch: operations["PostsController_schedule"];
+    trace?: never;
+  };
   "/api/posts/{id}/publish": {
     parameters: {
       query?: never;
@@ -3295,6 +3312,58 @@ export interface paths {
     options?: never;
     head?: never;
     patch?: never;
+    trace?: never;
+  };
+  "/api/notifications": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eigene Benachrichtigungen auflisten, die neuesten zuerst */
+    get: operations["NotificationsController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/notifications/read": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Eigene Benachrichtigungen als gelesen markieren */
+    patch: operations["NotificationsController_markRead"];
+    trace?: never;
+  };
+  "/api/notifications/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Auflisten, wann das Konto E-Mails wozu bekommt */
+    get: operations["NotificationsController_settings"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Festlegen, wann das Konto E-Mails wozu bekommt */
+    patch: operations["NotificationsController_updateSetting"];
     trace?: never;
   };
 }
@@ -6481,7 +6550,7 @@ export interface operations {
   PostsController_list: {
     parameters: {
       query?: {
-        state?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+        state?: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
         groupId?: string;
         mine?: "true" | "false";
         page?: number;
@@ -6509,8 +6578,9 @@ export interface operations {
                 content: components["schemas"]["RichTextBlocks"];
               };
               /** @enum {string} */
-              state: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+              state: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
               publishedAt: string | null;
+              publishAt: string | null;
               editedAt: string | null;
               author: string | null;
               group: {
@@ -6523,7 +6593,9 @@ export interface operations {
                 id: string;
                 name: string;
               }[];
-              actions: ("edit" | "publish" | "archive" | "delete")[];
+              actions: (
+                "edit" | "schedule" | "publish" | "archive" | "delete"
+              )[];
             }[];
             hasMore: boolean;
           };
@@ -6623,8 +6695,9 @@ export interface operations {
               content: components["schemas"]["RichTextBlocks"];
             };
             /** @enum {string} */
-            state: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            state: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
             publishedAt: string | null;
+            publishAt: string | null;
             editedAt: string | null;
             author: string | null;
             group: {
@@ -6637,7 +6710,7 @@ export interface operations {
               id: string;
               name: string;
             }[];
-            actions: ("edit" | "publish" | "archive" | "delete")[];
+            actions: ("edit" | "schedule" | "publish" | "archive" | "delete")[];
           };
         };
       };
@@ -6687,6 +6760,39 @@ export interface operations {
           };
           roleIds: string[];
           revision: number;
+          /** @default false */
+          notify?: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  PostsController_schedule: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+          publishAt: string | null;
         };
       };
     };
@@ -9015,10 +9121,23 @@ export interface operations {
                 title: string;
                 text: string;
                 /** @enum {string} */
-                postState: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+                postState: "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
                 /** Format: date-time */
                 createdAt: string;
                 publishedAt: string | null;
+              }[];
+              notifications: {
+                /** @enum {string} */
+                category: "POST";
+                /** Format: date-time */
+                createdAt: string;
+                readAt: string | null;
+              }[];
+              notificationSettings: {
+                /** @enum {string} */
+                category: "POST";
+                /** @enum {string} */
+                mail: "IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER";
               }[];
               changes: {
                 /** Format: date-time */
@@ -15406,6 +15525,125 @@ export interface operations {
           "application/json": {
             services: number;
             bookings: number;
+            notifications: number;
+          };
+        };
+      };
+    };
+  };
+  NotificationsController_list: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            notifications: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              detail: string;
+              path: string;
+              /** @enum {string} */
+              category: "POST";
+              /** Format: date-time */
+              createdAt: string;
+              readAt: string | null;
+            }[];
+            hasMore: boolean;
+          };
+        };
+      };
+    };
+  };
+  NotificationsController_markRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          ids?: string[];
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  NotificationsController_settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            category: "POST";
+            /** @enum {string} */
+            mail: "IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER";
+          }[];
+        };
+      };
+    };
+  };
+  NotificationsController_updateSetting: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          category: "POST";
+          /** @enum {string} */
+          mail: "IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER";
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
           };
         };
       };

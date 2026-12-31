@@ -70,6 +70,8 @@ export const modelWriteOwners = {
   Post: "posts",
   PostRole: "posts",
   PostImage: "posts",
+  Notification: "notifications",
+  NotificationPreference: "notifications",
   Image: "images",
   ImageFolder: "images",
   Resource: "resources",
@@ -104,6 +106,8 @@ const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "PostImage",
   "Image",
   "ImageFolder",
+  "Notification",
+  "NotificationPreference",
 ]);
 /**
  * Models whose records are deleted while the audit log keeps them.
@@ -262,6 +266,7 @@ const crossModuleReads: Partial<
     "Appointment",
   ],
   images: ["Group", "GroupType"],
+  notifications: ["Person", "UserAccount"],
   posts: ["Group", "GroupType", "GroupRole", "Image", "Membership", "Person"],
   registrations: [
     "Group",

@@ -8,6 +8,7 @@ import {
   postImageUses,
   publishPost,
   readsPostWithImage,
+  schedulePost,
   updatePost,
   type PostReads,
   type PostTransaction,
@@ -21,10 +22,11 @@ import type {
   PostsGetQuery,
   PostsListFeedQuery,
   PostsPublishCommand,
+  PostsScheduleCommand,
   PostsUpdateCommand,
 } from "@gemeinde/contracts/posts";
 import { systemClock } from "@gemeinde/foundation";
-import type { PostDatabase, PostPorts, Tx } from "./ports";
+import type { PostDatabase, PostPorts, Reader, Tx } from "./ports";
 import { postReads, postRecords } from "./reads";
 
 const ids = (records: readonly { id: string }[]) => records.map(({ id }) => id);
@@ -51,8 +53,12 @@ async function setRoles(tx: Tx, postId: string, roleIds: readonly string[]) {
       await tx.postRole.create({ data: { postId, roleId } });
 }
 
-function store(tx: Tx, ports: PostPorts, actor: AccountActor): PostTransaction {
-  const records = postRecords(tx, ports, actor);
+export function store(
+  tx: Tx,
+  ports: PostPorts,
+  reader: Reader,
+): PostTransaction {
+  const records = postRecords(tx, ports, reader);
   return {
     async loadGroup(id) {
       const group = await records.group(id);
@@ -60,13 +66,17 @@ function store(tx: Tx, ports: PostPorts, actor: AccountActor): PostTransaction {
     },
     async loadPost(id) {
       const post = await records.post(id);
-      return (
-        post && {
-          ...post,
-          roleIds: ids(post.roles),
-          group: { ...post.group, roleIds: ids(post.group.roles) },
-        }
-      );
+      if (!post) return null;
+      const { notices } = await tx.post.findUniqueOrThrow({
+        where: { id },
+        select: { notices: true },
+      });
+      return {
+        ...post,
+        notices,
+        roleIds: ids(post.roles),
+        group: { ...post.group, roleIds: ids(post.group.roles) },
+      };
     },
     async imagesOf(groupId, imageIds) {
       return ids(
@@ -78,7 +88,7 @@ function store(tx: Tx, ports: PostPorts, actor: AccountActor): PostTransaction {
     },
     async create(groupId, { title, text, roleIds, imageIds }) {
       const { id } = await tx.post.create({
-        data: { groupId, title, text, authorId: actor.personId },
+        data: { groupId, title, text, authorId: reader.personId },
         select: { id: true },
       });
       await setRoles(tx, id, roleIds);
@@ -99,6 +109,8 @@ function store(tx: Tx, ports: PostPorts, actor: AccountActor): PostTransaction {
       await setRoles(tx, id, content.roleIds);
       await setImages(tx, id, content.imageIds);
     },
+    release: (id, at) => ports.schedule(id, at),
+    announce: (id) => ports.announce(id),
     async remove(id) {
       await tx.postRole.deleteMany({ where: { postId: id } });
       await tx.postImage.deleteMany({ where: { postId: id } });
@@ -129,6 +141,8 @@ export function createPostUseCases(db: PostDatabase, ports: PostPorts) {
       updatePost(ports.principal(actor), command, writes(actor)),
     publish: (actor: AccountActor, command: PostsPublishCommand) =>
       publishPost(ports.principal(actor), command, writes(actor)),
+    schedule: (actor: AccountActor, command: PostsScheduleCommand) =>
+      schedulePost(ports.principal(actor), command, writes(actor)),
     archive: (actor: AccountActor, command: PostsArchiveCommand) =>
       archivePost(ports.principal(actor), command, writes(actor)),
     delete: (actor: AccountActor, command: PostsDeleteCommand) =>

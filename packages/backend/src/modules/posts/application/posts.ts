@@ -4,6 +4,7 @@ import {
   postsCreateCommand,
   postsDeleteCommand,
   postsPublishCommand,
+  postsScheduleCommand,
   postsUpdateCommand,
   type PostAction,
   type PostContent,
@@ -11,6 +12,7 @@ import {
   type PostsCreateCommand,
   type PostsDeleteCommand,
   type PostsPublishCommand,
+  type PostsScheduleCommand,
   type PostsUpdateCommand,
 } from "@gemeinde/contracts/posts";
 import { richTextImages } from "@gemeinde/contracts/rich-text";
@@ -40,6 +42,9 @@ export type StoredPost = GuardedPost & {
   id: string;
   revision: number;
   publishedAt: Date | null;
+  publishAt: Date | null;
+  /** How often readers were told about the post. */
+  notices: number;
   group: TargetGroup;
 };
 /** The contents with the ids of the images in the text. */
@@ -48,6 +53,8 @@ type PostChange = {
   content?: CheckedContent;
   state?: PostState;
   publishedAt?: Date;
+  publishAt?: Date | null;
+  notices?: number;
   editedAt?: Date;
 };
 /** Reads and writes of one transaction. */
@@ -60,6 +67,10 @@ export interface PostTransaction {
   create(groupId: string, content: CheckedContent): Promise<{ id: string }>;
   /** Applies the change and raises the revision. */
   change(id: string, change: PostChange): Promise<void>;
+  /** Calls `releasePost` at the time. */
+  release(id: string, at: Date): Promise<void>;
+  /** Calls `announcePost` after the transaction. */
+  announce(id: string): Promise<void>;
   /** Deletes the post with its roles for good. */
   remove(id: string): Promise<void>;
 }
@@ -131,10 +142,36 @@ export function updatePost(
   return port.inTransaction(async (tx) => {
     const post = await postFor(actor, "edit", postId, tx);
     assertRevision(post.revision, input.revision);
+    const published = post.state === "PUBLISHED";
+    const announced = published && input.notify;
     await tx.change(postId, {
       content: await contentFor(tx, post.group, input),
-      ...(post.state === "PUBLISHED" && { editedAt: port.now() }),
+      ...(published && { editedAt: port.now() }),
+      ...(announced && { notices: post.notices + 1 }),
     });
+    if (announced) await tx.announce(postId);
+    return done;
+  });
+}
+
+export function schedulePost(
+  actor: PostActor,
+  command: PostsScheduleCommand,
+  port: PostWrites,
+) {
+  const { postId, input } = parseInput(postsScheduleCommand, command);
+  assertWritable(actor);
+  const publishAt = input.publishAt ? new Date(input.publishAt) : null;
+  return port.inTransaction(async (tx) => {
+    const post = await postFor(actor, "schedule", postId, tx);
+    assertRevision(post.revision, input.revision);
+    if (publishAt && publishAt <= port.now())
+      throw UseCaseError.invalid("Der Zeitpunkt liegt in der Vergangenheit.");
+    await tx.change(postId, {
+      state: publishAt ? "SCHEDULED" : "DRAFT",
+      publishAt,
+    });
+    if (publishAt) await tx.release(postId, publishAt);
     return done;
   });
 }
@@ -152,7 +189,10 @@ export function publishPost(
     await tx.change(postId, {
       state: "PUBLISHED",
       publishedAt: post.publishedAt ?? port.now(),
+      publishAt: null,
+      ...(!post.publishedAt && { notices: post.notices + 1 }),
     });
+    if (!post.publishedAt) await tx.announce(postId);
     return done;
   });
 }

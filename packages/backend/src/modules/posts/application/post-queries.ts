@@ -1,5 +1,6 @@
 import { isRunningParishGroup } from "@gemeinde/contracts/groups";
 import type { ImageUse } from "@gemeinde/contracts/images";
+import type { NotificationSubject } from "@gemeinde/contracts/notifications";
 import {
   postsGetQuery,
   postsListFeedQuery,
@@ -16,6 +17,7 @@ import {
   slicePage,
   UseCaseError,
 } from "@gemeinde/foundation";
+import type { PostState } from "../domain/post-rules.js";
 import {
   editorRights,
   mayReadPost,
@@ -28,9 +30,10 @@ const postPageSize = 10;
 
 export type ListedPost = Omit<
   Post,
-  "publishedAt" | "editedAt" | "group" | "actions"
+  "publishedAt" | "publishAt" | "editedAt" | "group" | "actions"
 > & {
   publishedAt: Date | null;
+  publishAt: Date | null;
   editedAt: Date | null;
   group: PostGroup & { name: string };
 };
@@ -54,10 +57,11 @@ const guarded = ({ roles, ...post }: ListedPost) => ({
 });
 
 function postView(actor: PostActor, item: ListedPost): Post {
-  const { publishedAt, editedAt, group, ...post } = item;
+  const { publishedAt, publishAt, editedAt, group, ...post } = item;
   return {
     ...post,
     publishedAt: publishedAt?.toISOString() ?? null,
+    publishAt: publishAt?.toISOString() ?? null,
     editedAt: editedAt?.toISOString() ?? null,
     group: { id: group.id, name: group.name },
     actions: postActions(actor, guarded(item)),
@@ -112,6 +116,10 @@ export async function listPostGroups(
   });
 }
 
+/** Whether members read the post now or will do so without further action. */
+const awaitsReaders = (state: PostState) =>
+  state === "PUBLISHED" || state === "SCHEDULED";
+
 async function readableWithImage(
   actor: PostActor,
   imageId: string,
@@ -135,6 +143,22 @@ export const postImageUses = async (
       kind: "post",
       id,
       title,
-      locked: state === "PUBLISHED" && !editorRights(actor, group).publish,
+      locked: awaitsReaders(state) && !editorRights(actor, group).publish,
     }),
   );
+
+/** A member without any right; the memberships in the posts decide. */
+const plainMember: PostActor = { simulation: false, allows: () => false };
+
+/** What a member sees of the posts in notifications. */
+export const postSubjects = (
+  posts: readonly ListedPost[],
+): NotificationSubject[] =>
+  posts
+    .filter((post) => mayReadPost(plainMember, guarded(post)))
+    .map(({ id, title, group }) => ({
+      id,
+      title,
+      detail: group.name,
+      path: "/beitraege/" + id,
+    }));

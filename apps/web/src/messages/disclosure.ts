@@ -1,4 +1,5 @@
 import { person } from "./person";
+import { notifications } from "./notifications";
 import { posts } from "./posts";
 import { state } from "./state";
 
@@ -45,6 +46,8 @@ export const disclosure = {
     submissions: "Abgeschickte Anmeldungen",
     bookings: "Ressourcenbuchungen",
     posts: "Verfasste Beiträge",
+    notifications: "Benachrichtigungen",
+    notificationSettings: "Benachrichtigungen per E-Mail",
     changes: "Frühere Änderungen an den Stammdaten",
     activity: "Protokollierte Aktivität",
   },
@@ -101,6 +104,9 @@ export const disclosure = {
     text: posts.text,
     postState: posts.state,
     publishedAt: "Veröffentlicht am",
+    category: "Worüber",
+    readAt: "Gelesen am",
+    mail: "E-Mail",
     at: "Zeitpunkt",
     field: "Feld",
     before: "Vorher",
@@ -148,6 +154,8 @@ export const disclosure = {
       CANCELED: "Storniert",
     },
     postState: posts.states,
+    category: notifications.categories,
+    mail: notifications.mail,
     parts: {
       REQUESTED: "Selbst gebucht",
       CONTACT: "Für diese Person gebucht",

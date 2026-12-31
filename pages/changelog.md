@@ -6,6 +6,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Benachrichtigungen:** Eine Glocke zeigt neue Beiträge deiner Gruppen. Einmal am Tag kommt eine E-Mail, wenn es Neues gibt. Unter **Mein Konto** stellst du sie auf sofort, wöchentlich oder gar nicht um. Mehr dazu unter [Benachrichtigungen](./benachrichtigungen.md).
+- **Beiträge planen:** Beiträge erscheinen auf Wunsch zu einem späteren Zeitpunkt. Mehr dazu unter [Später veröffentlichen](./kommunikation.md#spater-veroffentlichen).
 - **Beiträge für Gruppen:** Unter **Beiträge** und auf der Seite einer Gruppe liest du Neuigkeiten aus deinen Gruppen. Leitungen gestalten sie in einem Editor mit Überschriften, Farben, Tabellen, Hinweiskästen, Buttons, Bildern und Galerien, speichern Entwürfe und beschränken sie bei Bedarf auf bestimmte Rollen. Wer nicht zur Gruppe gehört oder sie verlässt, sieht nichts davon. Mehr dazu unter [Beiträge für Gruppen](./kommunikation.md).
 - **Bilder für Gruppen:** Jede Gruppe hat einen Bilderordner mit Unterordnern. Bilder werden beim Hochladen verkleinert, und der Aufnahmeort und andere versteckte Angaben werden entfernt. Sichtbar sind sie nur für alle, die Beiträge der Gruppe schreiben oder veröffentlichen, und für die Leser eines Beitrags mit dem Bild. Mehr dazu unter [Bilder](./kommunikation.md#bilder).
 - **Anmeldungen:** Mitglieder melden sich und ihre Kinder unter **Anmeldungen** selbst für Freizeiten und Kurse an. Freie Plätze werden sofort vergeben, danach gilt die Warteliste. Geschwister aus einem Vorgang bleiben zusammen. Mehr dazu unter [Anmeldungen](./anmeldung.md).

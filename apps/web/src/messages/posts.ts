@@ -16,6 +16,11 @@ export const posts = {
   publish: "Veröffentlichen",
   publishNamed: "{title} veröffentlichen",
   published: "Veröffentlicht",
+  later: "Später veröffentlichen",
+  publishAt: "Erscheint am",
+  schedule: "Veröffentlichung planen",
+  scheduledFor: "erscheint am {at}",
+  notify: "Mitglieder über die Änderung benachrichtigen",
   archiveNamed: "{title} archivieren",
   archived: "Archiviert",
   deleteNamed: "{title} löschen",
@@ -27,11 +32,13 @@ export const posts = {
   states: {
     PUBLISHED: "Veröffentlicht",
     DRAFT: "Entwurf",
+    SCHEDULED: "Geplant",
     ARCHIVED: "Archiviert",
   },
   filters: {
     PUBLISHED: "Veröffentlichte",
     DRAFT: "Entwürfe",
+    SCHEDULED: "Geplante",
     ARCHIVED: "Archivierte",
   },
   mine: "Nur meine Gruppen",
@@ -43,6 +50,7 @@ export const posts = {
     PUBLISHED:
       "Hier stehen Neuigkeiten der Gruppen, in denen du Mitglied bist. Zurzeit gibt es keine.",
     DRAFT: "Es gibt keine Entwürfe.",
+    SCHEDULED: "Es gibt keine geplanten Beiträge.",
     ARCHIVED: "Es gibt keine archivierten Beiträge.",
   },
 };

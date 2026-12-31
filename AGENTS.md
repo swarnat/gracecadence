@@ -50,6 +50,7 @@ Kanonische Bausteine:
 | Wo Bilder in Texten erscheinen                  | `IMAGE_USAGE` in `apps/api/src/composition/tokens.ts`, je Bereich ein Eintrag                       |
 | Mitgliedschaften einer Person heute             | `ownMemberships` aus `apps/api/src/primitives.ts`                                                   |
 | Gruppen des Gemeindelebens erkennen             | `isParishGroup`, `isRunningParishGroup` aus `@gemeinde/contracts/groups`                            |
+| Personen über Neues benachrichtigen             | `NOTIFIER` und je Bereich ein Eintrag in `NOTIFICATION_SOURCES` (`composition/tokens.ts`)           |
 | Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                   |
 | Jemanden für ein Angebot anmelden               | `RegistrationDialog.vue`, Fragen je Person mit `RegistrationAnswers.vue`                            |
 

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { matNotifications } from "@quasar/extras/material-icons";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { api, result } from "./api";
@@ -211,6 +212,20 @@ function stop() {
         /></q-btn>
         <span>{{ parish || $t("app") }}</span>
         <span class="today">{{ today }}</span>
+        <RouterLink
+          v-if="groups.length"
+          class="bell"
+          to="/benachrichtigungen"
+          :title="$t('notifications.title')"
+          :aria-label="
+            $t('notifications.unread', { count: openTasks.notifications })
+          "
+        >
+          <q-icon :name="matNotifications" size="sm" aria-hidden="true" />
+          <span v-if="openTasks.notifications" class="bell__count">{{
+            openTasks.notifications
+          }}</span>
+        </RouterLink>
       </header>
       <div v-if="session.readOnly" class="simulation-bar">
         {{ $t("access.simulating", { name: session.actor?.name }) }}

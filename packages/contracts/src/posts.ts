@@ -1,12 +1,30 @@
 import { z } from "zod";
 import { isEmptyRichText, richText } from "./rich-text.js";
-import { archiveDate, boolQuery, id, name, revision } from "./scalars.js";
+import {
+  archiveDate,
+  boolQuery,
+  id,
+  instant,
+  name,
+  revision,
+} from "./scalars.js";
 
 const maxPostRoles = 25;
 
-export const postState = z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]);
+export const postState = z.enum([
+  "DRAFT",
+  "SCHEDULED",
+  "PUBLISHED",
+  "ARCHIVED",
+]);
 /** What the reader may do with a post in its present state. */
-export const postAction = z.enum(["edit", "publish", "archive", "delete"]);
+export const postAction = z.enum([
+  "edit",
+  "schedule",
+  "publish",
+  "archive",
+  "delete",
+]);
 
 export const postInput = z.object({
   title: name,
@@ -19,7 +37,16 @@ export const postInput = z.object({
   roleIds: id.array().max(maxPostRoles),
 });
 export const postCreateInput = postInput.extend({ groupId: id });
-export const postUpdateInput = postInput.extend({ revision });
+export const postUpdateInput = postInput.extend({
+  revision,
+  /** Tells the readers of a published post about the change. */
+  notify: z.boolean().default(false),
+});
+export const postScheduleInput = z.object({
+  revision,
+  /** Null turns a scheduled post back into a draft. */
+  publishAt: instant.nullable(),
+});
 export const postRevision = z.object({ revision });
 
 const named = z.object({ id, name });
@@ -30,6 +57,8 @@ export const post = z.object({
   text: richText,
   state: postState,
   publishedAt: archiveDate,
+  /** When a scheduled post appears. */
+  publishAt: archiveDate,
   /** Last change after the post was published. */
   editedAt: archiveDate,
   /** Null once the person was deleted. */
@@ -67,8 +96,8 @@ export const postsCreateCommand = z.object({
   input: postCreateInput,
 });
 /**
- * Changes a draft or a published post. Needs `post.edit` for the group, and
- * `post.publish` as well once members can read it. Fails with `not_found` for
+ * Changes a draft, a scheduled or a published post. Needs `post.edit` for the
+ * group, and `post.publish` as well once members can or will read it. Fails with `not_found` for
  * posts the actor may not see, and with `conflict` for an outdated revision or
  * an archived post. One transaction.
  */
@@ -78,8 +107,20 @@ export const postsUpdateCommand = z.object({
   input: postUpdateInput,
 });
 /**
- * Shows a draft or an archived post to its readers. A post keeps the time of
- * its first publication. Needs `post.publish` for the group. Fails like
+ * Lets a draft appear at a later time, moves that time or cancels it. The
+ * readers of that moment are told about the post. If the group has ended by
+ * then, the post becomes a draft again. Needs `post.publish` for the group.
+ * Fails like `posts.update.v1`, and with `invalid` for a time in the past. One
+ * transaction.
+ */
+export const postsScheduleCommand = z.object({
+  name: z.literal("posts.schedule.v1"),
+  postId: id,
+  input: postScheduleInput,
+});
+/**
+ * Shows a draft, a scheduled or an archived post to its readers. The first
+ * time, they are told about it. A post keeps the time of its first publication. Needs `post.publish` for the group. Fails like
  * `posts.update.v1`. One transaction.
  */
 export const postsPublishCommand = z.object({
@@ -99,7 +140,7 @@ export const postsArchiveCommand = z.object({
 });
 /**
  * Deletes a post for good, also its contents in the audit log. Needs
- * `post.edit` for a draft and `post.publish` for an archived post. Published
+ * `post.edit` for a draft and `post.publish` for a scheduled or archived post. Published
  * posts fail with `conflict`, they have to be archived first. One transaction.
  */
 export const postsDeleteCommand = z.object({
@@ -128,12 +169,14 @@ export const postsListGroupsQuery = z.object({
 });
 
 export type Post = z.infer<typeof post>;
+export type PostState = z.infer<typeof postState>;
 export type PostAction = z.infer<typeof postAction>;
 export type PostContent = z.infer<typeof postInput>;
 export type PostGroupOption = z.infer<typeof postGroup>;
 export type PostPage = z.infer<typeof postPage>;
 export type PostsCreateCommand = z.infer<typeof postsCreateCommand>;
 export type PostsUpdateCommand = z.infer<typeof postsUpdateCommand>;
+export type PostsScheduleCommand = z.infer<typeof postsScheduleCommand>;
 export type PostsPublishCommand = z.infer<typeof postsPublishCommand>;
 export type PostsArchiveCommand = z.infer<typeof postsArchiveCommand>;
 export type PostsDeleteCommand = z.infer<typeof postsDeleteCommand>;

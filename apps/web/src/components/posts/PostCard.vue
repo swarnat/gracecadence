@@ -70,6 +70,12 @@ function saved(state: PostState) {
         <template v-if="post.publishedAt">
           · {{ dateTime(post.publishedAt) }}</template
         >
+        <template v-if="post.publishAt">
+          ·
+          {{
+            $t("posts.scheduledFor", { at: dateTime(post.publishAt) })
+          }}</template
+        >
         <template v-if="post.author">
           · {{ $t("posts.by", { name: post.author }) }}</template
         >

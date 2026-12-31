@@ -90,7 +90,7 @@ export class Mail
       parts: Record<Field, string>,
       recipient: MailRecipient,
       now: Date,
-    ) => Promise<boolean>,
+    ) => Promise<boolean | Pick<Message, "subject" | "text">>,
   ) {
     this.outbox.registerDeliveryCheck(kind, check);
   }
@@ -126,7 +126,7 @@ export class Mail
   }
 
   swapExpirations(expire: (id: string) => Promise<void>) {
-    return this.jobs.swapExpirations(expire);
+    return this.jobs.forEachRecord(queueNames.swapExpirations, expire);
   }
 
   scheduleSwap(id: string, expiresAt: Date) {
@@ -135,6 +135,38 @@ export class Mail
       { id },
       expiresAt,
     );
+  }
+
+  postPublications(release: (id: string) => Promise<void>) {
+    return this.jobs.forEachRecord(queueNames.postPublications, release);
+  }
+
+  schedulePost(id: string, publishAt: Date) {
+    return this.jobs.sendInTransaction(
+      queueNames.postPublications,
+      { id },
+      publishAt,
+    );
+  }
+
+  postAnnouncements(announce: (id: string) => Promise<void>) {
+    return this.jobs.forEachRecord(queueNames.postAnnouncements, announce);
+  }
+
+  queuePostAnnouncement(id: string) {
+    return this.jobs.sendInTransaction(queueNames.postAnnouncements, { id });
+  }
+
+  notificationMails(send: (id: string) => Promise<void>) {
+    return this.jobs.forEachRecord(queueNames.notificationMails, send);
+  }
+
+  queueNotificationMail(id: string) {
+    return this.jobs.sendInTransaction(queueNames.notificationMails, { id });
+  }
+
+  dailyNotificationDigest(send: () => Promise<void>) {
+    return this.jobs.daily(queueNames.notificationDigest, send);
   }
 
   dailySeries(extend: () => Promise<void>) {
@@ -157,11 +189,13 @@ export class Mail
     return this.jobs.daily(queueNames.registrationCleanup, clean);
   }
 
+  /** Address of a page of the web app. */
+  page(path: string) {
+    return new URL(path, this.config.env.APP_URL).href;
+  }
+
   link(path: string, token: string) {
-    return new URL(
-      path + "#token=" + encodeURIComponent(token),
-      this.config.env.APP_URL,
-    ).href;
+    return this.page(path + "#token=" + encodeURIComponent(token));
   }
 
   serviceLink(id: string) {

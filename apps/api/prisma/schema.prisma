@@ -121,6 +121,9 @@ model Person {
   submittedRegistrations RegistrationBundle[]
   posts                  Post[]
 
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+
   @@index([lastName, firstName])
   @@index([email])
   @@index([campusId, archivedAt])
@@ -502,6 +505,7 @@ model Meeting {
 
 enum PostState {
   DRAFT
+  SCHEDULED
   PUBLISHED
   ARCHIVED
 }
@@ -519,6 +523,10 @@ model Post {
   publishedAt DateTime?
   /// Last change of the contents after that.
   editedAt    DateTime?
+  /// When a scheduled post appears by itself.
+  publishAt   DateTime?
+  /// How often readers were told about the post.
+  notices     Int         @default(0)
   /// Empty once the person was deleted.
   authorId    String?
   revision    Int         @default(0)
@@ -531,6 +539,48 @@ model Post {
   @@index([state, publishedAt])
   @@index([groupId, state, publishedAt])
   @@index([authorId])
+}
+
+enum NotificationCategory {
+  POST
+}
+
+enum NotificationMail {
+  IMMEDIATE
+  DAILY
+  WEEKLY
+  NEVER
+}
+
+/// Tells a person about a record of another module. It names only the record;
+/// the title is read when it is shown, so that the rights of that moment count.
+model Notification {
+  id        String               @id @default(uuid())
+  personId  String
+  category  NotificationCategory
+  subjectId String
+  /// Rises when the person is told about the same record again.
+  version   Int
+  createdAt DateTime             @default(now())
+  readAt    DateTime?
+  /// When a mail covered it.
+  mailedAt  DateTime?
+  person    Person               @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@unique([personId, category, subjectId])
+  @@index([personId, createdAt])
+  @@index([createdAt])
+}
+
+/// What a person chose instead of the preset.
+model NotificationPreference {
+  id       String               @id @default(uuid())
+  personId String
+  category NotificationCategory
+  mail     NotificationMail
+  person   Person               @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@unique([personId, category])
 }
 
 model PostRole {

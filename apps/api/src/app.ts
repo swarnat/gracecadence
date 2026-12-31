@@ -16,6 +16,7 @@ import { eventProviders } from "./composition/events";
 import { groupProviders } from "./composition/groups";
 import { imageProviders } from "./composition/images";
 import { messagingProviders } from "./composition/messaging";
+import { notificationProviders } from "./composition/notifications";
 import { peopleProviders } from "./composition/people";
 import { meetingProviders } from "./composition/meetings";
 import { postProviders } from "./composition/posts";
@@ -64,6 +65,7 @@ class HealthController {
     ...eventProviders,
     ...groupProviders,
     ...messagingProviders,
+    ...notificationProviders,
     ...peopleProviders,
     ...registrationProviders,
     ...meetingProviders,

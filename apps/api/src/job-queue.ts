@@ -14,6 +14,10 @@ export const queueNames = {
   registrationCleanup: "gemeinde-guest-registration-cleanup",
   meetingSeries: "gemeinde-meeting-series",
   imageCleanup: "gemeinde-image-cleanup",
+  postPublications: "gemeinde-post-publication",
+  postAnnouncements: "gemeinde-post-announcement",
+  notificationMails: "gemeinde-notification-mail",
+  notificationDigest: "gemeinde-notification-digest",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -37,7 +41,15 @@ const dailySchedules = {
   [queueNames.registrationCleanup]: "45 2 * * *",
   [queueNames.meetingSeries]: "30 2 * * *",
   [queueNames.imageCleanup]: "0 3 * * *",
+  [queueNames.notificationDigest]: "0 7 * * *",
 } as const;
+
+/** Queues whose jobs name a single record. */
+type RecordQueue = (typeof queueNames)[
+  | "swapExpirations"
+  | "postPublications"
+  | "postAnnouncements"
+  | "notificationMails"];
 
 export type ServiceJobTask = "expire" | "remind";
 
@@ -148,12 +160,13 @@ export class JobQueue {
     );
   }
 
-  async swapExpirations(expire: (id: string) => Promise<void>) {
-    await this.queue.createQueue(queueNames.swapExpirations, retried);
-    await this.workEach<{ id: string }>(
-      queueNames.swapExpirations,
-      ({ data }) => expire(data.id),
-    );
+  /** Works on one record per job. */
+  async forEachRecord(
+    name: RecordQueue,
+    work: (id: string) => Promise<void>,
+  ): Promise<void> {
+    await this.queue.createQueue(name, retried);
+    await this.workEach<{ id: string }>(name, ({ data }) => work(data.id));
   }
 
   /** Runs `work` once a day at the time of its queue. */

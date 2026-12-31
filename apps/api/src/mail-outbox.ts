@@ -15,9 +15,13 @@ export const queuedMessage = z.object({
   subject: z.string(),
   text: z.string(),
   recipientId: z.string().optional(),
+  /** Records it is about, for the module that checks it before delivery. */
+  about: z.string().array().optional(),
 });
 export type Message = z.infer<typeof queuedMessage>;
-export type MailRecipient = Pick<Message, "to" | "recipientId">;
+export type MailRecipient = Pick<Message, "to" | "recipientId" | "about">;
+/** Whether a mail may go out, or what it has to say by now. */
+type Verdict = boolean | Pick<Message, "subject" | "text">;
 
 /** Mails of older versions carry the recipient in this key prefix. */
 const legacyMessagePrefix = "message:";
@@ -26,7 +30,7 @@ type DeliveryCheck = (
   key: string,
   message: MailRecipient,
   now: Date,
-) => Promise<boolean> | null;
+) => Promise<Verdict> | null;
 
 /**
  * Renders the current text of a mail queued for a module record, such as a
@@ -52,8 +56,9 @@ export class MailOutbox {
   ) {}
 
   /**
-   * A module decides whether a queued mail of its kind is still current. Mails
-   * of other kinds are delivered while their recipient is active.
+   * A module decides whether a queued mail of its kind is still current, or
+   * writes it anew. Mails of other kinds are delivered while their recipient
+   * is active.
    */
   registerDeliveryCheck<Field extends string>(
     kind: MailKind<Field>,
@@ -61,7 +66,7 @@ export class MailOutbox {
       parts: Record<Field, string>,
       recipient: MailRecipient,
       now: Date,
-    ) => Promise<boolean>,
+    ) => Promise<Verdict>,
   ) {
     this.deliveryChecks.push((key, message, now) => {
       const parts = kind.parse(key);
@@ -171,10 +176,16 @@ export class MailOutbox {
         queued,
         now,
       );
-    return (await this.mayDeliver(mail.key, queued, now)) ? queued : null;
+    const verdict = await this.verdict(mail.key, queued, now);
+    if (typeof verdict === "object") return { ...queued, ...verdict };
+    return verdict ? queued : null;
   }
 
-  private async mayDeliver(key: string, message: Message, now: Date) {
+  private async verdict(
+    key: string,
+    message: Message,
+    now: Date,
+  ): Promise<Verdict> {
     if (!features.modules.resources && key.startsWith("booking:")) return false;
     for (const check of this.deliveryChecks) {
       const result = check(key, message, now);

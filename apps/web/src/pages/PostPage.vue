@@ -6,12 +6,16 @@ import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PostCard from "../components/posts/PostCard.vue";
 import { useLatest } from "../latest";
+import { useOpenTasks } from "../open-tasks";
+import { useSession } from "../session";
 import { useTask } from "../task";
 import type { Post } from "../types";
 
 /** A single post, for links to it. */
 const route = useRoute();
 const router = useRouter();
+const session = useSession();
+const openTasks = useOpenTasks();
 const { run, busy, error, notice } = useTask();
 const post = ref<Post>();
 const latest = useLatest((signal, id: string) =>
@@ -19,6 +23,8 @@ const latest = useLatest((signal, id: string) =>
 );
 async function load() {
   post.value = await latest.run(String(route.params.id));
+  if (post.value && !session.readOnly)
+    void openTasks.noticeShown([post.value.id]);
 }
 watch(
   () => route.params.id,
