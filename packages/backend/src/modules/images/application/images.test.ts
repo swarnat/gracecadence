@@ -235,6 +235,19 @@ describe("looking after images", () => {
     });
     await expect(remove(editor, use(true))).rejects.toThrow(code("conflict"));
     await expect(remove(editor, use(false))).resolves.toEqual({ ok: true });
+
+    // Somebody publishes the text just before the transaction starts.
+    let published = false;
+    const { inTransaction, ...port } = memory();
+    const late = {
+      ...port,
+      uses: () => use(published).uses(),
+      inTransaction: ((work) => {
+        published = true;
+        return inTransaction(work);
+      }) as typeof inTransaction,
+    };
+    await expect(remove(editor, late)).rejects.toThrow(code("conflict"));
   });
 
   it("removes only files without an image", async () => {

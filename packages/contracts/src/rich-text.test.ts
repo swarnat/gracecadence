@@ -132,13 +132,16 @@ describe("formatted text", () => {
     expect(isEmptyRichText(parse({ type: "paragraph" }, words(" ")))).toBe(
       true,
     );
-    expect(
-      isEmptyRichText(
-        parse({
-          type: "linkButton",
-          attrs: { label: "Mehr", href: "https://example.org" },
-        }),
-      ),
-    ).toBe(false);
+    const button = {
+      type: "linkButton",
+      attrs: { label: "Mehr", href: "https://example.org" },
+    };
+    const callout = {
+      type: "callout",
+      attrs: { tone: "info" },
+      content: [button],
+    };
+    expect(isEmptyRichText(parse(button))).toBe(false);
+    expect(isEmptyRichText(parse(callout))).toBe(false);
   });
 });

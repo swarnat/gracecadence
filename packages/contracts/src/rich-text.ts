@@ -291,4 +291,6 @@ export const paragraphs = (...lines: string[]): RichText => ({
 export const isEmptyRichText = (document: RichText) =>
   !richTextPlain(document) &&
   !richTextImages(document).length &&
-  !document.content.some(({ type }) => type === "linkButton");
+  ![...elements(document.content)].some(
+    ({ element }) => element.type === "linkButton",
+  );
