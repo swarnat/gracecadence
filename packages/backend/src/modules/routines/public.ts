@@ -1,7 +1,6 @@
 export {
   manageRoutines,
   type RoutineActor,
-  type RoutineGroup,
 } from "./application/capabilities.js";
 export {
   archiveRoutine,

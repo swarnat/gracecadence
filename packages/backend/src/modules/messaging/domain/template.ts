@@ -1,4 +1,4 @@
-export type TemplateFields = Record<string, string | null | undefined>;
+type TemplateFields = Record<string, string | null | undefined>;
 
 const placeholder = /\{\{\{?\s*([a-zA-Z]+)\s*\}\}\}?/g;
 
