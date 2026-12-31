@@ -193,9 +193,31 @@ Fehlt nach einem Update ein Rollenbündel, ergänzt es der Betrieb des Servers, 
 
 Für Neuigkeiten an die Mitglieder einer Gruppe eignen sich auch [Beiträge](./kommunikation.md).
 
-Öffne **Nachrichten**, filtere bei Bedarf nach Gruppe oder Name und markiere die Empfänger. Wähle optional eine Vorlage und prüfe Betreff und Nachricht. Mit **E-Mail einplanen** übergibst du die Nachricht zum Versand. Die Anwendung prüft die gesamte Empfängerauswahl beim Einplanen erneut. Platzhalter für Felder, die du nicht sehen darfst, bleiben in der versendeten Nachricht leer. Unter **Mailvorlagen** kannst du mit der entsprechenden Berechtigung wiederkehrende Texte pflegen.
+Du brauchst das Recht **E-Mails senden** und erreichst nur Personen, die du sehen darfst.
 
-Pro Konto können je Stunde bis zu 1.000 Empfänger von Rundmails ausgewählt werden. Im Personenprofil erscheint bei einer endgültig fehlgeschlagenen Einladung **Versand fehlgeschlagen**. Prüfe die Adresse und sende die Einladung erneut.
+1. Öffne **Nachrichten** und wähle unter **Versand** den Eintrag **E-Mail**.
+2. Grenze die Empfänger nach Gruppe, **Rolle**, **Gespeicherte Ansicht** oder Name ein und markiere sie. Alle Filter gelten zusammen.
+3. Wähle bei Bedarf eine Vorlage und schreibe Betreff und Nachricht.
+4. Prüfe mit **Vorschau anzeigen**, was eine bestimmte Person bekommt.
+5. Übergib die Nachricht mit **E-Mail einplanen** zum Versand.
+
+Verfügbare Platzhalter sind `{{Vorname}}`, `{{Nachname}}`, `{{Email}}`, `{{Telefon}}`, `{{Anschrift}}` und `{{Geburtsdatum}}`. Fehlt eine Angabe oder darfst du sie nicht sehen, bleibt der Platzhalter leer. Die Vorschau nennt diese Platzhalter. Die Anwendung prüft die Empfänger beim Einplanen noch einmal.
+
+Alle Gruppenleitungen erreichst du zum Beispiel so: Wähle unter **Personen** die Rolle **Leitung**, speichere die Ansicht und wähle sie unter **Nachrichten** aus. Die Ansicht enthält immer den aktuellen Stand, aber nur Personen, die du sehen darfst.
+
+Unter **Mailvorlagen** pflegst du mit der entsprechenden Berechtigung wiederkehrende Texte. Eine Nachricht geht an höchstens 500 Personen, und pro Konto sind je Stunde bis zu 1.000 Empfänger möglich.
+
+### Serienbriefe
+
+Für Personen ohne E-Mail-Adresse wählst du unter **Versand** den Eintrag **Brief als PDF**. Personen ohne Anschrift sind gekennzeichnet. Ihr Brief entsteht ohne Anschrift.
+
+Nach **Briefe erstellen** dauert es einen Moment, bis unter **Gesendet** der Link **Briefe herunterladen** erscheint. Die PDF-Datei enthält für jede Person einen Brief, der auf einer neuen Seite beginnt. Nur du kannst sie herunterladen. Nach sieben Tagen wird sie gelöscht.
+
+### Gesendete Nachrichten
+
+Unter **Gesendet** stehen deine eigenen E-Mails und Briefe. Bei E-Mails siehst du, wie viele zugestellt sind, noch warten oder fehlgeschlagen sind. **Empfänger und Text** zeigt die Einzelheiten. Nach einem Jahr werden die Einträge gelöscht.
+
+Im Personenprofil erscheint bei einer endgültig fehlgeschlagenen Einladung **Versand fehlgeschlagen**. Prüfe die Adresse und sende die Einladung erneut.
 
 ## Gemeindeeinstellungen und Stammdaten
 

@@ -9,6 +9,7 @@ import {
   searchPeople,
   type PeopleFilter,
 } from "@gemeinde/backend/people";
+import { peopleQuery } from "@gemeinde/contracts/people";
 import type { Prisma } from "@prisma/client";
 import {
   eventWhere,
@@ -33,6 +34,7 @@ import {
   filterPerson,
   personLabel,
 } from "../../primitives";
+import type { RecipientReader } from "../../people-query";
 import type { UseCaseInput } from "../use-case-input";
 
 type ScopedPerson = NonNullable<Awaited<ReturnType<typeof loadPerson>>> &
@@ -54,9 +56,26 @@ type SearchRight = {
   level: number;
 };
 
+/** People in the group and with the role, if the filter names any. */
+function membershipFilter(
+  actor: RecipientReader,
+  { groupId, role }: PeopleFilter,
+): Prisma.PersonWhereInput[] {
+  if (!groupId && !role) return [];
+  const some: Prisma.MembershipWhereInput = { ...activeMemberships(), groupId };
+  if (role) {
+    some.role = { name: role };
+    // The filter must not tell who has the role in a hidden group.
+    some.group = {
+      AND: [groupWhere(actor, "group.read"), withoutHiddenUserGroups(actor)],
+    };
+  }
+  return [{ memberships: { some } }];
+}
+
 function people(
   db: DatabaseReadClient,
-  actor: Actor,
+  actor: RecipientReader,
   filters: PeopleFilter,
   { permission, level }: SearchRight,
 ) {
@@ -71,15 +90,7 @@ function people(
     AND: [
       combined(Math.max(level, filters.campusId || filters.statusId ? 2 : 1)),
       { campusId: filters.campusId, statusId: filters.statusId },
-      ...(filters.groupId
-        ? [
-            {
-              memberships: {
-                some: { ...activeMemberships(), groupId: filters.groupId },
-              },
-            },
-          ]
-        : []),
+      ...membershipFilter(actor, filters),
     ],
   };
   const q = filters.q;
@@ -104,7 +115,7 @@ function people(
   });
 }
 
-function searchable(db: DatabaseReadClient, actor: Actor) {
+function searchable(db: DatabaseReadClient, actor: RecipientReader) {
   return {
     async loadGroup(id: string) {
       const group = await db.group.findFirst({
@@ -256,6 +267,30 @@ function reader(db: DatabaseReadClient) {
   };
 }
 
+function mailRecipients(
+  database: Database,
+  reader: RecipientReader,
+  query: UseCaseInput<typeof listMailRecipients>,
+) {
+  const db = database.readClient("people");
+  return listMailRecipients<ScopedPerson, PersonView>(
+    query,
+    peopleActor(reader),
+    {
+      ...searchable(db, reader),
+      async loadView(id) {
+        const { accountId } = reader;
+        if (!accountId) return null;
+        const view = await db.savedView.findFirst({
+          where: { id, accountId, archivedAt: null },
+          select: { filters: true },
+        });
+        return view && peopleQuery.parse(view.filters);
+      },
+    },
+  );
+}
+
 export function createPeopleQueries(database: Database, audit: AuditReads) {
   return {
     list: (actor: Actor, query: UseCaseInput<typeof searchPeople>) =>
@@ -324,12 +359,10 @@ export function createPeopleQueries(database: Database, audit: AuditReads) {
         },
       ),
     /** Mail recipients for the messaging module, within the actor's scopes. */
-    recipients: (actor: Actor, groupId?: string, q?: string) =>
-      listMailRecipients<ScopedPerson, PersonView>(
-        { name: "people.list-mail-recipients.v1", groupId, q },
-        peopleActor(actor),
-        searchable(database.readClient("people"), actor),
-      ),
+    recipients: (
+      actor: RecipientReader,
+      query: UseCaseInput<typeof listMailRecipients>,
+    ) => mailRecipients(database, actor, query),
   };
 }
 export type PeopleQueries = ReturnType<typeof createPeopleQueries>;

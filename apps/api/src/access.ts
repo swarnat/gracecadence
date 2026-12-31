@@ -29,7 +29,9 @@ export type Effective = z.infer<typeof effective>;
 export type Actor = AccountActor;
 
 /** The actor in the form the application layer checks permissions with. */
-export function principal(actor: Actor): Principal<Permission, Target> {
+export function principal(
+  actor: Pick<Actor, "rights" | "simulation">,
+): Principal<Permission, Target> {
   return {
     simulation: actor.simulation,
     allows: (permission, target, level) =>
@@ -116,7 +118,10 @@ export function eventWhere(actor: Actor, ...permissions: Permission[]) {
   });
 }
 
-export function groupWhere(actor: Actor, permission: Permission) {
+export function groupWhere(
+  actor: Pick<Actor, "rights">,
+  permission: Permission,
+) {
   return scoped<Prisma.GroupWhereInput>(scopesFor(actor, permission), {
     GROUP: (ids) => ({ id: { in: ids } }),
     CAMPUS: (ids) => ({ campusId: { in: ids } }),
@@ -125,7 +130,7 @@ export function groupWhere(actor: Actor, permission: Permission) {
 
 /** Groups that grant rights are known only to those who manage them. */
 export const withoutHiddenUserGroups = (
-  actor: Actor,
+  actor: Pick<Actor, "rights">,
 ): Prisma.GroupWhereInput =>
   allows(actor.rights, "access.manage")
     ? {}

@@ -79,6 +79,7 @@ export const crossModuleReads = {
     "WikiArea",
   ],
   mail: ["Person"],
+  messaging: ["Membership", "Person", "Settings"],
   meetings: [
     "Group",
     "GroupType",

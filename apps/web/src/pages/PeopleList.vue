@@ -12,6 +12,7 @@ import { useRouter } from "vue-router";
 import { api, result, saveDownload } from "../api";
 import { useConfirm } from "../confirm";
 import { useLatest } from "../latest";
+import { roleNames } from "../role-names";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import Feedback from "../components/Feedback.vue";
@@ -34,6 +35,7 @@ const { t } = useI18n();
 const confirm = useConfirm();
 const directory = ref<Directory>();
 const groups = ref<Group[]>([]);
+const roles = computed(() => roleNames(groups.value));
 const people = ref<Person[]>([]);
 const views = ref<SavedView[]>([]);
 const filters = ref<PeopleQuery>({});
@@ -246,6 +248,15 @@ function download() {
             :choices="[{ id: '', name: $t('common.all') }, ...groups]"
             @update:model-value="filters.groupId = $event || undefined"
           />
+          <label v-if="roles.length" class="field"
+            >{{ $t("person.role") }}
+            <select v-model="filters.role">
+              <option :value="undefined">{{ $t("common.all") }}</option>
+              <option v-for="name in roles" :key="name" :value="name">
+                {{ name }}
+              </option>
+            </select>
+          </label>
         </div>
         <div class="actions">
           <q-btn

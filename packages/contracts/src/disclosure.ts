@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { customValue } from "./event-data.js";
 import { memberState } from "./groups.js";
+import { messageChannel } from "./messaging.js";
 import { notificationCategory, notificationMail } from "./notifications.js";
 import { personField, relationKind } from "./people.js";
 import { postState } from "./posts.js";
@@ -177,6 +178,15 @@ export const personData = z.object({
       name: text,
       createdAt: archiveDate,
       outcome: z.enum(["WAITING", "DONE", "SKIPPED"]).nullable(),
+    })
+    .array(),
+  /** Mails and letters that the person sent or got. */
+  messages: z
+    .object({
+      messagePart: z.enum(["SENDER", "RECIPIENT"]),
+      channel: messageChannel,
+      subject: text,
+      createdAt: instant,
     })
     .array(),
   /** Contact requests that go to the person. */

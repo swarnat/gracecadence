@@ -6,6 +6,9 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Serienbriefe:** Unter **Nachrichten** erstellst du Briefe als PDF, zum Beispiel für Personen ohne E-Mail-Adresse. Mehr dazu unter [Serienbriefe](./verwaltung.md#serienbriefe).
+- **Rundmails:** Empfänger wählst du jetzt auch nach Rolle und aus einer gespeicherten Ansicht. Eine Vorschau zeigt die Nachricht für eine Person und nennt Platzhalter, die leer bleiben. Unter **Gesendet** siehst du, was zugestellt wurde. Mehr dazu unter [E-Mails verschicken](./verwaltung.md#e-mails-verschicken).
+- **Personen nach Rolle:** Die Personenliste lässt sich nach der Rolle in einer Gruppe filtern, zum Beispiel für eine Ansicht mit allen Leitungen.
 - **Routinen:** Ändert sich der Status einer Mitgliedschaft oder einer Person, verschickt eine Routine eine E-Mail nach Vorlage oder legt eine Aufgabe an, zum Beispiel zur Begrüßung nach der Aufnahme. Eine Vorschau zeigt vorher, was geschehen würde. Mehr dazu unter [Routinen](./routinen.md).
 - **Begleitung:** Unter **Meine Aufgaben** steht, um wen du dich kümmerst. Aufgaben zu einer Person haben einen Termin, eine zuständige Person und ein Ergebnis, und am Tag des Termins kommt eine Erinnerung. Der Verlauf steht im Profil der Person. Mehr dazu unter [Begleitung und Kontaktanfragen](./begleitung.md).
 - **Kontaktformular:** Gäste bitten ohne Konto um Kontakt. Daraus entsteht eine Aufgabe für die Person, die für Anlass und Standort zuständig ist. Das Formular ist ausgeschaltet, bis ihr es unter **Verwaltung → Kontaktformular** einrichtet.

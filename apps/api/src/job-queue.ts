@@ -22,6 +22,8 @@ export const queueNames = {
   followUpReminders: "gemeinde-follow-up-reminder",
   routineRuns: "gemeinde-routine-run",
   routineSweep: "gemeinde-routine-sweep",
+  letters: "gemeinde-letters",
+  messageCleanup: "gemeinde-message-cleanup",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -45,6 +47,7 @@ const dailySchedules = {
   [queueNames.registrationCleanup]: "45 2 * * *",
   [queueNames.meetingSeries]: "30 2 * * *",
   [queueNames.imageCleanup]: "0 3 * * *",
+  [queueNames.messageCleanup]: "15 3 * * *",
   [queueNames.routineSweep]: "0 6 * * *",
   // Before the digest, which mentions what the reminders tell.
   [queueNames.followUpReminders]: "30 6 * * *",
@@ -58,7 +61,8 @@ type RecordQueue = (typeof queueNames)[
   | "postAnnouncements"
   | "notificationMails"
   | "notificationPushes"
-  | "routineRuns"];
+  | "routineRuns"
+  | "letters"];
 
 export type ServiceJobTask = "expire" | "remind";
 

@@ -28,6 +28,7 @@ export interface PersonDisclosures {
   readonly wiki: DisclosureOf<"wikiVersions">;
   readonly followUps: DisclosureOf<"followUps" | "followUpRules">;
   readonly routines: DisclosureOf<"routines">;
+  readonly messages: DisclosureOf<"messages">;
   readonly notifications: DisclosureOf<
     "notifications" | "notificationSettings" | "pushDevices"
   >;
@@ -192,6 +193,7 @@ export function disclosureTransaction(
       ...(await disclosures.wiki(personIds)),
       ...(await disclosures.followUps(personIds)),
       ...(await disclosures.routines(personIds)),
+      ...(await disclosures.messages(personIds)),
       ...(await disclosures.notifications(personIds)),
       ...(await disclosures.registrations(personIds)),
       ...(await disclosures.resources(personIds)),

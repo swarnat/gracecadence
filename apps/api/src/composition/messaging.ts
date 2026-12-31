@@ -1,5 +1,10 @@
 import {
+  lettersGetFileQuery,
   mailDeliveryGetStatusQuery,
+  mailMessagesGetQuery,
+  mailMessagesListQuery,
+  mailMessagesPreviewQuery,
+  queueLettersCommand,
   mailRecipientsListQuery,
   mailTemplatesArchiveCommand,
   mailTemplatesCreateCommand,
@@ -14,17 +19,33 @@ import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
 import {
+  createMessageCleanup,
+  createMessageDisclosure,
+  createMessageErasure,
+  createMessageLog,
+  type MessageLog,
+} from "../infrastructure/messaging/log";
+import {
+  createLetterWriter,
   createMessagingUseCases,
   type MessagingUseCases,
 } from "../infrastructure/messaging/use-cases";
 import { Mail } from "../mail";
 import { recordProvider } from "./record-provider";
-import { PEOPLE_QUERIES } from "./tokens";
+import type { MailRecipientSource } from "../people-query";
+import { PEOPLE_QUERIES, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
 
+const MESSAGE_LOG = Symbol("message log");
 const MESSAGING_USE_CASES = Symbol("messaging use cases");
 export const MESSAGING_OPERATIONS = Symbol("messaging operations");
 
-function messagingOperations({ messaging }: { messaging: MessagingUseCases }) {
+function messagingOperations({
+  messaging,
+  log,
+}: {
+  messaging: MessagingUseCases;
+  log: MessageLog;
+}) {
   return {
     commands: [
       operation(mailTemplatesCreateCommand, messaging.changeTemplate),
@@ -32,11 +53,16 @@ function messagingOperations({ messaging }: { messaging: MessagingUseCases }) {
       operation(mailTemplatesArchiveCommand, messaging.changeTemplate),
       operation(mailTemplatesRestoreCommand, messaging.changeTemplate),
       operation(queueMailMessageCommand, messaging.queue),
+      operation(queueLettersCommand, messaging.letters),
     ],
     queries: [
       operation(mailTemplatesListQuery, messaging.templates),
       operation(mailRecipientsListQuery, messaging.recipients),
       operation(mailDeliveryGetStatusQuery, messaging.deliveryStatus),
+      operation(mailMessagesPreviewQuery, messaging.preview),
+      operation(mailMessagesListQuery, log.list),
+      operation(mailMessagesGetQuery, log.get),
+      operation(lettersGetFileQuery, log.file),
     ],
   };
 }
@@ -48,9 +74,39 @@ export const messagingProviders: Provider[] = [
     inject: [Database, Auth, Access, PEOPLE_QUERIES, Mail],
     useFactory: createMessagingUseCases,
   },
+  {
+    provide: MESSAGE_LOG,
+    inject: [Database, Mail],
+    useFactory: createMessageLog,
+  },
+  {
+    provide: PERSON_ERASURE.messages,
+    inject: [Database],
+    useFactory: createMessageErasure,
+  },
+  {
+    provide: PERSON_DISCLOSURE.messages,
+    inject: [Database],
+    useFactory: createMessageDisclosure,
+  },
+  {
+    provide: Symbol("message jobs"),
+    inject: [Database, Access, PEOPLE_QUERIES, Mail],
+    useFactory: (
+      db: Database,
+      access: Access,
+      people: MailRecipientSource,
+      mail: Mail,
+    ) => ({
+      async onApplicationBootstrap() {
+        await mail.letters(createLetterWriter(db, access, people));
+        await mail.dailyMessageCleanup(createMessageCleanup(db));
+      },
+    }),
+  },
   recordProvider(
     MESSAGING_OPERATIONS,
-    { messaging: MESSAGING_USE_CASES },
+    { messaging: MESSAGING_USE_CASES, log: MESSAGE_LOG },
     messagingOperations,
   ),
 ];

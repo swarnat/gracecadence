@@ -50,6 +50,8 @@ export function loadPerson(db: DatabaseReadClient, id: string) {
   });
 }
 
-export function peopleActor(actor: Actor): PeopleActor {
+export function peopleActor(
+  actor: Pick<Actor, "rights" | "simulation">,
+): PeopleActor {
   return principal(actor);
 }

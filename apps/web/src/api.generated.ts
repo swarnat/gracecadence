@@ -474,10 +474,79 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** Eigene Nachrichten und Serienbriefe auflisten */
+    get: operations["MessagesController_list"];
     put?: never;
     /** E-Mail an zulässige Personen versenden */
     post: operations["AdminController_message"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mail/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Nachricht für eine Person ausgefüllt anzeigen */
+    post: operations["MessagesController_preview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mail/messages/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Empfänger einer eigenen Nachricht mit Stand der Zustellung */
+    get: operations["MessagesController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mail/letters": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Serienbriefe als PDF erstellen lassen */
+    post: operations["MessagesController_letters"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/mail/letters/{id}/serienbriefe.pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eigene Serienbriefe herunterladen */
+    get: operations["MessagesController_file"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -6008,7 +6077,10 @@ export interface operations {
     parameters: {
       query?: {
         groupId?: string;
+        role?: string;
+        viewId?: string;
         q?: string;
+        channel?: "EMAIL" | "LETTER";
       };
       header?: never;
       path?: never;
@@ -6026,7 +6098,8 @@ export interface operations {
             id: string;
             firstName: string;
             lastName: string;
-            email: string;
+            email: string | null;
+            hasAddress: boolean;
           }[];
         };
       };
@@ -6132,6 +6205,43 @@ export interface operations {
       };
     };
   };
+  MessagesController_list: {
+    parameters: {
+      query?: {
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            messages: {
+              /** Format: uuid */
+              id: string;
+              /** @enum {string} */
+              channel: "EMAIL" | "LETTER";
+              subject: string;
+              /** Format: date-time */
+              createdAt: string;
+              recipients: number;
+              deliveries: {
+                [key: string]: number;
+              };
+              letters: ("WAITING" | "READY" | "DELETED") | null;
+            }[];
+            hasMore: boolean;
+          };
+        };
+      };
+    };
+  };
   AdminController_message: {
     parameters: {
       query?: never;
@@ -6161,6 +6271,126 @@ export interface operations {
           "application/json": {
             count: number;
           };
+        };
+      };
+    };
+  };
+  MessagesController_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          channel: "EMAIL" | "LETTER";
+          /** Format: uuid */
+          personId: string;
+          subject: string;
+          text: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            to: string | null;
+            subject: string;
+            text: string;
+            missing: string[];
+          };
+        };
+      };
+    };
+  };
+  MessagesController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            text: string;
+            recipients: {
+              person: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              } | null;
+              state: ("WAITING" | "SENT" | "FAILED" | "CANCELED") | null;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  MessagesController_letters: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          personIds: string[];
+          subject: string;
+          text: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  MessagesController_file: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
         };
       };
     };
@@ -10182,6 +10412,7 @@ export interface operations {
         campusId?: string;
         statusId?: string;
         groupId?: string;
+        role?: string;
         archived?: "true" | "false";
       };
       header?: never;
@@ -10269,6 +10500,7 @@ export interface operations {
         campusId?: string;
         statusId?: string;
         groupId?: string;
+        role?: string;
         archived?: "true" | "false";
       };
       header?: never;
@@ -10335,6 +10567,7 @@ export interface operations {
               statusId?: string;
               /** Format: uuid */
               groupId?: string;
+              role?: string;
               /** @enum {string} */
               archived?: "true" | "false";
             };
@@ -10376,6 +10609,7 @@ export interface operations {
             statusId?: string;
             /** Format: uuid */
             groupId?: string;
+            role?: string;
             /** @enum {string} */
             archived?: "true" | "false";
           };
@@ -10410,6 +10644,7 @@ export interface operations {
               statusId?: string;
               /** Format: uuid */
               groupId?: string;
+              role?: string;
               /** @enum {string} */
               archived?: "true" | "false";
             };
@@ -10912,6 +11147,15 @@ export interface operations {
                 name: string;
                 createdAt: string | null;
                 outcome: ("WAITING" | "DONE" | "SKIPPED") | null;
+              }[];
+              messages: {
+                /** @enum {string} */
+                messagePart: "SENDER" | "RECIPIENT";
+                /** @enum {string} */
+                channel: "EMAIL" | "LETTER";
+                subject: string;
+                /** Format: date-time */
+                createdAt: string;
               }[];
               followUpRules: {
                 campus: string | null;

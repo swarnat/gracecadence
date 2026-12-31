@@ -107,6 +107,10 @@ export class Mail
     return this.outbox.countFailures(since);
   }
 
+  deliveries(prefixes: string[]) {
+    return this.outbox.deliveries(prefixes);
+  }
+
   failed(key: string) {
     return this.outbox.failed(key);
   }
@@ -192,6 +196,18 @@ export class Mail
 
   queueRoutineRun(id: string) {
     return this.jobs.sendInTransaction(queueNames.routineRuns, { id });
+  }
+
+  letters(write: (messageId: string) => Promise<void>) {
+    return this.jobs.forEachRecord(queueNames.letters, write);
+  }
+
+  queueLetters(messageId: string) {
+    return this.jobs.sendInTransaction(queueNames.letters, { id: messageId });
+  }
+
+  dailyMessageCleanup(clean: () => Promise<void>) {
+    return this.jobs.daily(queueNames.messageCleanup, clean);
   }
 
   dailySeries(extend: () => Promise<void>) {
