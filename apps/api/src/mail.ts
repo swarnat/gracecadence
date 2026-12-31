@@ -90,7 +90,7 @@ export class Mail
       parts: Record<Field, string>,
       recipient: MailRecipient,
       now: Date,
-    ) => Promise<boolean>,
+    ) => Promise<boolean | Pick<Message, "subject" | "text">>,
   ) {
     this.outbox.registerDeliveryCheck(kind, check);
   }
@@ -141,12 +141,20 @@ export class Mail
     return this.jobs.forEachRecord(queueNames.postPublications, release);
   }
 
-  schedulePost(id: string, publishAt?: Date) {
+  schedulePost(id: string, publishAt: Date) {
     return this.jobs.sendInTransaction(
       queueNames.postPublications,
       { id },
       publishAt,
     );
+  }
+
+  postAnnouncements(announce: (id: string) => Promise<void>) {
+    return this.jobs.forEachRecord(queueNames.postAnnouncements, announce);
+  }
+
+  queuePostAnnouncement(id: string) {
+    return this.jobs.sendInTransaction(queueNames.postAnnouncements, { id });
   }
 
   notificationMails(send: (id: string) => Promise<void>) {

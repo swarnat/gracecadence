@@ -110,6 +110,7 @@ export function store(
       await setImages(tx, id, content.imageIds);
     },
     release: (id, at) => ports.schedule(id, at),
+    announce: (id) => ports.announce(id),
     async remove(id) {
       await tx.postRole.deleteMany({ where: { postId: id } });
       await tx.postImage.deleteMany({ where: { postId: id } });

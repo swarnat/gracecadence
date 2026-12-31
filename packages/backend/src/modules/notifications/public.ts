@@ -7,6 +7,7 @@ export {
   type NotificationReads,
 } from "./application/notifications.js";
 export {
+  mailedSubjects,
   mailNotification,
   notify,
   sendDigests,

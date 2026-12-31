@@ -16,5 +16,9 @@ export {
   readsPostWithImage,
   type PostReads,
 } from "./application/post-queries.js";
-export { releasePost, type ReleaseTransaction } from "./application/release.js";
+export {
+  announcePost,
+  releasePost,
+  type ReleaseTransaction,
+} from "./application/release.js";
 export type { PostActor } from "./application/capabilities.js";

@@ -58,7 +58,10 @@ export interface MailPort extends SubjectReads {
   /** Queues one mail for the person. */
   send(
     personId: string,
-    subjects: readonly NotificationSubject[],
+    notifications: readonly {
+      id: string;
+      subject: NotificationSubject;
+    }[],
   ): Promise<void>;
   markMailed(ids: readonly string[], at: Date): Promise<void>;
 }
@@ -76,15 +79,21 @@ async function mailPending(
     const pending = await tx.pending(personId, new Date(+now - mailWindow));
     const shown = await withSubjects(personId, pending.filter(covers), tx);
     if (!shown.length) return;
-    await tx.send(
-      personId,
-      shown.map(({ subject }) => subject),
-    );
+    await tx.send(personId, shown);
     await tx.markMailed(
       shown.map(({ id }) => id),
       now,
     );
   });
+}
+
+/** What a queued mail may still name when it goes out. */
+export async function mailedSubjects(
+  personId: string,
+  port: SubjectReads & { mailed(): Promise<StoredNotification[]> },
+) {
+  const shown = await withSubjects(personId, await port.mailed(), port);
+  return shown.map(({ subject }) => subject);
 }
 
 /** Mails a single notification at once, unless it was read or withdrawn. */

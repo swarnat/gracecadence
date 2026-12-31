@@ -84,8 +84,12 @@ function memory({
           )
           .map((entry) => ({ ...entry, mail })),
       ),
-    send(personId: string, subjects: readonly NotificationSubject[]) {
-      sent.push({ personId, titles: subjects.map(({ title }) => title) });
+    send(
+      personId: string,
+      notifications: readonly { subject: NotificationSubject }[],
+    ) {
+      const titles = notifications.map(({ subject: { title } }) => title);
+      sent.push({ personId, titles });
       return Promise.resolve();
     },
     markMailed(ids: readonly string[], at: Date) {
