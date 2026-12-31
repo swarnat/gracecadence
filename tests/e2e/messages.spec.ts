@@ -15,23 +15,24 @@ test("erstellt Serienbriefe für die Leitungen einer Gruppe", async ({
   await member(choir.id, singer.id, second?.id ?? "");
 
   await page.goto(url() + "/nachrichten");
-  await page.getByLabel("Versand").selectOption("Brief als PDF");
-  await choose(page.getByLabel("Gruppen", { exact: true }), "Briefkreis");
-  await expect(page.getByLabel("Silas Briefsinger")).toBeVisible();
-  await page.getByLabel("Rolle").selectOption(first?.name ?? "");
-  await expect(page.getByLabel("Silas Briefsinger")).toBeHidden();
-  await page.getByLabel("Lena Briefleitung").check();
-  await page.getByLabel("Betreff", { exact: true }).fill("Einladung zum Fest");
-  await page
+  const form = page.getByRole("region", { name: "Nachricht schreiben" });
+  await form.getByLabel("Versand").selectOption("Brief als PDF");
+  await choose(form.getByLabel("Gruppen", { exact: true }), "Briefkreis");
+  await expect(form.getByLabel("Silas Briefsinger")).toBeVisible();
+  await form.getByLabel("Rolle").selectOption(first?.name ?? "");
+  await expect(form.getByLabel("Silas Briefsinger")).toBeHidden();
+  await form.getByLabel("Lena Briefleitung").check();
+  await form.getByLabel("Betreff", { exact: true }).fill("Einladung zum Fest");
+  await form
     .getByLabel("Nachricht", { exact: true })
     .fill("Liebe {{Vorname}}, Telefon {{Telefon}}");
-  await page.getByRole("button", { name: "Vorschau anzeigen" }).click();
-  const preview = page.getByRole("group", { name: "Vorschau" });
+  await form.getByRole("button", { name: "Vorschau anzeigen" }).click();
+  const preview = form.getByRole("group", { name: "Vorschau" });
   await expect(preview).toContainText("Liebe Lena");
   await expect(preview).toContainText("bleiben leer");
   await expect(preview).toContainText("Telefon");
 
-  await page.getByRole("button", { name: "Briefe erstellen" }).click();
+  await form.getByRole("button", { name: "Briefe erstellen" }).click();
   const entry = page.getByRole("article", { name: "Einladung zum Fest" });
   const link = entry.getByRole("link", { name: "Briefe herunterladen" });
   await expect(link).toBeVisible({ timeout: 30_000 });

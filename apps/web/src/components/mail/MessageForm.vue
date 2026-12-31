@@ -56,7 +56,7 @@ function send() {
 </script>
 
 <template>
-  <section class="panel stack">
+  <section class="panel stack" :aria-label="$t('mail.write')">
     <Feedback :error="error" :busy="busy" :notice="notice" />
     <label class="field channel"
       >{{ $t("mail.channel") }}

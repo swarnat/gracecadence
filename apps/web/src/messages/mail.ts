@@ -4,6 +4,7 @@ export const mail = {
   recipients: "Empfänger",
   subject: "Betreff",
   text: "Nachricht",
+  write: "Nachricht schreiben",
   channel: "Versand",
   channels: { EMAIL: "E-Mail", LETTER: "Brief als PDF" },
   template: "Vorlage",

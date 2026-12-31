@@ -105,3 +105,4 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für Benachrichtigungen, für das Wiki, für die Begleitung, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.
+- Für Serienbriefe kommen `@pdf-lib/fontkit` und die Schrift DejaVu (`dejavu-fonts-ttf`) hinzu.

@@ -60,8 +60,7 @@ const transitions = {
   // entry once the composition root passes them in as ports.
   meetings: ["access", "auth", "database", "mail", "primitives"],
   // `mail-kinds` finds the mails of a message in the outbox. Remove it together
-  // with `mail`, once the composition root passes in a mail port. `primitives`
-  // shortens a person to the name; it goes once that lives in a contract.
+  // with `mail`, once the composition root passes in a mail port.
   messaging: [
     "access",
     "auth",
@@ -69,7 +68,6 @@ const transitions = {
     "mail",
     "mail-kinds",
     "people-query",
-    "primitives",
     "security",
   ],
   administration: [

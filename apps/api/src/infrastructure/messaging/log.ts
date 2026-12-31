@@ -20,7 +20,6 @@ import { personWhere, type Actor } from "../../access";
 import type { Database } from "../../database";
 import type { Mail } from "../../mail";
 import { messageMail } from "../../mail-kinds";
-import { personLabel } from "../../primitives";
 
 type Query<Name extends MessagingQuery["name"]> = Extract<
   MessagingQuery,
@@ -142,7 +141,7 @@ async function getMessage(
     text,
     recipients: [
       ...people.map((person) => ({
-        person: personLabel(person),
+        person,
         state: state(person.id),
       })),
       ...recipients
