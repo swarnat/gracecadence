@@ -37,7 +37,8 @@ export async function removeRegistrations(
 
 /**
  * Those of the guests whom nothing but a deleted registration made known: no
- * registration is left and all their groups are offers.
+ * registration is left, all their groups are offers and nobody is to contact
+ * them.
  */
 export async function guestsWithoutRegistration(
   { person }: DatabaseReadClient,
@@ -49,6 +50,7 @@ export async function guestsWithoutRegistration(
       status: { is: { name: guestStatusName } },
       registrations: { none: {} },
       submittedRegistrations: { none: {} },
+      followUps: { none: { completedAt: null } },
       memberships: { none: { group: { is: { offer: { is: null } } } } },
     },
     select: { id: true },

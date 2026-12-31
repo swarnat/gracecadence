@@ -324,6 +324,9 @@ describe("listing follow-ups", () => {
         path: "/aufgaben",
       },
     ]);
+    expect(followUpSubjects([{ ...listed, responsible: null }])).toMatchObject([
+      { path: "/aufgaben?ansicht=offen" },
+    ]);
   });
 });
 
