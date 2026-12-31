@@ -6,6 +6,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Begleitung:** Unter **Meine Aufgaben** steht, um wen du dich kümmerst. Aufgaben zu einer Person haben einen Termin, eine zuständige Person und ein Ergebnis, und am Tag des Termins kommt eine Erinnerung. Der Verlauf steht im Profil der Person. Mehr dazu unter [Begleitung und Kontaktanfragen](./begleitung.md).
+- **Kontaktformular:** Gäste bitten ohne Konto um Kontakt. Daraus entsteht eine Aufgabe für die Person, die für Anlass und Standort zuständig ist. Das Formular ist ausgeschaltet, bis ihr es unter **Verwaltung → Kontaktformular** einrichtet.
 - **Wiki:** Anleitungen und Wissen sammelst du in Bereichen für eine Gruppe oder für alle, mit Kategorien, Suche und demselben Editor wie bei Beiträgen. Frühere Fassungen bleiben erhalten und lassen sich vergleichen und wiederherstellen. Dienste verknüpfst du mit ihrer Anleitung, die Eingeteilte dann unter **Meine Dienste** finden. Mehr dazu unter [Wiki](./wiki.md).
 - **Hinweise auf Handy und Rechner:** Auf Wunsch melden sich neue Beiträge und Dienstanfragen auch bei geschlossener App. Der Hinweis nennt weder Titel noch Namen. Mehr dazu unter [Hinweise auf Handy und Rechner](./benachrichtigungen.md#hinweise-auf-handy-und-rechner).
 - **Benachrichtigungen:** Eine Glocke zeigt neue Beiträge deiner Gruppen und offene Dienstanfragen. Einmal am Tag kommt eine E-Mail, wenn es Neues gibt. Unter **Mein Konto** stellst du sie auf sofort, wöchentlich oder gar nicht um. Mehr dazu unter [Benachrichtigungen](./benachrichtigungen.md).
@@ -96,6 +98,6 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Neue Abhängigkeit `web-push` zum Zustellen der Hinweise.
 - Neue Abhängigkeit `sharp` zum Verkleinern von Bildern.
 - Neue Abhängigkeiten `@tiptap/*` für den Editor der Beiträge und `@quasar/extras` für dessen Symbole.
-- Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für Benachrichtigungen, für das Wiki, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
+- Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für Benachrichtigungen, für das Wiki, für die Begleitung, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

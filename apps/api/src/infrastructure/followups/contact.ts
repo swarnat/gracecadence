@@ -100,7 +100,7 @@ const transaction = (tx: Tx, ports: FollowUpPorts): ContactTransaction => ({
         source: "CONTACT",
         dueOn: ports.days.write(dueOn),
       },
-      select: { notices: true },
+      select: { id: true, notices: true },
     });
   },
   saveSettings: (input) => saveSettings(tx, input),

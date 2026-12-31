@@ -106,7 +106,14 @@ export const crossModuleReads = {
   images: ["Group", "GroupType"],
   notifications: ["Person", "UserAccount"],
   posts: ["Group", "GroupType", "GroupRole", "Image", "Membership", "Person"],
-  followups: ["Campus", "Membership", "Person", "Settings", "UserAccount"],
+  followups: [
+    "Campus",
+    "Membership",
+    "Person",
+    "PersonStatus",
+    "Settings",
+    "UserAccount",
+  ],
   wiki: ["Group", "GroupType", "Image", "Membership", "Person"],
   registrations: [
     "Group",
