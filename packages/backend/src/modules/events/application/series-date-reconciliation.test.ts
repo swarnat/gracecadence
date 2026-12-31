@@ -68,11 +68,15 @@ function memory() {
       assert(next);
       Object.assign(next, schedule, details, { revision: next.revision + 1 });
     },
-    archive: async (item, releaseSlot) => {
+    archive: async (item) => {
       item.archived = true;
-      if (releaseSlot) released.add(item.id);
+      released.add(item.id);
+    },
+    releaseSlot: async ({ id }) => {
+      released.add(id);
     },
     setOccurrenceSlot: async (item, seriesId, date) => {
+      released.delete(item.id);
       Object.assign(item, { seriesId, date });
     },
     skipped: async (id) => [...(skipped.get(id) ?? [])],
@@ -506,4 +510,92 @@ describe("series date reconciliation", () => {
       expect(occurrences.filter(({ archived }) => !archived)).toHaveLength(4);
     },
   );
+
+  describe("rule changes", () => {
+    const monthly = {
+      frequency: "monthly" as const,
+      interval: 1,
+      weekdays: [7],
+      ordinals: [1],
+      startDate: "2026-04-05",
+      localTime: "10:00",
+      durationMinutes: 60,
+    };
+    type Rule = typeof input.rule | (typeof monthly & { until?: string });
+    async function planned(rule: Rule) {
+      const { store, occurrences } = memory();
+      const planner = actor("sonntag");
+      await createSeries({ ...input, rule }, planner, store, now);
+      const on = (date: string) => {
+        const row = occurrences.find(
+          (item) => item.date === date && !item.archived,
+        );
+        assert(row, "No occurrence on " + date);
+        return row;
+      };
+      /** Moves the occurrence on a day and with it the whole series. */
+      const move = (from: string, to: string, explicit?: Rule) =>
+        updateSeries(
+          {
+            occurrenceId: on(from).id,
+            expectedRevision: on(from).revision,
+            scope: "all",
+            schedule: {
+              title: input.title,
+              venueId: input.venueId,
+              startsAt: to + "T08:00:00Z",
+              endsAt: to + "T09:00:00Z",
+            },
+            rule: explicit,
+          },
+          planner,
+          store,
+          now,
+        );
+      const dates = (count: number) =>
+        occurrences
+          .filter(({ archived }) => !archived)
+          .map(({ date }) => date)
+          .sort()
+          .slice(0, count);
+      return { on, move, dates };
+    }
+
+    it("keeps a removed month removed when monthly dates move", async () => {
+      const { on, move, dates } = await planned(monthly);
+      // The first Sunday is the 7th, but the first Monday the 1st.
+      on("2026-06-07").archived = true;
+      await move("2026-04-05", "2026-04-06");
+      expect(dates(4)).toEqual([
+        "2026-04-06",
+        "2026-05-04",
+        "2026-07-06",
+        "2026-08-03",
+      ]);
+    });
+
+    it("does not double a month that was changed on its own", async () => {
+      const { on, move, dates } = await planned(monthly);
+      const changed = on("2026-06-07");
+      changed.detached = true;
+      await move("2026-04-05", "2026-04-06");
+      expect(changed).toMatchObject({ date: "2026-06-01", archived: false });
+      expect(dates(4)).toEqual([
+        "2026-04-06",
+        "2026-05-04",
+        "2026-06-01",
+        "2026-07-06",
+      ]);
+    });
+
+    it("brings all dates back when an interval is changed and restored", async () => {
+      const { move, dates } = await planned(input.rule);
+      const original = dates(9);
+      const day = input.rule.startDate;
+      await move(day, day, { ...input.rule, interval: 2 });
+      expect(dates(3)).toEqual(["2026-03-22", "2026-04-05", "2026-04-19"]);
+      await move(day, day, input.rule);
+      expect(dates(9)).toEqual(original);
+    });
+  });
 });

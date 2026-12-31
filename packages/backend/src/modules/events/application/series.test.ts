@@ -69,6 +69,7 @@ function memory() {
     archive: async (item) => {
       item.archived = true;
     },
+    releaseSlot: async () => {},
     setOccurrenceSlot: async (item, seriesId, date) => {
       Object.assign(item, { seriesId, date });
     },

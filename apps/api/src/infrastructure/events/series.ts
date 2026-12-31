@@ -144,10 +144,13 @@ async function changeOccurrence(
   await effects?.changed(event.id, event.appointment, reconfirm);
 }
 
+/** Outside of a series an appointment cannot differ from one either. */
+const noSlot = { seriesId: null, occurrenceDate: null, detached: false };
+
 async function archiveOccurrence(
   tx: Tx,
   effects: SeriesEffects | undefined,
-  ...[previous, releaseSlot]: Parameters<SeriesStore["archive"]>
+  previous: Parameters<SeriesStore["archive"]>[0],
 ) {
   const at = new Date();
   const event = await tx.event.update({
@@ -160,15 +163,19 @@ async function archiveOccurrence(
       archivedAt: at,
       scheduleVersion: { increment: 1 },
       revision: { increment: 1 },
-      ...(releaseSlot && { seriesId: null, occurrenceDate: null }),
+      ...noSlot,
     },
   });
   await effects?.archived(previous.id);
 }
 
-async function setOccurrenceSlot(
+async function saveSlot(
   tx: Tx,
-  ...[occurrence, seriesId, date]: Parameters<SeriesStore["setOccurrenceSlot"]>
+  occurrence: { id: string },
+  data: Pick<
+    Prisma.AppointmentUncheckedUpdateInput,
+    "seriesId" | "occurrenceDate" | "detached"
+  >,
 ) {
   const { appointmentId } = await tx.event.findUniqueOrThrow({
     where: { id: occurrence.id },
@@ -176,7 +183,7 @@ async function setOccurrenceSlot(
   });
   await tx.appointment.update({
     where: { id: appointmentId },
-    data: { seriesId, occurrenceDate: asDate(date) },
+    data,
   });
 }
 
@@ -234,8 +241,14 @@ export function seriesStore(tx: Tx, context: SeriesContext): SeriesStore {
     add: (seriesId, occurrence) =>
       addOccurrence(tx, context, seriesId, occurrence),
     change: (...args) => changeOccurrence(tx, effects, ...args),
-    archive: (...args) => archiveOccurrence(tx, effects, ...args),
-    setOccurrenceSlot: (...args) => setOccurrenceSlot(tx, ...args),
+    archive: (occurrence) => archiveOccurrence(tx, effects, occurrence),
+    releaseSlot: (occurrence) => saveSlot(tx, occurrence, noSlot),
+    setOccurrenceSlot: (occurrence, seriesId, date) =>
+      saveSlot(tx, occurrence, {
+        seriesId,
+        occurrenceDate: asDate(date),
+        detached: occurrence.detached,
+      }),
     async moveSkip(seriesId, date, nextId, nextDate) {
       await tx.seriesSkip.update({
         where: { seriesId_date: { seriesId, date: asDate(date) } },

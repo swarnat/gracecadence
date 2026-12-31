@@ -91,6 +91,51 @@ export function slotMover(
   };
 }
 
+/** Rarest dates, such as a fifth Sunday every few months, recur within this. */
+const searchedDays = 3 * 366;
+
+/** The new days of the occurrences between two days; some may have none. */
+const movedDays = (
+  rule: RecurrenceFields,
+  moveSlot: MoveSlot,
+  from: string,
+  through: string,
+) =>
+  new Recurrence(rule)
+    .expand(from, through)
+    .map(({ date }) => moveSlot(date))
+    .filter((day) => day !== null)
+    .sort();
+
+/**
+ * The start after a move. Monthly occurrences move by different numbers of
+ * days, so the start follows the first one. Otherwise it could be cut off, or
+ * the interval could count from another month.
+ */
+function movedStart(old: RecurrenceFields, moveSlot: MoveSlot, moved: number) {
+  const shifted = shiftDay(old.startDate, moved);
+  if (old.frequency === "weekly" || !moved) return shifted;
+  const through = shiftDay(old.startDate, searchedDays);
+  return movedDays(old, moveSlot, old.startDate, through)[0] ?? shifted;
+}
+
+/** The end after a move: as many occurrences lie before it as until now. */
+function movedUntil(old: RecurrenceFields, moveSlot: MoveSlot, moved: number) {
+  const { until } = old;
+  if (!until) return undefined;
+  const shifted = shiftDay(until, moved);
+  if (old.frequency === "weekly" || !moved) return shifted;
+  const last = movedDays(old, moveSlot, old.startDate, until).at(-1);
+  const [next] = movedDays(
+    { ...old, until: undefined },
+    moveSlot,
+    shiftDay(until, 1),
+    shiftDay(until, searchedDays),
+  );
+  const early = next && next <= shifted ? shiftDay(next, -1) : shifted;
+  return last && last > early ? last : early;
+}
+
 type RuleChange = {
   /** The date of the occurrence the person edited. */
   date: string;
@@ -113,18 +158,20 @@ export function changedRule(
   if (explicit) return new Recurrence(explicit).fields;
   const newDay = parishDay(next.startsAt);
   const moved = dayDifference(date, newDay);
+  const moveSlot = slotMover(old, date, newDay);
   const elapsed =
     scope === "following" && old.count !== undefined
       ? new Recurrence(old).expand(old.startDate, shiftDay(date, -1)).length
       : 0;
   return new Recurrence({
     ...old,
-    startDate: scope === "following" ? newDay : shiftDay(old.startDate, moved),
+    startDate:
+      scope === "following" ? newDay : movedStart(old, moveSlot, moved),
     weekdays: old.weekdays.map((day) => shiftWeekday(day, moved)),
     ordinals: old.ordinals && shiftOrdinals(old.ordinals, date, newDay),
     localTime: berlinWallTime(next.startsAt),
     durationMinutes: (+next.endsAt - +next.startsAt) / minutes(1),
-    until: old.until && shiftDay(old.until, moved),
+    until: movedUntil(old, moveSlot, moved),
     count: old.count === undefined ? undefined : old.count - elapsed,
   }).fields;
 }
