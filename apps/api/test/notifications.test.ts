@@ -268,10 +268,13 @@ describe("Benachrichtigungen", () => {
 
   it("meldet einen früher veröffentlichten Beitrag nicht noch einmal", async () => {
     const music = await group("Musik Vorgezogen");
+    const early = await memberOf(music, "Frueheinsteiger");
     const { id } = await write(music, "Doch schon jetzt");
     const publishAt = new Date(Date.now() + 2000).toISOString();
     await act(id, "schedule", { revision: 0, publishAt });
     expect(await act(id, "publish", { revision: 1 })).toBe(200);
+    // The readers of now are told before somebody else joins.
+    await told(id, early.id);
     const late = await memberOf(music, "Spaeteinsteiger");
     await waitFor(
       () =>
