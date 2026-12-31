@@ -1,14 +1,8 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { expect, test, url } from "./fixtures";
 import { fixtures, post } from "./support/api";
+import { photo } from "./support/files";
 import { choose } from "./support/select";
 
-const photo = {
-  name: "Chorprobe.png",
-  mimeType: "image/png",
-  buffer: readFileSync(resolve("apps/web/public/icon-512.png")),
-};
 const broken = {
   name: "Notizen.png",
   mimeType: "image/png",
@@ -52,8 +46,7 @@ test("sortiert die Bilder einer Gruppe in Ordner und löscht sie", async ({
   await library.getByRole("button", { name: "Chor im Mai" }).click();
   await dialog.getByRole("button", { name: "Löschen" }).click();
   await page
-    .getByRole("dialog")
-    .last()
+    .getByRole("alertdialog")
     .getByRole("button", { name: "Löschen", exact: true })
     .click();
   await expect(library).toContainText("Hier gibt es noch keine Bilder.");

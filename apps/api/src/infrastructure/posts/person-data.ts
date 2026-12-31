@@ -1,4 +1,5 @@
 import type { DisclosureOf } from "@gemeinde/contracts/disclosure";
+import { richText, richTextPlain } from "@gemeinde/contracts/rich-text";
 import type { PostDatabase } from "./ports";
 
 /** Keeps the posts for the group, but no longer who wrote them. */
@@ -25,7 +26,7 @@ export const createPostDisclosure =
         ({ group, title, text, state, createdAt, publishedAt }) => ({
           group: group.name,
           title,
-          text,
+          text: richTextPlain(richText.parse(text)),
           postState: state,
           createdAt: createdAt.toISOString(),
           publishedAt: publishedAt?.toISOString() ?? null,

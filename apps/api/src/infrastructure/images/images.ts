@@ -5,6 +5,7 @@ import {
   deleteImageFolder,
   listImageGroups,
   listImages,
+  listImageUses,
   readImageFile,
   removeOrphanedFiles,
   renameImageFolder,
@@ -20,6 +21,7 @@ import type {
   ImageFoldersRenameCommand,
   ImagesDeleteCommand,
   ImagesListQuery,
+  ImagesListUsesQuery,
   ImagesReadFileQuery,
   ImagesUpdateCommand,
   ImagesUploadCommand,
@@ -149,11 +151,8 @@ function store(tx: Tx): ImageTransaction {
   };
 }
 
-export function createImageUseCases(
-  db: ImageDatabase,
-  files: ImageFileStore,
-  ports: ImagePorts,
-) {
+export function createImageUseCases(db: ImageDatabase, ports: ImagePorts) {
+  const { files } = ports;
   const logger = new Logger("Images");
   const reduce = createReducer();
   const writes = (actor: AccountActor) => ({
@@ -182,6 +181,7 @@ export function createImageUseCases(
       deleteImage(ports.principal(actor), command, {
         ...writes(actor),
         files,
+        uses: (id) => ports.usage.uses(actor, id),
         leftBehind(id, cause) {
           logger.error({
             message: "Bilddateien konnten nicht gelöscht werden.",
@@ -204,6 +204,12 @@ export function createImageUseCases(
       readImageFile(ports.principal(actor), query, {
         loadImage: (id) => read((images) => images.loadImage(id)),
         file: files.read,
+        inReadableText: (id) => ports.usage.readable(actor, id),
+      }),
+    listUses: (actor: AccountActor, query: ImagesListUsesQuery) =>
+      listImageUses(ports.principal(actor), query, {
+        loadImage: (id) => read((images) => images.loadImage(id)),
+        uses: (id) => ports.usage.uses(actor, id),
       }),
   };
 }

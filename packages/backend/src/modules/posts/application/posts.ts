@@ -13,6 +13,7 @@ import {
   type PostsPublishCommand,
   type PostsUpdateCommand,
 } from "@gemeinde/contracts/posts";
+import { richTextImages } from "@gemeinde/contracts/rich-text";
 import {
   assertRevision,
   assertWritable,
@@ -41,8 +42,10 @@ export type StoredPost = GuardedPost & {
   publishedAt: Date | null;
   group: TargetGroup;
 };
+/** The contents with the ids of the images in the text. */
+export type CheckedContent = PostContent & { imageIds: string[] };
 type PostChange = {
-  content?: PostContent;
+  content?: CheckedContent;
   state?: PostState;
   publishedAt?: Date;
   editedAt?: Date;
@@ -51,8 +54,10 @@ type PostChange = {
 export interface PostTransaction {
   loadGroup(id: string): Promise<TargetGroup | null>;
   loadPost(id: string): Promise<StoredPost | null>;
+  /** Those of the images that lie in the folder of the group. */
+  imagesOf(groupId: string, ids: string[]): Promise<string[]>;
   /** Stores a draft of the actor. */
-  create(groupId: string, content: PostContent): Promise<{ id: string }>;
+  create(groupId: string, content: CheckedContent): Promise<{ id: string }>;
   /** Applies the change and raises the revision. */
   change(id: string, change: PostChange): Promise<void>;
   /** Deletes the post with its roles for good. */
@@ -64,15 +69,21 @@ interface PostWrites extends Clock {
 
 const done = { ok: true } as const;
 
-/** The checked contents; every role has to exist in the group. */
-function contentFor(
+/** The checked contents; every role and image has to belong to the group. */
+async function contentFor(
+  tx: PostTransaction,
   group: TargetGroup,
   { title, text, roleIds }: PostContent,
-): PostContent {
+): Promise<CheckedContent> {
   const chosen = [...new Set(roleIds)];
   if (!chosen.every((id) => group.roleIds.includes(id)))
     throw UseCaseError.invalid("Diese Rolle gibt es in der Gruppe nicht.");
-  return { title, text, roleIds: chosen };
+  const imageIds = richTextImages(text);
+  if ((await tx.imagesOf(group.id, imageIds)).length !== imageIds.length)
+    throw UseCaseError.invalid(
+      "Ein Bild wurde gelöscht oder gehört nicht zu dieser Gruppe. Entferne es aus dem Text.",
+    );
+  return { title, text, roleIds: chosen, imageIds };
 }
 
 export function createPost(
@@ -89,7 +100,7 @@ export function createPost(
       throw UseCaseError.invalid(
         "Für diese Gruppe lassen sich keine Beiträge schreiben.",
       );
-    return tx.create(group.id, contentFor(group, input));
+    return tx.create(group.id, await contentFor(tx, group, input));
   });
 }
 
@@ -121,7 +132,7 @@ export function updatePost(
     const post = await postFor(actor, "edit", postId, tx);
     assertRevision(post.revision, input.revision);
     await tx.change(postId, {
-      content: contentFor(post.group, input),
+      content: await contentFor(tx, post.group, input),
       ...(post.state === "PUBLISHED" && { editedAt: port.now() }),
     });
     return done;

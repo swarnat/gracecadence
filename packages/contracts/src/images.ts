@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AccountActor } from "./accounts.js";
 import { id, instant, name } from "./scalars.js";
 
 /** Largest file that can be uploaded as an image, in bytes. */
@@ -31,6 +32,14 @@ export const imagesFilter = z.object({
   /** A folder of the group; images outside of any folder without it. */
   folderId: id.optional(),
   page: z.coerce.number().int().min(1).max(10_000).default(1),
+});
+/** Where an image appears. */
+export const imageUse = z.object({
+  kind: z.enum(["post"]),
+  id,
+  title: name,
+  /** Whether readers see it there and the asking person may not change that. */
+  locked: z.boolean(),
 });
 export const imagePage = z.object({
   folders: imageFolder.array(),
@@ -73,8 +82,10 @@ export const imagesUpdateCommand = z.object({
 });
 /**
  * Deletes an image for good, also its files and its name in the audit log.
- * Needs `post.edit` for the group. Fails with `not_found`. The files go after
- * the transaction; a daily job repeats that if it fails.
+ * It leaves a gap where it appears. Needs `post.edit` for the group. Fails with
+ * `not_found`, and with `conflict` if it appears in a published text that the
+ * actor may not change. The files go after the transaction; a daily job repeats
+ * that if it fails.
  */
 export const imagesDeleteCommand = z.object({
   name: z.literal("images.delete.v1"),
@@ -120,7 +131,8 @@ export const imagesListQuery = z.object({
 });
 /**
  * The file of an image in one of its sizes. Without a content if the reader
- * has it already. Fails with `not_found` for everybody who may not see it.
+ * has it already. Whoever looks after the images of the group may see it, and
+ * whoever may read a text with it. Fails with `not_found` for all others.
  */
 export const imagesReadFileQuery = z.object({
   name: z.literal("images.read-file.v1"),
@@ -130,6 +142,20 @@ export const imagesReadFileQuery = z.object({
   known: z.boolean(),
 });
 
+/** The texts with an image. Rights and errors as for `images.list.v1`. */
+export const imagesListUsesQuery = z.object({
+  name: z.literal("images.list-uses.v1"),
+  imageId: id,
+});
+
+/** What an area with images in its texts answers about them. */
+export type ImageUsage = {
+  readable(actor: AccountActor, imageId: string): Promise<boolean>;
+  /** The texts that the actor may read. */
+  uses(actor: AccountActor, imageId: string): Promise<ImageUse[]>;
+};
+export type ImageUse = z.infer<typeof imageUse>;
+export type ImagesListUsesQuery = z.infer<typeof imagesListUsesQuery>;
 export type Image = z.infer<typeof image>;
 export type ImageFolder = z.infer<typeof imageFolder>;
 export type ImagePage = z.infer<typeof imagePage>;

@@ -7,6 +7,7 @@ import {
   imagesFilter,
   imageUpdateInput,
   imageUploadInput,
+  imageUse,
   imageVariant,
 } from "@gemeinde/contracts/images";
 import { idParam, ok } from "@gemeinde/contracts/scalars";
@@ -132,6 +133,22 @@ export class ImagesController {
     return this.commands.execute(actor, {
       name: "image-folders.delete.v1",
       folderId: id,
+    });
+  }
+
+  @Get(":id/uses")
+  @Contract({
+    params: idParam,
+    response: imageUse.array(),
+    summary: "Texte mit einem Bild auflisten",
+  })
+  uses(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "images.list-uses.v1",
+      imageId: id,
     });
   }
 

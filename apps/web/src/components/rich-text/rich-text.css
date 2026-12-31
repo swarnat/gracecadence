@@ -1,0 +1,239 @@
+/* Formatted text, the same while reading and while writing. */
+.rich-text {
+  display: flow-root;
+  overflow-wrap: anywhere;
+}
+.rich-text :is(p, ul, ol, blockquote, .rt-callout, .rt-columns) {
+  margin: 0 0 var(--space-3);
+}
+.rich-text :is(li, td, th, blockquote, .rt-callout, .rt-column) > :last-child {
+  margin-bottom: 0;
+}
+.rich-text :is(ul, ol) {
+  /* Keeps the bullets beside a floating image. */
+  display: flow-root;
+  padding-left: var(--space-6);
+}
+.rich-text :is(.rt-title-1, .rt-title-2, .rt-title-3, h1, h2, h3) {
+  margin: var(--space-4) 0 var(--space-2);
+}
+.rich-text :is(.rt-title-1, h1) {
+  font: var(--type-page-title);
+}
+.rich-text :is(.rt-title-2, h2) {
+  font: var(--type-title-2);
+}
+.rich-text :is(.rt-title-3, h3) {
+  font: var(--type-title-3);
+}
+.rich-text blockquote {
+  border-left: 3px solid var(--line-muted);
+  color: var(--text-2);
+  padding-left: var(--space-3);
+}
+.rich-text hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  clear: both;
+  margin: var(--space-4) 0;
+}
+.rich-text .rt-align-center {
+  text-align: center;
+}
+.rich-text .rt-align-right {
+  text-align: right;
+}
+
+.rich-text > :first-child {
+  margin-top: 0;
+}
+
+/* Colours */
+.rt-color-blue {
+  color: var(--group-1);
+}
+.rt-color-purple {
+  color: var(--group-2);
+}
+.rt-color-teal {
+  color: var(--group-3);
+}
+.rt-color-orange {
+  color: var(--group-4);
+}
+.rt-color-pink {
+  color: var(--group-5);
+}
+.rt-color-green {
+  color: var(--group-6);
+}
+.rt-color-red {
+  color: var(--danger);
+}
+[class^="rt-mark-"] {
+  border-radius: var(--radius-sm);
+  color: inherit;
+}
+.rt-mark-blue {
+  background: var(--group-1-soft);
+}
+.rt-mark-purple {
+  background: var(--group-2-soft);
+}
+.rt-mark-teal {
+  background: var(--group-3-soft);
+}
+.rt-mark-orange {
+  background: var(--group-4-soft);
+}
+.rt-mark-pink {
+  background: var(--group-5-soft);
+}
+.rt-mark-green {
+  background: var(--group-6-soft);
+}
+.rt-mark-red {
+  background: var(--danger-soft);
+}
+
+/* Boxes, columns and tables */
+.rt-callout {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-lg);
+  display: flow-root;
+  padding: var(--space-3) var(--space-4);
+}
+.rt-callout--success {
+  background: var(--success-soft);
+  border-color: var(--success);
+}
+.rt-callout--warning {
+  background: var(--warning-soft);
+  border-color: var(--warning);
+}
+.rt-callout--danger {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+.rt-columns {
+  clear: both;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+.rt-column {
+  min-width: 0;
+}
+.rich-text :is(.rt-table, .tableWrapper) {
+  clear: both;
+  margin: 0 0 var(--space-3);
+  overflow-x: auto;
+}
+.rich-text table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+.rich-text tr :is(td, th) {
+  border: 1px solid var(--line);
+  min-width: 4rem;
+  padding: var(--space-2) var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+.rich-text th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+.rt-button {
+  background: var(--primary);
+  border-radius: var(--radius-md);
+  color: var(--on-primary);
+  display: inline-block;
+  font: var(--type-body-strong);
+  padding: var(--space-3) var(--space-4);
+  text-decoration: none;
+}
+.rt-button:hover {
+  background: var(--primary-hover);
+  color: var(--on-primary);
+}
+
+/* Images */
+.rt-image {
+  clear: both;
+  margin: 0 auto var(--space-3);
+  max-width: 100%;
+}
+.rt-image img {
+  border-radius: var(--radius-md);
+  display: block;
+  height: auto;
+  width: 100%;
+}
+.rt-image figcaption {
+  color: var(--text-2);
+  font: var(--type-small);
+  margin-top: var(--space-1);
+}
+.rt-image--small {
+  width: 25%;
+}
+.rt-image--medium {
+  width: 45%;
+}
+.rt-image--large {
+  width: 70%;
+}
+.rt-image--full {
+  width: 100%;
+}
+.rt-image--left {
+  float: left;
+  margin: var(--space-1) var(--space-4) var(--space-3) 0;
+}
+.rt-image--right {
+  float: right;
+  margin: var(--space-1) 0 var(--space-3) var(--space-4);
+}
+.rt-gallery {
+  clear: both;
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fill, minmax(min(45%, 10rem), 1fr));
+  margin: 0 0 var(--space-3);
+}
+.rt-gallery img {
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  display: block;
+  object-fit: cover;
+  width: 100%;
+}
+.rt-zoom {
+  background: none;
+  border: 0;
+  cursor: zoom-in;
+  display: block;
+  padding: 0;
+  width: 100%;
+}
+.rt-zoom[hidden] {
+  display: none;
+}
+
+/* Beside a phone's width no text fits next to an image. */
+@media (width <= 600px) {
+  .rt-image--small {
+    width: 50%;
+  }
+  .rt-image--medium,
+  .rt-image--large {
+    width: 100%;
+  }
+  .rt-image--left,
+  .rt-image--right {
+    float: none;
+    margin: 0 auto var(--space-3);
+  }
+}

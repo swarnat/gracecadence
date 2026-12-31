@@ -6,8 +6,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
-- **Beiträge für Gruppen:** Unter **Beiträge** und auf der Seite einer Gruppe liest du Neuigkeiten aus deinen Gruppen. Leitungen schreiben sie mit Vorschau, speichern Entwürfe und beschränken sie bei Bedarf auf bestimmte Rollen. Wer nicht zur Gruppe gehört oder sie verlässt, sieht nichts davon. Mehr dazu unter [Beiträge für Gruppen](./kommunikation.md).
-- **Bilder für Gruppen:** Jede Gruppe hat einen Bilderordner mit Unterordnern. Bilder werden beim Hochladen verkleinert, und der Aufnahmeort und andere versteckte Angaben werden entfernt. Sichtbar sind sie nur für alle, die Beiträge der Gruppe schreiben oder veröffentlichen. Mehr dazu unter [Bilder](./kommunikation.md#bilder).
+- **Beiträge für Gruppen:** Unter **Beiträge** und auf der Seite einer Gruppe liest du Neuigkeiten aus deinen Gruppen. Leitungen gestalten sie in einem Editor mit Überschriften, Farben, Tabellen, Hinweiskästen, Buttons, Bildern und Galerien, speichern Entwürfe und beschränken sie bei Bedarf auf bestimmte Rollen. Wer nicht zur Gruppe gehört oder sie verlässt, sieht nichts davon. Mehr dazu unter [Beiträge für Gruppen](./kommunikation.md).
+- **Bilder für Gruppen:** Jede Gruppe hat einen Bilderordner mit Unterordnern. Bilder werden beim Hochladen verkleinert, und der Aufnahmeort und andere versteckte Angaben werden entfernt. Sichtbar sind sie nur für alle, die Beiträge der Gruppe schreiben oder veröffentlichen, und für die Leser eines Beitrags mit dem Bild. Mehr dazu unter [Bilder](./kommunikation.md#bilder).
 - **Anmeldungen:** Mitglieder melden sich und ihre Kinder unter **Anmeldungen** selbst für Freizeiten und Kurse an. Freie Plätze werden sofort vergeben, danach gilt die Warteliste. Geschwister aus einem Vorgang bleiben zusammen. Mehr dazu unter [Anmeldungen](./anmeldung.md).
 - **Anmeldungen verwalten:** Auf der Seite eines Angebots siehst du alle Anmeldungen mit Warteliste und Antworten. Du gibst sie frei, lehnst sie ab, ziehst sie auf der Warteliste vor, exportierst sie als CSV und schreibst den Anmeldenden. Antworten erscheinen nur bis zur eigenen Sicherheitsstufe. Mehr dazu unter [Anmeldungen bearbeiten](./angebote.md#anmeldungen-bearbeiten).
 - **Anmeldung durch das Büro:** Über **Person anmelden** trägst du telefonische Anmeldungen und Papierformulare samt Antworten ein, auch für Gäste, die noch nicht erfasst sind. Sie werden dabei mit dem Status **Gast** angelegt und Kinder auf Wunsch gleich mit dem Elternteil verknüpft. Derselbe Dialog steht auf der Seite des Angebots und unter **Anmeldungen** bereit. Mehr dazu unter [Jemanden anmelden](./angebote.md#jemanden-anmelden).
@@ -88,7 +88,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Vor dem Aktualisieren beachten:** Bilder der Gruppen liegen in einem neuen Docker-Volume `files` und in den Sicherungen im Unterordner `files`. Kopierst du nur einzelne `.dump`-Dateien auf ein anderes Gerät, nimm diesen Ordner dazu. Mehr dazu unter [Sichern](./betrieb.md#sichern).
 - Neue Einstellung `FILES_DIR` für das Verzeichnis der Bilder. Das mitgelieferte Docker-Image setzt sie selbst.
 - Neue Abhängigkeit `sharp` zum Verkleinern von Bildern.
-- Neue Abhängigkeit `markdown-it` für die Anzeige von Beiträgen.
+- Neue Abhängigkeiten `@tiptap/*` für den Editor der Beiträge und `@quasar/extras` für dessen Symbole.
 - Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

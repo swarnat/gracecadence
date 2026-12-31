@@ -36,10 +36,25 @@ const save = () =>
     );
     emit("saved");
   });
+/** What the deletion means, naming the texts that show the image. */
+async function consequence() {
+  const uses = await result(
+    api.GET("/api/images/{id}/uses", { params: { path } }),
+  );
+  const gone = t("images.deleteConsequence", { name: props.image.name });
+  if (!uses.length) return gone;
+  const titles = uses.map(({ title }) => `„${title}“`).join(", ");
+  return `${gone} ${t("images.usedIn", { titles })}`;
+}
 async function remove() {
+  let message = "";
+  await run(async () => {
+    message = await consequence();
+  });
+  if (!message) return;
   const confirmed = await confirm({
     title: t("images.confirmDelete"),
-    message: t("images.deleteConsequence", { name: props.image.name }),
+    message,
     action: t("common.delete"),
     danger: true,
   });

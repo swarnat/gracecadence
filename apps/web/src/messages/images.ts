@@ -21,6 +21,7 @@ export const images = {
   confirmDelete: "Bild endgültig löschen?",
   deleteConsequence:
     "„{name}“ wird gelöscht und lässt sich nicht wiederherstellen.",
+  usedIn: "Es verschwindet auch aus: {titles}",
   deleted: "Bild gelöscht.",
   newFolder: "Neuer Ordner",
   editFolder: "Ordner umbenennen",

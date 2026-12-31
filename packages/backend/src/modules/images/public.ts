@@ -12,6 +12,7 @@ export {
 export {
   listImageGroups,
   listImages,
+  listImageUses,
   readImageFile,
   type ImageReads,
 } from "./application/image-queries.js";

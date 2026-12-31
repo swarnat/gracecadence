@@ -1,4 +1,5 @@
 import { isRunningParishGroup } from "@gemeinde/contracts/groups";
+import type { ImageUse } from "@gemeinde/contracts/images";
 import {
   postsGetQuery,
   postsListFeedQuery,
@@ -39,6 +40,8 @@ export interface PostReads {
   loadPost(id: string): Promise<ListedPost | null>;
   /** Posts in reach of the actor, latest first. */
   listPosts(selection: Selection): Promise<ListedPost[]>;
+  /** All posts with the image, whoever may read them. */
+  postsWithImage(imageId: string): Promise<ListedPost[]>;
   /** Groups in reach of the right to write posts, by name. */
   listGroups(): Promise<
     (PostGroup & { name: string; roles: { id: string; name: string }[] })[]
@@ -108,3 +111,30 @@ export async function listPostGroups(
     return { id, name, roles, canPublish: publish };
   });
 }
+
+async function readableWithImage(
+  actor: PostActor,
+  imageId: string,
+  port: Pick<PostReads, "postsWithImage">,
+) {
+  const posts = await port.postsWithImage(imageId);
+  return posts.filter((post) => mayReadPost(actor, guarded(post)));
+}
+
+/** Whether the actor may see an image because of a post. */
+export const readsPostWithImage = async (
+  ...args: Parameters<typeof readableWithImage>
+) => (await readableWithImage(...args)).length > 0;
+
+/** The posts with an image, for whoever wants to delete it. */
+export const postImageUses = async (
+  ...[actor, ...rest]: Parameters<typeof readableWithImage>
+): Promise<ImageUse[]> =>
+  (await readableWithImage(actor, ...rest)).map(
+    ({ id, title, state, group }) => ({
+      kind: "post",
+      id,
+      title,
+      locked: state === "PUBLISHED" && !editorRights(actor, group).publish,
+    }),
+  );

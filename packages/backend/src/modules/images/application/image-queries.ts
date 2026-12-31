@@ -1,6 +1,7 @@
 import { isRunningParishGroup } from "@gemeinde/contracts/groups";
 import {
   imagesListQuery,
+  imagesListUsesQuery,
   imagesReadFileQuery,
   type Image,
   type ImageFolder,
@@ -8,6 +9,8 @@ import {
   type ImagePage,
   type ImageSize,
   type ImagesListQuery,
+  type ImagesListUsesQuery,
+  type ImageUse,
   type ImagesReadFileQuery,
 } from "@gemeinde/contracts/images";
 import {
@@ -93,12 +96,28 @@ export async function readImageFile(
   port: Pick<ImageReads, "loadImage"> & {
     /** Null if the file is missing. */
     file(id: string, size: ImageSize): Promise<Uint8Array<ArrayBuffer> | null>;
+    /** Whether the actor may read a text with the image. */
+    inReadableText(id: string): Promise<boolean>;
   },
 ) {
   const { imageId, size, known } = parseInput(imagesReadFileQuery, query);
   const { group } = requireFound(await port.loadImage(imageId));
-  if (!imageRights(actor, group).view) throw UseCaseError.notFound();
+  if (!imageRights(actor, group).view && !(await port.inReadableText(imageId)))
+    throw UseCaseError.notFound();
   return {
     content: known ? null : requireFound(await port.file(imageId, size)),
   };
+}
+
+export async function listImageUses(
+  actor: ImageActor,
+  query: ImagesListUsesQuery,
+  port: Pick<ImageReads, "loadImage"> & {
+    uses(id: string): Promise<ImageUse[]>;
+  },
+) {
+  const { imageId } = parseInput(imagesListUsesQuery, query);
+  const { group } = requireFound(await port.loadImage(imageId));
+  if (!imageRights(actor, group).view) throw UseCaseError.notFound();
+  return port.uses(imageId);
 }

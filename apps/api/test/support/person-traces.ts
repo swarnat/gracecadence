@@ -1,3 +1,4 @@
+import { paragraphs } from "@gemeinde/contracts/rich-text";
 import { randomUUID } from "node:crypto";
 import type { apiTest } from "./api";
 import { futureEnd, futureStart } from "./dates";
@@ -127,7 +128,7 @@ export function serviceTraces({
       data: {
         groupId: team.id,
         title: `${label}beitrag`,
-        text: "Probe am Freitag",
+        text: paragraphs("Probe am Freitag"),
         authorId: owner,
       },
     });

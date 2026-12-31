@@ -1,5 +1,6 @@
 import type { Permission } from "@gemeinde/contracts/access";
 import type { PostContent } from "@gemeinde/contracts/posts";
+import { paragraphs } from "@gemeinde/contracts/rich-text";
 import { describe, expect, it } from "vitest";
 import type { PostState } from "../domain/post-rules.js";
 import type { PostActor } from "./capabilities.js";
@@ -34,7 +35,7 @@ const group: StoredPost["group"] = {
 };
 const content: PostContent = {
   title: "Probe",
-  text: "Am **Freitag**",
+  text: paragraphs("Am Freitag"),
   roleIds: [],
 };
 
@@ -55,6 +56,26 @@ const nobody = actor([]);
 const writer = actor(["post.edit"], { within: groupId });
 const editor = actor(["post.edit", "post.publish"], { within: groupId });
 
+const ownImage = uuid(7);
+const withImage = (imageId: string): PostContent => ({
+  ...content,
+  text: {
+    type: "doc",
+    content: [
+      {
+        type: "image",
+        attrs: {
+          imageId,
+          alt: "",
+          caption: "",
+          width: "medium",
+          place: "left",
+        },
+      },
+    ],
+  },
+});
+
 function memory(overrides: Partial<StoredPost> = {}) {
   const post: StoredPost = {
     id: postId,
@@ -71,6 +92,7 @@ function memory(overrides: Partial<StoredPost> = {}) {
     return Promise.resolve();
   };
   const tx: PostTransaction = {
+    imagesOf: (_, ids) => Promise.resolve(ids.filter((id) => id === ownImage)),
     loadGroup: (id) => Promise.resolve(id === groupId ? post.group : null),
     loadPost: (id) => Promise.resolve(id === postId ? post : null),
     create: async (id, input) => {
@@ -93,10 +115,10 @@ const create = (who: PostActor, port: Port, roleIds: string[] = []) =>
     { name: "posts.create.v1", input: { ...content, roleIds, groupId } },
     port,
   );
-const update = (who: PostActor, port: Port, revision = 2) =>
+const update = (who: PostActor, port: Port, revision = 2, input = content) =>
   updatePost(
     who,
-    { name: "posts.update.v1", postId, input: { ...content, revision } },
+    { name: "posts.update.v1", postId, input: { ...input, revision } },
     port,
   );
 const publish = (who: PostActor, port: Port, revision = 2) =>
@@ -119,7 +141,7 @@ describe("writing posts", () => {
     const port = memory();
     await create(writer, port, [leaderRole, leaderRole]);
     expect(port.calls).toEqual([
-      ["create", groupId, { ...content, roleIds: [leaderRole] }],
+      ["create", groupId, { ...content, roleIds: [leaderRole], imageIds: [] }],
     ]);
   });
 
@@ -183,11 +205,24 @@ describe("writing posts", () => {
     const port = memory(published);
     await update(editor, port);
     expect(port.calls).toEqual([
-      ["change", postId, { content, editedAt: now }],
+      [
+        "change",
+        postId,
+        { content: { ...content, imageIds: [] }, editedAt: now },
+      ],
     ]);
     const draft = memory();
     await update(writer, draft);
-    expect(draft.calls).toEqual([["change", postId, { content }]]);
+    expect(draft.calls).toEqual([
+      ["change", postId, { content: { ...content, imageIds: [] } }],
+    ]);
+  });
+
+  it("accepts only images from the folder of the group", async () => {
+    const change = (imageId: string) =>
+      update(editor, memory(), 2, withImage(imageId));
+    await expect(change(ownImage)).resolves.toBeDefined();
+    await expect(change(uuid(8))).rejects.toThrow(/Bild/u);
   });
 
   it("rejects outdated revisions and unsuitable states", async () => {
@@ -251,7 +286,7 @@ describe("reading posts", () => {
     id: postId,
     revision: 0,
     title: "Probe",
-    text: "Text",
+    text: paragraphs("Text"),
     state,
     publishedAt: state === "DRAFT" ? null : now,
     editedAt: null,

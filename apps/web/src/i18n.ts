@@ -26,6 +26,7 @@ import { events } from "./messages/events";
 import { songs } from "./messages/songs";
 import { announcements } from "./messages/announcements";
 import { images } from "./messages/images";
+import { richText } from "./messages/rich-text";
 import { posts } from "./messages/posts";
 import { offers } from "./messages/offers";
 import { guest } from "./messages/guest";
@@ -65,6 +66,7 @@ const de = {
   announcements,
   images,
   posts,
+  richText,
   offers,
   guest,
   registrations,
