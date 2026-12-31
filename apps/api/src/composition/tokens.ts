@@ -5,6 +5,9 @@ export const EVENT_RESOURCE_BOOKINGS = Symbol("event resource bookings");
 export const MEETING_RESOURCE_BOOKINGS = Symbol("meeting resource bookings");
 export const PEOPLE_QUERIES = Symbol("people queries");
 
+/** The areas of the wiki that the actor may read, by id. */
+export const READABLE_WIKI_AREAS = Symbol("readable wiki areas");
+
 /** Areas whose texts show images from the image folders. */
 export const IMAGE_USAGE = {
   posts: Symbol("images in posts"),

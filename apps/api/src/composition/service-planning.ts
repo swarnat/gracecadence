@@ -66,6 +66,7 @@ import {
   NOTIFIER,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
+  READABLE_WIKI_AREAS,
 } from "./tokens";
 import { createServiceDisclosure } from "../infrastructure/service-planning/disclosure";
 
@@ -216,7 +217,7 @@ export const servicePlanningProviders: Provider[] = [
   },
   {
     provide: SERVICE_PLANNING_QUERIES,
-    inject: [Database],
+    inject: [Database, READABLE_WIKI_AREAS],
     useFactory: createServicePlanningQueries,
   },
   {

@@ -143,7 +143,7 @@ it("excludes hidden event-group commitments from both workload indicators", asyn
   vi.stubEnv("DATABASE_URL", env.databaseUrl);
   const db = new Database();
   try {
-    const queries = createServicePlanningQueries(db);
+    const queries = createServicePlanningQueries(db, () => Promise.resolve([]));
     const candidates = {
       name: "service-assignments.list-candidates.v1",
       positionId: target.position.id,
