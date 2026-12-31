@@ -10,23 +10,29 @@ export interface ReleaseTransaction extends Pick<
   notifyReaders(post: StoredPost, version: number): Promise<void>;
 }
 
-/**
- * Publishes a scheduled post once its time has come and tells the readers of a
- * published one. Repeating it changes nothing. An early call for a post that
- * was moved to a later time does nothing either; that time has its own call.
- */
-export function releasePost(
+interface Releases extends Clock {
+  inTransaction<T>(work: (tx: ReleaseTransaction) => Promise<T>): Promise<T>;
+}
+
+/** Tells the readers of a post that somebody has just published or changed. */
+export function announcePost(
   postId: string,
-  port: Clock & {
-    inTransaction<T>(work: (tx: ReleaseTransaction) => Promise<T>): Promise<T>;
-  },
+  port: Pick<Releases, "inTransaction">,
 ) {
   return port.inTransaction(async (tx) => {
     const post = await tx.loadPost(postId);
-    if (post?.state === "PUBLISHED") {
-      await tx.notifyReaders(post, post.notices);
-      return;
-    }
+    if (post?.state === "PUBLISHED") await tx.notifyReaders(post, post.notices);
+  });
+}
+
+/**
+ * Publishes a scheduled post once its time has come and tells the readers.
+ * Repeating it changes nothing. A call for a post that was published earlier
+ * or moved to a later time does nothing either; that has its own call.
+ */
+export function releasePost(postId: string, port: Releases) {
+  return port.inTransaction(async (tx) => {
+    const post = await tx.loadPost(postId);
     if (post?.state !== "SCHEDULED") return;
     const { publishAt } = post;
     if (!publishAt || publishAt > port.now()) return;

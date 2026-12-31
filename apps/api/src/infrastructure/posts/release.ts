@@ -1,4 +1,5 @@
 import {
+  announcePost,
   postSubjects,
   releasePost,
   type ReleaseTransaction,
@@ -37,14 +38,18 @@ function releases(tx: Tx, ports: PostPorts): ReleaseTransaction {
   };
 }
 
-/** Publishes a scheduled post at its time and tells the readers. */
-export const createPostRelease =
-  (db: PostDatabase, ports: PostPorts) => (postId: string) =>
-    releasePost(postId, {
-      ...systemClock,
-      inTransaction: (work) =>
-        db.writeOwned("posts", null, (tx) => work(releases(tx, ports))),
-    });
+/** The jobs that publish scheduled posts and tell their readers. */
+export function createPostReleases(db: PostDatabase, ports: PostPorts) {
+  const port = {
+    ...systemClock,
+    inTransaction: <T>(work: (tx: ReleaseTransaction) => Promise<T>) =>
+      db.writeOwned("posts", null, (tx) => work(releases(tx, ports))),
+  };
+  return {
+    release: (postId: string) => releasePost(postId, port),
+    announce: (postId: string) => announcePost(postId, port),
+  };
+}
 
 export const createPostNotifications = (
   db: PostDatabase,

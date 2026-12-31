@@ -88,13 +88,19 @@ export async function countUnreadNotifications(
   actor: NotificationActor,
   port: NotificationReads & Clock,
 ) {
-  const unread = await port.list(actor.personId, {
-    unread: true,
-    since: since(port),
-    offset: 0,
-    limit: countedAtMost,
-  });
-  return (await withSubjects(actor.personId, unread, port)).length;
+  let count = 0;
+  for (let offset = 0; count < countedAtMost; offset += countedAtMost) {
+    const unread = await port.list(actor.personId, {
+      unread: true,
+      since: since(port),
+      offset,
+      limit: countedAtMost,
+    });
+    // Those about records that the person cannot see any more do not count.
+    count += (await withSubjects(actor.personId, unread, port)).length;
+    if (unread.length < countedAtMost) break;
+  }
+  return Math.min(count, countedAtMost);
 }
 
 export async function markNotificationsRead(

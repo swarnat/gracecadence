@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoredPost } from "./posts.js";
-import { releasePost } from "./release.js";
+import { announcePost, releasePost } from "./release.js";
 
 const now = new Date("2027-01-06T12:00:00Z");
 const later = new Date("2027-01-06T12:00:01Z");
@@ -8,6 +8,7 @@ const later = new Date("2027-01-06T12:00:01Z");
 async function release(
   overrides: Partial<StoredPost>,
   state: StoredPost["group"]["state"] = "ACTIVE",
+  act = releasePost,
 ) {
   const post: StoredPost = {
     id: "post",
@@ -39,7 +40,7 @@ async function release(
       return Promise.resolve();
     },
   };
-  await releasePost("post", {
+  await act("post", {
     now: () => now,
     inTransaction: (work) => work(tx),
   });
@@ -65,9 +66,14 @@ describe("releasing posts", () => {
     expect(await release({ state: "ARCHIVED", publishAt: null })).toEqual([]);
   });
   it("tells the readers of a published post under the same version", async () => {
-    expect(await release({ state: "PUBLISHED", notices: 2 })).toEqual([
+    const published = { state: "PUBLISHED", notices: 2 } as const;
+    expect(await release(published, "ACTIVE", announcePost)).toEqual([
       ["notify", 2],
     ]);
+    expect(await release({}, "ACTIVE", announcePost)).toEqual([]);
+  });
+  it("ignores the old time of a post that was published before", async () => {
+    expect(await release({ state: "PUBLISHED", notices: 1 })).toEqual([]);
   });
   it("returns the post to a draft if the group has ended", async () => {
     expect(await release({}, "ENDED")).toEqual([

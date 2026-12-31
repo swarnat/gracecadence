@@ -31,10 +31,14 @@ export type NotificationPorts = {
 };
 
 export type NotificationMailer = {
-  enqueue(
-    key: string,
-    message: { to: string; subject: string; text: string; recipientId: string },
-  ): Promise<void>;
+  /** Queues a mail about these notifications in the open transaction. */
+  send(message: {
+    to: string;
+    subject: string;
+    text: string;
+    recipientId: string;
+    about: string[];
+  }): Promise<void>;
   /** Address of a page of the web app. */
   page(path: string): string;
   queueNotificationMail(id: string): Promise<void>;

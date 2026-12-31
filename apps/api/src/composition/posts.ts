@@ -27,7 +27,7 @@ import {
 import type { PostPorts } from "../infrastructure/posts/ports";
 import {
   createPostNotifications,
-  createPostRelease,
+  createPostReleases,
 } from "../infrastructure/posts/release";
 import { Mail } from "../mail";
 import { activeMemberships, ownMemberships } from "../primitives";
@@ -94,6 +94,7 @@ export const postProviders: Provider[] = [
       activeMemberships: () => activeMemberships(),
       notifier,
       schedule: (id, at) => mail.schedulePost(id, at),
+      announce: (id) => mail.queuePostAnnouncement(id),
     }),
   },
   {
@@ -106,8 +107,11 @@ export const postProviders: Provider[] = [
     provide: Symbol("post releases"),
     inject: [Database, POST_PORTS, Mail],
     useFactory: (db: Database, ports: PostPorts, mail: Mail) => ({
-      onApplicationBootstrap: () =>
-        mail.postPublications(createPostRelease(db, ports)),
+      async onApplicationBootstrap() {
+        const { release, announce } = createPostReleases(db, ports);
+        await mail.postPublications(release);
+        await mail.postAnnouncements(announce);
+      },
     }),
   },
   {
