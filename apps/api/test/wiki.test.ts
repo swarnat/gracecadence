@@ -292,6 +292,17 @@ describe("Wiki", () => {
     // Changing the service without naming the page keeps the link.
     await office.json("/api/services/" + service.id, "PATCH", input);
     expect(await mine()).toMatchObject([{ instructions: { id: page.id } }]);
+    // Somebody who left the team keeps the service but not the instructions.
+    const teamMembership = { groupId: team.id, personId: reader.id };
+    await env.db.membership.updateMany({
+      where: teamMembership,
+      data: { validFrom: new Date("2020-01-01"), validTo: new Date(today) },
+    });
+    expect(await mine()).toMatchObject([{ instructions: null }]);
+    await env.db.membership.updateMany({
+      where: teamMembership,
+      data: { validTo: null },
+    });
     // The service stays when its instructions are deleted.
     await office.json(`${base}/pages/${page.id}`, "DELETE");
     expect(await mine()).toMatchObject([{ instructions: null }]);

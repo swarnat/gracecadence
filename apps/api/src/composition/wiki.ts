@@ -31,7 +31,13 @@ import {
 import { ownMemberships } from "../primitives";
 import { verifyWriteActor } from "../security";
 import { recordProvider } from "./record-provider";
-import { IMAGE_USAGE, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import type { ReadableWikiAreas } from "../infrastructure/service-planning/assignment-workflow";
+import {
+  IMAGE_USAGE,
+  PERSON_DISCLOSURE,
+  PERSON_ERASURE,
+  READABLE_WIKI_AREAS,
+} from "./tokens";
 
 const WIKI_USE_CASES = Symbol("wiki use cases");
 export const WIKI_OPERATIONS = Symbol("wiki operations");
@@ -87,6 +93,18 @@ export const wikiProviders: Provider[] = [
     provide: IMAGE_USAGE.wiki,
     inject: [WIKI_USE_CASES],
     useFactory: (wiki: WikiUseCases) => wiki.imageUsage,
+  },
+  {
+    provide: READABLE_WIKI_AREAS,
+    inject: [WIKI_USE_CASES],
+    useFactory:
+      (wiki: WikiUseCases): ReadableWikiAreas =>
+      async (actor) => {
+        const areas = await wiki.listAreas(actor, {
+          name: "wiki.list-areas.v1",
+        });
+        return areas.map(({ id }) => id);
+      },
   },
   recordProvider(WIKI_OPERATIONS, { wiki: WIKI_USE_CASES }, wikiOperations),
 ];
