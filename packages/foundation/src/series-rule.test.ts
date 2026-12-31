@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { Recurrence, type RecurrenceFields } from "./recurrence.js";
 import {
   changedRule,
@@ -199,5 +199,24 @@ describe("changedRule for monthly series", () => {
     expect(days(rule)).toHaveLength(count);
     expect(days(next)).toHaveLength(count);
     expect(next.until).toBe(expected);
+  });
+
+  it("reads only the days close to a distant end", () => {
+    const expand = vi.spyOn(Recurrence.prototype, "expand");
+    const rule = { ...monthly(7, [1], "2026-04-05"), until: "9999-12-31" };
+    const next = moved(rule, "2026-04-05", "2026-04-06");
+    const occurrences = expand.mock.results.flatMap(({ type, value }) =>
+      type === "return" ? (value as unknown[]) : [],
+    );
+    expand.mockRestore();
+    expect(next.until).toBe("9999-12-31");
+    expect(occurrences.length).toBeLessThan(30);
+  });
+
+  it("finds the first date of a series with a long interval", () => {
+    // The start lies after the first Sunday, so the first date is years away.
+    const rule = { ...monthly(7, [1], "2026-06-08"), interval: 52 };
+    const next = moved(rule, "2030-10-06", "2030-10-07");
+    expect(next.startDate).toBe("2030-10-07");
   });
 });

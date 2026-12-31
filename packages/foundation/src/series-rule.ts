@@ -91,8 +91,17 @@ export function slotMover(
   };
 }
 
-/** Rarest dates, such as a fifth Sunday every few months, recur within this. */
-const searchedDays = 3 * 366;
+/** A monthly occurrence moves by less than this more or fewer days than others. */
+const maxDeviation = 60;
+/** A fifth Sunday every 52 months is rare, but recurs within this. */
+const searchedYears = 60;
+const lastDay = "9999-12-31";
+
+/** Shifts a day, but not beyond the last one with a four-digit year. */
+function shiftWithinCalendar(day: string, days: number) {
+  const shifted = shiftDay(day, days);
+  return shifted.startsWith("+") ? lastDay : shifted;
+}
 
 /** The new days of the occurrences between two days; some may have none. */
 const movedDays = (
@@ -107,6 +116,19 @@ const movedDays = (
     .filter((day) => day !== null)
     .sort();
 
+/** The first occurrence with a new day. Searches yearly, as most are close. */
+function firstMovable(rule: RecurrenceFields, moveSlot: MoveSlot) {
+  const recurrence = new Recurrence(rule);
+  for (let year = 0; year < searchedYears; year++) {
+    const from = shiftWithinCalendar(rule.startDate, year * 366);
+    const found = recurrence
+      .expand(from, shiftWithinCalendar(from, 365))
+      .find(({ date }) => moveSlot(date) !== null);
+    if (found) return found.date;
+  }
+  return undefined;
+}
+
 /**
  * The start after a move. Monthly occurrences move by different numbers of
  * days, so the start follows the first one. Otherwise it could be cut off, or
@@ -115,22 +137,28 @@ const movedDays = (
 function movedStart(old: RecurrenceFields, moveSlot: MoveSlot, moved: number) {
   const shifted = shiftDay(old.startDate, moved);
   if (old.frequency === "weekly" || !moved) return shifted;
-  const through = shiftDay(old.startDate, searchedDays);
-  return movedDays(old, moveSlot, old.startDate, through)[0] ?? shifted;
+  const first = firstMovable(old, moveSlot);
+  if (!first) return shifted;
+  const through = shiftWithinCalendar(first, maxDeviation);
+  return movedDays(old, moveSlot, first, through)[0] ?? shifted;
 }
 
-/** The end after a move: as many occurrences lie before it as until now. */
+/**
+ * The end after a move: as many occurrences lie before it as until now. Only
+ * those close to the end can cross it, so a distant end costs nothing.
+ */
 function movedUntil(old: RecurrenceFields, moveSlot: MoveSlot, moved: number) {
   const { until } = old;
   if (!until) return undefined;
-  const shifted = shiftDay(until, moved);
+  const shifted = shiftWithinCalendar(until, moved);
   if (old.frequency === "weekly" || !moved) return shifted;
-  const last = movedDays(old, moveSlot, old.startDate, until).at(-1);
+  const near = shiftDay(until, -maxDeviation);
+  const last = movedDays(old, moveSlot, near, until).at(-1);
   const [next] = movedDays(
     { ...old, until: undefined },
     moveSlot,
-    shiftDay(until, 1),
-    shiftDay(until, searchedDays),
+    shiftWithinCalendar(until, 1),
+    shiftWithinCalendar(until, maxDeviation),
   );
   const early = next && next <= shifted ? shiftDay(next, -1) : shifted;
   return last && last > early ? last : early;
