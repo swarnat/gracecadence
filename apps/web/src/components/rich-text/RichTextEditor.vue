@@ -8,7 +8,7 @@ import { editorExtensions } from "./editor-extensions";
 import EditorToolbar from "./EditorToolbar.vue";
 import ElementOptions from "./ElementOptions.vue";
 import type { ButtonAttrs } from "./elements";
-import { insertElement } from "./insert";
+import { imageElements, insertElement } from "./insert";
 import LinkDialog from "./LinkDialog.vue";
 import "./rich-text.css";
 
@@ -53,7 +53,7 @@ const editor = useEditor({
 });
 
 const chain = () => editor.value?.chain().focus();
-function insert(element: JSONContent) {
+function insert(element: JSONContent | JSONContent[]) {
   if (editor.value) insertElement(editor.value, element);
 }
 function askLink() {
@@ -86,16 +86,7 @@ function removeLink() {
 }
 function insertImages(images: readonly Image[]) {
   choosing.value = false;
-  const [first, ...others] = images;
-  if (!first) return;
-  insert(
-    others.length
-      ? {
-          type: "gallery",
-          attrs: { images: images.map(({ id }) => ({ imageId: id, alt: "" })) },
-        }
-      : { type: "image", attrs: { imageId: first.id } },
-  );
+  if (images.length) insert(imageElements(images));
 }
 </script>
 
