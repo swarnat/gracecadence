@@ -2,6 +2,7 @@ import {
   imageFileLimit,
   imageFolderCreateInput,
   imageFolderInput,
+  imageGroupOption,
   imagePage,
   imagesFilter,
   imageUpdateInput,
@@ -49,6 +50,15 @@ export class ImagesController {
     @Input("query") filter: Input<typeof imagesFilter>,
   ) {
     return this.queries.execute(actor, { name: "images.list.v1", filter });
+  }
+
+  @Get("groups")
+  @Contract({
+    response: imageGroupOption.array(),
+    summary: "Gruppen auflisten, deren Bilder das Konto sehen darf",
+  })
+  groups(@Current() actor: Actor) {
+    return this.queries.execute(actor, { name: "images.list-groups.v1" });
   }
 
   @Post()
