@@ -222,3 +222,42 @@ td button:not(.assigned) {
     padding: 18px;
   }
 }
+#freizeiten h2 {
+  text-wrap: balance;
+}
+#freizeiten p {
+  color: var(--text);
+  margin-top: 20px;
+  font-size: 20px;
+}
+#freizeiten p + a {
+  display: inline-block;
+  margin-top: 24px;
+  font-weight: 700;
+}
+.example {
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  border-radius: 28px;
+  padding: clamp(18px, 3vw, 42px);
+}
+.example img {
+  width: min(100%, 360px);
+  height: auto;
+  display: block;
+  border-radius: 16px;
+}
+#funktionen {
+  border-top: 1px solid var(--line);
+}
+/* The hero already links to the Sunday example. */
+@media (max-width: 470px) {
+  header nav a[href="#alltag"] {
+    display: none;
+  }
+  header nav {
+    font-size: clamp(14px, 4.2vw, 17px);
+    column-gap: clamp(8px, 2.6vw, 12px);
+  }
+}
