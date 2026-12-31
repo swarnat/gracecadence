@@ -132,13 +132,25 @@ describe("formatted text", () => {
     expect(isEmptyRichText(parse({ type: "paragraph" }, words(" ")))).toBe(
       true,
     );
+    const button = {
+      type: "linkButton",
+      attrs: { label: "Mehr", href: "https://example.org" },
+    };
+    const callout = {
+      type: "callout",
+      attrs: { tone: "info" },
+      content: [button],
+    };
+    expect(isEmptyRichText(parse(button))).toBe(false);
+    expect(isEmptyRichText(parse(callout))).toBe(false);
+  });
+
+  it("accepts the longest former posts line by line", () => {
+    const line = [{ type: "text", text: "a" }, { type: "hardBreak" }];
+    const content = Array.from({ length: 5000 }, () => line).flat();
+    expect(accepts({ type: "paragraph", content })).toBe(true);
     expect(
-      isEmptyRichText(
-        parse({
-          type: "linkButton",
-          attrs: { label: "Mehr", href: "https://example.org" },
-        }),
-      ),
+      accepts({ type: "paragraph", content: [...content, ...content] }),
     ).toBe(false);
   });
 });

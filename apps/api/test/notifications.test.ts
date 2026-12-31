@@ -78,12 +78,22 @@ const chooseMail = (client: Client, mail: NotificationSetting["mail"]) =>
 
 /** Asks a member for a service at an event three days ahead. */
 async function requestedService(name: string) {
-  const team = await group("Team " + name);
+  const { id: campusId } = await office.add("/api/admin/directory/campuses", {
+    name: "Standort " + name,
+  });
+  const team = await group("Team " + name, "TEAM", { campusId });
   const reader = await memberOf(team, name);
   const [category, eventGroup, venue] = [
     await office.add("/api/service-categories", { name: "Dienste " + name }),
-    await office.add("/api/event-groups", { name: "Events " + name }),
-    await office.add("/api/venues", { name: "Saal " + name }),
+    await office.add("/api/event-groups", {
+      name: "Events " + name,
+      campusId,
+    }),
+    await office.add("/api/venues", {
+      name: "Saal " + name,
+      campusId,
+      room: "Saal",
+    }),
   ];
   const service = await office.add("/api/services", {
     name,
