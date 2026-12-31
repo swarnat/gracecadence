@@ -25,31 +25,35 @@ const attempts = 40;
 let timer: ReturnType<typeof setTimeout> | undefined;
 onScopeDispose(() => clearTimeout(timer));
 
-const latest = useLatest((signal) =>
+const isPending = ({ letters, deliveries }: SentMessage) =>
+  letters === "WAITING" || !!deliveries.WAITING;
+const readDetails = (id: string, signal: AbortSignal) =>
   result(
+    api.GET("/api/mail/messages/{id}", { params: { path: { id } }, signal }),
+  );
+const chosen = useLatest((signal, id: string) => readDetails(id, signal));
+/** The list, and the open entry as long as its states may change. */
+const latest = useLatest(async (signal) => {
+  const list = await result(
     api.GET("/api/mail/messages", {
       params: { query: { page: page.value } },
       signal,
     }),
-  ),
-);
-const isPending = ({ letters, deliveries }: SentMessage) =>
-  letters === "WAITING" || !!deliveries.WAITING;
-const readDetails = (id: string) =>
-  result(api.GET("/api/mail/messages/{id}", { params: { path: { id } } }));
+  );
+  const open = messages.value?.find(({ id }) => id === details.value?.id);
+  return {
+    ...list,
+    opened:
+      open && isPending(open) ? await readDetails(open.id, signal) : undefined,
+  };
+});
 async function load(left = attempts) {
   clearTimeout(timer);
   const loaded = await latest.run();
+  // Nothing for a newer request or a page that was left.
   if (!loaded) return;
-  const open = details.value?.id;
-  // The states of an open entry change together with the counts.
-  if (
-    open &&
-    messages.value?.some((entry) => entry.id === open && isPending(entry))
-  ) {
-    const fresh = await readDetails(open);
-    if (details.value?.id === open) details.value = fresh;
-  }
+  const { opened } = loaded;
+  if (opened && details.value?.id === opened.id) details.value = opened;
   messages.value = loaded.messages;
   hasMore.value = loaded.hasMore;
   if (left && loaded.messages.some(isPending))
@@ -57,6 +61,7 @@ async function load(left = attempts) {
 }
 function show(next: number) {
   page.value = next;
+  chosen.abort();
   details.value = undefined;
   return run(() => load());
 }
@@ -67,11 +72,9 @@ watch(
 );
 const toggle = (id: string) =>
   run(async () => {
-    if (details.value?.id === id) {
-      details.value = undefined;
-      return;
-    }
-    details.value = await readDetails(id);
+    const isOpen = details.value?.id === id;
+    chosen.abort();
+    details.value = isOpen ? undefined : await chosen.run(id);
   });
 </script>
 
