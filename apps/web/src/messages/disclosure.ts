@@ -1,5 +1,6 @@
 import { person } from "./person";
 import { notifications } from "./notifications";
+import { followUps } from "./followups";
 import { posts } from "./posts";
 import { state } from "./state";
 
@@ -47,6 +48,8 @@ export const disclosure = {
     bookings: "Ressourcenbuchungen",
     posts: "Verfasste Beiträge",
     wikiVersions: "Gespeicherte Wiki-Seiten",
+    followUps: "Begleitung und Aufgaben",
+    followUpRules: "Zuständigkeit für Kontaktanfragen",
     notifications: "Benachrichtigungen",
     notificationSettings: "Einstellungen für Benachrichtigungen",
     pushDevices: "Geräte mit Hinweisen",
@@ -107,6 +110,13 @@ export const disclosure = {
     text: posts.text,
     postState: posts.state,
     publishedAt: "Veröffentlicht am",
+    taskPart: "Beteiligung",
+    dueOn: followUps.dueOn,
+    completedAt: "Erledigt am",
+    note: followUps.note,
+    result: followUps.result,
+    consent: "Einwilligung",
+    occasion: "Anlass",
     category: "Worüber",
     readAt: "Gelesen am",
     mail: "E-Mail",
@@ -142,6 +152,7 @@ export const disclosure = {
       PROPOSED: "Als Ersatz vorgeschlagen",
       ASKED: "Angefragt",
     },
+    taskPart: { ABOUT: "Geht um diese Person", RESPONSIBLE: "Zuständig" },
     answer: { ACCEPTED: "Angenommen", DECLINED: "Abgelehnt" },
     preference: { PREFERRED: "Bevorzugt", RELUCTANT: "Ungern" },
     registrationState: {

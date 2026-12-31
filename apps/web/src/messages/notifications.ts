@@ -5,7 +5,11 @@ export const notifications = {
   new: "Neu",
   markAllRead: "Alle als gelesen markieren",
   empty: "Zurzeit gibt es keine Benachrichtigungen.",
-  categories: { POST: "Beiträge deiner Gruppen", SERVICE: "Dienstanfragen" },
+  categories: {
+    POST: "Beiträge deiner Gruppen",
+    SERVICE: "Dienstanfragen",
+    TASK: "Aufgaben",
+  },
   settings: "Benachrichtigungen",
   mailFor: "{category}: E-Mail",
   alwaysMail: "E-Mail immer sofort",

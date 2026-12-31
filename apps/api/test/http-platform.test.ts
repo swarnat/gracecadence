@@ -56,6 +56,7 @@ describe("HTTP-Grundlagen", () => {
       "/api/calendar/feeds/{token}.ics",
       "/api/public/documents/{id}/{file}",
       "/api/public/document-series/{slug}/latest/{file}",
+      "/api/public/contact",
       "/api/public/offers",
       "/api/public/offers/{id}",
       "/api/public/offers/{id}/registrations",

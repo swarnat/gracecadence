@@ -21,6 +21,7 @@ export const NOTIFIER = Symbol("notifier");
 export const NOTIFICATION_SOURCES = {
   POST: Symbol("post notifications"),
   SERVICE: Symbol("service notifications"),
+  TASK: Symbol("follow-up notifications"),
 };
 
 /** What each module that stores something about people knows about them. */
@@ -34,6 +35,7 @@ export const PERSON_DISCLOSURE = {
   resources: Symbol("booking disclosure"),
   servicePlanning: Symbol("service disclosure"),
   wiki: Symbol("wiki disclosure"),
+  followUps: Symbol("follow-up disclosure"),
 };
 
 /** One provider per module that stores something about people. */
@@ -47,4 +49,5 @@ export const PERSON_ERASURE = {
   resources: Symbol("booking erasure"),
   servicePlanning: Symbol("service erasure"),
   wiki: Symbol("wiki erasure"),
+  followUps: Symbol("follow-up erasure"),
 };

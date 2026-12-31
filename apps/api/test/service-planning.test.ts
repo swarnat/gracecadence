@@ -315,7 +315,12 @@ describe("Dienstplanung", () => {
     await office.add("/api/positions/" + position.id + "/request", {
       personId: original.id,
     });
-    const nothing = { services: 0, bookings: 0, notifications: 0 };
+    const nothing = {
+      services: 0,
+      bookings: 0,
+      followUps: 0,
+      notifications: 0,
+    };
     // Without the right the answer goes through the mailed link.
     expect(await browser.json("/api/tasks")).toEqual({
       ...nothing,

@@ -52,6 +52,9 @@ Kanonische Bausteine:
 | Gruppen des Gemeindelebens erkennen             | `isParishGroup`, `isRunningParishGroup` aus `@gemeinde/contracts/groups`                            |
 | Personen über Neues benachrichtigen             | `NOTIFIER` und je Bereich ein Eintrag in `NOTIFICATION_SOURCES` (`composition/tokens.ts`)           |
 | Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                   |
+| Verstecktes Feld gegen Programme (Honeypot)     | `HoneypotField.vue`                                                                                 |
+| Gäste mit bekannten Personen vergleichen        | `guestsKnownAlready`, `possibleGuestDuplicates` aus `apps/api/src/known-people.ts`                  |
+| Wer ein Recht für einen Bereich hat             | `access.holders(permission, target)`                                                                |
 | Jemanden für ein Angebot anmelden               | `RegistrationDialog.vue`, Fragen je Person mit `RegistrationAnswers.vue`                            |
 
 Pflege diese Tabelle, wenn ein neuer gemeinsamer Baustein entsteht.
@@ -82,7 +85,7 @@ Neue Commands folgen dieser Form:
 3. Registrierung mit `operation(schema, handler)` im Operationsprovider des Moduls in `apps/api/src/composition/<modul>.ts`. Der Handler hat die Form `(actor, command)`, reicht den geparsten Command unverändert weiter und baut ihn nicht neu zusammen.
 4. Unit-Test des Use Case mit In-Memory-Port und ein REST-Test für den Ablauf.
 
-Prisma-Abfragen laufen im Datenbankkontext des zuständigen Moduls. Verwende für modulübergreifende Lesezugriffe einen vorhandenen Modulvertrag oder trage das Modell im Modellverzeichnis `apps/api/src/database-model-owners.ts` als Lesefreigabe ein. Die fachliche Rechteprüfung und Feldfilterung bleiben im Use Case.
+Prisma-Abfragen laufen im Datenbankkontext des zuständigen Moduls. Verwende für modulübergreifende Lesezugriffe einen vorhandenen Modulvertrag oder trage das Modell in `apps/api/src/database-model-reads.ts` als Lesefreigabe ein. Die fachliche Rechteprüfung und Feldfilterung bleiben im Use Case.
 
 Neue Übergangskanten in `scripts/architecture/` brauchen einen Kommentar mit Begründung und Abbaukriterium.
 

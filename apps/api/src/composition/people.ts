@@ -30,6 +30,7 @@ import { AUDIT_READS } from "../audit-reads";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
+import { FOLLOW_UP_TRANSFERS } from "../followups-use-cases";
 import { GROUP_MEMBERSHIP_TRANSFERS } from "../groups-use-cases";
 import {
   createPeopleCommands,
@@ -132,6 +133,7 @@ export const peopleProviders: Provider[] = [
       PERSON_ERASURES,
       PERSON_DISCLOSURES,
       AUDIT_READS,
+      FOLLOW_UP_TRANSFERS,
     ],
     useFactory: createPeopleCommands,
   },

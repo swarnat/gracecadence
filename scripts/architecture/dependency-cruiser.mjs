@@ -45,6 +45,9 @@ const transitions = {
     "config",
     "database",
     "groups-use-cases",
+    // Finds who may be the same as a guest, also for contact requests. Remove
+    // it once the composition root passes the search in as a port.
+    "known-people",
     "mail",
     "mail-kinds",
     // Port type for creating people who register without an account. Remove it
@@ -109,6 +112,9 @@ const transitions = {
     "agenda-command",
     "auth",
     "database",
+    // Port types for what moves when people are merged. Remove it with
+    // "groups-use-cases", once ports between modules leave the API root.
+    "followups-use-cases",
     "groups-use-cases",
     "service-planning-command",
     "people-query",
@@ -198,6 +204,7 @@ export default {
     ),
     ...Object.entries({
       ...transitions,
+      followups: [],
       images: [],
       notifications: [],
       posts: [],

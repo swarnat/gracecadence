@@ -72,6 +72,8 @@ model Campus {
   eventGroups EventGroup[]
   venues      Venue[]
   resources   Resource[]
+
+  contactRoutes ContactRoute[]
 }
 
 model PersonStatus {
@@ -124,7 +126,11 @@ model Person {
   notifications           Notification[]
   notificationPreferences NotificationPreference[]
   pushSubscriptions       PushSubscription[]
-  wikiVersions WikiVersion[]
+  wikiVersions            WikiVersion[]
+
+  followUps     FollowUp[]     @relation("FollowUpPerson")
+  ownFollowUps  FollowUp[]     @relation("FollowUpResponsible")
+  contactRoutes ContactRoute[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -249,7 +255,7 @@ model Group {
   posts              Post[]
   images             Image[]
   imageFolders       ImageFolder[]
-  wikiAreas WikiArea[]
+  wikiAreas          WikiArea[]
 
   @@index([campusId])
 }
@@ -627,6 +633,7 @@ model Post {
 enum NotificationCategory {
   POST
   SERVICE
+  TASK
 }
 
 enum NotificationMail {
@@ -719,15 +726,15 @@ model ImageFolder {
 
 /// The files lie in the file directory of the server under the id.
 model Image {
-  id        String       @id
+  id        String          @id
   groupId   String
   folderId  String?
   name      String
   width     Int
   height    Int
-  createdAt DateTime     @default(now())
-  group     Group        @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  folder    ImageFolder? @relation(fields: [folderId], references: [id], onDelete: Restrict)
+  createdAt DateTime        @default(now())
+  group     Group           @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  folder    ImageFolder?    @relation(fields: [folderId], references: [id], onDelete: Restrict)
   posts     PostImage[]
   wikiPages WikiPageImage[]
 
@@ -1359,4 +1366,67 @@ model RegistrationOutbox {
   registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Restrict)
 
   @@unique([registrationId, name])
+}
+
+enum FollowUpSource {
+  MANUAL
+  CONTACT
+}
+
+/// A task to take care of a person.
+model FollowUp {
+  id            String         @id @default(uuid())
+  personId      String
+  /// Null leaves it to everybody who manages follow-ups of the person.
+  responsibleId String?
+  source        FollowUpSource @default(MANUAL)
+  title         String
+  note          String         @default("")
+  dueOn         DateTime       @db.Date
+  createdAt     DateTime       @default(now())
+  completedAt   DateTime?
+  result        String         @default("")
+  /// What the person agreed to when asking for contact.
+  consent       String?
+  /// Set once the reminder went out; null again for another day.
+  remindedAt    DateTime?
+  /// Rises whenever somebody is told about it.
+  notices       Int            @default(1)
+  revision      Int            @default(1)
+  person        Person         @relation("FollowUpPerson", fields: [personId], references: [id], onDelete: Restrict)
+  responsible   Person?        @relation("FollowUpResponsible", fields: [responsibleId], references: [id], onDelete: Restrict)
+
+  @@index([personId, completedAt])
+  @@index([responsibleId, completedAt, dueOn])
+  @@index([completedAt, dueOn])
+}
+
+/// The public contact form; there is one row at most.
+model ContactForm {
+  id       String  @id
+  enabled  Boolean
+  intro    String
+  consent  String
+  revision Int
+}
+
+model ContactOccasion {
+  id       String         @id
+  name     String
+  position Int
+  routes   ContactRoute[]
+}
+
+/// Who takes care of contact requests; null stands for any.
+model ContactRoute {
+  id            String           @id @default(uuid())
+  campusId      String?
+  occasionId    String?
+  responsibleId String
+  position      Int
+  campus        Campus?          @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  occasion      ContactOccasion? @relation(fields: [occasionId], references: [id], onDelete: Restrict)
+  responsible   Person           @relation(fields: [responsibleId], references: [id], onDelete: Restrict)
+
+  @@index([responsibleId])
 }

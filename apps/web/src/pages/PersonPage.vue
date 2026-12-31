@@ -24,6 +24,7 @@ import PageHeading from "../components/PageHeading.vue";
 import PersonFields from "../components/PersonFields.vue";
 import AuditHistory from "../components/AuditHistory.vue";
 import PersonActivity from "../components/person/PersonActivity.vue";
+import PersonFollowUps from "../components/person/PersonFollowUps.vue";
 import PersonInvitation from "../components/person/PersonInvitation.vue";
 import PersonMergeFields from "../components/person/PersonMergeFields.vue";
 import PersonRelations from "../components/person/PersonRelations.vue";
@@ -275,6 +276,11 @@ async function showHistory() {
         :person-id="person.id"
         :revision="revision"
         :run="run"
+      />
+      <PersonFollowUps
+        v-if="session.hasAny(['followup.read', 'followup.manage'])"
+        :person-id="person.id"
+        :archived="!!person.archivedAt"
       />
       <section class="panel stack">
         <div class="toolbar">

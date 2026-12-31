@@ -1,6 +1,6 @@
 # Benachrichtigungen
 
-Die Glocke oben rechts zeigt, wie viele Neuigkeiten du noch nicht gelesen hast. Sie meldet neue Beiträge deiner Gruppen und offene Dienstanfragen. Über die Glocke öffnest du die Liste und von dort den Beitrag oder deine Dienste.
+Die Glocke oben rechts zeigt, wie viele Neuigkeiten du noch nicht gelesen hast. Sie meldet neue Beiträge deiner Gruppen, offene Dienstanfragen und deine [Aufgaben](./begleitung.md). Über die Glocke öffnest du die Liste und von dort den Beitrag oder deine Dienste.
 
 - Ungelesene Einträge tragen den Hinweis **Neu**. Sobald du den Beitrag unter **Beiträge** oder auf der Seite der Gruppe angezeigt bekommst, gilt er als gelesen. Dasselbe gilt für Dienstanfragen unter **Meine Dienste**.
 - Eine Dienstanfrage verschwindet aus der Liste, sobald du geantwortet hast oder sie zurückgezogen wird.
@@ -12,10 +12,10 @@ Du brauchst dafür ein Konto, aber kein besonderes Recht.
 
 ## E-Mails einstellen
 
-Unter **Mein Konto → Benachrichtigungen** legst du fest, wann du E-Mails zu neuen Beiträgen bekommst:
+Unter **Mein Konto → Benachrichtigungen** legst du fest, wann du E-Mails zu neuen Beiträgen und zu deinen Aufgaben bekommst:
 
-- **Sofort:** Zu jedem neuen Beitrag kommt gleich eine E-Mail.
-- **Einmal am Tag, wenn es Neues gibt:** Morgens gegen 7 Uhr kommt eine E-Mail mit allem Neuen. Das ist voreingestellt.
+- **Sofort:** Zu jedem neuen Beitrag kommt gleich eine E-Mail. Das ist für Aufgaben voreingestellt.
+- **Einmal am Tag, wenn es Neues gibt:** Morgens gegen 7 Uhr kommt eine E-Mail mit allem Neuen. Das ist für Beiträge voreingestellt.
 - **Montags, wenn es Neues gibt:** Die E-Mail kommt einmal in der Woche.
 - **Keine E-Mail:** Du siehst Neues nur in der App.
 

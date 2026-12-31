@@ -20,6 +20,7 @@ import type { AgendaPersonReassignment } from "../../agenda-command";
 import type { AuditReads } from "../../audit-reads";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
+import type { FollowUpTransfers } from "../../followups-use-cases";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
 import { peopleActor } from "../../people-store";
 import type {
@@ -64,6 +65,7 @@ type PeopleCommandProviders = [
   erasures: PersonErasures,
   disclosures: PersonDisclosures,
   audit: AuditReads,
+  transferFollowUps: FollowUpTransfers,
 ];
 interface PeopleDeps extends WriteDeps {
   readonly assignments: PersonAssignmentChanges;
@@ -207,6 +209,7 @@ function peopleDeps(
     erasures,
     disclosures,
     audit,
+    transferFollowUps,
   ]: PeopleCommandProviders
 ): PeopleDeps {
   return {
@@ -219,6 +222,7 @@ function peopleDeps(
       reassignAgendaPerson,
       memberships,
       transferRegistrations,
+      transferFollowUps,
       assignments,
       changeIdentity: (command) => auth.changeIdentityInTransaction(command),
       accountReference: (personId) => accounts.accountReference(personId),

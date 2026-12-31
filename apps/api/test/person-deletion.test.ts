@@ -285,16 +285,26 @@ describe("Personendaten endgültig löschen", () => {
     const { id: statusId } = await env.db.personStatus.findUniqueOrThrow({
       where: { name: "Gast" },
     });
-    await env.db.person.update({
-      where: { id: known.id },
+    // And one whom somebody is still to call.
+    const waiting = await person("Rueckrufgast");
+    await office.add("/api/follow-ups", {
+      personId: waiting.id,
+      responsibleId: null,
+      title: "Zurückrufen",
+      dueOn: "2099-05-04",
+      note: "",
+    });
+    await env.db.person.updateMany({
+      where: { id: { in: [known.id, waiting.id] } },
       data: { statusId },
     });
     const team = await group("Kürzteam", "TEAM");
     await member(team.id, known.id, requireFixture(team.roles[0]).id);
-    await office.add(`/api/offers/${offer.id}/registrations`, {
-      ...body(offer, [known.id]),
-      contactId: known.id,
-    });
+    for (const { id } of [known, waiting])
+      await office.add(`/api/offers/${offer.id}/registrations`, {
+        ...body(offer, [id]),
+        contactId: id,
+      });
     const { registrations } = await office.json<OfferRegistrations>(
       `/api/offers/${offer.id}/registrations`,
     );
@@ -331,6 +341,10 @@ describe("Personendaten endgültig löschen", () => {
       officeNote: null,
     };
 
+    expect(await drop("Rueckrufgast")).toMatchObject({
+      lastName: "Integration",
+      email: "rueckrufgast@example.test",
+    });
     expect(await drop("Kai")).toMatchObject({ ...empty, lastName: "K." });
     // The contact stays reachable while the other child is registered.
     const contact = await env.db.person.findFirstOrThrow({

@@ -150,6 +150,25 @@ export function serviceTraces({
         },
       },
     });
+    const followUp = {
+      title: `${label}aufgabe`,
+      note: "Zum Kaffee einladen",
+      dueOn: new Date(futureStart),
+    };
+    await env.db.followUp.create({
+      data: {
+        ...followUp,
+        personId: owner,
+        source: "CONTACT",
+        consent: "Ich stimme zu",
+      },
+    });
+    await env.db.followUp.create({
+      data: { ...followUp, personId: other, responsibleId: owner },
+    });
+    await env.db.contactRoute.create({
+      data: { responsibleId: owner, campusId, position: 0 },
+    });
     await env.db.notification.create({
       data: {
         personId: owner,

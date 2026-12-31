@@ -19,6 +19,7 @@ export const queueNames = {
   notificationMails: "gemeinde-notification-mail",
   notificationPushes: "gemeinde-notification-push",
   notificationDigest: "gemeinde-notification-digest",
+  followUpReminders: "gemeinde-follow-up-reminder",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -42,6 +43,8 @@ const dailySchedules = {
   [queueNames.registrationCleanup]: "45 2 * * *",
   [queueNames.meetingSeries]: "30 2 * * *",
   [queueNames.imageCleanup]: "0 3 * * *",
+  // Before the digest, which mentions what the reminders tell.
+  [queueNames.followUpReminders]: "30 6 * * *",
   [queueNames.notificationDigest]: "0 7 * * *",
 } as const;
 

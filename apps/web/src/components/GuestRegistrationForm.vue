@@ -11,6 +11,7 @@ import { useTask } from "../task";
 import type { StaffGuestInput } from "../types";
 import Feedback from "./Feedback.vue";
 import FormActions from "./FormActions.vue";
+import HoneypotField from "./HoneypotField.vue";
 import RegistrationAnswers from "./RegistrationAnswers.vue";
 
 type Answers = ReturnType<typeof blankAnswers>;
@@ -136,18 +137,7 @@ function submit() {
           maxlength="300"
         />
       </label>
-      <!-- Only programs that fill in every field find this one. -->
-      <div v-if="!staff" class="trap" aria-hidden="true">
-        <label
-          >{{ $t("guest.website") }}
-          <input
-            v-model="website"
-            name="website"
-            tabindex="-1"
-            autocomplete="off"
-          />
-        </label>
-      </div>
+      <HoneypotField v-if="!staff" v-model="website" />
       <label class="check"
         ><input v-model="self" type="checkbox" /> {{ label("self") }}</label
       >
@@ -215,9 +205,3 @@ function submit() {
 </template>
 
 <style scoped src="./registration-form.css"></style>
-<style scoped>
-.trap {
-  position: absolute;
-  left: -10000px;
-}
-</style>

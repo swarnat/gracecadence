@@ -177,6 +177,10 @@ export class Mail
     return this.jobs.daily(queueNames.notificationDigest, send);
   }
 
+  dailyFollowUpReminders(remind: () => Promise<void>) {
+    return this.jobs.daily(queueNames.followUpReminders, remind);
+  }
+
   dailySeries(extend: () => Promise<void>) {
     return this.jobs.daily(queueNames.calendarSeries, extend);
   }
