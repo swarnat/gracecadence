@@ -124,3 +124,56 @@ test("schreibt und gestaltet, veröffentlicht und löscht einen Beitrag für ein
     .click();
   await expect(news).toContainText("Es gibt keine archivierten Beiträge.");
 });
+
+test("plant einen Beitrag und meldet ihn den Mitgliedern", async ({
+  adminPage: page,
+  api,
+  browser,
+}) => {
+  const { group, person, member } = fixtures(api);
+  const music = await group("Musik Glocke E2E");
+  const singer = await person("Lea", "Glocke");
+  await member(music.id, singer.id, role(music));
+
+  await page.goto(url() + "/beitraege");
+  await page.getByRole("button", { name: "Beitrag schreiben" }).click();
+  const dialog = page.getByRole("dialog").last();
+  await choose(dialog.getByLabel("Gruppe"), "Musik Glocke E2E");
+  await dialog.getByLabel("Titel").fill("Sommerkonzert");
+  await dialog.getByRole("textbox", { name: "Text", exact: true }).click();
+  await page.keyboard.type("Wir singen im Park.");
+  await dialog.getByLabel("Später veröffentlichen").check();
+  const nextYear = new Date().getFullYear() + 1;
+  await dialog.getByLabel("Erscheint am").fill(`${nextYear}-07-01T18:00`);
+  await dialog.getByRole("button", { name: "Veröffentlichung planen" }).click();
+  await expect(page.getByLabel("Status")).toHaveValue("SCHEDULED");
+  const post = page.getByRole("article", { name: "Sommerkonzert" });
+  await expect(post).toContainText("erscheint am");
+  await post.getByRole("button", { name: "veröffentlichen" }).click();
+  await expect(page.getByLabel("Status")).toHaveValue("PUBLISHED");
+
+  const reader = await browser.newPage();
+  await invite(api, reader, singer);
+  await signIn(reader, singer.email, "/");
+  const bell = (count: number) =>
+    reader.getByRole("link", {
+      name: `Benachrichtigungen, ${count} ungelesen`,
+    });
+  await bell(1).click();
+  const entry = reader.getByRole("link", { name: /Sommerkonzert/u });
+  await expect(entry).toContainText("Neu");
+  await entry.click();
+  await expect(
+    reader.getByRole("article", { name: "Sommerkonzert" }),
+  ).toContainText("Wir singen im Park.");
+  await expect(bell(0)).toBeVisible();
+
+  await reader.goto(url() + "/konto");
+  const mail = reader.getByLabel("Beiträge deiner Gruppen");
+  await expect(mail).toHaveValue("DAILY");
+  await mail.selectOption("Montags, wenn es Neues gibt");
+  await expect(reader.getByText("Gespeichert")).toBeVisible();
+  await reader.reload();
+  await expect(mail).toHaveValue("WEEKLY");
+  await reader.close();
+});

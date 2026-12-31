@@ -13,6 +13,7 @@ import { EventGroupsController } from "./event-groups.controller";
 import { GroupsController } from "./groups.controller";
 import { ImagesController } from "./images.controller";
 import { MeetingsController } from "./meetings.controller";
+import { NotificationsController } from "./notifications.controller";
 import { OffersController } from "./offers.controller";
 import { RegistrationsController } from "./registrations.controller";
 import { PublicOffersController } from "./public-offers.controller";
@@ -53,4 +54,5 @@ export const apiControllers = [
   SwapController,
   CalendarFeedsController,
   TasksController,
+  NotificationsController,
 ];

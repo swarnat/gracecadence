@@ -11,6 +11,7 @@ export const useOpenTasks = defineStore("open-tasks", {
   state: (): OpenTasks & { reads: number } => ({
     services: 0,
     bookings: 0,
+    notifications: 0,
     reads: 0,
   }),
   getters: {
@@ -25,11 +26,32 @@ export const useOpenTasks = defineStore("open-tasks", {
       );
       // A later read or another person has taken over in the meantime.
       if (tasks && read === this.reads) Object.assign(this, tasks);
+      return tasks;
+    },
+    /**
+     * Marks notifications as read, named by themselves or by what they are
+     * about; all without ids. A failure only leaves them unread.
+     */
+    async markRead(ids?: string[]) {
+      await result(
+        api.PATCH("/api/notifications/read", {
+          ...inBackground,
+          body: { ids },
+        }),
+      ).catch(() => undefined);
+      await this.refresh();
+    },
+    /** What the page shows needs no further hint. */
+    async noticeShown(subjectIds: string[]) {
+      if (!subjectIds.length) return;
+      const tasks = await this.refresh();
+      if (tasks?.notifications) await this.markRead(subjectIds);
     },
     clear() {
       this.reads++;
       this.services = 0;
       this.bookings = 0;
+      this.notifications = 0;
     },
   },
 });

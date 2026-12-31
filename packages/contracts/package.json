@@ -94,6 +94,10 @@
     "./rich-text": {
       "types": "./dist/rich-text.d.ts",
       "default": "./dist/rich-text.js"
+    },
+    "./notifications": {
+      "types": "./dist/notifications.d.ts",
+      "default": "./dist/notifications.js"
     }
   },
   "scripts": {

@@ -15,6 +15,7 @@ import * as images from "@gemeinde/contracts/images";
 import * as messaging from "@gemeinde/contracts/messaging";
 import * as people from "@gemeinde/contracts/people";
 import * as meetings from "@gemeinde/contracts/meetings";
+import * as notifications from "@gemeinde/contracts/notifications";
 import * as posts from "@gemeinde/contracts/posts";
 import * as registrations from "@gemeinde/contracts/registrations";
 import * as resources from "@gemeinde/contracts/resources";
@@ -37,6 +38,7 @@ const contracts = [
   guestRegistrations,
   images,
   messaging,
+  notifications,
   people,
   posts,
   registrations,

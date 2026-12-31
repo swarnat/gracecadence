@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { customValue } from "./event-data.js";
 import { memberState } from "./groups.js";
+import { notificationCategory, notificationMail } from "./notifications.js";
 import { personField, relationKind } from "./people.js";
 import { postState } from "./posts.js";
 import { registrationState } from "./registrations.js";
@@ -150,6 +151,16 @@ export const personData = z.object({
       createdAt: instant,
       publishedAt: archiveDate,
     })
+    .array(),
+  notifications: z
+    .object({
+      category: notificationCategory,
+      createdAt: instant,
+      readAt: archiveDate,
+    })
+    .array(),
+  notificationSettings: z
+    .object({ category: notificationCategory, mail: notificationMail })
     .array(),
   /** Earlier values of the profile in the audit log. */
   changes: z

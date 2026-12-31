@@ -16,6 +16,10 @@ import { GROUP_OPERATIONS, type GroupOperations } from "./groups";
 import { IMAGE_OPERATIONS, type ImageOperations } from "./images";
 import { MEETING_OPERATIONS, type MeetingOperations } from "./meetings";
 import { MESSAGING_OPERATIONS, type MessagingOperations } from "./messaging";
+import {
+  NOTIFICATION_OPERATIONS,
+  type NotificationOperations,
+} from "./notifications";
 import { PEOPLE_OPERATIONS, type PeopleOperations } from "./people";
 import { POST_OPERATIONS, type PostOperations } from "./posts";
 import {
@@ -43,6 +47,7 @@ export type ModuleOperations = {
   images: ImageOperations;
   meetings: MeetingOperations;
   messaging: MessagingOperations;
+  notifications: NotificationOperations;
   people: PeopleOperations;
   posts: PostOperations;
   registrations: RegistrationOperations;
@@ -65,6 +70,7 @@ export const moduleOperations = {
   images: IMAGE_OPERATIONS,
   meetings: MEETING_OPERATIONS,
   messaging: MESSAGING_OPERATIONS,
+  notifications: NOTIFICATION_OPERATIONS,
   people: PEOPLE_OPERATIONS,
   posts: POST_OPERATIONS,
   registrations: REGISTRATION_OPERATIONS,

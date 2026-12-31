@@ -199,6 +199,7 @@ export default {
     ...Object.entries({
       ...transitions,
       images: [],
+      notifications: [],
       posts: [],
       resources: [],
     }).flatMap(([name, dependencies]) => {

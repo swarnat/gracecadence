@@ -136,6 +136,9 @@ export const auditPolicy = {
   Post: { redact: ["title", "text"] },
   PostRole: {},
   PostImage: {},
+  // They follow from other changes that are logged themselves.
+  Notification: { audited: false },
+  NotificationPreference: {},
   Image: { redact: ["name"] },
   ImageFolder: { redact: ["name"] },
   Resource: {},

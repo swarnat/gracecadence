@@ -74,6 +74,10 @@
     "./images": {
       "types": "./dist/modules/images/public.d.ts",
       "default": "./dist/modules/images/public.js"
+    },
+    "./notifications": {
+      "types": "./dist/modules/notifications/public.d.ts",
+      "default": "./dist/modules/notifications/public.js"
     }
   },
   "scripts": {

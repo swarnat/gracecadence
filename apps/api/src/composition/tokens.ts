@@ -10,11 +10,20 @@ export const IMAGE_USAGE = {
   posts: Symbol("images in posts"),
 };
 
+/** Tells people about records of other modules. */
+export const NOTIFIER = Symbol("notifier");
+
+/** What people may see of the records they are told about, by category. */
+export const NOTIFICATION_SOURCES = {
+  POST: Symbol("post notifications"),
+};
+
 /** What each module that stores something about people knows about them. */
 export const PERSON_DISCLOSURE = {
   accounts: Symbol("account disclosure"),
   agenda: Symbol("agenda disclosure"),
   groups: Symbol("membership disclosure"),
+  notifications: Symbol("notification disclosure"),
   posts: Symbol("post disclosure"),
   registrations: Symbol("registration disclosure"),
   resources: Symbol("booking disclosure"),
@@ -26,6 +35,7 @@ export const PERSON_ERASURE = {
   accounts: Symbol("account erasure"),
   agenda: Symbol("agenda erasure"),
   groups: Symbol("membership erasure"),
+  notifications: Symbol("notification erasure"),
   posts: Symbol("post erasure"),
   registrations: Symbol("registration erasure"),
   resources: Symbol("booking erasure"),

@@ -15,6 +15,7 @@ import {
   createPost,
   deletePost,
   publishPost,
+  schedulePost,
   updatePost,
   type PostTransaction,
   type StoredPost,
@@ -82,6 +83,8 @@ function memory(overrides: Partial<StoredPost> = {}) {
     revision: 2,
     state: "DRAFT",
     publishedAt: null,
+    publishAt: null,
+    notices: 0,
     roleIds: [],
     group,
     ...overrides,
@@ -101,6 +104,7 @@ function memory(overrides: Partial<StoredPost> = {}) {
     },
     change: (id, change) => log("change", id, change),
     remove: (id) => log("remove", id),
+    release: (id, at) => log("release", id, at),
   };
   return {
     calls,
@@ -115,10 +119,21 @@ const create = (who: PostActor, port: Port, roleIds: string[] = []) =>
     { name: "posts.create.v1", input: { ...content, roleIds, groupId } },
     port,
   );
-const update = (who: PostActor, port: Port, revision = 2, input = content) =>
+const update = (
+  who: PostActor,
+  port: Port,
+  revision = 2,
+  { notify = false, ...input }: PostContent & { notify?: boolean } = content,
+) =>
   updatePost(
     who,
-    { name: "posts.update.v1", postId, input: { ...input, revision } },
+    { name: "posts.update.v1", postId, input: { ...input, notify, revision } },
+    port,
+  );
+const schedule = (who: PostActor, port: Port, publishAt: string | null) =>
+  schedulePost(
+    who,
+    { name: "posts.schedule.v1", postId, input: { revision: 2, publishAt } },
     port,
   );
 const publish = (who: PostActor, port: Port, revision = 2) =>
@@ -184,7 +199,12 @@ describe("writing posts", () => {
     const port = memory();
     await publish(editor, port);
     expect(port.calls).toEqual([
-      ["change", postId, { state: "PUBLISHED", publishedAt: now }],
+      [
+        "change",
+        postId,
+        { state: "PUBLISHED", publishedAt: now, publishAt: null, notices: 1 },
+      ],
+      ["release", postId, undefined],
     ]);
   });
 
@@ -193,8 +213,46 @@ describe("writing posts", () => {
     const port = memory({ state: "ARCHIVED", publishedAt });
     await publish(editor, port);
     expect(port.calls).toEqual([
-      ["change", postId, { state: "PUBLISHED", publishedAt }],
+      ["change", postId, { state: "PUBLISHED", publishedAt, publishAt: null }],
     ]);
+  });
+
+  it("schedules only for the future and back into a draft", async () => {
+    const later = "2030-01-07T12:00:00.000Z";
+    await expect(schedule(writer, memory(), later)).rejects.toMatchObject({
+      code: "forbidden",
+    });
+    await expect(
+      schedule(editor, memory(), now.toISOString()),
+    ).rejects.toMatchObject({ code: "invalid" });
+    const port = memory();
+    await schedule(editor, port, later);
+    const publishAt = new Date(later);
+    expect(port.calls).toEqual([
+      ["change", postId, { state: "SCHEDULED", publishAt }],
+      ["release", postId, publishAt],
+    ]);
+    const scheduled = memory({ state: "SCHEDULED", publishAt });
+    // It will appear by itself, so changing it needs the right to publish.
+    await expect(update(writer, scheduled)).rejects.toMatchObject({
+      code: "forbidden",
+    });
+    await schedule(editor, scheduled, null);
+    expect(scheduled.calls).toEqual([
+      ["change", postId, { state: "DRAFT", publishAt: null }],
+    ]);
+  });
+
+  it("tells readers of a change only when asked to", async () => {
+    const port = memory({ state: "PUBLISHED", publishedAt: now, notices: 1 });
+    await update(editor, port, 2, { ...content, notify: true });
+    expect(port.calls).toMatchObject([
+      ["change", postId, { notices: 2 }],
+      ["release", postId, undefined],
+    ]);
+    const draft = memory();
+    await update(editor, draft, 2, { ...content, notify: true });
+    expect(draft.calls).toHaveLength(1);
   });
 
   it("lets nobody change published posts without the right to publish", async () => {
@@ -289,6 +347,7 @@ describe("reading posts", () => {
     text: paragraphs("Text"),
     state,
     publishedAt: state === "DRAFT" ? null : now,
+    publishAt: null,
     editedAt: null,
     author: null,
     roles: onlyFor.map((id) => ({ id, name: id })),
@@ -356,6 +415,7 @@ describe("reading posts", () => {
     expect(await read(writer, {})).toEqual([]);
     expect(await read(editor, { state: "DRAFT" })).toEqual([
       "edit",
+      "schedule",
       "publish",
       "delete",
     ]);

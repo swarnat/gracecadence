@@ -6,8 +6,10 @@ import {
   postsListFeedQuery,
   postsListGroupsQuery,
   postsPublishCommand,
+  postsScheduleCommand,
   postsUpdateCommand,
 } from "@gemeinde/contracts/posts";
+import type { Notifier } from "@gemeinde/contracts/notifications";
 import type { Provider } from "@nestjs/common";
 import { Access, groupWhere, principal } from "../access";
 import { Auth } from "../auth";
@@ -23,20 +25,35 @@ import {
   type PostUseCases,
 } from "../infrastructure/posts/posts";
 import type { PostPorts } from "../infrastructure/posts/ports";
-import { ownMemberships } from "../primitives";
+import {
+  createPostNotifications,
+  createPostRelease,
+} from "../infrastructure/posts/release";
+import { Mail } from "../mail";
+import { activeMemberships, ownMemberships } from "../primitives";
 import { verifyWriteActor } from "../security";
 import { recordProvider } from "./record-provider";
-import { IMAGE_USAGE, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import {
+  IMAGE_USAGE,
+  NOTIFICATION_SOURCES,
+  NOTIFIER,
+  PERSON_DISCLOSURE,
+  PERSON_ERASURE,
+} from "./tokens";
 
 const POST_PORTS = Symbol("post ports");
 const POST_USE_CASES = Symbol("post use cases");
 export const POST_OPERATIONS = Symbol("post operations");
+
+const ownMembershipsOf: PostPorts["ownMemberships"] = ({ personId }) =>
+  ownMemberships(personId);
 
 function postOperations({ posts }: { posts: PostUseCases }) {
   return {
     commands: [
       operation(postsCreateCommand, posts.create),
       operation(postsUpdateCommand, posts.update),
+      operation(postsScheduleCommand, posts.schedule),
       operation(postsPublishCommand, posts.publish),
       operation(postsArchiveCommand, posts.archive),
       operation(postsDeleteCommand, posts.delete),
@@ -63,12 +80,34 @@ export const postProviders: Provider[] = [
   },
   {
     provide: POST_PORTS,
-    inject: [Auth, Access],
-    useFactory: (auth: Auth, access: Access): PostPorts => ({
+    inject: [Auth, Access, NOTIFIER, Mail],
+    useFactory: (
+      auth: Auth,
+      access: Access,
+      notifier: Notifier,
+      mail: Mail,
+    ): PostPorts => ({
       verify: (actor) => verifyWriteActor(auth, access, actor),
       principal,
       groupsWith: groupWhere,
-      ownMemberships: ({ personId }) => ownMemberships(personId),
+      ownMemberships: ownMembershipsOf,
+      activeMemberships: () => activeMemberships(),
+      notifier,
+      schedule: (id, at) => mail.schedulePost(id, at),
+    }),
+  },
+  {
+    provide: NOTIFICATION_SOURCES.POST,
+    inject: [Database],
+    useFactory: (db: Database) =>
+      createPostNotifications(db, { ownMemberships: ownMembershipsOf }),
+  },
+  {
+    provide: Symbol("post releases"),
+    inject: [Database, POST_PORTS, Mail],
+    useFactory: (db: Database, ports: PostPorts, mail: Mail) => ({
+      onApplicationBootstrap: () =>
+        mail.postPublications(createPostRelease(db, ports)),
     }),
   },
   {

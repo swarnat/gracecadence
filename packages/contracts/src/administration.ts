@@ -154,4 +154,6 @@ export const openTasks = z.object({
   services: z.number().int(),
   /** Booking requests; those of a series count once. */
   bookings: z.number().int(),
+  /** Unread notifications. */
+  notifications: z.number().int(),
 });

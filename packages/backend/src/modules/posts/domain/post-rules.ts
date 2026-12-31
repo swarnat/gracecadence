@@ -1,5 +1,5 @@
-export type PostState = "DRAFT" | "PUBLISHED" | "ARCHIVED";
-type PostAction = "edit" | "publish" | "archive" | "delete";
+export type PostState = "DRAFT" | "SCHEDULED" | "PUBLISHED" | "ARCHIVED";
+type PostAction = "edit" | "schedule" | "publish" | "archive" | "delete";
 export type EditorRights = { edit: boolean; publish: boolean };
 
 type ActionRule = {
@@ -10,16 +10,21 @@ type ActionRule = {
   needsRunningGroup?: true;
 };
 
-/** Whoever changes what members read needs the right to publish. */
+/** Whoever changes what members read or will read needs the right to publish. */
 const rules: Record<PostAction, ActionRule> = {
   edit: {
-    states: ["DRAFT", "PUBLISHED"],
+    states: ["DRAFT", "SCHEDULED", "PUBLISHED"],
     allowed: ({ edit, publish }, state) =>
       edit && (publish || state === "DRAFT"),
     needsRunningGroup: true,
   },
+  schedule: {
+    states: ["DRAFT", "SCHEDULED"],
+    allowed: ({ publish }) => publish,
+    needsRunningGroup: true,
+  },
   publish: {
-    states: ["DRAFT", "ARCHIVED"],
+    states: ["DRAFT", "SCHEDULED", "ARCHIVED"],
     allowed: ({ publish }) => publish,
     needsRunningGroup: true,
   },
@@ -28,7 +33,7 @@ const rules: Record<PostAction, ActionRule> = {
     allowed: ({ publish }) => publish,
   },
   delete: {
-    states: ["DRAFT", "ARCHIVED"],
+    states: ["DRAFT", "SCHEDULED", "ARCHIVED"],
     allowed: ({ edit, publish }, state) => (state === "DRAFT" ? edit : publish),
   },
 };

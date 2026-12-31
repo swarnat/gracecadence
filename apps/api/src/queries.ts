@@ -30,6 +30,7 @@ export function createQueries(modules: ModuleOperations) {
       ...modules.meetings.queries,
       ...modules.posts.queries,
       ...modules.images.queries,
+      ...modules.notifications.queries,
       ...available("resources", modules.resources.queries),
       ...modules.servicePlanning.queries,
       ...available("songs", modules.songs.queries),

@@ -3,6 +3,7 @@ import { postEditorPermissions } from "@gemeinde/contracts/access";
 import { computed, ref } from "vue";
 import { api, result } from "../../api";
 import { useLatest } from "../../latest";
+import { useOpenTasks } from "../../open-tasks";
 import { useSession } from "../../session";
 import { useTask } from "../../task";
 import type { Group, PostPage, PostState } from "../../types";
@@ -13,7 +14,9 @@ import PostDialog from "./PostDialog.vue";
 
 /** The posts that the reader may see, of all groups or of a single one. */
 const props = defineProps<{ group?: Group }>();
+const postStates: PostState[] = ["PUBLISHED", "DRAFT", "SCHEDULED", "ARCHIVED"];
 const session = useSession();
+const openTasks = useOpenTasks();
 const { run, busy, error, notice } = useTask();
 const state = ref<PostState>("PUBLISHED");
 const mine = ref(false);
@@ -67,6 +70,8 @@ async function load(): Promise<void> {
     return load();
   }
   list.value = loaded;
+  if (!session.readOnly)
+    void openTasks.noticeShown(loaded.posts.map(({ id }) => id));
 }
 function show(next: number) {
   page.value = next;
@@ -103,11 +108,7 @@ void run(load);
           :aria-label="$t('posts.state')"
           @change="show(1)"
         >
-          <option
-            v-for="option in ['PUBLISHED', 'DRAFT', 'ARCHIVED']"
-            :key="option"
-            :value="option"
-          >
+          <option v-for="option in postStates" :key="option" :value="option">
             {{ $t("posts.filters." + option) }}
           </option>
         </select>

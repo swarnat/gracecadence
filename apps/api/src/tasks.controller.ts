@@ -23,7 +23,7 @@ export class TasksController {
     summary: "Zahl der Anfragen, die auf eine Antwort warten",
   })
   async open(@Current() actor: Actor) {
-    const [services, swaps, requests] = await Promise.all([
+    const [services, swaps, requests, notifications] = await Promise.all([
       this.queries.execute(actor, { name: "service-assignments.list-mine.v1" }),
       this.queries.execute(actor, { name: "service.swap.list-mine.v1" }),
       features.modules.resources
@@ -32,12 +32,14 @@ export class TasksController {
             filter: {},
           })
         : [],
+      this.queries.execute(actor, { name: "notifications.count-unread.v1" }),
     ]);
     return {
       services:
         services.filter(awaitsAnswer).length +
         swaps.filter(({ canRespond }) => canRespond).length,
       bookings: groupOpenRequests(requests).length,
+      notifications,
     };
   }
 }

@@ -6453,7 +6453,7 @@
             "schema": {
               "default": "PUBLISHED",
               "type": "string",
-              "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+              "enum": ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]
             }
           },
           {
@@ -6531,9 +6531,26 @@
                           },
                           "state": {
                             "type": "string",
-                            "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+                            "enum": [
+                              "DRAFT",
+                              "SCHEDULED",
+                              "PUBLISHED",
+                              "ARCHIVED"
+                            ]
                           },
                           "publishedAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "publishAt": {
                             "anyOf": [
                               {
                                 "type": "string",
@@ -6601,7 +6618,13 @@
                             "type": "array",
                             "items": {
                               "type": "string",
-                              "enum": ["edit", "publish", "archive", "delete"]
+                              "enum": [
+                                "edit",
+                                "schedule",
+                                "publish",
+                                "archive",
+                                "delete"
+                              ]
                             }
                           }
                         },
@@ -6612,6 +6635,7 @@
                           "text",
                           "state",
                           "publishedAt",
+                          "publishAt",
                           "editedAt",
                           "author",
                           "group",
@@ -6837,9 +6861,21 @@
                     },
                     "state": {
                       "type": "string",
-                      "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+                      "enum": ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]
                     },
                     "publishedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "publishAt": {
                       "anyOf": [
                         {
                           "type": "string",
@@ -6907,7 +6943,13 @@
                       "type": "array",
                       "items": {
                         "type": "string",
-                        "enum": ["edit", "publish", "archive", "delete"]
+                        "enum": [
+                          "edit",
+                          "schedule",
+                          "publish",
+                          "archive",
+                          "delete"
+                        ]
                       }
                     }
                   },
@@ -6918,6 +6960,7 @@
                     "text",
                     "state",
                     "publishedAt",
+                    "publishAt",
                     "editedAt",
                     "author",
                     "group",
@@ -6990,6 +7033,10 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 2147483646
+                  },
+                  "notify": {
+                    "default": false,
+                    "type": "boolean"
                   }
                 },
                 "required": ["title", "text", "roleIds", "revision"]
@@ -7065,6 +7112,80 @@
           }
         ],
         "summary": "Einen Entwurf oder archivierten Beitrag endgültig löschen",
+        "tags": ["Gruppenbeiträge"]
+      }
+    },
+    "/api/posts/{id}/schedule": {
+      "patch": {
+        "operationId": "PostsController_schedule",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483646
+                  },
+                  "publishAt": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "format": "date-time",
+                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["revision", "publishAt"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Einen Entwurf zu einem späteren Zeitpunkt veröffentlichen",
         "tags": ["Gruppenbeiträge"]
       }
     },
@@ -14152,7 +14273,12 @@
                               },
                               "postState": {
                                 "type": "string",
-                                "enum": ["DRAFT", "PUBLISHED", "ARCHIVED"]
+                                "enum": [
+                                  "DRAFT",
+                                  "SCHEDULED",
+                                  "PUBLISHED",
+                                  "ARCHIVED"
+                                ]
                               },
                               "createdAt": {
                                 "type": "string",
@@ -14180,6 +14306,60 @@
                               "createdAt",
                               "publishedAt"
                             ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "notifications": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["POST"]
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              "readAt": {
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            },
+                            "required": ["category", "createdAt", "readAt"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "notificationSettings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "category": {
+                                "type": "string",
+                                "enum": ["POST"]
+                              },
+                              "mail": {
+                                "type": "string",
+                                "enum": [
+                                  "IMMEDIATE",
+                                  "DAILY",
+                                  "WEEKLY",
+                                  "NEVER"
+                                ]
+                              }
+                            },
+                            "required": ["category", "mail"],
                             "additionalProperties": false
                           }
                         },
@@ -14263,6 +14443,8 @@
                         "submissions",
                         "bookings",
                         "posts",
+                        "notifications",
+                        "notificationSettings",
                         "changes",
                         "activity"
                       ],
@@ -34017,9 +34199,14 @@
                       "type": "integer",
                       "minimum": -9007199254740991,
                       "maximum": 9007199254740991
+                    },
+                    "notifications": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
                     }
                   },
-                  "required": ["services", "bookings"],
+                  "required": ["services", "bookings", "notifications"],
                   "additionalProperties": false
                 }
               }
@@ -34033,6 +34220,250 @@
         ],
         "summary": "Zahl der Anfragen, die auf eine Antwort warten",
         "tags": ["Offene Aufgaben"]
+      }
+    },
+    "/api/notifications": {
+      "get": {
+        "operationId": "NotificationsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "notifications": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "detail": {
+                            "type": "string"
+                          },
+                          "path": {
+                            "type": "string"
+                          },
+                          "category": {
+                            "type": "string",
+                            "enum": ["POST"]
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "readAt": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "detail",
+                          "path",
+                          "category",
+                          "createdAt",
+                          "readAt"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["notifications", "hasMore"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Eigene Benachrichtigungen auflisten, die neuesten zuerst",
+        "tags": ["Benachrichtigungen"]
+      }
+    },
+    "/api/notifications/read": {
+      "patch": {
+        "operationId": "NotificationsController_markRead",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ids": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Eigene Benachrichtigungen als gelesen markieren",
+        "tags": ["Benachrichtigungen"]
+      }
+    },
+    "/api/notifications/settings": {
+      "get": {
+        "operationId": "NotificationsController_settings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "category": {
+                        "type": "string",
+                        "enum": ["POST"]
+                      },
+                      "mail": {
+                        "type": "string",
+                        "enum": ["IMMEDIATE", "DAILY", "WEEKLY", "NEVER"]
+                      }
+                    },
+                    "required": ["category", "mail"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Auflisten, wann das Konto E-Mails wozu bekommt",
+        "tags": ["Benachrichtigungen"]
+      },
+      "patch": {
+        "operationId": "NotificationsController_updateSetting",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "category": {
+                    "type": "string",
+                    "enum": ["POST"]
+                  },
+                  "mail": {
+                    "type": "string",
+                    "enum": ["IMMEDIATE", "DAILY", "WEEKLY", "NEVER"]
+                  }
+                },
+                "required": ["category", "mail"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Festlegen, wann das Konto E-Mails wozu bekommt",
+        "tags": ["Benachrichtigungen"]
       }
     }
   },

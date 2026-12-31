@@ -132,6 +132,17 @@ export function serviceTraces({
         authorId: owner,
       },
     });
+    await env.db.notification.create({
+      data: {
+        personId: owner,
+        category: "POST",
+        subjectId: post.id,
+        version: 1,
+      },
+    });
+    await env.db.notificationPreference.create({
+      data: { personId: owner, category: "POST", mail: "WEEKLY" },
+    });
     const bookedFor = await env.db.booking.create({
       data: {
         resourceId: resource.id,

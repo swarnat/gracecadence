@@ -3,10 +3,11 @@ import {
   postEditorPermissions,
   postPermissions,
 } from "@gemeinde/contracts/access";
+import type { PostState } from "@gemeinde/contracts/posts";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import type { Prisma } from "@prisma/client";
 import { richText } from "@gemeinde/contracts/rich-text";
-import type { PostPorts, Tx } from "./ports";
+import type { PostPorts, Reader, Tx } from "./ports";
 
 const named = {
   select: { id: true, name: true },
@@ -26,6 +27,7 @@ const postSelect = {
   text: true,
   state: true,
   publishedAt: true,
+  publishAt: true,
   editedAt: true,
   author: { select: { firstName: true, lastName: true } },
   group: { select: groupSelect },
@@ -73,11 +75,23 @@ function postRow(
   };
 }
 
+/** The order in which each list is read. */
+const orderOf = {
+  DRAFT: { createdAt: "desc" },
+  SCHEDULED: { publishAt: "asc" },
+  PUBLISHED: { publishedAt: "desc" },
+  ARCHIVED: { publishedAt: "desc" },
+} satisfies Record<PostState, Prisma.PostOrderByWithRelationInput>;
+
 /** Records as the actor sees them, for the rules of the use cases. */
-export function postRecords(tx: Tx, ports: PostPorts, actor: AccountActor) {
+export function postRecords(
+  tx: Tx,
+  ports: Pick<PostPorts, "ownMemberships">,
+  reader: Reader,
+) {
   const memberRoles = () =>
     tx.membership.findMany({
-      where: ports.ownMemberships(actor),
+      where: ports.ownMemberships(reader),
       select: { groupId: true, roleId: true },
     });
   return {
@@ -88,6 +102,17 @@ export function postRecords(tx: Tx, ports: PostPorts, actor: AccountActor) {
         select: groupSelect,
       });
       return row && groupRow(row, await memberRoles());
+    },
+    async posts(where: Prisma.PostWhereInput) {
+      const [rows, roles] = await Promise.all([
+        tx.post.findMany({
+          where,
+          select: postSelect,
+          orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        }),
+        memberRoles(),
+      ]);
+      return rows.map((row) => postRow(row, roles));
     },
     async post(id: string) {
       const row = await tx.post.findUnique({
@@ -107,7 +132,7 @@ export function postReads(
   const records = postRecords(tx, ports, actor);
   /** Narrows the list as far as the database can; the use case checks again. */
   function visible(
-    state: "DRAFT" | "PUBLISHED" | "ARCHIVED",
+    state: PostState,
     memberRoles: readonly MemberRole[],
   ): Prisma.PostWhereInput {
     const published = state === "PUBLISHED";
@@ -143,26 +168,14 @@ export function postReads(
           ...visible(state, memberRoles),
         },
         select: postSelect,
-        orderBy: [
-          { [state === "DRAFT" ? "createdAt" : "publishedAt"]: "desc" },
-          { id: "asc" },
-        ],
+        orderBy: [orderOf[state], { id: "asc" }],
         skip: offset,
         take: limit,
       });
       return rows.map((row) => postRow(row, memberRoles));
     },
-    async postsWithImage(imageId) {
-      const [rows, memberRoles] = await Promise.all([
-        tx.post.findMany({
-          where: { images: { some: { imageId } } },
-          select: postSelect,
-          orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-        }),
-        records.memberRoles(),
-      ]);
-      return rows.map((row) => postRow(row, memberRoles));
-    },
+    postsWithImage: (imageId) =>
+      records.posts({ images: { some: { imageId } } }),
     async listGroups() {
       const [groups, memberRoles] = await Promise.all([
         tx.group.findMany({

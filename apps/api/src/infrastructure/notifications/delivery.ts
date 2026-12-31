@@ -1,0 +1,164 @@
+import { randomUUID } from "node:crypto";
+import {
+  mailNotification,
+  notify,
+  sendDigests,
+  type MailPort,
+  type MailRuns,
+  type NotifyPort,
+} from "@gemeinde/backend/notifications";
+import type { Notifier } from "@gemeinde/contracts/notifications";
+import { systemClock } from "@gemeinde/foundation";
+import { Logger } from "@nestjs/common";
+import { notificationMessage } from "./mail-text";
+import type {
+  NotificationDatabase,
+  NotificationMailer,
+  NotificationPorts,
+  Tx,
+} from "./ports";
+import { chosenMail, describe, withAccount } from "./records";
+
+const notifyPort = (tx: Tx, mail: NotificationMailer): NotifyPort => ({
+  async recipients(category, personIds) {
+    const ids = { in: [...personIds] };
+    const [people, mailOf] = await Promise.all([
+      tx.person.findMany({
+        where: { id: ids, ...withAccount },
+        select: { id: true },
+      }),
+      chosenMail(tx, { personId: ids, category }),
+    ]);
+    return people.map(({ id }) => ({
+      personId: id,
+      mail: mailOf(id, category),
+    }));
+  },
+  known: (category, subjectId, personIds) =>
+    tx.notification.findMany({
+      where: { category, subjectId, personId: { in: [...personIds] } },
+      select: { id: true, personId: true, version: true },
+    }),
+  create: (data) => tx.notification.create({ data, select: { id: true } }),
+  async renew(id, version) {
+    await tx.notification.update({
+      where: { id },
+      data: { version, createdAt: new Date(), readAt: null, mailedAt: null },
+    });
+  },
+  deliver: (id) => mail.queueNotificationMail(id),
+});
+
+/** Lets other modules tell people about their records. */
+export const createNotifier = (
+  db: NotificationDatabase,
+  mail: NotificationMailer,
+): Notifier => ({
+  notify: (notice) =>
+    db.joinOwnedWrite("notifications", (tx) =>
+      notify(notice, notifyPort(tx, mail)),
+    ),
+});
+
+const open = (since: Date) => ({
+  readAt: null,
+  mailedAt: null,
+  createdAt: { gte: since },
+  person: withAccount,
+});
+
+const mailPort = (
+  tx: Tx,
+  mail: NotificationMailer,
+  ports: NotificationPorts,
+): MailPort => ({
+  describe: describe(ports.sources),
+  async pending(personId, since) {
+    const [rows, mailOf] = await Promise.all([
+      tx.notification.findMany({
+        where: { personId, ...open(since) },
+        orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+      }),
+      chosenMail(tx, { personId }),
+    ]);
+    return rows.map((row) => ({
+      ...row,
+      mail: mailOf(personId, row.category),
+    }));
+  },
+  async send(personId, subjects) {
+    const { email } = await tx.person.findUniqueOrThrow({
+      where: { id: personId },
+      select: { email: true },
+    });
+    if (!email) return;
+    // The transaction marks the notifications, so nothing goes out twice.
+    await mail.enqueue("notification:" + randomUUID(), {
+      to: email,
+      recipientId: personId,
+      ...notificationMessage(subjects, (path) => mail.page(path)),
+    });
+  },
+  async markMailed(ids, mailedAt) {
+    for (const id of ids)
+      await tx.notification.update({ where: { id }, data: { mailedAt } });
+  },
+});
+
+export function createNotificationMails(
+  db: NotificationDatabase,
+  mail: NotificationMailer,
+  ports: NotificationPorts,
+) {
+  const logger = new Logger("Notifications");
+  const runs: MailRuns = {
+    ...systemClock,
+    inTransaction: (work) =>
+      db.writeOwned("notifications", null, (tx) =>
+        work(mailPort(tx, mail, ports)),
+      ),
+  };
+  return {
+    single: (id: string) =>
+      mailNotification(id, {
+        ...runs,
+        ownerOf: (notificationId) =>
+          db.readOwned("notifications", ({ notification }) =>
+            notification.findUnique({
+              where: { id: notificationId },
+              select: { personId: true },
+            }),
+          ),
+      }),
+    digests: () =>
+      sendDigests({
+        ...runs,
+        peopleWithPending: async (since) => {
+          const people = await db.readOwned(
+            "notifications",
+            ({ notification }) =>
+              notification.findMany({
+                where: open(since),
+                distinct: ["personId"],
+                select: { personId: true },
+                orderBy: { personId: "asc" },
+              }),
+          );
+          return people.map(({ personId }) => personId);
+        },
+        removeBefore: (date) =>
+          db.writeOwned("notifications", null, async ({ notification }) => {
+            await notification.deleteMany({
+              where: { createdAt: { lt: date } },
+            });
+          }),
+        failed: (personId, cause) =>
+          logger.error({
+            message: "Überblick konnte nicht verschickt werden.",
+            personId,
+            error: cause instanceof Error ? cause.name : "Unknown",
+          }),
+      }),
+  };
+}
+export type NotificationMails = ReturnType<typeof createNotificationMails>;

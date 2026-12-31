@@ -4,6 +4,7 @@ import {
   postGroup,
   postPage,
   postRevision,
+  postScheduleInput,
   postsFilter,
   postUpdateInput,
 } from "@gemeinde/contracts/posts";
@@ -84,6 +85,25 @@ export class PostsController {
   ) {
     return this.commands.execute(actor, {
       name: "posts.update.v1",
+      postId: id,
+      input,
+    });
+  }
+
+  @Patch(":id/schedule")
+  @Contract({
+    params: idParam,
+    body: postScheduleInput,
+    response: ok,
+    summary: "Einen Entwurf zu einem späteren Zeitpunkt veröffentlichen",
+  })
+  schedule(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("body") input: Input<typeof postScheduleInput>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "posts.schedule.v1",
       postId: id,
       input,
     });

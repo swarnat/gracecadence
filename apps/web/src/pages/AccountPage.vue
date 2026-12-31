@@ -4,6 +4,7 @@ import { onBeforeRouteLeave } from "vue-router";
 import { toDataURL } from "qrcode";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
+import NotificationSettings from "../components/notifications/NotificationSettings.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { useI18n } from "vue-i18n";
 import { useConfirm } from "../confirm";
@@ -195,4 +196,7 @@ function disable() {
       </div>
     </form>
   </section>
+  <NotificationSettings
+    v-if="!session.readOnly && !session.actor?.secondFactorMissing"
+  />
 </template>
