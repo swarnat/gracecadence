@@ -315,12 +315,12 @@ describe("Dienstplanung", () => {
     await office.add("/api/positions/" + position.id + "/request", {
       personId: original.id,
     });
-    const nothing = { services: 0, bookings: 0 };
+    const nothing = { services: 0, bookings: 0, notifications: 0 };
     expect(await browser.json("/api/tasks")).toEqual(nothing);
     await grant(grants.id, "service.respond", "EVENT_GROUP", eventGroup.id);
     expect(await browser.json("/api/tasks")).toEqual({
+      ...nothing,
       services: 1,
-      bookings: 0,
     });
     await client().json("/api/service-link/answer", "POST", {
       token: tokenFrom(
