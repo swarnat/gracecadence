@@ -17,7 +17,7 @@ export type ListedFollowUp = Omit<StoredFollowUp, "notices"> &
     createdAt: Date;
     contact: NonNullable<FollowUp["contact"]>;
   };
-export interface FollowUpReads {
+interface FollowUpReads {
   /** Those of the filter that the actor may read. */
   list(
     filter: FollowUpsListQuery["filter"],

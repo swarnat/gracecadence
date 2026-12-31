@@ -29,6 +29,5 @@ export {
 export {
   followUpSubjects,
   listFollowUps,
-  type FollowUpReads,
   type ListedFollowUp,
 } from "./application/queries.js";

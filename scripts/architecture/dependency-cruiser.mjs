@@ -112,6 +112,9 @@ const transitions = {
     "agenda-command",
     "auth",
     "database",
+    // Port types for what moves when people are merged. Remove it with
+    // "groups-use-cases", once ports between modules leave the API root.
+    "followups-use-cases",
     "groups-use-cases",
     "service-planning-command",
     "people-query",

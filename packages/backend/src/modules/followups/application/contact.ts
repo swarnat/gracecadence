@@ -47,7 +47,7 @@ export interface ContactTransaction extends Announcements {
   createContact(input: NewContact): Promise<{ notices: number }>;
   saveSettings(input: ContactSettingsInput): Promise<void>;
 }
-export interface ContactWrites {
+interface ContactWrites {
   today(): string;
   inTransaction<T>(work: (tx: ContactTransaction) => Promise<T>): Promise<T>;
 }
