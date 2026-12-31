@@ -7,13 +7,13 @@ import ImageLibrary from "../components/images/ImageLibrary.vue";
 import PageHeading from "../components/PageHeading.vue";
 import SearchSelect from "../components/SearchSelect.vue";
 import { useTask } from "../task";
-import type { PostGroup } from "../types";
+import type { ImageGroupOption } from "../types";
 
-/** The image folders of all groups that the person writes for. */
+/** The image folders of all groups whose images the person may see. */
 const route = useRoute();
 const router = useRouter();
 const { run, busy, error } = useTask();
-const groups = ref<PostGroup[]>();
+const groups = ref<ImageGroupOption[]>();
 
 const text = (value: unknown) => (typeof value === "string" ? value : "");
 const show = (gruppe: string, ordner = "") =>
@@ -29,7 +29,7 @@ const folderId = computed({
 });
 
 void run(async () => {
-  groups.value = await result(api.GET("/api/posts/groups"));
+  groups.value = await result(api.GET("/api/images/groups"));
   const [first] = groups.value;
   if (!groupId.value && first) await show(first.id);
 });

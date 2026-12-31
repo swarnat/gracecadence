@@ -849,6 +849,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/images/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gruppen auflisten, deren Bilder das Konto sehen darf */
+    get: operations["ImagesController_groups"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/images/folders": {
     parameters: {
       query?: never;
@@ -6924,6 +6941,29 @@ export interface operations {
             /** Format: uuid */
             id: string;
           };
+        };
+      };
+    };
+  };
+  ImagesController_groups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+          }[];
         };
       };
     };
