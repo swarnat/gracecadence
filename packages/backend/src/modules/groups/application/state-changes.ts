@@ -1,7 +1,6 @@
 import type { MembershipStateChanged } from "@gemeinde/contracts/routines";
 import { parishDay } from "@gemeinde/foundation";
-import { stateOn } from "../domain/membership.js";
-import type { MembershipPeriods } from "./commands.js";
+import { stateOn, type MemberPeriod } from "../domain/membership.js";
 
 export type MembershipStateChange = Pick<
   MembershipStateChanged,
@@ -13,8 +12,11 @@ export type MembershipStateChange = Pick<
  * same state again announces nothing, and neither do entries for the past
  * that leave the state of today as it is.
  */
-export async function announcingState<Member, Result>(
-  tx: MembershipPeriods<Member>,
+export async function announcingState<Result>(
+  tx: {
+    periods(groupId: string, personId: string): Promise<MemberPeriod[]>;
+    announceState(change: MembershipStateChange): Promise<void>;
+  },
   {
     groupId,
     personId,

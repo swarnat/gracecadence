@@ -28,9 +28,6 @@ async function change(from: string, before: Span[], after: Span[]) {
       announced.push(event);
       return Promise.resolve();
     },
-    archivePeriod: () => Promise.resolve(),
-    endPeriod: () => Promise.resolve(),
-    create: () => Promise.resolve(),
   };
   await announcingState(
     tx,

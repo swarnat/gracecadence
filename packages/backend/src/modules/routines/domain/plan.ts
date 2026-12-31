@@ -1,14 +1,10 @@
-import type {
-  RoutineInput,
-  RoutineTrigger,
-} from "@gemeinde/contracts/routines";
 import { shiftDay } from "@gemeinde/foundation";
 
 type State = string | null;
 
 /** Whether a change from one state to another starts the routine. */
 export const startsWith = (
-  trigger: RoutineTrigger,
+  trigger: { from: State; to: State },
   { from, to }: { from: State; to: State },
 ) =>
   from !== to &&
@@ -35,8 +31,8 @@ export const routineFields = (
 });
 
 /** The follow-up that a run on a day creates. */
-export function planFollowUp(
-  followUp: RoutineInput["followUp"],
+export function planFollowUp<Task extends { dueInDays: number }>(
+  followUp: Task | null,
   today: string,
 ) {
   if (!followUp) return null;
