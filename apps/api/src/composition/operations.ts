@@ -23,6 +23,7 @@ import {
 import { PEOPLE_OPERATIONS, type PeopleOperations } from "./people";
 import { POST_OPERATIONS, type PostOperations } from "./posts";
 import { FOLLOW_UP_OPERATIONS, type FollowUpOperations } from "./followups";
+import { ROUTINE_OPERATIONS, type RoutineOperations } from "./routines";
 import { WIKI_OPERATIONS, type WikiOperations } from "./wiki";
 import {
   REGISTRATION_OPERATIONS,
@@ -54,6 +55,7 @@ export type ModuleOperations = {
   posts: PostOperations;
   wiki: WikiOperations;
   followUps: FollowUpOperations;
+  routines: RoutineOperations;
   registrations: RegistrationOperations;
   resources: ResourceOperations;
   servicePlanning: ServicePlanningOperations;
@@ -79,6 +81,7 @@ export const moduleOperations = {
   posts: POST_OPERATIONS,
   wiki: WIKI_OPERATIONS,
   followUps: FOLLOW_UP_OPERATIONS,
+  routines: ROUTINE_OPERATIONS,
   registrations: REGISTRATION_OPERATIONS,
   resources: RESOURCE_OPERATIONS,
   servicePlanning: SERVICE_PLANNING_OPERATIONS,

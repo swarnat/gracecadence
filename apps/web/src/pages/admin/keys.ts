@@ -10,6 +10,7 @@ export const adminAreaKeys = [
   "gruppentypen",
   "personenstatus",
   "kontakt",
+  "routinen",
   "audit",
 ] as const;
 export type AdminAreaKey = (typeof adminAreaKeys)[number];

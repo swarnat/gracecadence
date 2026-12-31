@@ -5,6 +5,7 @@ import {
 import { parseInput } from "@gemeinde/foundation";
 import { membershipDates, unoccupied } from "../domain/membership.js";
 import type { MembershipPeriods } from "./commands.js";
+import { announcingState } from "./state-changes.js";
 
 /**
  * Makes somebody an active member from a day on without an end. Active periods
@@ -19,6 +20,22 @@ export async function enrollMember<Member>(
   const input = parseInput(enrollMemberCommand, command);
   const { groupId, personId, roleId } = input;
   const { validFrom } = membershipDates(input.validFrom);
+  const start = { groupId, personId, from: validFrom, now };
+  await announcingState(tx, start, () =>
+    fillGaps(tx, { groupId, personId, roleId }, validFrom, now),
+  );
+}
+
+async function fillGaps<Member>(
+  tx: MembershipPeriods<Member>,
+  {
+    groupId,
+    personId,
+    roleId,
+  }: Pick<EnrollMemberCommand, "groupId" | "personId" | "roleId">,
+  validFrom: Date,
+  now: Date,
+) {
   const periods = await tx.periods(groupId, personId);
   for (const period of periods) {
     if (period.state === "ACTIVE") continue;

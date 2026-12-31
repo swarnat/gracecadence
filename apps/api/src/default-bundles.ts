@@ -60,6 +60,7 @@ const office = [
   wikiEdit,
   "followup.read",
   followUpManage,
+  "routine.manage",
   "eventGroup.manage",
   ...calendarWork,
   "venue.manage",

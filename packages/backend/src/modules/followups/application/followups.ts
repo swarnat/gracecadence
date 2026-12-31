@@ -1,10 +1,12 @@
 import {
+  createRoutineFollowUpCommand,
   followUpsCompleteCommand,
   followUpsCreateCommand,
   followUpsDeleteCommand,
   followUpsPostponeCommand,
   followUpsUpdateCommand,
   transferFollowUpsCommand,
+  type CreateRoutineFollowUpCommand,
   type FollowUpInput,
   type FollowUpsCompleteCommand,
   type FollowUpsCreateCommand,
@@ -256,6 +258,27 @@ export async function remindOfFollowUps(
       await tx.change(id, { notices, remindedAt: port.now() });
       await tx.announce(followUp, notices);
     });
+}
+
+/** Creates the follow-up of a routine and tells whoever takes care of it. */
+export async function createRoutineFollowUp(
+  command: CreateRoutineFollowUpCommand,
+  tx: Announcements &
+    Pick<FollowUpTransaction, "loadPerson"> & {
+      hasAccount(personId: string): Promise<boolean>;
+      create(
+        input: CreateRoutineFollowUpCommand["input"],
+      ): Promise<{ id: string; notices: number }>;
+    },
+) {
+  const { input } = parseInput(createRoutineFollowUpCommand, command);
+  const { target } = requireFound(await tx.loadPerson(input.personId));
+  const responsibleId =
+    input.responsibleId && (await tx.hasAccount(input.responsibleId))
+      ? input.responsibleId
+      : null;
+  const { id, notices } = await tx.create({ ...input, responsibleId });
+  await tx.announce({ id, responsibleId, target }, notices);
 }
 
 /** Part of merging people: everything moves to the remaining person. */

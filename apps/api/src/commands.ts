@@ -30,6 +30,7 @@ export function createCommands(modules: ModuleOperations) {
       ...modules.posts.commands,
       ...modules.wiki.commands,
       ...modules.followUps.commands,
+      ...modules.routines.commands,
       ...modules.images.commands,
       ...modules.notifications.commands,
       ...available("resources", modules.resources.commands),

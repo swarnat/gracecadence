@@ -1,6 +1,7 @@
 import { person } from "./person";
 import { notifications } from "./notifications";
 import { followUps } from "./followups";
+import { routines } from "./routines";
 import { posts } from "./posts";
 import { state } from "./state";
 
@@ -49,6 +50,7 @@ export const disclosure = {
     posts: "Verfasste Beiträge",
     wikiVersions: "Gespeicherte Wiki-Seiten",
     followUps: "Begleitung und Aufgaben",
+    routines: "Routinen",
     followUpRules: "Zuständigkeit für Kontaktanfragen",
     notifications: "Benachrichtigungen",
     notificationSettings: "Einstellungen für Benachrichtigungen",
@@ -111,6 +113,7 @@ export const disclosure = {
     postState: posts.state,
     publishedAt: "Veröffentlicht am",
     taskPart: "Beteiligung",
+    outcome: "Stand",
     dueOn: followUps.dueOn,
     completedAt: "Erledigt am",
     note: followUps.note,
@@ -153,6 +156,7 @@ export const disclosure = {
       ASKED: "Angefragt",
     },
     taskPart: { ABOUT: "Geht um diese Person", RESPONSIBLE: "Zuständig" },
+    outcome: routines.outcomes,
     answer: { ACCEPTED: "Angenommen", DECLINED: "Abgelehnt" },
     preference: { PREFERRED: "Bevorzugt", RELUCTANT: "Ungern" },
     registrationState: {

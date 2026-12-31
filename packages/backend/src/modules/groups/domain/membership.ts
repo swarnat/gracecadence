@@ -38,6 +38,15 @@ export function membershipDates(from: string, to?: string | null) {
   return { validFrom, requestedEnd };
 }
 
+/** The state on a day; without a membership it counts as left. */
+export const stateOn = (
+  periods: MemberPeriod[],
+  day: Date,
+): MemberPeriod["state"] =>
+  periods.find(
+    ({ validFrom, validTo }) => validFrom <= day && (!validTo || validTo > day),
+  )?.state ?? "LEFT";
+
 type Interval = { validFrom: Date; validTo: Date | null };
 
 export function unoccupied(versions: Interval[], original: Interval) {

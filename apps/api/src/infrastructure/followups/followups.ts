@@ -1,6 +1,7 @@
 import {
   completeFollowUp,
   createFollowUp,
+  createRoutineFollowUp,
   deleteFollowUp,
   followUpSubjects,
   listFollowUps,
@@ -14,7 +15,10 @@ import {
   type FollowUpWrites,
 } from "@gemeinde/backend/followups";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
-import type { FollowUpsListQuery } from "@gemeinde/contracts/followups";
+import type {
+  CreateRoutineFollowUpCommand,
+  FollowUpsListQuery,
+} from "@gemeinde/contracts/followups";
 import type { NotificationSource } from "@gemeinde/contracts/notifications";
 import type { Permission } from "@gemeinde/contracts/access";
 import { systemClock } from "@gemeinde/foundation";
@@ -24,6 +28,7 @@ import {
   announcements,
   anyOf,
   findFollowUps,
+  hasAccount,
   personName,
   personTarget,
   targetOf,
@@ -52,21 +57,21 @@ const changes = (tx: Tx, ports: FollowUpPorts): Changes => ({
   },
 });
 
+async function loadPerson(tx: Tx, ports: FollowUpPorts, id: string) {
+  const person = await tx.person.findUnique({
+    where: { id },
+    select: { archivedAt: true, ...personTarget(ports) },
+  });
+  return person && { archived: !!person.archivedAt, target: targetOf(person) };
+}
+
 const transaction = (
   tx: Tx,
   ports: FollowUpPorts,
   actor: AccountActor,
 ): FollowUpTransaction => ({
   ...changes(tx, ports),
-  async loadPerson(id) {
-    const person = await tx.person.findUnique({
-      where: { id },
-      select: { archivedAt: true, ...personTarget(ports) },
-    });
-    return (
-      person && { archived: !!person.archivedAt, target: targetOf(person) }
-    );
-  },
+  loadPerson: (id) => loadPerson(tx, ports, id),
   isAssignable: async (id) =>
     !!(await tx.person.findFirst({
       where: {
@@ -190,6 +195,27 @@ export function createFollowUpUseCases(
   };
 }
 export type FollowUpUseCases = ReturnType<typeof createFollowUpUseCases>;
+
+/** Creates the follow-up of a routine in its transaction. */
+export const createRoutineFollowUps =
+  (db: FollowUpDatabase, ports: FollowUpPorts) =>
+  (command: CreateRoutineFollowUpCommand) =>
+    db.joinOwnedWrite("followups", (tx) =>
+      createRoutineFollowUp(command, {
+        ...announcements(ports),
+        loadPerson: (id) => loadPerson(tx, ports, id),
+        hasAccount: (id) => hasAccount(tx, id),
+        create: ({ dueOn, ...input }) =>
+          tx.followUp.create({
+            data: {
+              ...input,
+              source: "ROUTINE",
+              dueOn: ports.days.write(dueOn),
+            },
+            select: { id: true, notices: true },
+          }),
+      }),
+    );
 
 /** Reminds every morning of what is due. */
 export const createFollowUpReminders =

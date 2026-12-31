@@ -140,6 +140,8 @@ export const auditPolicy = {
   ContactForm: {},
   ContactOccasion: {},
   ContactRoute: {},
+  Routine: {},
+  RoutineRun: {},
   WikiArea: {},
   WikiCategory: {},
   WikiPage: { redact: ["title", "text", "plain"] },

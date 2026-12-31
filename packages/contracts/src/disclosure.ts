@@ -170,6 +170,15 @@ export const personData = z.object({
       consent: optionalText,
     })
     .array(),
+  /** Routines that ran for the person, and those that give them tasks. */
+  routines: z
+    .object({
+      taskPart: z.enum(["ABOUT", "RESPONSIBLE"]),
+      name: text,
+      createdAt: archiveDate,
+      outcome: z.enum(["WAITING", "DONE", "SKIPPED"]).nullable(),
+    })
+    .array(),
   /** Contact requests that go to the person. */
   followUpRules: z
     .object({ campus: optionalText, occasion: optionalText })

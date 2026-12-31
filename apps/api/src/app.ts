@@ -20,6 +20,7 @@ import { notificationProviders } from "./composition/notifications";
 import { peopleProviders } from "./composition/people";
 import { meetingProviders } from "./composition/meetings";
 import { postProviders } from "./composition/posts";
+import { routineProviders } from "./composition/routines";
 import { followUpProviders } from "./composition/followups";
 import { wikiProviders } from "./composition/wiki";
 import { registrationProviders } from "./composition/registrations";
@@ -74,6 +75,7 @@ class HealthController {
     ...postProviders,
     ...wikiProviders,
     ...followUpProviders,
+    ...routineProviders,
     ...imageProviders,
     ...resourceProviders,
     ...servicePlanningProviders,

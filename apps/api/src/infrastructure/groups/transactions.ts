@@ -6,11 +6,13 @@ import {
   type MembershipTransaction,
 } from "@gemeinde/backend/groups";
 import type { MeetingResourceBookings } from "@gemeinde/contracts/resources";
+import { randomUUID } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { personWhere, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import { activeMemberships } from "../../primitives";
 import type { PlaceAssignment } from "../../registrations-use-cases";
+import type { RoutineEvents } from "../../routines-use-cases";
 
 const idOnly = { id: true } as const;
 export const includeType = {
@@ -147,6 +149,7 @@ export async function canAddPerson(
 
 export function membershipPeriods(
   tx: Prisma.TransactionClient,
+  startRoutines: RoutineEvents,
 ): MembershipPeriods<Member> {
   return {
     periods: (groupId, personId) =>
@@ -167,6 +170,12 @@ export function membershipPeriods(
     async endPeriod(id, validTo) {
       await tx.membership.update({ where: { id }, data: { validTo } });
     },
+    announceState: (change) =>
+      startRoutines({
+        ...change,
+        name: "membership.state-changed.v1",
+        eventId: randomUUID(),
+      }),
     create: (groupId, data) =>
       tx.membership.create({
         data: { groupId, ...data },
@@ -178,10 +187,18 @@ export function membershipPeriods(
 export function memberships(
   tx: Prisma.TransactionClient,
   actor: Actor,
-  { auth, assignPlaces }: { auth: Auth; assignPlaces: PlaceAssignment },
+  {
+    auth,
+    assignPlaces,
+    startRoutines,
+  }: {
+    auth: Auth;
+    assignPlaces: PlaceAssignment;
+    startRoutines: RoutineEvents;
+  },
 ): MembershipTransaction<Member> {
   return {
-    ...membershipPeriods(tx),
+    ...membershipPeriods(tx, startRoutines),
     assignPlaces: (groupId) => assignPlaces({ groupId }),
     async loadGroup(id) {
       const group = await tx.group.findUnique({

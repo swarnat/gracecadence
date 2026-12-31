@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import type { AccountReads } from "../../account-reads";
 import type { Auth } from "../../auth";
 import type { FollowUpTransfers } from "../../followups-use-cases";
+import type { RoutineTransfers } from "../../routines-use-cases";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
 import type { RegistrationTransfers } from "../../registrations-use-cases";
 import type { PersonAssignmentChanges } from "../../service-planning-command";
@@ -15,6 +16,7 @@ export interface MergeDeps {
   readonly memberships: GroupMembershipTransfers;
   readonly transferRegistrations: RegistrationTransfers;
   readonly transferFollowUps: FollowUpTransfers;
+  readonly transferRoutines: RoutineTransfers;
   readonly assignments: PersonAssignmentChanges;
   readonly changeIdentity: Auth["changeIdentityInTransaction"];
   readonly accountReference: AccountReads["accountReference"];
@@ -70,18 +72,46 @@ function identityChanges(
   };
 }
 
+/** Moves what other modules store about the person. */
+const recordTransfers = ({
+  transferRegistrations,
+  transferFollowUps,
+  transferRoutines,
+}: MergeDeps): Pick<
+  MergePeopleTransaction,
+  "transferRegistrations" | "transferFollowUps" | "transferRoutines"
+> => ({
+  transferRegistrations: (fromPersonId, toPersonId) =>
+    transferRegistrations({
+      name: "registrations.transfer-person.v1",
+      fromPersonId,
+      toPersonId,
+    }),
+  transferFollowUps: (fromPersonId, toPersonId) =>
+    transferFollowUps({
+      name: "followups.transfer-person.v1",
+      fromPersonId,
+      toPersonId,
+    }),
+  transferRoutines: (fromPersonId, toPersonId) =>
+    transferRoutines({
+      name: "routines.transfer-person.v1",
+      fromPersonId,
+      toPersonId,
+    }),
+});
+
 export function mergeTransaction(
   tx: Tx,
-  {
+  deps: MergeDeps,
+): MergePeopleTransaction {
+  const {
     reassignAgendaPerson,
     memberships,
-    transferRegistrations,
-    transferFollowUps,
     assignments,
     changeIdentity,
     accountReference,
-  }: MergeDeps,
-): MergePeopleTransaction {
+  } = deps;
   return {
     ...relationshipRecords(tx),
     ...identityChanges(changeIdentity),
@@ -124,18 +154,7 @@ export function mergeTransaction(
         toPersonId,
       }),
     transferAgendaTasks: reassignAgendaPerson,
-    transferRegistrations: (fromPersonId, toPersonId) =>
-      transferRegistrations({
-        name: "registrations.transfer-person.v1",
-        fromPersonId,
-        toPersonId,
-      }),
-    transferFollowUps: (fromPersonId, toPersonId) =>
-      transferFollowUps({
-        name: "followups.transfer-person.v1",
-        fromPersonId,
-        toPersonId,
-      }),
+    ...recordTransfers(deps),
     async markMerged(id, mergedIntoId, archivedAt) {
       await tx.person.update({
         where: { id },

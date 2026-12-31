@@ -26,6 +26,7 @@ import {
   type GroupsUseCases,
 } from "../infrastructure/groups/use-cases";
 import { PLACE_ASSIGNMENT } from "../registrations-use-cases";
+import { ROUTINE_EVENTS } from "../routines-use-cases";
 import { createMembershipErasure } from "../infrastructure/groups/erasure";
 import { recordProvider } from "./record-provider";
 import {
@@ -67,6 +68,7 @@ export const groupProviders: Provider[] = [
       AUDIT_READS,
       PLACE_ASSIGNMENT,
       MEETING_RESOURCE_BOOKINGS,
+      ROUTINE_EVENTS,
     ],
     useFactory: createGroupsUseCases,
   },
@@ -87,7 +89,7 @@ export const groupProviders: Provider[] = [
   },
   {
     provide: GROUP_ENROLLMENT,
-    inject: [Database],
+    inject: [Database, ROUTINE_EVENTS],
     useFactory: createGroupEnrollment,
   },
   recordProvider(

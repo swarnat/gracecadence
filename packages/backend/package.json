@@ -79,6 +79,10 @@
       "types": "./dist/modules/followups/public.d.ts",
       "default": "./dist/modules/followups/public.js"
     },
+    "./routines": {
+      "types": "./dist/modules/routines/public.d.ts",
+      "default": "./dist/modules/routines/public.js"
+    },
     "./images": {
       "types": "./dist/modules/images/public.d.ts",
       "default": "./dist/modules/images/public.js"

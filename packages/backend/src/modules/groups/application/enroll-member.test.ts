@@ -6,6 +6,9 @@ const uuid = (number: number) => `00000000-0000-4000-8000-00000000000${number}`;
 const role = uuid(3);
 const date = (value: string) => new Date(value + "T00:00:00.000Z");
 
+/** State changes of the last call. */
+const announced: string[][] = [];
+
 async function enroll(
   existing: [from: string, to: string | null, state: MemberPeriod["state"]][],
 ) {
@@ -17,6 +20,7 @@ async function enroll(
     validFrom: date(from),
     validTo: to ? date(to) : null,
   }));
+  announced.length = 0;
   await enrollMember(
     {
       name: "memberships.enroll.v1",
@@ -35,6 +39,10 @@ async function enroll(
         periods = periods.map((period) =>
           period.id === id ? { ...period, validTo } : period,
         );
+        return Promise.resolve();
+      },
+      announceState: ({ from, to, effectiveOn }) => {
+        announced.push([from, to, effectiveOn]);
         return Promise.resolve();
       },
       create(_groupId, { roleId, state, validFrom, validTo }) {
@@ -100,4 +108,13 @@ it("covers the time after a later active period that ends", async () => {
     { ...enrolled, validTo: date("2027-06-01") },
     { ...enrolled, validFrom: date("2027-07-01") },
   ]);
+});
+
+it("announces the new state once", async () => {
+  await enroll([]);
+  expect(announced).toEqual([["LEFT", "ACTIVE", "2027-05-01"]]);
+  await enroll([["2027-04-01", null, "PENDING"]]);
+  expect(announced).toEqual([["PENDING", "ACTIVE", "2027-05-01"]]);
+  await enroll([["2027-04-01", null, "ACTIVE"]]);
+  expect(announced).toEqual([]);
 });

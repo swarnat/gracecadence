@@ -15,7 +15,7 @@ const note = z.string().trim().max(5000);
 const personName = z.object({ firstName: name, lastName: name });
 
 /** Where a follow-up comes from. */
-export const followUpSource = z.enum(["MANUAL", "CONTACT"]);
+export const followUpSource = z.enum(["MANUAL", "CONTACT", "ROUTINE"]);
 
 export const followUpInput = z.object({
   /** What to do, for example "Zum Kaffee einladen". */
@@ -286,6 +286,14 @@ export const followUpsUpdateSettingsCommand = z.object({
   name: z.literal("followups.update-settings.v1"),
   input: contactSettingsInput,
 });
+/**
+ * Creates the follow-up of a routine; part of its transaction. Without an
+ * account of the responsible person it waits for whoever manages follow-ups.
+ */
+export const createRoutineFollowUpCommand = z.object({
+  name: z.literal("followups.create-for-routine.v1"),
+  input: followUpCreateInput.extend({ id }),
+});
 /** Moves the follow-ups of a merged person; part of the merge. */
 export const transferFollowUpsCommand = z.object({
   name: z.literal("followups.transfer-person.v1"),
@@ -318,5 +326,8 @@ export type FollowUpsRecordContactCommand = z.infer<
 >;
 export type FollowUpsUpdateSettingsCommand = z.infer<
   typeof followUpsUpdateSettingsCommand
+>;
+export type CreateRoutineFollowUpCommand = z.infer<
+  typeof createRoutineFollowUpCommand
 >;
 export type TransferFollowUpsCommand = z.infer<typeof transferFollowUpsCommand>;

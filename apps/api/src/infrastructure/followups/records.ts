@@ -24,6 +24,13 @@ export const withAccount = {
   account: { is: { archivedAt: null } },
 } satisfies Prisma.PersonWhereInput;
 
+/** Whether the person could open a follow-up. */
+export const hasAccount = async (tx: Tx, id: string) =>
+  !!(await tx.person.findFirst({
+    where: { id, ...withAccount },
+    select: { id: true },
+  }));
+
 export const personTarget = (ports: Pick<FollowUpPorts, "activeMemberships">) =>
   ({
     campusId: true,

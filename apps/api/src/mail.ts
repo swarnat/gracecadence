@@ -181,6 +181,19 @@ export class Mail
     return this.jobs.daily(queueNames.followUpReminders, remind);
   }
 
+  /** Carries out runs of routines; `sweep` queues what is due every day. */
+  async routineRuns(
+    run: (id: string) => Promise<void>,
+    sweep: () => Promise<void>,
+  ) {
+    await this.jobs.forEachRecord(queueNames.routineRuns, run);
+    await this.jobs.daily(queueNames.routineSweep, sweep);
+  }
+
+  queueRoutineRun(id: string) {
+    return this.jobs.sendInTransaction(queueNames.routineRuns, { id });
+  }
+
   dailySeries(extend: () => Promise<void>) {
     return this.jobs.daily(queueNames.calendarSeries, extend);
   }

@@ -114,6 +114,15 @@ export const crossModuleReads = {
     "Settings",
     "UserAccount",
   ],
+  routines: [
+    "Group",
+    "GroupType",
+    "MailTemplate",
+    "Membership",
+    "Person",
+    "PersonStatus",
+    "UserAccount",
+  ],
   wiki: ["Group", "GroupType", "Image", "Membership", "Person"],
   registrations: [
     "Group",

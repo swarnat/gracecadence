@@ -52,6 +52,13 @@ import type {
   postState,
 } from "@gemeinde/contracts/posts";
 import type {
+  routine,
+  routineInput,
+  routineOptions,
+  routinePreview,
+  routineRun,
+} from "@gemeinde/contracts/routines";
+import type {
   contactForm,
   contactSettings,
   followUp,
@@ -312,6 +319,11 @@ export type Post = z.infer<typeof post>;
 export type PostAction = z.infer<typeof postAction>;
 export type PostGroup = z.infer<typeof postGroup>;
 export type PostPage = z.infer<typeof postPage>;
+export type Routine = z.infer<typeof routine>;
+export type RoutineInput = z.infer<typeof routineInput>;
+export type RoutineOptions = z.infer<typeof routineOptions>;
+export type RoutinePreview = z.infer<typeof routinePreview>;
+export type RoutineRun = z.infer<typeof routineRun>;
 export type ContactForm = z.infer<typeof contactForm>;
 export type ContactSettings = z.infer<typeof contactSettings>;
 export type FollowUp = z.infer<typeof followUp>;

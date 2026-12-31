@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { parse } from "csv-parse/sync";
 import type {
   ImportPreviewPort,
@@ -19,7 +20,8 @@ import {
   visibleLevel,
   writable,
 } from "../../people-store";
-import { activeMemberships, filterPerson } from "../../primitives";
+import { activeMemberships, dayOf, filterPerson } from "../../primitives";
+import type { RoutineEvents } from "../../routines-use-cases";
 
 /** Longest CSV row in characters; guards the parser against runaway input. */
 const maxCsvRecordSize = 20_000;
@@ -93,12 +95,13 @@ interface PersonEffects {
   readonly auth: Auth;
   readonly assignments: PersonAssignmentChanges;
   readonly assignPlaces: PlaceAssignment;
+  readonly startRoutines: RoutineEvents;
 }
 export type PersonView = ReturnType<typeof filterPerson> | { id: string };
 export function people(
   tx: Prisma.TransactionClient,
   actor: Actor,
-  { auth, assignments, assignPlaces }: PersonEffects,
+  { auth, assignments, assignPlaces, startRoutines }: PersonEffects,
 ): PersonTransaction<PersonView> {
   const include = {
     memberships: { ...membershipSelect, where: activeMemberships() },
@@ -144,6 +147,14 @@ export function people(
     async setArchivedAt(id, archivedAt) {
       await tx.person.update({ where: { id }, data: { archivedAt } });
     },
+    announceStatus: (personId, change, now) =>
+      startRoutines({
+        ...change,
+        name: "person.status-changed.v1",
+        eventId: randomUUID(),
+        personId,
+        effectiveOn: dayOf(now),
+      }),
     revokeInvitations: (personId) =>
       auth.changeIdentityInTransaction({
         name: "accounts.revoke-invitations.v1",

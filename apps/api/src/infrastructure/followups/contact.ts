@@ -15,7 +15,7 @@ import type {
   FollowUpsUpdateSettingsCommand,
 } from "@gemeinde/contracts/followups";
 import type { FollowUpDatabase, FollowUpPorts, Tx } from "./ports";
-import { announcements, personName, withAccount } from "./records";
+import { announcements, hasAccount, personName } from "./records";
 
 /** There is one form for the whole parish. */
 const formId = "contact";
@@ -73,11 +73,7 @@ const transaction = (tx: Tx, ports: FollowUpPorts): ContactTransaction => ({
   ...announcements(ports),
   exists: async (id) =>
     !!(await tx.followUp.findUnique({ where: { id }, select: { id: true } })),
-  hasAccount: async (id) =>
-    !!(await tx.person.findFirst({
-      where: { id, ...withAccount },
-      select: { id: true },
-    })),
+  hasAccount: (id) => hasAccount(tx, id),
   async createContact({
     firstName,
     lastName,

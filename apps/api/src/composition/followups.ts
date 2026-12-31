@@ -20,7 +20,10 @@ import { Access, personWhere, principal } from "../access";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
 import { Database } from "../database";
-import { FOLLOW_UP_TRANSFERS } from "../followups-use-cases";
+import {
+  FOLLOW_UP_TRANSFERS,
+  ROUTINE_FOLLOW_UPS,
+} from "../followups-use-cases";
 import {
   createContactUseCases,
   type ContactUseCases,
@@ -29,6 +32,7 @@ import {
   createFollowUpNotifications,
   createFollowUpReminders,
   createFollowUpUseCases,
+  createRoutineFollowUps,
   type FollowUpUseCases,
 } from "../infrastructure/followups/followups";
 import {
@@ -158,6 +162,11 @@ export const followUpProviders: Provider[] = [
       notifier,
       days,
     }),
+  },
+  {
+    provide: ROUTINE_FOLLOW_UPS,
+    inject: [Database, FOLLOW_UP_PORTS],
+    useFactory: createRoutineFollowUps,
   },
   {
     provide: NOTIFICATION_SOURCES.TASK,
