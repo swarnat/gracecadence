@@ -58,3 +58,4 @@ export {
   imageSize,
   type ImageMediaType,
 } from "./image.js";
+export { sameText } from "./text.js";
