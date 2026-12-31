@@ -27,10 +27,17 @@ export const passwordMinimumSetting = z.coerce
   .pipe(passwordMinimum)
   .default(12);
 
+const secretKey = z.string().regex(/^[a-f\d]{64}$/i);
+
 const environmentShape = {
   PASSWORD_MIN_LENGTH: passwordMinimumSetting,
   DATABASE_URL: z.string().min(1),
-  APP_SECRET: z.string().regex(/^[a-f\d]{64}$/i),
+  APP_SECRET: secretKey,
+  /** The replaced secret while secret-rotation.ts moves stored data over. */
+  APP_SECRET_PREVIOUS: z
+    .union([z.literal(""), secretKey])
+    .optional()
+    .transform((value) => value || undefined),
   APP_URL: z.url().refine((value) => {
     const url = URL.parse(value);
     return (

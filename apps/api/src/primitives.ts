@@ -4,6 +4,7 @@ import {
   createDecipheriv,
   createHash,
   createHmac,
+  hkdfSync,
   randomBytes,
 } from "node:crypto";
 import type { Person, Prisma } from "@prisma/client";
@@ -18,6 +19,7 @@ const derivedToken = (purpose: string) => (key: string, id: string) =>
     .digest("base64url");
 export const serviceResponseToken = derivedToken("service-response");
 export const guestRegistrationToken = derivedToken("guest-registration");
+export const swapOfferToken = derivedToken("service-swap");
 export { hours } from "@gemeinde/foundation";
 export const dateObject = (value: string) => new Date(value + "T00:00:00.000Z");
 export const dateLabel = (value: Date) => value.toISOString().slice(0, 10);
@@ -63,9 +65,15 @@ export function filterPerson(person: Person, level: number) {
   };
 }
 
-export function seal(key: string, value: string) {
+/** Encryption uses a key of its own, separate from the one of the links. */
+const sealingKey = (secret: string) =>
+  Buffer.from(
+    hkdfSync("sha256", Buffer.from(secret, "hex"), "", "gemeinde:seal", 32),
+  );
+
+export function seal(secret: string, value: string) {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", Buffer.from(key, "hex"), iv);
+  const cipher = createCipheriv("aes-256-gcm", sealingKey(secret), iv);
   return Buffer.concat([
     iv,
     cipher.update(value),
@@ -74,16 +82,19 @@ export function seal(key: string, value: string) {
   ]).toString("base64url");
 }
 
-export function unseal(key: string, value: string) {
+function open(key: Buffer, value: string) {
   const bytes = Buffer.from(value, "base64url");
-  const cipher = createDecipheriv(
-    "aes-256-gcm",
-    Buffer.from(key, "hex"),
-    bytes.subarray(0, 12),
-  );
+  const cipher = createDecipheriv("aes-256-gcm", key, bytes.subarray(0, 12));
   cipher.setAuthTag(bytes.subarray(-16));
   return Buffer.concat([
     cipher.update(bytes.subarray(12, -16)),
     cipher.final(),
   ]).toString();
 }
+
+export const unseal = (secret: string, value: string) =>
+  open(sealingKey(secret), value);
+
+/** Opens values of versions that encrypted with the secret itself. */
+export const unsealLegacy = (secret: string, value: string) =>
+  open(Buffer.from(secret, "hex"), value);

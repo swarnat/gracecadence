@@ -8,6 +8,7 @@ import { digest } from "../src/primitives";
 import { futureStart, futureEnd } from "./support/dates";
 import { tokenFrom } from "./support/http-client";
 import { apiTest } from "./support/api";
+import { steadyRateWindow } from "./support/wait";
 
 const { env, office, client, login, person, group, member, invite } = apiTest();
 
@@ -262,14 +263,19 @@ describe("Konten, Anmeldung und Kalenderfeeds", () => {
       }),
     ).toBe(0);
     await login(email, password);
-    const unknown = client();
-    for (let attempt = 0; attempt < 13; attempt++) {
-      const denied = await unknown.call("/api/auth/login", "POST", {
-        email: "unbekannt@example.test",
-        password: PASSWORD,
-      });
-      expect(denied.status).toBe(attempt === 12 ? 429 : 401);
-    }
+    await steadyRateWindow();
+    const attempts = await Promise.all(
+      Array.from({ length: 13 }, () =>
+        client().call("/api/auth/login", "POST", {
+          email: "unbekannt@example.test",
+          password: PASSWORD,
+        }),
+      ),
+    );
+    expect(attempts.map(({ status }) => status).sort()).toEqual([
+      ...Array<number>(12).fill(401),
+      429,
+    ]);
     const expired = "x".repeat(45);
     await env.db.accountToken.create({
       data: {

@@ -30,6 +30,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Verwaltung:** Die Verwaltung ist in Bereiche mit eigenen Adressen gegliedert. Ein Warnsymbol zeigt, wo noch Angaben fehlen.
 - **Bereiche abschalten:** Dokumente, Abkündigungen, Ressourcen, Lieder und der Ablaufplan lassen sich in der Serverkonfiguration für die ganze Gemeinde abschalten.
 - **Erweiterungen:** Der Betrieb kann geprüfte lokale Erweiterungen einbinden.
+- **Betrieb auf einem eigenen Server:** Für den Betrieb gibt es jetzt ein Docker-Image und eine fertige Konfiguration mit HTTPS, täglicher Sicherung und Wiederherstellung. Mehr dazu unter [Betrieb und Sicherung](./betrieb.md).
+- **Schlüssel wechseln:** `APP_SECRET` lässt sich austauschen, ohne dass zweite Faktoren oder wartende E-Mails verloren gehen. Mehr dazu unter [Schlüssel wechseln](./betrieb.md#schlussel-wechseln).
 
 ### Fehler
 
@@ -67,10 +69,14 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - In bestehenden Installationen legt `pnpm db:seed` den Gruppentyp **Freizeit** nachträglich an. Gibt es ihn schon, werden nur fehlende Rollen ergänzt.
 - Das Archivieren von Personen und Rollenbündeln sowie das Veröffentlichen und Zurückziehen von Dokumenten verlangen eine Bestätigung.
 - Auch das Absagen eines Dienstes, das Ablehnen eines Tauschs, das Löschen einer Abwesenheit, das Widerrufen eines Kalenderabonnements, das Entfernen einer Beziehung sowie das Archivieren von Ressourcen, Eventvorlagen, Nachrichtenvorlagen, Arrangements, Ansichten und Rechtevergaben verlangen eine Bestätigung.
+- Die Abhängigkeiten werden täglich auf bekannte Sicherheitslücken geprüft.
 - Die Menüpunkte sind in die Gruppen **Planen**, **Gemeinde** und **Administration** geordnet.
 
 ### Dependencies
 
+- **Vor dem Aktualisieren beachten:** Zweite Faktoren und wartende E-Mails werden beim ersten Start mit einem eigenen, aus `APP_SECRET` abgeleiteten Schlüssel neu verschlüsselt. Erstelle vorher eine Sicherung. Eine ältere Version kann die Daten danach nicht mehr lesen.
+- Passt `APP_SECRET` nicht zu den gespeicherten Daten, startet die Anwendung nicht mehr. Bisher scheiterten danach einzelne Anmeldungen und E-Mails.
+- Bekannte Sicherheitslücken in Entwicklungswerkzeugen sind durch aktualisierte Pakete behoben. Die ausgelieferte Anwendung war nicht betroffen.
 - **Vor dem Aktualisieren beachten:** In der ersten Nacht nach dem Update werden die Antworten aller Angebote gelöscht, die vor mehr als 30 Tagen geendet haben. Exportiere vorher, was du noch brauchst.
 - Die Datenbank bekommt neue Migrationen für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.

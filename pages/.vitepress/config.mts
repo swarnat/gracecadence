@@ -16,6 +16,7 @@ export default defineConfig({
       { text: "Lieddatenbank", link: "/lieder" },
       { text: "Dokumente veröffentlichen", link: "/dokumente" },
       { text: "Abkündigungen", link: "/abkuendigungen" },
+      { text: "Betrieb und Sicherung", link: "/betrieb" },
       { text: "Changelog", link: "/changelog" },
     ],
     outline: { label: "Auf dieser Seite" },

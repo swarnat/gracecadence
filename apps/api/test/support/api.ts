@@ -1,13 +1,9 @@
 import { builders, inviter } from "./builders";
-import { sharedEnvironment } from "./environment";
+import { sharedEnvironment, type TestEnvironment } from "./environment";
 import { adminClient, createClient, login } from "./http-client";
 
-/**
- * Everything a REST integration test file needs: the shared environment, the
- * administrator client, fresh clients and the fixture builders.
- */
-export function apiTest() {
-  const env = sharedEnvironment();
+/** The clients and fixture builders for one environment. */
+export function apiFor(env: TestEnvironment) {
   const office = adminClient(env);
   return {
     env,
@@ -19,3 +15,9 @@ export function apiTest() {
     ...builders(office),
   };
 }
+
+/**
+ * Everything a REST integration test file needs: the shared environment, the
+ * administrator client, fresh clients and the fixture builders.
+ */
+export const apiTest = () => apiFor(sharedEnvironment());

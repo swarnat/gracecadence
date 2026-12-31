@@ -13,6 +13,7 @@ import { activate } from "./infrastructure/plugins/store";
 import { AppModule } from "./app";
 import { AppConfig, COOKIE, features } from "./config";
 import { securityHeaders, strictTransportSecurity } from "./http-hardening";
+import { applySecret } from "./composition/secret-rotation";
 import { serveSpa } from "./spa";
 
 const bodyLimit = "1mb";
@@ -69,6 +70,7 @@ export async function start() {
   const app = await createApp();
   const config = app.get(AppConfig);
   configureProxy(app, config);
+  await applySecret(app.get(Database), config.env);
   await activate(app.get(Database), features.plugins);
   if (config.secureCookies) app.use(strictTransportSecurity);
   if (config.apiDocsEnabled)

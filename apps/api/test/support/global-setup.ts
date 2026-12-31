@@ -8,7 +8,9 @@ import "./environment";
  * not depend on other files: use unique names, e-mail addresses and scopes.
  */
 export default async function setup(project: TestProject) {
-  const { stop, ...info } = await startEnvironment();
-  project.provide("environment", info);
+  const { stop, url, mailUrl, databaseUrl, controlUrl } =
+    await startEnvironment();
+  // Only plain values reach the workers.
+  project.provide("environment", { url, mailUrl, databaseUrl, controlUrl });
   return stop;
 }

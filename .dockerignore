@@ -1,0 +1,14 @@
+# Only what the image needs. Secrets and local files never reach the build.
+*
+!apps
+!packages
+!docs/design-system
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig*.json
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+**/.env*
+apps/api/test
