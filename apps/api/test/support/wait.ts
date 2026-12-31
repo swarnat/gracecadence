@@ -30,3 +30,17 @@ export async function waitFor<T>(
     await pause(interval);
   }
 }
+
+const rateWindow = 15 * 60 * 1000;
+
+/**
+ * Rate limits count per window by the clock, and the shortest one the tests
+ * reach is a quarter of an hour. Just before its end this waits for the next
+ * one, so that all attempts of a case count together.
+ */
+export const steadyRateWindow = () =>
+  waitFor(
+    () => rateWindow - (Date.now() % rateWindow) > 30_000,
+    "Das nächste Zeitfenster für Versuche beginnt nicht",
+    { timeout: 35_000 },
+  );

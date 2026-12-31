@@ -6,7 +6,7 @@ import { mailsTo, mailText } from "./mailbox";
 import { apiTest } from "./support/api";
 import { tokenFrom } from "./support/http-client";
 import { registrationBuilders, type Camp } from "./support/registrations";
-import { waitFor } from "./support/wait";
+import { steadyRateWindow, waitFor } from "./support/wait";
 
 const api = apiTest();
 const { env, office, client, login, person, group, member, grant, invite } =
@@ -244,6 +244,7 @@ describe("Anmeldung ohne Konto", () => {
     expect(
       await env.db.guestRegistration.count({ where: { offerId: offer.id } }),
     ).toBe(0);
+    await steadyRateWindow();
     const answers: number[] = [];
     for (let attempt = 0; attempt < 6; attempt += 1)
       answers.push((await send(offer, form(offer, email, ["Kim"]))).status);
