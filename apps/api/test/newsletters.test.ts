@@ -326,7 +326,7 @@ describe("Newsletter", () => {
     const [own, other] = [await group("Briefkreis"), await group("Briefband")];
     const mine = await newsletter("Kreisbrief", { groupId: own.id });
     const foreign = await newsletter("Bandbrief", { groupId: other.id });
-    const { client } = await account("Briefleitung", own.id);
+    const { client } = await account("Rundbriefleitung", own.id);
     const list = await client.json<NewsletterList>(base);
     expect(list.newsletters.map(({ id }) => id)).toEqual([mine.id]);
     expect(list).toMatchObject({ parish: false, groups: [{ id: own.id }] });
@@ -363,7 +363,7 @@ describe("Newsletter", () => {
     await client.json(`${issues}/${theirs.id}`, "DELETE");
     expect((await client.call(`${issues}/${theirs.id}`)).status).toBe(404);
 
-    const reader = await account("Briefleser");
+    const reader = await account("Rundbriefleser");
     expect((await reader.client.call(base)).status).toBe(403);
   });
 
