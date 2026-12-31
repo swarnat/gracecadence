@@ -66,6 +66,37 @@ export function role(group: Group, name = "Mitglied") {
   return requireFixture(group.roles.find((item) => item.name === name)).id;
 }
 
+/** An offer of a new type with one place; returns its group too. */
+export async function offerFixture(
+  api: APIRequestContext,
+  typeName: string,
+  name: string,
+) {
+  const type = await post<Group>(api, "/api/group-types", {
+    name: typeName,
+    purpose: "OFFER",
+    roles: ["Mitarbeit", "Teilnehmer"],
+  });
+  const group = await post<Group>(api, "/api/groups", {
+    name,
+    typeId: type.id,
+    state: "ACTIVE",
+  });
+  const offer = await post(api, "/api/offers", {
+    groupId: group.id,
+    startsOn: "2027-07-10",
+    endsOn: "2027-07-17",
+    deadline: "2027-05-31",
+    capacity: 1,
+    occupyingRoleIds: [role(type, "Teilnehmer")],
+    approval: "AUTOMATIC",
+    strictOrder: false,
+    minAge: null,
+    maxAge: null,
+  });
+  return { id: group.id, offerId: offer.id, type };
+}
+
 export async function emailLink(email: string, subject: string) {
   return linkFrom(await mailText(mail(), email, subject));
 }
