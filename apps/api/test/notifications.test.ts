@@ -1,6 +1,7 @@
 import type {
   NotificationPage,
   NotificationSetting,
+  PushDevices,
 } from "@gemeinde/contracts/notifications";
 import type { Post, PostPage } from "@gemeinde/contracts/posts";
 import { paragraphs } from "@gemeinde/contracts/rich-text";
@@ -8,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
 import { apiTest } from "./support/api";
 import { runDailyJob } from "./support/daily-job";
-import { today } from "./support/dates";
+import { futureEnd, futureStart, today } from "./support/dates";
 import { waitFor } from "./support/wait";
 
 const { env, office, login, person, group, member, invite } = apiTest();
@@ -69,7 +70,48 @@ const told = (postId: string, personId: string, version = 1) =>
     "Die Benachrichtigung fehlt",
   );
 const chooseMail = (client: Client, mail: NotificationSetting["mail"]) =>
-  client.json(base + "/settings", "PATCH", { category: "POST", mail });
+  client.json(base + "/settings", "PATCH", {
+    category: "POST",
+    mail,
+    push: true,
+  });
+
+/** Asks a member for a service at an event three days ahead. */
+async function requestedService(name: string) {
+  const team = await group("Team " + name);
+  const reader = await memberOf(team, name);
+  const [category, eventGroup, venue] = [
+    await office.add("/api/service-categories", { name: "Dienste " + name }),
+    await office.add("/api/event-groups", { name: "Events " + name }),
+    await office.add("/api/venues", { name: "Saal " + name }),
+  ];
+  const service = await office.add("/api/services", {
+    name,
+    teamId: team.id,
+    categoryId: category.id,
+  });
+  const event = await office.add("/api/events", {
+    title: "Gottesdienst",
+    venueId: venue.id,
+    startsAt: futureStart,
+    endsAt: futureEnd,
+    eventGroupId: eventGroup.id,
+  });
+  await office.json(`/api/events/${event.id}/demand`, "PATCH", {
+    serviceId: service.id,
+    count: 1,
+  });
+  const position = await env.db.position.findFirstOrThrow({
+    where: { eventId: event.id },
+  });
+  await office.add(`/api/positions/${position.id}/request`, {
+    personId: reader.id,
+  });
+  const attempt = await env.db.assignmentAttempt.findFirstOrThrow({
+    where: { positionId: position.id },
+  });
+  return { attemptId: attempt.id, reader };
+}
 
 describe("Benachrichtigungen", () => {
   it("meldet einen neuen Beitrag den Mitgliedern genau einmal", async () => {
@@ -135,14 +177,23 @@ describe("Benachrichtigungen", () => {
     const music = await group("Musik Einstellung");
     const never = await memberOf(music, "Glockenstill");
     const atOnce = await memberOf(music, "Glockensofort");
+    const service = { category: "SERVICE", mail: null, push: true };
     expect(await never.client.json(base + "/settings")).toEqual([
-      { category: "POST", mail: "DAILY" },
+      { category: "POST", mail: "DAILY", push: true },
+      service,
     ]);
     await chooseMail(never.client, "NEVER");
     await chooseMail(atOnce.client, "IMMEDIATE");
     expect(await never.client.json(base + "/settings")).toEqual([
-      { category: "POST", mail: "NEVER" },
+      { category: "POST", mail: "NEVER", push: true },
+      service,
     ]);
+    // The mails about services cannot be turned off.
+    const refused = await never.client.call(base + "/settings", "PATCH", {
+      ...service,
+      mail: "NEVER",
+    });
+    expect(refused.status).toBe(400);
     const { id } = await write(music, "Mit Einstellung");
     await act(id, "publish", { revision: 0 });
     await waitFor(
@@ -196,5 +247,54 @@ describe("Benachrichtigungen", () => {
       state: "DRAFT",
       publishAt: null,
     });
+  });
+
+  it("meldet eine Dienstanfrage, solange sie offen ist", async () => {
+    const { attemptId, reader } = await requestedService("Glockendienst");
+    await told(attemptId, reader.id);
+    const [entry] = (await reader.client.json<NotificationPage>(base))
+      .notifications;
+    expect(entry).toMatchObject({
+      category: "SERVICE",
+      title: "Dienstanfrage: Glockendienst",
+      path: "/meine-dienste",
+    });
+    // Its own mail goes out at once, so the overview leaves it out.
+    await digest();
+    expect(await mailed(reader.id)).toBe(0);
+    await env.db.assignmentAttempt.update({
+      where: { id: attemptId },
+      data: { state: "DECLINED" },
+    });
+    expect(await unread(reader.client)).toBe(0);
+  });
+
+  it("verwaltet die Geräte einer Person", async () => {
+    const music = await group("Musik Geräte");
+    const reader = await memberOf(music, "Geraeteleser");
+    const other = await memberOf(music, "Geraetefremd");
+    const devices = (client: Client) =>
+      client.json<PushDevices>(base + "/devices");
+    const subscribe = (client: Client, endpoint: string) =>
+      client.call(base + "/devices", "POST", {
+        endpoint,
+        keys: { p256dh: "p".repeat(87), auth: "a".repeat(22) },
+      });
+    const endpoint = "https://fcm.googleapis.com/fcm/send/geraet";
+    expect((await subscribe(reader.client, endpoint)).status).toBe(201);
+    expect(
+      (await subscribe(reader.client, "https://127.0.0.1/geheim")).status,
+    ).toBe(400);
+    const own = await devices(reader.client);
+    expect(own.publicKey).toMatch(/^[\w-]{87}$/u);
+    expect(own.devices).toMatchObject([{ endpoint }]);
+    const { id } = requireFixture(own.devices[0]);
+    // Nobody ends the hints of others, but a shared device changes hands.
+    await other.client.call(`${base}/devices/${id}`, "DELETE");
+    expect((await devices(reader.client)).devices).toHaveLength(1);
+    await subscribe(other.client, endpoint);
+    expect((await devices(reader.client)).devices).toEqual([]);
+    await other.client.call(`${base}/devices/${id}`, "DELETE");
+    expect((await devices(other.client)).devices).toEqual([]);
   });
 });

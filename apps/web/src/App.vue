@@ -9,6 +9,7 @@ import { enabled, navGroups, navLinks } from "./navigation";
 import { openTasksInterval, useOpenTasks } from "./open-tasks";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
 import WaitingCount from "./components/WaitingCount.vue";
+import { unsubscribeDevice } from "./push";
 import { useSession } from "./session";
 import { useTask } from "./task";
 
@@ -119,6 +120,7 @@ function retrySession() {
 
 function logout() {
   return run(async () => {
+    await unsubscribeDevice().catch(() => undefined);
     await session.logout();
     await router.push("/anmelden");
   });

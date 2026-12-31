@@ -14316,7 +14316,7 @@
                             "properties": {
                               "category": {
                                 "type": "string",
-                                "enum": ["POST"]
+                                "enum": ["POST", "SERVICE"]
                               },
                               "createdAt": {
                                 "type": "string",
@@ -14347,19 +14347,44 @@
                             "properties": {
                               "category": {
                                 "type": "string",
-                                "enum": ["POST"]
+                                "enum": ["POST", "SERVICE"]
                               },
                               "mail": {
-                                "type": "string",
-                                "enum": [
-                                  "IMMEDIATE",
-                                  "DAILY",
-                                  "WEEKLY",
-                                  "NEVER"
+                                "anyOf": [
+                                  {
+                                    "type": "string",
+                                    "enum": [
+                                      "IMMEDIATE",
+                                      "DAILY",
+                                      "WEEKLY",
+                                      "NEVER"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
                                 ]
+                              },
+                              "push": {
+                                "type": "boolean"
                               }
                             },
-                            "required": ["category", "mail"],
+                            "required": ["category", "mail", "push"],
+                            "additionalProperties": false
+                          }
+                        },
+                        "pushDevices": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                              }
+                            },
+                            "required": ["createdAt"],
                             "additionalProperties": false
                           }
                         },
@@ -14445,6 +14470,7 @@
                         "posts",
                         "notifications",
                         "notificationSettings",
+                        "pushDevices",
                         "changes",
                         "activity"
                       ],
@@ -34267,7 +34293,7 @@
                           },
                           "category": {
                             "type": "string",
-                            "enum": ["POST"]
+                            "enum": ["POST", "SERVICE"]
                           },
                           "createdAt": {
                             "type": "string",
@@ -34374,6 +34400,172 @@
         "tags": ["Benachrichtigungen"]
       }
     },
+    "/api/notifications/devices": {
+      "get": {
+        "operationId": "NotificationsController_devices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "publicKey": {
+                      "type": ["string", "null"]
+                    },
+                    "devices": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "endpoint": {
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          }
+                        },
+                        "required": ["id", "endpoint", "createdAt"],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": ["publicKey", "devices"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Eigene Geräte auflisten, die Hinweise zeigen",
+        "tags": ["Benachrichtigungen"]
+      },
+      "post": {
+        "operationId": "NotificationsController_subscribe",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "endpoint": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "format": "uri"
+                  },
+                  "keys": {
+                    "type": "object",
+                    "properties": {
+                      "p256dh": {
+                        "type": "string",
+                        "minLength": 87,
+                        "maxLength": 87,
+                        "pattern": "^[\\w-]+$"
+                      },
+                      "auth": {
+                        "type": "string",
+                        "minLength": 22,
+                        "maxLength": 22,
+                        "pattern": "^[\\w-]+$"
+                      }
+                    },
+                    "required": ["p256dh", "auth"]
+                  }
+                },
+                "required": ["endpoint", "keys"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Hinweise auf einem Gerät zeigen",
+        "tags": ["Benachrichtigungen"]
+      }
+    },
+    "/api/notifications/devices/{id}": {
+      "delete": {
+        "operationId": "NotificationsController_unsubscribe",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "const": true
+                    }
+                  },
+                  "required": ["ok"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Hinweise auf einem Gerät beenden",
+        "tags": ["Benachrichtigungen"]
+      }
+    },
     "/api/notifications/settings": {
       "get": {
         "operationId": "NotificationsController_settings",
@@ -34390,14 +34582,24 @@
                     "properties": {
                       "category": {
                         "type": "string",
-                        "enum": ["POST"]
+                        "enum": ["POST", "SERVICE"]
                       },
                       "mail": {
-                        "type": "string",
-                        "enum": ["IMMEDIATE", "DAILY", "WEEKLY", "NEVER"]
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": ["IMMEDIATE", "DAILY", "WEEKLY", "NEVER"]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "push": {
+                        "type": "boolean"
                       }
                     },
-                    "required": ["category", "mail"],
+                    "required": ["category", "mail", "push"],
                     "additionalProperties": false
                   }
                 }
@@ -34425,14 +34627,24 @@
                 "properties": {
                   "category": {
                     "type": "string",
-                    "enum": ["POST"]
+                    "enum": ["POST", "SERVICE"]
                   },
                   "mail": {
-                    "type": "string",
-                    "enum": ["IMMEDIATE", "DAILY", "WEEKLY", "NEVER"]
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["IMMEDIATE", "DAILY", "WEEKLY", "NEVER"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "push": {
+                    "type": "boolean"
                   }
                 },
-                "required": ["category", "mail"]
+                "required": ["category", "mail", "push"]
               }
             }
           }

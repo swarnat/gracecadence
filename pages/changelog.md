@@ -6,7 +6,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
-- **Benachrichtigungen:** Eine Glocke zeigt neue Beiträge deiner Gruppen. Einmal am Tag kommt eine E-Mail, wenn es Neues gibt. Unter **Mein Konto** stellst du sie auf sofort, wöchentlich oder gar nicht um. Mehr dazu unter [Benachrichtigungen](./benachrichtigungen.md).
+- **Hinweise auf Handy und Rechner:** Auf Wunsch melden sich neue Beiträge und Dienstanfragen auch bei geschlossener App. Der Hinweis nennt weder Titel noch Namen. Mehr dazu unter [Hinweise auf Handy und Rechner](./benachrichtigungen.md#hinweise-auf-handy-und-rechner).
+- **Benachrichtigungen:** Eine Glocke zeigt neue Beiträge deiner Gruppen und offene Dienstanfragen. Einmal am Tag kommt eine E-Mail, wenn es Neues gibt. Unter **Mein Konto** stellst du sie auf sofort, wöchentlich oder gar nicht um. Mehr dazu unter [Benachrichtigungen](./benachrichtigungen.md).
 - **Beiträge planen:** Beiträge erscheinen auf Wunsch zu einem späteren Zeitpunkt. Mehr dazu unter [Später veröffentlichen](./kommunikation.md#spater-veroffentlichen).
 - **Beiträge für Gruppen:** Unter **Beiträge** und auf der Seite einer Gruppe liest du Neuigkeiten aus deinen Gruppen. Leitungen gestalten sie in einem Editor mit Überschriften, Farben, Tabellen, Hinweiskästen, Buttons, Bildern und Galerien, speichern Entwürfe und beschränken sie bei Bedarf auf bestimmte Rollen. Wer nicht zur Gruppe gehört oder sie verlässt, sieht nichts davon. Mehr dazu unter [Beiträge für Gruppen](./kommunikation.md).
 - **Bilder für Gruppen:** Jede Gruppe hat einen Bilderordner mit Unterordnern. Bilder werden beim Hochladen verkleinert, und der Aufnahmeort und andere versteckte Angaben werden entfernt. Sichtbar sind sie nur für alle, die Beiträge der Gruppe schreiben oder veröffentlichen, und für die Leser eines Beitrags mit dem Bild. Mehr dazu unter [Bilder](./kommunikation.md#bilder).
@@ -89,8 +90,10 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Vor dem Aktualisieren beachten:** In der ersten Nacht nach dem Update werden die Antworten aller Angebote gelöscht, die vor mehr als 30 Tagen geendet haben. Exportiere vorher, was du noch brauchst.
 - **Vor dem Aktualisieren beachten:** Bilder der Gruppen liegen in einem neuen Docker-Volume `files` und in den Sicherungen im Unterordner `files`. Kopierst du nur einzelne `.dump`-Dateien auf ein anderes Gerät, nimm diesen Ordner dazu. Mehr dazu unter [Sichern](./betrieb.md#sichern).
 - Neue Einstellung `FILES_DIR` für das Verzeichnis der Bilder. Das mitgelieferte Docker-Image setzt sie selbst.
+- Neue Einstellung `PUSH_PRIVATE_KEY` für Hinweise auf Geräten. Ohne sie bleiben die Hinweise abgeschaltet. Mehr dazu unter [Hinweise auf Geräten einschalten](./betrieb.md#hinweise-auf-geraten-einschalten).
+- Neue Abhängigkeit `web-push` zum Zustellen der Hinweise.
 - Neue Abhängigkeit `sharp` zum Verkleinern von Bildern.
 - Neue Abhängigkeiten `@tiptap/*` für den Editor der Beiträge und `@quasar/extras` für dessen Symbole.
-- Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
+- Die Datenbank bekommt neue Migrationen für Beiträge und Bilder, für Benachrichtigungen, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

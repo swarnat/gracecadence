@@ -61,6 +61,8 @@ async function load(background = false) {
           ? result(api.GET("/api/my-services/swaps", options))
           : [],
       ]);
+      if (!background && !session.readOnly)
+        void openTasks.noticeShown(entries.value.map(({ id }) => id));
     }
   } catch (error) {
     if (!publicResponse && error instanceof ApiError && error.status === 401) {

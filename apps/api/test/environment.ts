@@ -223,6 +223,7 @@ export async function startEnvironment(
       FILES_DIR: filesDirectory,
       DATABASE_URL: databaseUrl,
       APP_SECRET: randomBytes(32).toString("hex"),
+      PUSH_PRIVATE_KEY: randomBytes(32).toString("hex"),
       APP_URL: url,
       API_PORT: String(port),
       API_HOST: "127.0.0.1",

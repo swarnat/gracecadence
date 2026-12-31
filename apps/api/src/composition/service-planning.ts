@@ -50,6 +50,7 @@ import {
   registerSwapMailCheck,
   type SwapUseCases,
 } from "../infrastructure/service-planning/swaps";
+import { createServiceNotifications } from "../infrastructure/service-planning/service-request-notice";
 import { Mail } from "../mail";
 import { PersonalServiceUpdates } from "../personal-service-updates";
 import { limited, rateLimits } from "../rate-limits";
@@ -61,6 +62,8 @@ import { createServiceErasure } from "../infrastructure/service-planning/erasure
 import { recordProvider } from "./record-provider";
 import {
   ASSIGNMENT_CHANGE_PREVIEW,
+  NOTIFICATION_SOURCES,
+  NOTIFIER,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
 } from "./tokens";
@@ -218,7 +221,15 @@ export const servicePlanningProviders: Provider[] = [
   },
   {
     provide: SERVICE_PLANNING_COMMANDS,
-    inject: [Database, Auth, Access, Mail, AppConfig, PersonalServiceUpdates],
+    inject: [
+      Database,
+      Auth,
+      Access,
+      Mail,
+      AppConfig,
+      PersonalServiceUpdates,
+      NOTIFIER,
+    ],
     useFactory: createServicePlanningCommands,
   },
   {
@@ -238,13 +249,18 @@ export const servicePlanningProviders: Provider[] = [
   },
   {
     provide: EVENT_ASSIGNMENT_RECONCILIATION,
-    inject: [Database, Mail, AppConfig],
+    inject: [Database, Mail, AppConfig, NOTIFIER],
     useFactory: createEventAssignmentReconciliation,
   },
   {
     provide: Symbol("assignment worker"),
-    inject: [Database, Mail],
+    inject: [Database, Mail, NOTIFIER],
     useFactory: createAssignmentWorker,
+  },
+  {
+    provide: NOTIFICATION_SOURCES.SERVICE,
+    inject: [Database],
+    useFactory: createServiceNotifications,
   },
   {
     provide: Symbol("service mail hooks"),

@@ -42,6 +42,7 @@ const sectionOf: Partial<Record<Prisma.ModelName, keyof PersonData>> = {
   Post: "posts",
   Notification: "notifications",
   NotificationPreference: "notificationSettings",
+  PushSubscription: "pushDevices",
 };
 
 describe("Datenauskunft", () => {

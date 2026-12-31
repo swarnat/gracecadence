@@ -160,8 +160,13 @@ export const personData = z.object({
     })
     .array(),
   notificationSettings: z
-    .object({ category: notificationCategory, mail: notificationMail })
+    .object({
+      category: notificationCategory,
+      mail: notificationMail.nullable(),
+      push: z.boolean(),
+    })
     .array(),
+  pushDevices: z.object({ createdAt: instant }).array(),
   /** Earlier values of the profile in the audit log. */
   changes: z
     .object({

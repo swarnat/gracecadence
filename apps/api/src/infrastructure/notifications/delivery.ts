@@ -17,22 +17,26 @@ import type {
   NotificationPorts,
   Tx,
 } from "./ports";
-import { chosenMail, describe, withAccount } from "./records";
+import { chosenChannels, describe, withAccount } from "./records";
 
 const notifyPort = (tx: Tx, mail: NotificationMailer): NotifyPort => ({
   async recipients(category, personIds) {
     const ids = { in: [...personIds] };
-    const [people, mailOf] = await Promise.all([
+    const [people, channelsOf] = await Promise.all([
       tx.person.findMany({
         where: { id: ids, ...withAccount },
-        select: { id: true },
+        select: { id: true, _count: { select: { pushSubscriptions: true } } },
       }),
-      chosenMail(tx, { personId: ids, category }),
+      chosenChannels(tx, { personId: ids, category }),
     ]);
-    return people.map(({ id }) => ({
-      personId: id,
-      mail: mailOf(id, category),
-    }));
+    return people.map(({ id, _count }) => {
+      const { mail: rhythm, push } = channelsOf(id, category);
+      return {
+        personId: id,
+        mail: rhythm,
+        push: push && _count.pushSubscriptions > 0,
+      };
+    });
   },
   known: (category, subjectId, personIds) =>
     tx.notification.findMany({
@@ -46,7 +50,8 @@ const notifyPort = (tx: Tx, mail: NotificationMailer): NotifyPort => ({
       data: { version, createdAt: new Date(), readAt: null, mailedAt: null },
     });
   },
-  deliver: (id) => mail.queueNotificationMail(id),
+  queueMail: (id) => mail.queueNotificationMail(id),
+  queuePush: (id) => mail.queueNotificationPush(id),
 });
 
 /** Lets other modules tell people about their records. */
@@ -74,16 +79,16 @@ const mailPort = (
 ): MailPort => ({
   describe: describe(ports.sources),
   async pending(personId, since) {
-    const [rows, mailOf] = await Promise.all([
+    const [rows, channelsOf] = await Promise.all([
       tx.notification.findMany({
         where: { personId, ...open(since) },
         orderBy: [{ createdAt: "desc" }, { id: "asc" }],
       }),
-      chosenMail(tx, { personId }),
+      chosenChannels(tx, { personId }),
     ]);
     return rows.map((row) => ({
       ...row,
-      mail: mailOf(personId, row.category),
+      mail: channelsOf(personId, row.category).mail,
     }));
   },
   async send(personId, subjects) {

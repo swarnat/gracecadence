@@ -38,4 +38,5 @@ export type NotificationMailer = {
   /** Address of a page of the web app. */
   page(path: string): string;
   queueNotificationMail(id: string): Promise<void>;
+  queueNotificationPush(id: string): Promise<void>;
 };

@@ -135,6 +135,10 @@ test("plant einen Beitrag und meldet ihn den Mitgliedern", async ({
   const singer = await person("Lea", "Glocke");
   await member(music.id, singer.id, role(music));
 
+  // Only people with an account are told.
+  const reader = await browser.newPage();
+  await invite(api, reader, singer);
+
   await page.goto(url() + "/beitraege");
   await page.getByRole("button", { name: "Beitrag schreiben" }).click();
   const dialog = page.getByRole("dialog").last();
@@ -152,13 +156,16 @@ test("plant einen Beitrag und meldet ihn den Mitgliedern", async ({
   await post.getByRole("button", { name: "veröffentlichen" }).click();
   await expect(page.getByLabel("Status")).toHaveValue("PUBLISHED");
 
-  const reader = await browser.newPage();
-  await invite(api, reader, singer);
-  await signIn(reader, singer.email, "/");
+  await signIn(reader, singer.email);
   const bell = (count: number) =>
     reader.getByRole("link", {
       name: `Benachrichtigungen, ${count} ungelesen`,
     });
+  // A job tells the members shortly after the publication.
+  await expect(async () => {
+    await reader.reload();
+    await expect(bell(1)).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await bell(1).click();
   const entry = reader.getByRole("link", { name: /Sommerkonzert/u });
   await expect(entry).toContainText("Neu");
@@ -169,7 +176,7 @@ test("plant einen Beitrag und meldet ihn den Mitgliedern", async ({
   await expect(bell(0)).toBeVisible();
 
   await reader.goto(url() + "/konto");
-  const mail = reader.getByLabel("Beiträge deiner Gruppen");
+  const mail = reader.getByLabel("Beiträge deiner Gruppen: E-Mail");
   await expect(mail).toHaveValue("DAILY");
   await mail.selectOption("Montags, wenn es Neues gibt");
   await expect(reader.getByText("Gespeichert")).toBeVisible();

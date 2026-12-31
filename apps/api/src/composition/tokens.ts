@@ -16,6 +16,7 @@ export const NOTIFIER = Symbol("notifier");
 /** What people may see of the records they are told about, by category. */
 export const NOTIFICATION_SOURCES = {
   POST: Symbol("post notifications"),
+  SERVICE: Symbol("service notifications"),
 };
 
 /** What each module that stores something about people knows about them. */

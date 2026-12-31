@@ -139,6 +139,7 @@ export const auditPolicy = {
   // They follow from other changes that are logged themselves.
   Notification: { audited: false },
   NotificationPreference: {},
+  PushSubscription: { audited: false },
   Image: { redact: ["name"] },
   ImageFolder: { redact: ["name"] },
   Resource: {},

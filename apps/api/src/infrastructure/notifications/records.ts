@@ -1,6 +1,6 @@
 import type { NotificationReads } from "@gemeinde/backend/notifications";
 import {
-  defaultNotificationMail,
+  notificationDefaults,
   type NotificationSource,
 } from "@gemeinde/contracts/notifications";
 import type { Prisma } from "@prisma/client";
@@ -17,17 +17,20 @@ export const describe =
   (category, ...subjects: Parameters<NotificationSource["describe"]>) =>
     sources[category].describe(...subjects);
 
-/** When each person wants mails about a category. */
-export async function chosenMail(
+/** The channels that each person chose for a category. */
+export async function chosenChannels(
   tx: Tx,
   where: Prisma.NotificationPreferenceWhereInput,
 ) {
   const rows = await tx.notificationPreference.findMany({ where });
   const chosen = new Map(
-    rows.map(({ personId, category, mail }) => [category + personId, mail]),
+    rows.map(({ personId, category, mail, push }) => [
+      category + personId,
+      { mail, push },
+    ]),
   );
-  return (personId: string, category: keyof typeof defaultNotificationMail) =>
-    chosen.get(category + personId) ?? defaultNotificationMail[category];
+  return (personId: string, category: keyof typeof notificationDefaults) =>
+    chosen.get(category + personId) ?? notificationDefaults[category];
 }
 
 export const notificationReads = (

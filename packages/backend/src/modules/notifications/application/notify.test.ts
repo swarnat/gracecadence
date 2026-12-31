@@ -24,7 +24,7 @@ const subject = (id: string): NotificationSubject => ({
 type Row = {
   id: string;
   personId: string;
-  category: "POST";
+  category: "POST" | "SERVICE";
   subjectId: string;
   version: number;
   createdAt: Date;
@@ -36,20 +36,23 @@ type Row = {
 function memory({
   now = tuesday,
   mail = "DAILY",
+  push = false,
   hidden = [],
 }: {
   now?: Date;
-  mail?: NotificationMail;
+  mail?: NotificationMail | null;
+  push?: boolean;
   hidden?: string[];
 } = {}) {
   const rows: Row[] = [];
   const sent: { personId: string; titles: string[] }[] = [];
   const delivered: string[] = [];
+  const pushed: string[] = [];
   const row = (id: string) => rows.find((entry) => entry.id === id);
   const port = {
     now: () => now,
     recipients: (_: string, personIds: readonly string[]) =>
-      Promise.resolve(personIds.map((personId) => ({ personId, mail }))),
+      Promise.resolve(personIds.map((personId) => ({ personId, mail, push }))),
     known: (_: string, subjectId: string) =>
       Promise.resolve(rows.filter((entry) => entry.subjectId === subjectId)),
     create(
@@ -69,8 +72,12 @@ function memory({
       Object.assign(row(id) ?? {}, { version, readAt: null, mailedAt: null });
       return Promise.resolve();
     },
-    deliver(id: string) {
+    queueMail(id: string) {
       delivered.push(id);
+      return Promise.resolve();
+    },
+    queuePush(id: string) {
+      pushed.push(id);
       return Promise.resolve();
     },
     describe: (_: string, __: string, ids: readonly string[]) =>

@@ -53,3 +53,29 @@ self.addEventListener("fetch", (event) => {
     );
   }
 });
+/** Shows the neutral text of a message; repeating it replaces the first one. */
+self.addEventListener("push", (event) => {
+  const { id, path, text } = event.data?.json() ?? {};
+  event.waitUntil(
+    self.registration.showNotification("Gemeindeplanung", {
+      body: text,
+      tag: id,
+      icon: "/icon-192.png",
+      data: { path },
+    }),
+  );
+});
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const address = new URL(
+    event.notification.data?.path ?? "/",
+    self.location.origin,
+  ).href;
+  const open = async () => {
+    const [page] = await self.clients.matchAll({ type: "window" });
+    if (!page) return self.clients.openWindow(address);
+    await page.focus();
+    return page.navigate(address);
+  };
+  event.waitUntil(open());
+});

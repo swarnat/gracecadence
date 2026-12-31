@@ -26,7 +26,7 @@ export interface PersonDisclosures {
   readonly groups: DisclosureOf<"memberships">;
   readonly posts: DisclosureOf<"posts">;
   readonly notifications: DisclosureOf<
-    "notifications" | "notificationSettings"
+    "notifications" | "notificationSettings" | "pushDevices"
   >;
   readonly registrations: DisclosureOf<"registrations" | "submissions">;
   readonly resources: DisclosureOf<"bookings">;

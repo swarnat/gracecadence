@@ -8,6 +8,7 @@ import {
   type AssignmentJobTransaction,
   type AssignmentKey,
 } from "@gemeinde/backend/service-planning";
+import type { Notifier } from "@gemeinde/contracts/notifications";
 import type { Prisma } from "@prisma/client";
 import { principal, type Actor } from "../../access";
 import type { Database, DatabaseReadClient } from "../../database";
@@ -20,6 +21,7 @@ import type { Mail } from "../../mail";
 import { digest } from "../../primitives";
 import { eligibleMembership } from "../../service-planning-store";
 import { recordAssignmentAnswer } from "../../service-assignment-record";
+import { noticeRequest } from "./service-request-notice";
 import { serviceRequestMessage } from "./service-request-mail";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
@@ -266,6 +268,7 @@ type Reminder = AttemptRow & {
 function jobs(
   tx: Prisma.TransactionClient,
   mail: Mail,
+  notifier: Notifier,
 ): AssignmentJobTransaction<Reminder> {
   return {
     async loadReminder(id) {
@@ -286,7 +289,8 @@ function jobs(
         }
       );
     },
-    async queueReminder({ id, position }, email) {
+    async queueReminder({ id, personId, position }, email) {
+      await noticeRequest(notifier, { id, personId }, true);
       await mail.enqueue(
         "reminder:" + id,
         serviceRequestMessage(mail, {
@@ -318,7 +322,11 @@ function jobs(
   };
 }
 
-export function createAssignmentWorker(db: Database, mail: Mail) {
+export function createAssignmentWorker(
+  db: Database,
+  mail: Mail,
+  notifier: Notifier,
+) {
   return {
     onApplicationBootstrap: () =>
       mail.reminders((assignmentId, task) =>
@@ -333,7 +341,7 @@ export function createAssignmentWorker(db: Database, mail: Mail) {
           {
             now: () => new Date(),
             inTransaction: (work) =>
-              systemWrite(db, (tx) => work(jobs(tx, mail))),
+              systemWrite(db, (tx) => work(jobs(tx, mail, notifier))),
           },
         ),
       ),
