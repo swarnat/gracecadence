@@ -32,7 +32,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Erweiterungen:** Der Betrieb kann geprüfte lokale Erweiterungen einbinden.
 - **Betrieb auf einem eigenen Server:** Für den Betrieb gibt es jetzt ein Docker-Image und eine fertige Konfiguration mit HTTPS, täglicher Sicherung und Wiederherstellung. Mehr dazu unter [Betrieb und Sicherung](./betrieb.md).
 - **Schlüssel wechseln:** `APP_SECRET` lässt sich austauschen, ohne dass zweite Faktoren oder wartende E-Mails verloren gehen. Mehr dazu unter [Schlüssel wechseln](./betrieb.md#schlussel-wechseln).
-- **Rollenbündel Gruppenleitung:** Das neue Bündel passt für alle, die eine einzelne Gruppe oder Freizeit leiten. Sie sehen deren Mitglieder und Anmeldungen und planen Treffen, ohne Einblick in andere Freizeiten zu bekommen. Es steht auch nach einem Update bereit. Mehr dazu unter [Mitgelieferte Rollenbündel](./verwaltung.md#mitgelieferte-rollenbundel).
+- **Rollenbündel Gruppenleitung:** Das neue Bündel passt für alle, die eine einzelne Gruppe oder Freizeit leiten. Sie sehen deren Mitglieder und Anmeldungen und planen Treffen, ohne Einblick in andere Freizeiten zu bekommen. Mehr dazu unter [Mitgelieferte Rollenbündel](./verwaltung.md#mitgelieferte-rollenbundel).
 
 ### Fehler
 
@@ -69,6 +69,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Das öffentliche Anmeldeformular sagt genauer, was mit den Angaben passiert.
 - Der Menüpunkt **Anmeldungen** erscheint für alle mit Konto.
 - Personen, die sich ohne Konto anmelden, bekommen den Personenstatus **Gast**. Er wird bei der ersten solchen Anmeldung angelegt.
+- **Startdaten ergänzen:** In bestehenden Installationen fehlt das Rollenbündel **Gruppenleitung** zunächst. Führe nach dem Update auf dem Server `docker compose run --rm setup` aus, in der lokalen Umgebung `pnpm db:seed`. Das funktioniert jetzt auch, wenn das erste Bürokonto eine andere E-Mail-Adresse bekommen hat. Mehr dazu unter [Aktualisieren](./betrieb.md#aktualisieren).
 - In bestehenden Installationen legt `pnpm db:seed` den Gruppentyp **Freizeit** nachträglich an. Gibt es ihn schon, werden nur fehlende Rollen ergänzt.
 - Das Archivieren von Personen und Rollenbündeln sowie das Veröffentlichen und Zurückziehen von Dokumenten verlangen eine Bestätigung.
 - Auch das Absagen eines Dienstes, das Ablehnen eines Tauschs, das Löschen einer Abwesenheit, das Widerrufen eines Kalenderabonnements, das Entfernen einer Beziehung sowie das Archivieren von Ressourcen, Eventvorlagen, Nachrichtenvorlagen, Arrangements, Ansichten und Rechtevergaben verlangen eine Bestätigung.

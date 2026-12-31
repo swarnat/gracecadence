@@ -186,7 +186,7 @@ So gibst du dem Team einer Freizeit Einblick in deren Anmeldungen:
 
 Das Team sieht dann nur die Anmeldungen dieser Freizeit. Antworten ab der Stufe **Leiterdetails**, zum Beispiel Allergien, bleiben verborgen. Braucht das Team sie, vergib zusätzlich das Einzelrecht **Anmeldungen sehen** mit Stufe 4 für dieselbe Gruppe. Freigeben, Ablehnen und Vorziehen erlaubt erst **Anmeldungen und Warteliste bearbeiten**.
 
-Ein Update ergänzt fehlende Rollenbündel, ändert vorhandene aber nicht. Neue Rechte trägst du dort selbst nach.
+Fehlt nach einem Update ein Rollenbündel, ergänzt es der Betrieb des Servers, wie unter [Aktualisieren](./betrieb.md#aktualisieren) beschrieben. Vorhandene Bündel ändern sich dabei nicht. Neue Rechte trägst du dort selbst nach.
 
 ## E-Mails verschicken
 

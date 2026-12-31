@@ -61,6 +61,12 @@ login() {
 compose exec -T app ffmpeg -version >/dev/null || fail "ffmpeg"
 if compose exec -T app sh -c 'touch /app/x' 2>/dev/null; then fail "Image ist beschreibbar"; fi
 
+echo "Startdaten nach einem Update"
+bundle="FROM \"Bundle\" WHERE name = 'Gruppenleitung'"
+sql "DELETE FROM \"BundleRevision\" WHERE \"bundleId\" IN (SELECT id $bundle); DELETE $bundle"
+compose run --rm -T setup
+[ "$(sql "SELECT count(*) $bundle")" = 1 ] || fail "Fehlendes Rollenbündel"
+
 echo "Sicherung und Wiederherstellung"
 person() { sql "INSERT INTO \"Person\" (id, \"firstName\", \"lastName\") VALUES ('$1', 'Test', '$1')"; }
 person before

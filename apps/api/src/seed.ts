@@ -89,9 +89,14 @@ async function grantAdministration(tx: Transaction, groupId: string) {
 
 async function seedAdministrator(tx: Transaction, env: SeedEnvironment) {
   const email = env.ADMIN_EMAIL;
-  if (await tx.userAccount.findUnique({ where: { email } })) return;
-  if (await tx.userAccount.count())
-    throw new Error("Ein Administrationskonto wurde bereits eingerichtet.");
+  // After an update the seed only adds missing defaults. The first account may
+  // have another address by now, so any account counts as set up.
+  if (await tx.userAccount.count()) {
+    process.stdout.write(
+      "Es gibt bereits Konten. Fehlende Startdaten sind ergänzt, ein Konto wurde nicht angelegt.\n",
+    );
+    return;
+  }
   const adminPassword = password
     .min(env.PASSWORD_MIN_LENGTH)
     .parse(env.ADMIN_PASSWORD);
