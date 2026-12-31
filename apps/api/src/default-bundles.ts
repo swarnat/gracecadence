@@ -11,6 +11,10 @@ import {
  * the access administration afterwards; the seed never overwrites them.
  */
 const personRead = "person.read" satisfies Permission;
+const groupRead = "group.read" satisfies Permission;
+const membershipEdit = "membership.edit" satisfies Permission;
+const absenceEdit = "absence.edit" satisfies Permission;
+const mailSend = "mail.send" satisfies Permission;
 /** Leaders see people up to the contact details. */
 const leaderPersonLevel = 3;
 
@@ -21,7 +25,7 @@ const resourceManagement = [
   "resource.manage",
 ] as const satisfies readonly Permission[];
 const groupReading = [
-  "group.read",
+  groupRead,
   "eventGroup.read",
 ] as const satisfies readonly Permission[];
 const calendarWork = [
@@ -45,7 +49,7 @@ const office = [
   ...groupReading,
   "group.edit",
   "group.type.manage",
-  "membership.edit",
+  membershipEdit,
   ...meetingPermissions,
   "eventGroup.manage",
   ...calendarWork,
@@ -55,8 +59,8 @@ const office = [
   "service.assign",
   ...resourceManagement,
   ...offerPermissions,
-  "absence.edit",
-  "mail.send",
+  absenceEdit,
+  mailSend,
   "mail.template.manage",
   ...announcementPermissions,
   "settings.manage",
@@ -66,15 +70,30 @@ const office = [
 const leaders = [
   personRead,
   ...groupReading,
-  "membership.edit",
+  membershipEdit,
   ...meetingPermissions,
   ...calendarWork,
   "service.read",
   "service.assign",
   "service.swap",
   "resource.book",
-  "absence.edit",
-  "mail.send",
+  absenceEdit,
+  mailSend,
+] as const satisfies readonly Permission[];
+
+/**
+ * For those who lead one group or offer. A bundle can only be granted where
+ * all of its permissions apply, so this one holds nothing that a single group
+ * cannot limit. `leaders` would show the registrations of a whole campus.
+ */
+const groupLeaders = [
+  personRead,
+  groupRead,
+  membershipEdit,
+  ...meetingPermissions,
+  "registration.read",
+  absenceEdit,
+  mailSend,
 ] as const satisfies readonly Permission[];
 
 const members = [
@@ -87,12 +106,16 @@ const members = [
   "registration.apply",
 ] as const satisfies readonly Permission[];
 
+const leaderEntries = (granted: readonly Permission[]): PermissionEntry[] =>
+  granted.map((permission) => ({
+    permission,
+    level: permission === personRead ? leaderPersonLevel : undefined,
+  }));
+
 export const defaultBundles: Record<string, PermissionEntry[]> = {
   Ressourcenmanager: resourceManagement.map((permission) => ({ permission })),
   Büro: office.map((permission) => ({ permission, level: officeLevel })),
-  Leitung: leaders.map((permission) => ({
-    permission,
-    level: permission === personRead ? leaderPersonLevel : undefined,
-  })),
+  Leitung: leaderEntries(leaders),
+  Gruppenleitung: leaderEntries(groupLeaders),
   Mitglied: members.map((permission) => ({ permission })),
 };

@@ -44,6 +44,14 @@ docker compose build --pull app
 docker compose up --detach --wait
 ```
 
+Nennt das Changelog neue Startdaten, zum Beispiel ein neues Rollenbündel, ergänze sie danach mit:
+
+```sh
+docker compose run --rm setup
+```
+
+Der Befehl legt nur an, was unter dem mitgelieferten Namen fehlt. Vorhandene Rollenbündel und Konten ändert er nicht. Hast du ein mitgeliefertes Rollenbündel oder einen Gruppentyp umbenannt, entsteht das Original dabei noch einmal.
+
 Die Datenbank wird beim Start automatisch angepasst. Während des Neustarts ist die Anwendung kurz nicht erreichbar. Baue das Image auch ohne neue Version etwa einmal im Monat neu, damit Sicherheitsupdates von Node.js und Debian ankommen.
 
 ## Sichern
