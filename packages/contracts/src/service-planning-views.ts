@@ -37,6 +37,7 @@ export const assignmentCandidate = personLabel.extend({
 
 export const service = serviceInput.extend({
   id,
+  wikiPageId: id.nullable(),
   archivedAt: archiveDate,
   category: named,
 });
@@ -74,6 +75,8 @@ export const personalService = z.object({
   event: eventSummary,
   serviceName: z.string(),
   number: z.number(),
+  /** Wiki page that explains the service. */
+  instructions: z.object({ id, title: name }).nullable(),
 });
 
 /** Whether the person still has to answer the request for the service. */

@@ -10,6 +10,7 @@ import { activeEvents } from "../../event-view";
 import { serviceForCampus } from "../../service-planning-store";
 import {
   listPersonalServices,
+  type ReadableWikiAreas,
   previewPersonalService,
 } from "./assignment-workflow";
 import { assignmentCandidates } from "./candidates";
@@ -70,7 +71,10 @@ function listServices(
   });
 }
 
-export function createServicePlanningQueries(db: Database) {
+export function createServicePlanningQueries(
+  db: Database,
+  readableAreas: ReadableWikiAreas,
+) {
   const read = db.readClient("service-planning");
   return {
     listCategories: (
@@ -86,7 +90,7 @@ export function createServicePlanningQueries(db: Database) {
       query: Parameters<typeof assignmentCandidates>[2],
     ) => assignmentCandidates(read, actor, query),
     mine: (actor: Actor, query: Parameters<typeof listPersonalServices>[2]) =>
-      listPersonalServices(db, actor, query),
+      listPersonalServices({ db, readableAreas }, actor, query),
     /** The service behind a mailed link; the caller limits the attempts. */
     previewLink: (query: Parameters<typeof previewPersonalService>[1]) =>
       previewPersonalService(db, query),

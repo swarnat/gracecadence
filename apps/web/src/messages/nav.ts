@@ -8,6 +8,7 @@ export const nav = {
   groups: "Gruppen",
   posts: "Beiträge",
   offers: "Angebote",
+  wiki: "Wiki",
   registrations: "Anmeldungen",
   admin: "Verwaltung",
   access: "Rollen und Rechte",

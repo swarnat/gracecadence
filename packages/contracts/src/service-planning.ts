@@ -1,17 +1,29 @@
 import { z } from "zod";
 import { date, id, instant, name, shortText, token } from "./scalars.js";
 
-export const serviceInput = z.object({ name, categoryId: id, teamId: id });
+export const serviceInput = z.object({
+  name,
+  categoryId: id,
+  teamId: id,
+  /** Wiki page with instructions; stays as it is when left out. */
+  wikiPageId: id.nullish(),
+});
 export const demandInput = z.object({
   serviceId: id,
   count: z.number().int().min(0).max(50),
 });
 export const requestInput = z.object({ personId: id });
 
+/**
+ * Adds a service. Needs `service.manage` for the team. Fails with `not_found`
+ * for unknown teams and categories and with `invalid` for a wiki page that
+ * the team cannot read. One transaction.
+ */
 export const servicesCreateCommand = z.object({
   name: z.literal("services.create.v1"),
   input: serviceInput,
 });
+/** Changes a service. Rights and errors as for `services.create.v1`. */
 export const servicesUpdateCommand = z.object({
   name: z.literal("services.update.v1"),
   serviceId: id,

@@ -95,6 +95,10 @@ export function groups(
         (await tx.image.findFirst({
           where: { groupId: id },
           select: idOnly,
+        })) ||
+        (await tx.wikiArea.findFirst({
+          where: { groupId: id },
+          select: idOnly,
         }))
       );
     },

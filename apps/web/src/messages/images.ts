@@ -1,9 +1,9 @@
 export const images = {
   title: "Bilder",
-  summary: "Bilder deiner Gruppen, zum Beispiel für Beiträge",
+  summary: "Bilder deiner Gruppen, zum Beispiel für Beiträge und das Wiki",
   group: "Gruppe",
   noGroups:
-    "Zurzeit gibt es keine Gruppe, deren Bilder du verwalten kannst. Dafür brauchst du das Recht, Gruppenbeiträge zu bearbeiten.",
+    "Zurzeit gibt es keine Gruppe, deren Bilder du verwalten kannst. Dafür brauchst du das Recht, Gruppenbeiträge oder das Wiki zu bearbeiten.",
   folders: "Ordner",
   noFolder: "Ohne Ordner",
   upload: "Bilder hochladen",

@@ -152,6 +152,10 @@ export const personData = z.object({
       publishedAt: archiveDate,
     })
     .array(),
+  /** Versions of wiki pages that the person saved. */
+  wikiVersions: z
+    .object({ area: text, title: text, text, createdAt: instant })
+    .array(),
   notifications: z
     .object({
       category: notificationCategory,

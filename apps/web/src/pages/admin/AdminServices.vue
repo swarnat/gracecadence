@@ -1,11 +1,14 @@
 <script setup lang="ts">
+import { ref, watch } from "vue";
 import { api, result } from "../../api";
 import { useEntityForm } from "../../entity-form";
 import Feedback from "../../components/Feedback.vue";
 import FormActions from "../../components/FormActions.vue";
+import SearchSelect from "../../components/SearchSelect.vue";
+import { useLatest } from "../../latest";
 import { useSession } from "../../session";
 import { useTask } from "../../task";
-import type { Service, ServiceInput } from "../../types";
+import type { Service, ServiceInput, WikiOption } from "../../types";
 import { useAdminStore } from "./store";
 
 const session = useSession();
@@ -18,11 +21,12 @@ void run(() =>
 );
 
 const form = useEntityForm<Service, ServiceInput>({
-  empty: () => ({ name: "", categoryId: "", teamId: "" }),
+  empty: () => ({ name: "", categoryId: "", teamId: "", wikiPageId: null }),
   fromItem: (item) => ({
     name: item.name,
     teamId: item.teamId,
     categoryId: item.categoryId,
+    wikiPageId: item.wikiPageId,
   }),
   create: (body) => result(api.POST("/api/services", { body })),
   update: (id, body) =>
@@ -30,6 +34,23 @@ const form = useEntityForm<Service, ServiceInput>({
   reload: () => store.reload("services"),
 });
 const draft = form.draft;
+/** Pages that the whole chosen team can read. */
+const pages = ref<WikiOption[]>([]);
+const latestPages = useLatest((signal, groupId: string) =>
+  result(
+    api.GET("/api/wiki/options", { params: { query: { groupId } }, signal }),
+  ),
+);
+watch(
+  () => draft.value.teamId,
+  (teamId) => {
+    pages.value = [];
+    if (teamId)
+      void run(async () => {
+        pages.value = (await latestPages.run(teamId)) ?? [];
+      });
+  },
+);
 const teamName = (id: string) =>
   store.groups.find((team) => team.id === id)?.name;
 </script>
@@ -76,13 +97,23 @@ const teamName = (id: string) =>
       >
       <label class="field"
         >{{ $t("admin.team") }}
-        <select v-model="draft.teamId" required>
+        <select
+          v-model="draft.teamId"
+          required
+          @change="draft.wikiPageId = null"
+        >
           <option value="">{{ $t("common.choose") }}</option>
           <option v-for="item in store.teams" :key="item.id" :value="item.id">
             {{ item.name }}
           </option>
         </select></label
       >
+      <SearchSelect
+        v-if="pages.length || draft.wikiPageId"
+        v-model="draft.wikiPageId"
+        :label="$t('admin.wikiPage')"
+        :choices="[{ id: null, name: $t('admin.noWikiPage') }, ...pages]"
+      />
     </div>
     <FormActions
       :label="$t(form.id.value ? 'common.save' : 'common.add')"

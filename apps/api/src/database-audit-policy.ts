@@ -136,6 +136,11 @@ export const auditPolicy = {
   Post: { redact: ["title", "text"] },
   PostRole: {},
   PostImage: {},
+  WikiArea: {},
+  WikiCategory: {},
+  WikiPage: { redact: ["title", "text", "plain"] },
+  WikiVersion: { redact: ["title", "text"] },
+  WikiPageImage: {},
   // They follow from other changes that are logged themselves.
   Notification: { audited: false },
   NotificationPreference: {},

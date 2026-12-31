@@ -35,7 +35,7 @@ export const imagesFilter = z.object({
 });
 /** Where an image appears. */
 export const imageUse = z.object({
-  kind: z.enum(["post"]),
+  kind: z.enum(["post", "wiki"]),
   id,
   title: name,
   /** Whether readers see it there and the asking person may not change that. */
@@ -59,7 +59,7 @@ export const imageFolderCreateInput = imageFolderInput.extend({ groupId: id });
 /**
  * Stores a JPG, PNG or WebP for a group. Only two reduced copies are kept, not
  * the file itself, so the place and the device of a photo are gone. Needs
- * `post.edit` for the group. Fails with `invalid` for ended groups, for other
+ * `post.edit` or `wiki.edit` for the group. Fails with `invalid` for ended groups, for other
  * formats, for too many pixels and for a full image folder, with `too_large`
  * above the byte limit and with `not_found` for a folder of another group. The
  * copies are written before the transaction that makes them known.
@@ -72,7 +72,7 @@ export const imagesUploadCommand = z.object({
 });
 /**
  * Renames an image or moves it to another folder of its group. Needs
- * `post.edit` for the group. Fails with `not_found` for images or folders the
+ * `post.edit` or `wiki.edit` for the group. Fails with `not_found` for images or folders the
  * actor may not see. One transaction.
  */
 export const imagesUpdateCommand = z.object({
@@ -82,7 +82,7 @@ export const imagesUpdateCommand = z.object({
 });
 /**
  * Deletes an image for good, also its files and its name in the audit log.
- * It leaves a gap where it appears. Needs `post.edit` for the group. Fails with
+ * It leaves a gap where it appears. Needs `post.edit` or `wiki.edit` for the group. Fails with
  * `not_found`, and with `conflict` if it appears in a published text that the
  * actor may not change. The files go after the transaction; a daily job repeats
  * that if it fails.
@@ -92,7 +92,7 @@ export const imagesDeleteCommand = z.object({
   imageId: id,
 });
 /**
- * Adds a folder to the images of a group. Needs `post.edit` for the group.
+ * Adds a folder to the images of a group. Needs `post.edit` or `wiki.edit` for the group.
  * Fails with `invalid` for ended groups and with `conflict` for a name that the
  * group already has. One transaction.
  */
@@ -107,7 +107,7 @@ export const imageFoldersRenameCommand = z.object({
   input: imageFolderInput,
 });
 /**
- * Deletes an empty folder. Needs `post.edit` for the group. Fails with
+ * Deletes an empty folder. Needs `post.edit` or `wiki.edit` for the group. Fails with
  * `conflict` while it holds images. One transaction.
  */
 export const imageFoldersDeleteCommand = z.object({
@@ -115,15 +115,15 @@ export const imageFoldersDeleteCommand = z.object({
   folderId: id,
 });
 /**
- * The groups whose images the person may see, by name. Needs `post.edit` or
- * `post.publish` for each of them. Ended groups appear while they have images.
+ * The groups whose images the person may see, by name. Needs `post.edit`,
+ * `post.publish` or `wiki.edit` for each of them. Ended groups appear while they have images.
  */
 export const imagesListGroupsQuery = z.object({
   name: z.literal("images.list-groups.v1"),
 });
 /**
  * One folder of a group with the folders beside it, latest images first. Needs
- * `post.edit` or `post.publish` for the group, otherwise `not_found`.
+ * `post.edit`, `post.publish` or `wiki.edit` for the group, otherwise `not_found`.
  */
 export const imagesListQuery = z.object({
   name: z.literal("images.list.v1"),

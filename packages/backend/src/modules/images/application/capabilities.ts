@@ -25,7 +25,9 @@ export type ImageGroup = {
 /** Whoever writes for a group looks after its images. */
 export function imageRights(actor: ImageActor, group: ImageGroup) {
   const target = { groupIds: [group.id], campusId: group.campusId };
-  const edit = isParishGroup(group) && actor.allows(editPosts, target);
+  const edit =
+    isParishGroup(group) &&
+    (actor.allows(editPosts, target) || actor.allows("wiki.edit", target));
   return {
     edit,
     view: edit || (isParishGroup(group) && actor.allows(publishPosts, target)),

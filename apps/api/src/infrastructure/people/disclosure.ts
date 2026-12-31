@@ -25,6 +25,7 @@ export interface PersonDisclosures {
   readonly agenda: DisclosureOf<"agendaTasks">;
   readonly groups: DisclosureOf<"memberships">;
   readonly posts: DisclosureOf<"posts">;
+  readonly wiki: DisclosureOf<"wikiVersions">;
   readonly notifications: DisclosureOf<
     "notifications" | "notificationSettings" | "pushDevices"
   >;
@@ -186,6 +187,7 @@ export function disclosureTransaction(
       ...(await disclosures.servicePlanning(personIds)),
       ...(await disclosures.agenda(personIds)),
       ...(await disclosures.posts(personIds)),
+      ...(await disclosures.wiki(personIds)),
       ...(await disclosures.notifications(personIds)),
       ...(await disclosures.registrations(personIds)),
       ...(await disclosures.resources(personIds)),

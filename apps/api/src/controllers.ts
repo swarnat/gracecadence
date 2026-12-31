@@ -19,6 +19,7 @@ import { RegistrationsController } from "./registrations.controller";
 import { PublicOffersController } from "./public-offers.controller";
 import { GuestRegistrationsController } from "./guest-registrations.controller";
 import { PostsController } from "./posts.controller";
+import { WikiController } from "./wiki.controller";
 import { PeopleController } from "./people.controller";
 import { ResourcesController } from "./resources.controller";
 import { ServicePlanController } from "./service-plan.controller";
@@ -35,6 +36,7 @@ export const apiControllers = [
   GroupsController,
   MeetingsController,
   PostsController,
+  WikiController,
   ImagesController,
   OffersController,
   PublicOffersController,

@@ -414,9 +414,9 @@ Die Anwesenheit (M5-11 und M5-12) ist eine **Idee für später** und zunächst n
 
 ##### Wiki
 
-- **M6-13 Modul `wiki`: Bereiche, Kategorien, Seiten** — Ein Bereich gehört zu einer Gruppe oder gilt global. Aktive Mitglieder einer Gruppe lesen ihren Bereich. Rechte: `wiki.read` bzw. `wiki.edit` für die Gruppe. *backend, api, web* · Abh.: – · Größe: 2 PT · Akzeptanz: Die „Anleitung Begrüßungsdienst“ im Bereich des Teams Welcome ist für alle Teammitglieder lesbar, für andere nicht.
-- **M6-14 Versionen und Wiederherstellung** — Jede Speicherung erzeugt eine neue Revision, nur anhängend. Dazu eine Unterschiedsansicht. Wiederherstellen erzeugt eine neue Revision mit Verweis auf die Quelle. Konflikte werden über die Revision erkannt. *api, web* · Abh.: M6-13 · Größe: 1,5 PT · Akzeptanz: Die Technikleitung stellt nach einer fehlerhaften Änderung die vorherige Fassung wieder her und beide Fassungen bleiben im Verlauf.
-- **M6-15 Wiki-Suche und Verknüpfung** — Volltextsuche wie in M4-21, nur über lesbare Bereiche. Ein Dienst kann auf eine Wiki-Seite verlinken, sodass Eingeteilte die Anleitung unter **Meine Dienste** sehen. *api, web* · Abh.: M6-13, M4-21 · Größe: 1,5 PT · Akzeptanz: Die Suche findet keine Seiten aus nicht lesbaren Bereichen.
+- **M6-13 Modul `wiki`: Bereiche, Kategorien, Seiten** — Ein Bereich gehört zu einer Gruppe oder gilt global. Aktive Mitglieder einer Gruppe lesen ihren Bereich. Rechte: `wiki.read` bzw. `wiki.edit` für die Gruppe. *backend, api, web* · Abh.: – · Größe: 2 PT · Status: umgesetzt · Akzeptanz: Die „Anleitung Begrüßungsdienst“ im Bereich des Teams Welcome ist für alle Teammitglieder lesbar, für andere nicht.
+- **M6-14 Versionen und Wiederherstellung** — Jede Speicherung erzeugt eine neue Revision, nur anhängend. Dazu eine Unterschiedsansicht. Wiederherstellen erzeugt eine neue Revision mit Verweis auf die Quelle. Konflikte werden über die Revision erkannt. *api, web* · Abh.: M6-13 · Größe: 1,5 PT · Status: umgesetzt · Akzeptanz: Die Technikleitung stellt nach einer fehlerhaften Änderung die vorherige Fassung wieder her und beide Fassungen bleiben im Verlauf.
+- **M6-15 Wiki-Suche und Verknüpfung** — Volltextsuche wie in M4-21, nur über lesbare Bereiche. Ein Dienst kann auf eine Wiki-Seite verlinken, sodass Eingeteilte die Anleitung unter **Meine Dienste** sehen. *api, web* · Abh.: M6-13, M4-21 · Größe: 1,5 PT · Status: umgesetzt · Akzeptanz: Die Suche findet keine Seiten aus nicht lesbaren Bereichen.
 
 ##### Begleitung
 
@@ -431,7 +431,7 @@ Die Anwesenheit (M5-11 und M5-12) ist eine **Idee für später** und zunächst n
 ##### Optionale Pakete und Abschluss
 
 - **M6-20 Entscheidungsvorlage für Bedarfspakete** — Pilotrückmeldungen zu Chat, Anbindung eines externen Newsletter-Dienstes, regelbasierten dynamischen Gruppen und nativer App auswerten. Je Paket Nutzen, Aufwand, Datenschutz und Entscheidungskriterium festhalten. *Doku* · Abh.: M3-05 · Größe: 0,5 PT · Akzeptanz: Die Leitung hat für jedes Paket „umsetzen“ oder „zurückstellen“ entschieden.
-- **M6-21 Startprofile und Doku** — Startprofile ergänzen: Büro mit `post.*`, `newsletter.manage`, `wiki.*`, `followup.*` und `routine.manage`, Leitung mit `post.edit`, `post.publish`, `wiki.edit` und `followup.manage`, Gruppenleitung ebenso je Gruppe, Mitglieder lesen über ihre Mitgliedschaft ohne eigenes Recht (`post.read` gälte sonst für alle Gruppen). Neue Seiten `pages/kommunikation.md`, `pages/wiki.md` und `pages/begleitung.md`, dazu `pages/einstieg.md` (Benachrichtigungen, Push). *shared, Doku* · Abh.: M6-01 bis M6-19 · Größe: 1 PT · Status: Beiträge umgesetzt.
+- **M6-21 Startprofile und Doku** — Startprofile ergänzen: Büro mit `post.*`, `newsletter.manage`, `wiki.*`, `followup.*` und `routine.manage`, Leitung mit `post.edit`, `post.publish`, `wiki.edit` und `followup.manage`, Gruppenleitung ebenso je Gruppe, Mitglieder lesen über ihre Mitgliedschaft ohne eigenes Recht (`post.read` gälte sonst für alle Gruppen). Neue Seiten `pages/kommunikation.md`, `pages/wiki.md` und `pages/begleitung.md`, dazu `pages/einstieg.md` (Benachrichtigungen, Push). *shared, Doku* · Abh.: M6-01 bis M6-19 · Größe: 1 PT · Status: Beiträge und Wiki umgesetzt.
 - **M6-22 E2E-Abnahme M6** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle M6-Aufgaben · Größe: 1,5 PT.
 
 **Abnahme M6 (E2E):**

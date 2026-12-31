@@ -5,9 +5,13 @@ export const EVENT_RESOURCE_BOOKINGS = Symbol("event resource bookings");
 export const MEETING_RESOURCE_BOOKINGS = Symbol("meeting resource bookings");
 export const PEOPLE_QUERIES = Symbol("people queries");
 
+/** The areas of the wiki that the actor may read, by id. */
+export const READABLE_WIKI_AREAS = Symbol("readable wiki areas");
+
 /** Areas whose texts show images from the image folders. */
 export const IMAGE_USAGE = {
   posts: Symbol("images in posts"),
+  wiki: Symbol("images in the wiki"),
 };
 
 /** Tells people about records of other modules. */
@@ -29,6 +33,7 @@ export const PERSON_DISCLOSURE = {
   registrations: Symbol("registration disclosure"),
   resources: Symbol("booking disclosure"),
   servicePlanning: Symbol("service disclosure"),
+  wiki: Symbol("wiki disclosure"),
 };
 
 /** One provider per module that stores something about people. */
@@ -41,4 +46,5 @@ export const PERSON_ERASURE = {
   registrations: Symbol("registration erasure"),
   resources: Symbol("booking erasure"),
   servicePlanning: Symbol("service erasure"),
+  wiki: Symbol("wiki erasure"),
 };

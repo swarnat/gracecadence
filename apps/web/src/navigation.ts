@@ -91,6 +91,14 @@ export const navLinks: readonly NavLink[] = [
     show: () => true,
   },
   {
+    to: "/wiki",
+    group: "parish",
+    label: "nav.wiki",
+    glyph: "≡",
+    // Members read the areas of their groups here without any right.
+    show: () => true,
+  },
+  {
     to: "/personen",
     group: "parish",
     label: "nav.people",
