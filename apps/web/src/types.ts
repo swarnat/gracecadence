@@ -38,6 +38,13 @@ import type {
   meetingScope,
   meetingsFilter,
 } from "@gemeinde/contracts/meetings";
+import type {
+  post,
+  postAction,
+  postGroup,
+  postPage,
+  postState,
+} from "@gemeinde/contracts/posts";
 import type { disclosure } from "@gemeinde/contracts/disclosure";
 import type { announcementItem } from "@gemeinde/contracts/announcements";
 import type {
@@ -264,4 +271,9 @@ export type MeetingInput = z.infer<typeof meetingInput>;
 export type MeetingPage = z.infer<typeof meetingPage>;
 export type MeetingScope = z.infer<typeof meetingScope>;
 export type MeetingPeriod = z.infer<typeof meetingsFilter>["period"];
+export type Post = z.infer<typeof post>;
+export type PostAction = z.infer<typeof postAction>;
+export type PostGroup = z.infer<typeof postGroup>;
+export type PostPage = z.infer<typeof postPage>;
+export type PostState = z.infer<typeof postState>;
 export type Disclosure = z.infer<typeof disclosure>;

@@ -83,6 +83,14 @@ export const navLinks: readonly NavLink[] = [
     waiting: ({ bookings }) => bookings,
   },
   {
+    to: "/beitraege",
+    group: "parish",
+    label: "nav.posts",
+    glyph: "¶",
+    // Members read the posts of their groups here without any right.
+    show: () => true,
+  },
+  {
     to: "/personen",
     group: "parish",
     label: "nav.people",

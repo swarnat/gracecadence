@@ -44,6 +44,9 @@ Kanonische Bausteine:
 | Dienst oder Tausch absagen                      | `useConfirmDecline()`                                                                             |
 | Anlegen und Bearbeiten in Verwaltungslisten     | `useEntityForm()`                                                                                 |
 | Auswahl aus langen Listen (Personen, Gruppen …) | `SearchSelect.vue`, Einträge für Personen mit `personChoices` aus `apps/web/src/option-search.ts` |
+| Text mit Markdown sicher anzeigen               | `MarkdownText.vue`, nie `v-html`                                                                  |
+| Mitgliedschaften einer Person heute             | `ownMemberships` aus `apps/api/src/primitives.ts`                                                 |
+| Gruppen des Gemeindelebens erkennen             | `isParishGroup`, `isRunningParishGroup` aus `@gemeinde/contracts/groups`                          |
 | Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                 |
 | Jemanden für ein Angebot anmelden               | `RegistrationDialog.vue`, Fragen je Person mit `RegistrationAnswers.vue`                          |
 

@@ -67,6 +67,8 @@ export const modelWriteOwners = {
   Meeting: "meetings",
   MeetingSeries: "meetings",
   MeetingSeriesResource: "meetings",
+  Post: "posts",
+  PostRole: "posts",
   Resource: "resources",
   Booking: "resources",
 } as const satisfies Record<Prisma.ModelName, string>;
@@ -94,6 +96,8 @@ const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "Registration",
   "GuestRegistration",
   "RegistrationOutbox",
+  "Post",
+  "PostRole",
 ]);
 /**
  * Models whose records are deleted while the audit log keeps them.
@@ -251,6 +255,7 @@ const crossModuleReads: Partial<
     "EventGroup",
     "Appointment",
   ],
+  posts: ["Group", "GroupType", "GroupRole", "Membership", "Person"],
   registrations: [
     "Group",
     "GroupType",

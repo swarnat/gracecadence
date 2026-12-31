@@ -726,6 +726,94 @@ export interface paths {
     patch: operations["MeetingsController_archive"];
     trace?: never;
   };
+  "/api/posts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lesbare Beiträge auflisten, die neuesten zuerst */
+    get: operations["PostsController_list"];
+    put?: never;
+    /** Einen Entwurf für eine Gruppe schreiben */
+    post: operations["PostsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/posts/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gruppen auflisten, für die das Konto Beiträge schreiben darf */
+    get: operations["PostsController_groups"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/posts/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Einen Beitrag lesen */
+    get: operations["PostsController_get"];
+    put?: never;
+    post?: never;
+    /** Einen Entwurf oder archivierten Beitrag endgültig löschen */
+    delete: operations["PostsController_remove"];
+    options?: never;
+    head?: never;
+    /** Einen Beitrag ändern */
+    patch: operations["PostsController_update"];
+    trace?: never;
+  };
+  "/api/posts/{id}/publish": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Einen Entwurf oder archivierten Beitrag veröffentlichen */
+    patch: operations["PostsController_publish"];
+    trace?: never;
+  };
+  "/api/posts/{id}/archive": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Einen veröffentlichten Beitrag archivieren */
+    patch: operations["PostsController_archive"];
+    trace?: never;
+  };
   "/api/offers": {
     parameters: {
       query?: never;
@@ -6077,6 +6165,276 @@ export interface operations {
       };
     };
   };
+  PostsController_list: {
+    parameters: {
+      query?: {
+        state?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+        groupId?: string;
+        mine?: "true" | "false";
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            posts: {
+              /** Format: uuid */
+              id: string;
+              revision: number;
+              title: string;
+              text: string;
+              /** @enum {string} */
+              state: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+              publishedAt: string | null;
+              editedAt: string | null;
+              author: string | null;
+              group: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              };
+              roles: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+              }[];
+              actions: ("edit" | "publish" | "archive" | "delete")[];
+            }[];
+            hasMore: boolean;
+          };
+        };
+      };
+    };
+  };
+  PostsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          title: string;
+          text: string;
+          roleIds: string[];
+          /** Format: uuid */
+          groupId: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  PostsController_groups: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            roles: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            canPublish: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  PostsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            revision: number;
+            title: string;
+            text: string;
+            /** @enum {string} */
+            state: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+            publishedAt: string | null;
+            editedAt: string | null;
+            author: string | null;
+            group: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            roles: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            actions: ("edit" | "publish" | "archive" | "delete")[];
+          };
+        };
+      };
+    };
+  };
+  PostsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  PostsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          title: string;
+          text: string;
+          roleIds: string[];
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  PostsController_publish: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  PostsController_archive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
   OffersController_list: {
     parameters: {
       query?: {
@@ -8032,6 +8390,16 @@ export interface operations {
                 parts: ("REQUESTED" | "CONTACT" | "DECIDED")[];
                 purpose: string | null;
                 reason: string | null;
+              }[];
+              posts: {
+                group: string;
+                title: string;
+                text: string;
+                /** @enum {string} */
+                postState: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+                /** Format: date-time */
+                createdAt: string;
+                publishedAt: string | null;
               }[];
               changes: {
                 /** Format: date-time */

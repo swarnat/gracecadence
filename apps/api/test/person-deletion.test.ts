@@ -160,6 +160,10 @@ describe("Personendaten endgültig löschen", () => {
     expect(
       await env.db.booking.findUnique({ where: { id: planned.bookedFor.id } }),
     ).toMatchObject({ contactId: null, purpose: null });
+    // The group keeps the post, but not who wrote it.
+    expect(
+      await env.db.post.findUnique({ where: { id: planned.post.id } }),
+    ).toMatchObject({ title: "Löschbeitrag", authorId: null });
     expect(
       await env.db.eventAgenda.findUnique({ where: { id: planned.agendaId } }),
     ).toMatchObject({

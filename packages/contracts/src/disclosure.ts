@@ -2,6 +2,7 @@ import { z } from "zod";
 import { customValue } from "./event-data.js";
 import { memberState } from "./groups.js";
 import { personField, relationKind } from "./people.js";
+import { postState } from "./posts.js";
 import { registrationState } from "./registrations.js";
 import { bookingState } from "./resources.js";
 import { archiveDate, date, id, instant } from "./scalars.js";
@@ -138,6 +139,16 @@ export const personData = z.object({
       parts: z.enum(["REQUESTED", "CONTACT", "DECIDED"]).array(),
       purpose: optionalText,
       reason: optionalText,
+    })
+    .array(),
+  posts: z
+    .object({
+      group: text,
+      title: text,
+      text,
+      postState,
+      createdAt: instant,
+      publishedAt: archiveDate,
     })
     .array(),
   /** Earlier values of the profile in the audit log. */

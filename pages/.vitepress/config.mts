@@ -11,6 +11,7 @@ export default defineConfig({
       { text: "Kalender und Dienstplanung", link: "/planung" },
       { text: "Ressourcen", link: "/ressourcen" },
       { text: "Personen, Gruppen und Rechte", link: "/verwaltung" },
+      { text: "Beiträge für Gruppen", link: "/kommunikation" },
       { text: "Angebote", link: "/angebote" },
       { text: "Anmeldungen", link: "/anmeldung" },
       { text: "Lieddatenbank", link: "/lieder" },

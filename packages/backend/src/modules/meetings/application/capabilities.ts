@@ -2,7 +2,12 @@ import {
   calendarPermissions,
   type Permission,
 } from "@gemeinde/contracts/access";
-import type { GroupInput, GroupTypeInput } from "@gemeinde/contracts/groups";
+import {
+  isParishGroup,
+  isRunningParishGroup,
+  type GroupInput,
+  type GroupTypeInput,
+} from "@gemeinde/contracts/groups";
 import type { Principal } from "@gemeinde/foundation";
 
 export const editMeetings = "meeting.edit";
@@ -33,11 +38,6 @@ export const meetingTarget = ({
   groupIds: [id],
   campusId,
 });
-/** User groups only hand out rights, so they never have meetings. */
-const hasMeetings = ({ purpose }: MeetingGroup) => purpose !== "USER";
-/** Ended groups keep their meetings but get no new ones. */
-export const takesMeetings = (group: MeetingGroup) =>
-  hasMeetings(group) && (group.state === "DRAFT" || group.state === "ACTIVE");
 
 export const maySeeEvent = (
   actor: MeetingActor,
@@ -51,7 +51,8 @@ export const maySeeEvent = (
   );
 
 export const mayPlanMeetings = (actor: MeetingActor, group: MeetingGroup) =>
-  takesMeetings(group) && actor.allows(editMeetings, meetingTarget(group));
+  isRunningParishGroup(group) &&
+  actor.allows(editMeetings, meetingTarget(group));
 
 /** Members see the meetings of their group without a right. */
 export function meetingCapabilities(
@@ -61,7 +62,7 @@ export function meetingCapabilities(
   const mayEdit = actor.allows(editMeetings, meetingTarget(group));
   return {
     canRead:
-      hasMeetings(group) &&
+      isParishGroup(group) &&
       (mayEdit ||
         group.isMember ||
         actor.allows(readMeetings, meetingTarget(group))),

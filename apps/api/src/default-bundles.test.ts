@@ -53,6 +53,9 @@ describe("defaultBundles", () => {
         "meeting.edit",
       ]),
     );
+    expect(permissionsOf("Gruppenleitung")).toEqual(
+      expect.arrayContaining(["post.edit", "post.publish"]),
+    );
     // Otherwise the bundle could not be granted for one group.
     for (const permission of permissionsOf("Gruppenleitung") ?? [])
       expect(permissions[permission].scopes).toContain("GROUP");

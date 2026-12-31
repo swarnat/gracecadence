@@ -27,6 +27,7 @@ export function createCommands(modules: ModuleOperations) {
       ...modules.people.commands,
       ...modules.registrations.commands,
       ...modules.meetings.commands,
+      ...modules.posts.commands,
       ...available("resources", modules.resources.commands),
       ...modules.servicePlanning.commands,
       ...available("songs", modules.songs.commands),

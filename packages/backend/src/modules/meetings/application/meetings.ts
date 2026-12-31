@@ -1,3 +1,4 @@
+import { isRunningParishGroup } from "@gemeinde/contracts/groups";
 import {
   meetingsArchiveCommand,
   meetingsCreateCommand,
@@ -37,7 +38,6 @@ import {
   editMeetings,
   maySeeEvent,
   meetingTarget,
-  takesMeetings,
   type LinkedEvent,
   type MeetingActor,
   type MeetingGroup,
@@ -102,7 +102,7 @@ interface MeetingWrites extends Clock {
   inTransaction<T>(work: (tx: MeetingTransaction) => Promise<T>): Promise<T>;
 }
 function assertTakesMeetings(group: MeetingGroup) {
-  if (!takesMeetings(group))
+  if (!isRunningParishGroup(group))
     throw UseCaseError.invalid(
       "Treffen planst du nur für laufende Gruppen, nicht für Benutzergruppen.",
     );
@@ -347,6 +347,6 @@ export async function extendMeetingSeries(
 ) {
   const series = await tx.loadSeries(seriesId);
   const group = series && (await tx.loadGroup(series.groupId));
-  if (!group || !takesMeetings(group)) return [];
+  if (!group || !isRunningParishGroup(group)) return [];
   return applySeries(tx, series, now);
 }

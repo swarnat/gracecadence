@@ -4,7 +4,7 @@ import { recurrenceInput } from "@gemeinde/contracts/events";
 import type { Prisma } from "@prisma/client";
 import { groupWhere, scoped, scopesFor, type Actor } from "../../access";
 import type { Database, DatabaseReadClient } from "../../database";
-import { activeMemberships } from "../../primitives";
+import { ownMemberships } from "../../primitives";
 
 export const eventSelect = {
   id: true,
@@ -84,12 +84,6 @@ function meetingRow({
   };
 }
 
-/** The membership that makes the person part of a group today. */
-const ownMembership = (personId: string) => ({
-  ...activeMemberships(),
-  personId,
-});
-
 /** Groups whose meetings the actor may see; the use case checks them again. */
 function readableGroups(actor: Actor): Prisma.GroupWhereInput {
   const { OR: byRight } = scoped<Prisma.GroupWhereInput>(
@@ -102,7 +96,7 @@ function readableGroups(actor: Actor): Prisma.GroupWhereInput {
   // Without a list, a global right reaches every group.
   if (!byRight) return {};
   return {
-    OR: [...byRight, { memberships: { some: ownMembership(actor.personId) } }],
+    OR: [...byRight, { memberships: { some: ownMemberships(actor.personId) } }],
   };
 }
 
@@ -123,7 +117,7 @@ export function meetingReads(
       const group = await loadGroup(client, id);
       if (!group) return null;
       const membership = await client.membership.findFirst({
-        where: { ...ownMembership(personId), groupId: id },
+        where: { ...ownMemberships(personId), groupId: id },
         select: { id: true },
       });
       return { ...group, isMember: membership !== null };
@@ -167,7 +161,7 @@ export function meetingReads(
               ...groupSelect,
               name: true,
               memberships: {
-                where: ownMembership(personId),
+                where: ownMemberships(personId),
                 select: { id: true },
                 take: 1,
               },

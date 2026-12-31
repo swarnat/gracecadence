@@ -39,6 +39,7 @@ const sectionOf: Partial<Record<Prisma.ModelName, keyof PersonData>> = {
   Registration: "registrations",
   RegistrationBundle: "submissions",
   Booking: "bookings",
+  Post: "posts",
 };
 
 describe("Datenauskunft", () => {
