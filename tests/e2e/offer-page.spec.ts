@@ -1,44 +1,6 @@
 import { expect, test, url, signIn } from "./fixtures";
-import {
-  emailLink,
-  fixtures,
-  post,
-  role,
-  type Group,
-  invite,
-} from "./support/api";
+import { emailLink, fixtures, role, invite, offerFixture } from "./support/api";
 import { choose, openChoice } from "./support/select";
-
-/** An offer of a new type with one place; returns its group. */
-async function offerFixture(
-  api: Parameters<typeof post>[0],
-  typeName: string,
-  name: string,
-) {
-  const type = await post<Group>(api, "/api/group-types", {
-    name: typeName,
-    purpose: "OFFER",
-    roles: ["Mitarbeit", "Teilnehmer"],
-  });
-  const group = await post<Group>(api, "/api/groups", {
-    name,
-    typeId: type.id,
-    state: "ACTIVE",
-  });
-  await post(api, "/api/offers", {
-    groupId: group.id,
-    startsOn: "2027-07-10",
-    endsOn: "2027-07-17",
-    deadline: "2027-05-31",
-    capacity: 1,
-    occupyingRoleIds: [role(type, "Teilnehmer")],
-    approval: "AUTOMATIC",
-    strictOrder: false,
-    minAge: null,
-    maxAge: null,
-  });
-  return { id: group.id, type };
-}
 
 test("verwaltet Teilnehmer und Mitarbeitende eines Angebots", async ({
   adminPage: page,
