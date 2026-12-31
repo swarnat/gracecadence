@@ -18,6 +18,8 @@ import ImageThumbnail from "./ImageThumbnail.vue";
 const props = defineProps<{ groupId: string }>();
 /** Empty for the images outside of any folder. */
 const folderId = defineModel<string>("folderId", { default: "" });
+/** With this, a click chooses an image instead of opening it. */
+const chosen = defineModel<Image[]>("chosen");
 const { t } = useI18n();
 const { run, busy, error, notice } = useTask();
 const limit = imageFileLimit / (1024 * 1024);
@@ -100,6 +102,14 @@ async function upload(event: Event) {
     if (!failures.value.length) notice.value = t("images.uploaded");
   });
 }
+function open(image: Image) {
+  if (!chosen.value) opened.value = image;
+  else if (isChosen(image))
+    chosen.value = chosen.value.filter(({ id }) => id !== image.id);
+  else chosen.value = [...chosen.value, image];
+}
+const isChosen = (image: Image) =>
+  chosen.value?.some(({ id }) => id === image.id);
 function changed(message: string) {
   opened.value = undefined;
   return run(load, message);
@@ -180,7 +190,13 @@ function folderDeleted() {
     </ul>
     <ul v-if="list?.images.length" class="grid">
       <li v-for="image in list.images" :key="image.id">
-        <button type="button" class="tile" @click="opened = image">
+        <button
+          type="button"
+          class="tile"
+          :class="{ chosen: isChosen(image) }"
+          :aria-pressed="chosen && isChosen(image)"
+          @click="open(image)"
+        >
           <ImageThumbnail :image="image" />
           <span class="small">{{ image.name }}</span>
         </button>
@@ -235,6 +251,10 @@ function folderDeleted() {
   padding: var(--space-2);
   text-align: left;
   width: 100%;
+}
+.tile.chosen {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
 }
 .tile:hover {
   background: var(--surface-2);

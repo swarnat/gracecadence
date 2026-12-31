@@ -135,6 +135,7 @@ export const auditPolicy = {
   RegistrationOutbox: { visible: ["payload"] },
   Post: { redact: ["title", "text"] },
   PostRole: {},
+  PostImage: {},
   Image: { redact: ["name"] },
   ImageFolder: { redact: ["name"] },
   Resource: {},

@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { isEmptyRichText, richText } from "./rich-text.js";
 import { archiveDate, boolQuery, id, name, revision } from "./scalars.js";
 
-const maxPostLength = 10_000;
 const maxPostRoles = 25;
 
 export const postState = z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]);
@@ -10,8 +10,11 @@ export const postAction = z.enum(["edit", "publish", "archive", "delete"]);
 
 export const postInput = z.object({
   title: name,
-  /** Markdown. HTML in it is shown as plain text and never executed. */
-  text: z.string().trim().min(1).max(maxPostLength),
+  /** Its images come from the image folder of the group. */
+  text: richText.refine(
+    (text) => !isEmptyRichText(text),
+    "Schreibe einen Text oder füge ein Bild ein.",
+  ),
   /** Only members with one of these roles may read it; all without any. */
   roleIds: id.array().max(maxPostRoles),
 });
@@ -24,7 +27,7 @@ export const post = z.object({
   id,
   revision,
   title: name,
-  text: z.string(),
+  text: richText,
   state: postState,
   publishedAt: archiveDate,
   /** Last change after the post was published. */
@@ -56,7 +59,8 @@ export const postGroup = named.extend({
 /**
  * Writes a draft for a group. Needs `post.edit` for the group. Fails with
  * `invalid` for ended groups, for user groups and for roles that the type of
- * the group does not have. One transaction.
+ * the group does not have, and for images that are not in its image folder. One
+ * transaction.
  */
 export const postsCreateCommand = z.object({
   name: z.literal("posts.create.v1"),

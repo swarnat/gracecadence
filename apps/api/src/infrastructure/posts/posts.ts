@@ -5,12 +5,15 @@ import {
   getPost,
   listPostGroups,
   listPosts,
+  postImageUses,
   publishPost,
+  readsPostWithImage,
   updatePost,
   type PostReads,
   type PostTransaction,
 } from "@gemeinde/backend/posts";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
+import type { ImageUsage } from "@gemeinde/contracts/images";
 import type {
   PostsArchiveCommand,
   PostsCreateCommand,
@@ -25,6 +28,17 @@ import type { PostDatabase, PostPorts, Tx } from "./ports";
 import { postReads, postRecords } from "./reads";
 
 const ids = (records: readonly { id: string }[]) => records.map(({ id }) => id);
+
+/** Replaces the images that count as part of the text. */
+async function setImages(tx: Tx, postId: string, imageIds: readonly string[]) {
+  const present = await tx.postImage.findMany({ where: { postId } });
+  await tx.postImage.deleteMany({
+    where: { postId, imageId: { notIn: [...imageIds] } },
+  });
+  for (const imageId of imageIds)
+    if (!present.some((image) => image.imageId === imageId))
+      await tx.postImage.create({ data: { postId, imageId } });
+}
 
 /** Replaces the roles that a post is limited to. */
 async function setRoles(tx: Tx, postId: string, roleIds: readonly string[]) {
@@ -54,12 +68,21 @@ function store(tx: Tx, ports: PostPorts, actor: AccountActor): PostTransaction {
         }
       );
     },
-    async create(groupId, { title, text, roleIds }) {
+    async imagesOf(groupId, imageIds) {
+      return ids(
+        await tx.image.findMany({
+          where: { groupId, id: { in: imageIds } },
+          select: { id: true },
+        }),
+      );
+    },
+    async create(groupId, { title, text, roleIds, imageIds }) {
       const { id } = await tx.post.create({
         data: { groupId, title, text, authorId: actor.personId },
         select: { id: true },
       });
       await setRoles(tx, id, roleIds);
+      await setImages(tx, id, imageIds);
       return { id };
     },
     async change(id, { content, ...change }) {
@@ -72,10 +95,13 @@ function store(tx: Tx, ports: PostPorts, actor: AccountActor): PostTransaction {
           revision: { increment: 1 },
         },
       });
-      if (content) await setRoles(tx, id, content.roleIds);
+      if (!content) return;
+      await setRoles(tx, id, content.roleIds);
+      await setImages(tx, id, content.imageIds);
     },
     async remove(id) {
       await tx.postRole.deleteMany({ where: { postId: id } });
+      await tx.postImage.deleteMany({ where: { postId: id } });
       await tx.post.delete({ where: { id } });
     },
   };
@@ -115,4 +141,27 @@ export function createPostUseCases(db: PostDatabase, ports: PostPorts) {
       read(actor, (reads) => listPostGroups(ports.principal(actor), reads)),
   };
 }
+
+/** Lets the readers of a post see its images. */
+export const createPostImageUsage = (
+  db: PostDatabase,
+  ports: PostPorts,
+): ImageUsage => ({
+  readable: (actor, imageId) =>
+    db.readOwned("posts", (tx) =>
+      readsPostWithImage(
+        ports.principal(actor),
+        imageId,
+        postReads(tx, ports, actor),
+      ),
+    ),
+  uses: (actor, imageId) =>
+    db.readOwned("posts", (tx) =>
+      postImageUses(
+        ports.principal(actor),
+        imageId,
+        postReads(tx, ports, actor),
+      ),
+    ),
+});
 export type PostUseCases = ReturnType<typeof createPostUseCases>;

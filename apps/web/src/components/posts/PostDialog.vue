@@ -1,5 +1,17 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from "vue";
+import {
+  isEmptyRichText,
+  paragraphs,
+  type RichText,
+} from "@gemeinde/contracts/rich-text";
+import {
+  computed,
+  defineAsyncComponent,
+  reactive,
+  ref,
+  shallowRef,
+  watch,
+} from "vue";
 import { api, result } from "../../api";
 import { useTask } from "../../task";
 import type { Post, PostGroup, PostState } from "../../types";
@@ -7,7 +19,10 @@ import Feedback from "../Feedback.vue";
 import FormActions from "../FormActions.vue";
 import FormDialog from "../FormDialog.vue";
 import SearchSelect from "../SearchSelect.vue";
-import MarkdownText from "./MarkdownText.vue";
+
+const RichTextEditor = defineAsyncComponent(
+  () => import("../rich-text/RichTextEditor.vue"),
+);
 
 /** Writes a new post or changes one. */
 const props = defineProps<{
@@ -20,9 +35,9 @@ const { run, busy, error } = useTask();
 
 const draft = reactive({
   title: props.post?.title ?? "",
-  text: props.post?.text ?? "",
   roleIds: props.post?.roles.map(({ id }) => id) ?? [],
 });
+const text = shallowRef<RichText>(props.post?.text ?? paragraphs(""));
 const groupId = ref(props.post?.group.id ?? props.groupId ?? "");
 /** What the server has; a new post exists there after its first saving. */
 const stored = ref(
@@ -40,7 +55,6 @@ const mainLabel = computed(() => {
   if (published.value) return "common.save";
   return canPublish.value ? "posts.publish" : "posts.saveDraft";
 });
-const preview = ref(false);
 
 void run(async () => {
   groups.value = await result(api.GET("/api/posts/groups"));
@@ -55,7 +69,7 @@ watch(group, (chosen) => {
 });
 
 async function store() {
-  const body = { ...draft };
+  const body = { ...draft, text: text.value };
   const known = stored.value;
   if (!known) {
     const { id } = await result(
@@ -109,33 +123,11 @@ function save(event: Event) {
             >{{ $t("posts.name") }}
             <input v-model="draft.title" maxlength="150" required
           /></label>
-          <section
-            v-if="preview"
-            class="preview"
-            :aria-label="$t('posts.preview')"
-          >
-            <MarkdownText :text="draft.text" />
-          </section>
-          <label v-else class="field"
-            >{{ $t("posts.text") }}
-            <textarea
-              v-model="draft.text"
-              rows="10"
-              maxlength="10000"
-              required
-            />
-            <small>{{ $t("posts.textHint") }}</small>
-          </label>
-          <div>
-            <q-btn
-              flat
-              no-caps
-              color="primary"
-              :label="$t(preview ? 'posts.write' : 'posts.preview')"
-              :disable="!draft.text.trim()"
-              @click="preview = !preview"
-            />
-          </div>
+          <RichTextEditor
+            v-model="text"
+            :label="$t('posts.text')"
+            :image-group-id="group.id"
+          />
           <fieldset v-if="group.roles.length > 1" class="roles">
             <legend>{{ $t("posts.roles") }}</legend>
             <label v-for="role in group.roles" :key="role.id" class="check">
@@ -148,7 +140,7 @@ function save(event: Event) {
         <FormActions
           :label="$t(mainLabel)"
           :busy="busy"
-          :disabled="!group"
+          :disabled="!group || isEmptyRichText(text)"
           cancelable
           @cancel="emit('close')"
         >
@@ -160,7 +152,7 @@ function save(event: Event) {
             no-caps
             color="primary"
             :label="$t('posts.saveDraft')"
-            :disable="busy"
+            :disable="busy || isEmptyRichText(text)"
           />
         </FormActions>
       </form>
@@ -169,11 +161,6 @@ function save(event: Event) {
 </template>
 
 <style scoped>
-.preview {
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  padding: var(--space-3);
-}
 .roles {
   border: 1px solid var(--line);
   border-radius: var(--radius-md);

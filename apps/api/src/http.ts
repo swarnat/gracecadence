@@ -63,6 +63,22 @@ type Contract = {
   summary: string;
 };
 
+/** Schemas that refer to themselves; they need a name in the OpenAPI document. */
+export const namedSchemas: Record<string, object> = {};
+const definitions = "#/definitions/";
+
+/** Moves named schemas out of a schema and points the references there. */
+function hoist(schema: z.core.JSONSchema.JSONSchema) {
+  if (!schema.definitions) return schema;
+  const text = JSON.stringify(schema).replaceAll(
+    definitions,
+    "#/components/schemas/",
+  );
+  const { definitions: named, ...rest } = JSON.parse(text) as typeof schema;
+  Object.assign(namedSchemas, named);
+  return rest;
+}
+
 const jsonSchema = (schema: z.ZodType, input = false) => {
   const result = z.toJSONSchema(schema, {
     io: input ? "input" : "output",
@@ -70,7 +86,7 @@ const jsonSchema = (schema: z.ZodType, input = false) => {
     target: "draft-07",
   });
   delete result.$schema;
-  return result;
+  return hoist(result);
 };
 
 const binary = { schema: { type: "string", format: "binary" } };

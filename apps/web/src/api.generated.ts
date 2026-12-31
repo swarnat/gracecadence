@@ -867,6 +867,23 @@ export interface paths {
     patch: operations["ImagesController_renameFolder"];
     trace?: never;
   };
+  "/api/images/{id}/uses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Texte mit einem Bild auflisten */
+    get: operations["ImagesController_uses"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/images/{id}/file": {
     parameters: {
       query?: never;
@@ -3266,7 +3283,198 @@ export interface paths {
 }
 export type webhooks = Record<string, never>;
 export interface components {
-  schemas: never;
+  schemas: {
+    RichTextBlocks: components["schemas"]["RichTextBlock"][];
+    RichTextBlock:
+      | {
+          /** @constant */
+          type: "paragraph";
+          attrs?: {
+            textAlign?: ("left" | "center" | "right") | null;
+          };
+          content?: (
+            | {
+                /** @constant */
+                type: "text";
+                text: string;
+                marks?: (
+                  | {
+                      /** @enum {string} */
+                      type: "bold" | "italic" | "underline" | "strike";
+                    }
+                  | {
+                      /** @constant */
+                      type: "link";
+                      attrs: {
+                        href: string;
+                      };
+                    }
+                  | {
+                      /** @enum {string} */
+                      type: "textColor" | "highlight";
+                      attrs: {
+                        /** @enum {string} */
+                        color:
+                          | "blue"
+                          | "purple"
+                          | "teal"
+                          | "orange"
+                          | "pink"
+                          | "green"
+                          | "red";
+                      };
+                    }
+                )[];
+              }
+            | {
+                /** @constant */
+                type: "hardBreak";
+              }
+          )[];
+        }
+      | {
+          /** @constant */
+          type: "heading";
+          attrs: {
+            level: number;
+            textAlign?: ("left" | "center" | "right") | null;
+          };
+          content?: (
+            | {
+                /** @constant */
+                type: "text";
+                text: string;
+                marks?: (
+                  | {
+                      /** @enum {string} */
+                      type: "bold" | "italic" | "underline" | "strike";
+                    }
+                  | {
+                      /** @constant */
+                      type: "link";
+                      attrs: {
+                        href: string;
+                      };
+                    }
+                  | {
+                      /** @enum {string} */
+                      type: "textColor" | "highlight";
+                      attrs: {
+                        /** @enum {string} */
+                        color:
+                          | "blue"
+                          | "purple"
+                          | "teal"
+                          | "orange"
+                          | "pink"
+                          | "green"
+                          | "red";
+                      };
+                    }
+                )[];
+              }
+            | {
+                /** @constant */
+                type: "hardBreak";
+              }
+          )[];
+        }
+      | {
+          /** @constant */
+          type: "horizontalRule";
+        }
+      | {
+          /** @constant */
+          type: "image";
+          attrs: {
+            /** Format: uuid */
+            imageId: string;
+            alt: string;
+            caption: string;
+            /** @enum {string} */
+            width: "small" | "medium" | "large" | "full";
+            /** @enum {string} */
+            place: "left" | "center" | "right";
+          };
+        }
+      | {
+          /** @constant */
+          type: "gallery";
+          attrs: {
+            images: {
+              /** Format: uuid */
+              imageId: string;
+              alt: string;
+            }[];
+          };
+        }
+      | {
+          /** @constant */
+          type: "linkButton";
+          attrs: {
+            label: string;
+            href: string;
+          };
+        }
+      | {
+          /** @constant */
+          type: "bulletList";
+          content: components["schemas"]["RichTextItems"];
+        }
+      | {
+          /** @constant */
+          type: "orderedList";
+          attrs?: {
+            start?: number;
+          };
+          content: components["schemas"]["RichTextItems"];
+        }
+      | {
+          /** @constant */
+          type: "blockquote";
+          content: components["schemas"]["RichTextBlocks"];
+        }
+      | {
+          /** @constant */
+          type: "callout";
+          attrs: {
+            /** @enum {string} */
+            tone: "info" | "success" | "warning" | "danger";
+          };
+          content: components["schemas"]["RichTextBlocks"];
+        }
+      | {
+          /** @constant */
+          type: "columns";
+          content: {
+            /** @constant */
+            type: "column";
+            content: components["schemas"]["RichTextBlocks"];
+          }[];
+        }
+      | {
+          /** @constant */
+          type: "table";
+          content: {
+            /** @constant */
+            type: "tableRow";
+            content: {
+              /** @enum {string} */
+              type: "tableCell" | "tableHeader";
+              attrs?: {
+                colspan?: number;
+                rowspan?: number;
+              };
+              content: components["schemas"]["RichTextBlocks"];
+            }[];
+          }[];
+        };
+    RichTextItems: {
+      /** @constant */
+      type: "listItem";
+      content: components["schemas"]["RichTextBlocks"];
+    }[];
+  };
   responses: never;
   parameters: never;
   requestBodies: never;
@@ -6278,7 +6486,11 @@ export interface operations {
               id: string;
               revision: number;
               title: string;
-              text: string;
+              text: {
+                /** @constant */
+                type: "doc";
+                content: components["schemas"]["RichTextBlocks"];
+              };
               /** @enum {string} */
               state: "DRAFT" | "PUBLISHED" | "ARCHIVED";
               publishedAt: string | null;
@@ -6313,7 +6525,11 @@ export interface operations {
       content: {
         "application/json": {
           title: string;
-          text: string;
+          text: {
+            /** @constant */
+            type: "doc";
+            content: components["schemas"]["RichTextBlocks"];
+          };
           roleIds: string[];
           /** Format: uuid */
           groupId: string;
@@ -6384,7 +6600,11 @@ export interface operations {
             id: string;
             revision: number;
             title: string;
-            text: string;
+            text: {
+              /** @constant */
+              type: "doc";
+              content: components["schemas"]["RichTextBlocks"];
+            };
             /** @enum {string} */
             state: "DRAFT" | "PUBLISHED" | "ARCHIVED";
             publishedAt: string | null;
@@ -6443,7 +6663,11 @@ export interface operations {
       content: {
         "application/json": {
           title: string;
-          text: string;
+          text: {
+            /** @constant */
+            type: "doc";
+            content: components["schemas"]["RichTextBlocks"];
+          };
           roleIds: string[];
           revision: number;
         };
@@ -6678,6 +6902,34 @@ export interface operations {
             /** @constant */
             ok: true;
           };
+        };
+      };
+    };
+  };
+  ImagesController_uses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @enum {string} */
+            kind: "post";
+            /** Format: uuid */
+            id: string;
+            title: string;
+            locked: boolean;
+          }[];
         };
       };
     };

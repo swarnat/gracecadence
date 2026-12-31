@@ -11,6 +11,7 @@ export {
 } from "./application/images.js";
 export {
   listImages,
+  listImageUses,
   readImageFile,
   type ImageReads,
 } from "./application/image-queries.js";

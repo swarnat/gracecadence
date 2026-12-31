@@ -5,6 +5,11 @@ export const EVENT_RESOURCE_BOOKINGS = Symbol("event resource bookings");
 export const MEETING_RESOURCE_BOOKINGS = Symbol("meeting resource bookings");
 export const PEOPLE_QUERIES = Symbol("people queries");
 
+/** Areas whose texts show images from the image folders. */
+export const IMAGE_USAGE = {
+  posts: Symbol("images in posts"),
+};
+
 /** What each module that stores something about people knows about them. */
 export const PERSON_DISCLOSURE = {
   accounts: Symbol("account disclosure"),

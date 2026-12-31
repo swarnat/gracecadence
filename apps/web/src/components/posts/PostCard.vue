@@ -8,7 +8,7 @@ import { useSession } from "../../session";
 import { useTask } from "../../task";
 import type { Post, PostAction, PostState } from "../../types";
 import Feedback from "../Feedback.vue";
-import MarkdownText from "./MarkdownText.vue";
+import RichTextView from "../rich-text/RichTextView.vue";
 import PostDialog from "./PostDialog.vue";
 
 /** One post with everything the reader may do with it. */
@@ -86,7 +86,7 @@ function saved(state: PostState) {
         }}
       </p>
     </header>
-    <MarkdownText :text="post.text" />
+    <RichTextView :text="post.text" />
     <Feedback :error="error" :busy="busy" />
     <div v-if="post.actions.length && !session.readOnly" class="actions">
       <q-btn

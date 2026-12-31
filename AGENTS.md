@@ -17,40 +17,41 @@ Suche vor jeder neuen Hilfsfunktion, jedem Composable, jedem Schema und jeder Ko
 
 Kanonische Bausteine:
 
-| Zweck                                           | Baustein                                                                                          |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| Eingabe prüfen                                  | `parseInput` aus `@gemeinde/foundation`                                                           |
-| Schreibschutz bei Simulation, Rechte prüfen     | `assertWritable`, `requirePermission`, `requireAllowed` aus `@gemeinde/foundation`                |
-| Standardfehler und fehlende Datensätze          | `UseCaseError.invalid/forbidden/notFound/conflict`, `requireFound`, `errorMessages`               |
-| Veraltete Revision ablehnen                     | `assertRevision` aus `@gemeinde/foundation`                                                       |
-| Zeiträume, Dauer, Kalendertag der Gemeinde, Uhr | `assertPeriod`, `minutes/hours/days`, `parishDay`, `Clock` aus `@gemeinde/foundation`             |
-| Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`, Blättern im Web mit `PageButtons.vue`       |
-| Wiederholungsregel und Serien                   | `Recurrence`, `changedRule`, `seriesHorizon` aus `@gemeinde/foundation`, `RecurrenceFields.vue`   |
-| Selbst definierte Formularfelder und ihre Werte | `updateFields`, `validateValues` aus `@gemeinde/foundation`, `FormFieldEditor.vue`                |
-| CSV-Datei erzeugen                              | `csvText` aus `@gemeinde/foundation`                                                              |
-| Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                               |
-| Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`                  |
-| Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                               |
-| Optionale Bereiche und lokale Erweiterungen     | `features` aus `apps/api/src/config.ts`, `Plugin` aus `apps/api/src/plugin-api.ts`                |
-| Öffentliche Endpunkte begrenzen                 | `limited`, `rateLimits` aus `apps/api/src/rate-limits.ts`                                         |
-| Datei-Upload im Controller                      | `singleFileUpload`, `@RequiredFile` aus `apps/api/src/upload.ts`                                  |
-| Bilder einer Gruppe verwalten                   | `ImageLibrary.vue`, Adresse mit `imageUrl`, Dateien nur über `infrastructure/images/files.ts`     |
-| Mehrere Dateien nacheinander hochladen          | `uploadEach` aus `apps/web/src/uploads.ts`                                                        |
-| Datum und Zeit im Web anzeigen                  | `apps/web/src/date.ts`                                                                            |
-| Lade- und Fehlerzustand im Web                  | `useTask()`                                                                                       |
-| Nur die neueste Antwort übernehmen              | `useLatest()`                                                                                     |
-| Rechte und Simulation im Web                    | `session.canAny()`, `session.readOnly`                                                            |
-| Mit `APP_SECRET` verschlüsseln, Links ableiten  | `seal` und Token-Funktionen in `primitives.ts`, immer auch in `secret-rotation.ts`                |
-| Bestätigung vor einer Aktion                    | `useConfirm()`, nie `window.confirm` (ESLint `no-alert`)                                          |
-| Dialog mit Eingaben, schützt vor Datenverlust   | `FormDialog.vue`, `q-dialog` nur für Dialoge ohne Formular                                        |
-| Dienst oder Tausch absagen                      | `useConfirmDecline()`                                                                             |
-| Anlegen und Bearbeiten in Verwaltungslisten     | `useEntityForm()`                                                                                 |
-| Auswahl aus langen Listen (Personen, Gruppen …) | `SearchSelect.vue`, Einträge für Personen mit `personChoices` aus `apps/web/src/option-search.ts` |
-| Text mit Markdown sicher anzeigen               | `MarkdownText.vue`, nie `v-html`                                                                  |
-| Mitgliedschaften einer Person heute             | `ownMemberships` aus `apps/api/src/primitives.ts`                                                 |
-| Gruppen des Gemeindelebens erkennen             | `isParishGroup`, `isRunningParishGroup` aus `@gemeinde/contracts/groups`                          |
-| Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                 |
-| Jemanden für ein Angebot anmelden               | `RegistrationDialog.vue`, Fragen je Person mit `RegistrationAnswers.vue`                          |
+| Zweck                                           | Baustein                                                                                            |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Eingabe prüfen                                  | `parseInput` aus `@gemeinde/foundation`                                                             |
+| Schreibschutz bei Simulation, Rechte prüfen     | `assertWritable`, `requirePermission`, `requireAllowed` aus `@gemeinde/foundation`                  |
+| Standardfehler und fehlende Datensätze          | `UseCaseError.invalid/forbidden/notFound/conflict`, `requireFound`, `errorMessages`                 |
+| Veraltete Revision ablehnen                     | `assertRevision` aus `@gemeinde/foundation`                                                         |
+| Zeiträume, Dauer, Kalendertag der Gemeinde, Uhr | `assertPeriod`, `minutes/hours/days`, `parishDay`, `Clock` aus `@gemeinde/foundation`               |
+| Seitenweises Laden                              | `pageWindow`, `slicePage` aus `@gemeinde/foundation`, Blättern im Web mit `PageButtons.vue`         |
+| Wiederholungsregel und Serien                   | `Recurrence`, `changedRule`, `seriesHorizon` aus `@gemeinde/foundation`, `RecurrenceFields.vue`     |
+| Selbst definierte Formularfelder und ihre Werte | `updateFields`, `validateValues` aus `@gemeinde/foundation`, `FormFieldEditor.vue`                  |
+| CSV-Datei erzeugen                              | `csvText` aus `@gemeinde/foundation`                                                                |
+| Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                                 |
+| Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`                    |
+| Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                                 |
+| Optionale Bereiche und lokale Erweiterungen     | `features` aus `apps/api/src/config.ts`, `Plugin` aus `apps/api/src/plugin-api.ts`                  |
+| Öffentliche Endpunkte begrenzen                 | `limited`, `rateLimits` aus `apps/api/src/rate-limits.ts`                                           |
+| Datei-Upload im Controller                      | `singleFileUpload`, `@RequiredFile` aus `apps/api/src/upload.ts`                                    |
+| Bilder einer Gruppe verwalten                   | `ImageLibrary.vue`, Adresse mit `imageUrl`, Dateien nur über `infrastructure/images/files.ts`       |
+| Mehrere Dateien nacheinander hochladen          | `uploadEach` aus `apps/web/src/uploads.ts`                                                          |
+| Datum und Zeit im Web anzeigen                  | `apps/web/src/date.ts`                                                                              |
+| Lade- und Fehlerzustand im Web                  | `useTask()`                                                                                         |
+| Nur die neueste Antwort übernehmen              | `useLatest()`                                                                                       |
+| Rechte und Simulation im Web                    | `session.canAny()`, `session.readOnly`                                                              |
+| Mit `APP_SECRET` verschlüsseln, Links ableiten  | `seal` und Token-Funktionen in `primitives.ts`, immer auch in `secret-rotation.ts`                  |
+| Bestätigung vor einer Aktion                    | `useConfirm()`, nie `window.confirm` (ESLint `no-alert`)                                            |
+| Dialog mit Eingaben, schützt vor Datenverlust   | `FormDialog.vue`, `q-dialog` nur für Dialoge ohne Formular                                          |
+| Dienst oder Tausch absagen                      | `useConfirmDecline()`                                                                               |
+| Anlegen und Bearbeiten in Verwaltungslisten     | `useEntityForm()`                                                                                   |
+| Auswahl aus langen Listen (Personen, Gruppen …) | `SearchSelect.vue`, Einträge für Personen mit `personChoices` aus `apps/web/src/option-search.ts`   |
+| Gestalteten Text schreiben, anzeigen und prüfen | `RichTextEditor.vue` (lazy), `RichTextView.vue`, `richText` aus `@gemeinde/contracts`, nie `v-html` |
+| Wo Bilder in Texten erscheinen                  | `IMAGE_USAGE` in `apps/api/src/composition/tokens.ts`, je Bereich ein Eintrag                       |
+| Mitgliedschaften einer Person heute             | `ownMemberships` aus `apps/api/src/primitives.ts`                                                   |
+| Gruppen des Gemeindelebens erkennen             | `isParishGroup`, `isRunningParishGroup` aus `@gemeinde/contracts/groups`                            |
+| Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                   |
+| Jemanden für ein Angebot anmelden               | `RegistrationDialog.vue`, Fragen je Person mit `RegistrationAnswers.vue`                            |
 
 Pflege diese Tabelle, wenn ein neuer gemeinsamer Baustein entsteht.
 

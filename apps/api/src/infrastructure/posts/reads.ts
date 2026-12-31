@@ -5,6 +5,7 @@ import {
 } from "@gemeinde/contracts/access";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import type { Prisma } from "@prisma/client";
+import { richText } from "@gemeinde/contracts/rich-text";
 import type { PostPorts, Tx } from "./ports";
 
 const named = {
@@ -58,12 +59,14 @@ function postRow(
     author,
     group,
     roles,
+    text,
     ...post
   }: Prisma.PostGetPayload<{ select: typeof postSelect }>,
   memberRoles: readonly MemberRole[],
 ) {
   return {
     ...post,
+    text: richText.parse(text),
     author: author && `${author.firstName} ${author.lastName}`,
     group: groupRow(group, memberRoles),
     roles: roles.map(({ role }) => role),
@@ -147,6 +150,17 @@ export function postReads(
         skip: offset,
         take: limit,
       });
+      return rows.map((row) => postRow(row, memberRoles));
+    },
+    async postsWithImage(imageId) {
+      const [rows, memberRoles] = await Promise.all([
+        tx.post.findMany({
+          where: { images: { some: { imageId } } },
+          select: postSelect,
+          orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        }),
+        records.memberRoles(),
+      ]);
       return rows.map((row) => postRow(row, memberRoles));
     },
     async listGroups() {

@@ -1,6 +1,7 @@
 import { readdir, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Image, ImagePage } from "@gemeinde/contracts/images";
+import { paragraphs } from "@gemeinde/contracts/rich-text";
 import sharp from "sharp";
 import { beforeAll, describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
@@ -239,5 +240,69 @@ describe("Bilder einer Gruppe", () => {
     expect(await stored(orphan)).toEqual([]);
     expect(await stored(fresh)).toHaveLength(1);
     expect(await stored(kept)).toHaveLength(2);
+  });
+
+  it("zeigt Bilder eines Beitrags allen, die ihn lesen", async () => {
+    const [music, youth] = [
+      await group("Musik Beitragsbild"),
+      await group("Jugend Beitragsbild"),
+    ];
+    const email = "beitragsbild@example.test";
+    const { id: personId } = await person("Beitragsbild", email);
+    await member(music.id, personId, requireFixture(music.roles[0]).id);
+    await invite(personId, email);
+    const reader = await login(email);
+    const [id, unused] = [
+      await upload(office, music.id),
+      await upload(office, music.id),
+    ];
+    const text = (...ids: string[]) => ({
+      type: "doc",
+      content: [
+        ...paragraphs("Schaut").content,
+        {
+          type: "gallery",
+          attrs: { images: ids.map((imageId) => ({ imageId, alt: "" })) },
+        },
+      ],
+    });
+    const post = (groupId: string, ...ids: string[]) =>
+      office.call("/api/posts", "POST", {
+        groupId,
+        title: "Konzertbilder",
+        text: text(...ids),
+        roleIds: [],
+      });
+    // Images of another group stay there.
+    expect((await post(youth.id, id)).status).toBe(400);
+    const created = await post(music.id, id);
+    expect(created.status).toBe(201);
+    const { id: postId } = (await created.json()) as { id: string };
+    const status = async (image: string) => (await file(reader, image)).status;
+    const change = async (step: string, revision: number) =>
+      (await office.call(`/api/posts/${postId}/${step}`, "PATCH", { revision }))
+        .status;
+
+    expect(await status(id)).toBe(404);
+    expect(await change("publish", 0)).toBe(200);
+    expect(await status(id)).toBe(200);
+    expect(await status(unused)).toBe(404);
+    // Seeing an image does not open the folder.
+    expect((await reader.call(`${base}/${id}/uses`)).status).toBe(404);
+    expect(await office.json(`${base}/${id}/uses`)).toMatchObject([
+      { kind: "post", id: postId, title: "Konzertbilder", locked: false },
+    ]);
+
+    // Who may not change published posts may not take their images away.
+    const helper = await editorOf(music.id, "Bildhilfe", ["post.edit"]);
+    const remove = async (client: Client) =>
+      (await client.call(`${base}/${id}`, "DELETE")).status;
+    expect(await remove(helper)).toBe(409);
+    expect(await change("archive", 1)).toBe(200);
+    expect(await status(id)).toBe(404);
+    expect(await remove(helper)).toBe(200);
+    expect(await office.json(`/api/posts/${postId}`)).toMatchObject({
+      title: "Konzertbilder",
+    });
   });
 });

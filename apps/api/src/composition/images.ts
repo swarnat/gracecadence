@@ -4,9 +4,11 @@ import {
   imageFoldersRenameCommand,
   imagesDeleteCommand,
   imagesListQuery,
+  imagesListUsesQuery,
   imagesReadFileQuery,
   imagesUpdateCommand,
   imagesUploadCommand,
+  type ImageUsage,
 } from "@gemeinde/contracts/images";
 import type { Provider } from "@nestjs/common";
 import { Access, principal } from "../access";
@@ -23,14 +25,34 @@ import {
   imageCleanup,
   type ImageUseCases,
 } from "../infrastructure/images/images";
+import type { ImagePorts } from "../infrastructure/images/ports";
 import { Mail } from "../mail";
 import { verifyWriteActor } from "../security";
 import { recordProvider } from "./record-provider";
+import { IMAGE_USAGE } from "./tokens";
 
 const IMAGE_FILES = Symbol("image files");
 const IMAGE_CLEANUP = Symbol("image cleanup");
+const IMAGE_PORTS = Symbol("image ports");
+const IMAGE_USES = Symbol("image uses");
 const IMAGE_USE_CASES = Symbol("image use cases");
 export const IMAGE_OPERATIONS = Symbol("image operations");
+
+/** The answers of all areas together. */
+function imageUsage(
+  areas: Record<keyof typeof IMAGE_USAGE, ImageUsage>,
+): ImageUsage {
+  const all = Object.values(areas);
+  return {
+    async readable(actor, imageId) {
+      for (const area of all)
+        if (await area.readable(actor, imageId)) return true;
+      return false;
+    },
+    uses: async (actor, imageId) =>
+      (await Promise.all(all.map((area) => area.uses(actor, imageId)))).flat(),
+  };
+}
 
 function imageOperations({ images }: { images: ImageUseCases }) {
   return {
@@ -44,6 +66,7 @@ function imageOperations({ images }: { images: ImageUseCases }) {
     ],
     queries: [
       operation(imagesListQuery, images.list),
+      operation(imagesListUsesQuery, images.listUses),
       operation(imagesReadFileQuery, images.readFile),
     ],
   };
@@ -63,19 +86,26 @@ export const imageProviders: Provider[] = [
     useFactory: (db: Database, files: ImageFileStore, mail: Mail) =>
       imageCleanup(db, files, (clean) => mail.dailyImageCleanup(clean)),
   },
+  recordProvider(IMAGE_USES, IMAGE_USAGE, imageUsage),
   {
-    provide: IMAGE_USE_CASES,
-    inject: [Database, IMAGE_FILES, Auth, Access],
+    provide: IMAGE_PORTS,
+    inject: [IMAGE_FILES, IMAGE_USES, Auth, Access],
     useFactory: (
-      db: Database,
       files: ImageFileStore,
+      usage: ImageUsage,
       auth: Auth,
       access: Access,
-    ) =>
-      createImageUseCases(db, files, {
-        verify: (actor) => verifyWriteActor(auth, access, actor),
-        principal,
-      }),
+    ): ImagePorts => ({
+      files,
+      usage,
+      verify: (actor) => verifyWriteActor(auth, access, actor),
+      principal,
+    }),
+  },
+  {
+    provide: IMAGE_USE_CASES,
+    inject: [Database, IMAGE_PORTS],
+    useFactory: createImageUseCases,
   },
   recordProvider(
     IMAGE_OPERATIONS,

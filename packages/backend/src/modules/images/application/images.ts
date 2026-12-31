@@ -14,6 +14,7 @@ import {
   type ImageSize,
   type ImagesUpdateCommand,
   type ImagesUploadCommand,
+  type ImageUse,
 } from "@gemeinde/contracts/images";
 import {
   assertWritable,
@@ -86,6 +87,7 @@ interface ImageUploads extends ImageWrites {
 }
 interface ImageDeletions extends ImageWrites {
   files: Pick<ImageFiles, "remove">;
+  uses(id: string): Promise<ImageUse[]>;
   /** Hears of files that the daily job has to remove. */
   leftBehind(id: string, cause: unknown): void;
 }
@@ -210,8 +212,13 @@ export async function deleteImage(
 ) {
   const { imageId } = parseInput(imagesDeleteCommand, command);
   assertWritable(actor);
+  const uses = await port.uses(imageId);
   await port.inTransaction(async (tx) => {
     await imageFor(actor, imageId, tx);
+    if (uses.some(({ locked }) => locked))
+      throw UseCaseError.conflict(
+        "Das Bild steht in einem veröffentlichten Text, den du nicht ändern darfst.",
+      );
     await tx.removeImage(imageId);
   });
   await port.files

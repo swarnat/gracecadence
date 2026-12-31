@@ -1,5 +1,5 @@
 import type { Permission } from "@gemeinde/contracts/access";
-import { imageFileLimit } from "@gemeinde/contracts/images";
+import { imageFileLimit, type ImageUse } from "@gemeinde/contracts/images";
 import { describe, expect, it, vi } from "vitest";
 import type { ImageActor, ImageGroup } from "./capabilities.js";
 import { listImages, readImageFile } from "./image-queries.js";
@@ -99,6 +99,7 @@ function memory({
       write: (id: string) => log("write files", id),
       remove: (id: string) => log("remove files", id),
     },
+    uses: (): Promise<ImageUse[]> => Promise.resolve([]),
     leftBehind: vi.fn(),
     inTransaction: <T>(work: (port: ImageTransaction) => Promise<T>) =>
       work(tx),
@@ -226,6 +227,16 @@ describe("looking after images", () => {
     await expect(remove(nobody)).rejects.toThrow(code("not_found"));
   });
 
+  it("keeps images of published texts that the actor may not change", async () => {
+    const use = (locked: boolean) => ({
+      ...memory(),
+      uses: (): Promise<ImageUse[]> =>
+        Promise.resolve([{ kind: "post", id: newId, title: "Probe", locked }]),
+    });
+    await expect(remove(editor, use(true))).rejects.toThrow(code("conflict"));
+    await expect(remove(editor, use(false))).resolves.toEqual({ ok: true });
+  });
+
   it("removes only files without an image", async () => {
     const removed: string[] = [];
     const now = new Date("2027-01-06T12:00:00Z");
@@ -287,11 +298,11 @@ describe("folders", () => {
 
 describe("reading images", () => {
   const file = vi.fn(() => Promise.resolve(new Uint8Array([7])));
-  const read = (who: ImageActor, known = false) =>
+  const read = (who: ImageActor, known = false, reads = false) =>
     readImageFile(
       who,
       { name: "images.read-file.v1", imageId, size: "small", known },
-      { ...memory(), file },
+      { ...memory(), file, inReadableText: () => Promise.resolve(reads) },
     );
 
   it("checks the access even if the reader has the file", async () => {
@@ -301,6 +312,7 @@ describe("reading images", () => {
     file.mockClear();
     await expect(read(editor, true)).resolves.toEqual({ content: null });
     await expect(read(nobody, true)).rejects.toThrow(code("not_found"));
+    await expect(read(nobody, true, true)).resolves.toEqual({ content: null });
     expect(file).not.toHaveBeenCalled();
   });
 

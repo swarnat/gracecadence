@@ -7,10 +7,6 @@ export const posts = {
   group: "Gruppe",
   name: "Titel",
   text: "Text",
-  textHint:
-    "Leerzeile für einen neuen Absatz, **fett**, *kursiv*, - für Listen, ## für Zwischenüberschriften. Links werden automatisch erkannt.",
-  preview: "Vorschau",
-  write: "Weiter schreiben",
   roles: "Nur für bestimmte Rollen",
   rolesHint:
     "Ohne Auswahl lesen alle aktiven Mitglieder der Gruppe den Beitrag. Wer Beiträge der Gruppe bearbeiten oder einsehen darf, sieht ihn immer.",

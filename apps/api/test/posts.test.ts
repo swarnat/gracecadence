@@ -1,4 +1,5 @@
 import type { Post, PostPage } from "@gemeinde/contracts/posts";
+import { paragraphs } from "@gemeinde/contracts/rich-text";
 import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
 import { apiTest } from "./support/api";
@@ -11,7 +12,13 @@ type Group = Awaited<ReturnType<typeof group>>;
 const base = "/api/posts";
 const roleOf = ({ roles }: Group, index = 0) => requireFixture(roles[index]).id;
 const write = (client: Client, groupId: string, title: string, extra = {}) =>
-  client.add(base, { groupId, title, text: "Text", roleIds: [], ...extra });
+  client.add(base, {
+    groupId,
+    title,
+    text: paragraphs("Text"),
+    roleIds: [],
+    ...extra,
+  });
 const publish = (client: Client, id: string, revision = 0) =>
   client.call(`${base}/${id}/publish`, "PATCH", { revision });
 const titles = async (client: Client, query = "") =>
@@ -89,7 +96,7 @@ describe("Gruppenbeiträge", () => {
     // Changing the roles takes effect at once.
     const edited = await office.call(`${base}/${id}`, "PATCH", {
       title: "Nur für andere",
-      text: "Text",
+      text: paragraphs("Text"),
       roleIds: [first],
       revision: 1,
     });
@@ -136,7 +143,7 @@ describe("Gruppenbeiträge", () => {
     const foreign = await client.call(base, "POST", {
       groupId: youth.id,
       title: "Fremd",
-      text: "Text",
+      text: paragraphs("Text"),
       roleIds: [],
     });
     expect(foreign.status).toBe(403);
@@ -183,7 +190,7 @@ describe("Gruppenbeiträge", () => {
     const music = await group("Musik Löschen");
     const reader = await memberOf(music, "Beitragsende");
     const { id } = await write(office, music.id, "Vertraulicher Beitrag", {
-      text: "Frau Muster ist krank",
+      text: paragraphs("Frau Muster ist krank"),
       roleIds: [roleOf(music)],
     });
     await publish(office, id);

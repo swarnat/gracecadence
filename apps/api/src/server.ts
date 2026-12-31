@@ -14,6 +14,7 @@ import { AppModule } from "./app";
 import { AppConfig, COOKIE, features } from "./config";
 import { securityHeaders, strictTransportSecurity } from "./http-hardening";
 import { applySecret } from "./composition/secret-rotation";
+import { namedSchemas } from "./http";
 import { serveSpa } from "./spa";
 
 const bodyLimit = "1mb";
@@ -52,6 +53,10 @@ export function describeApi(
     .build();
   const document = SwaggerModule.createDocument(app, options);
   document.openapi = "3.1.0";
+  document.components = {
+    ...document.components,
+    schemas: { ...document.components?.schemas, ...namedSchemas },
+  };
   return document;
 }
 

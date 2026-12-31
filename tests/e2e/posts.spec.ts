@@ -1,8 +1,9 @@
 import { expect, signIn, test, url } from "./fixtures";
 import { fixtures, invite, role } from "./support/api";
+import { photo } from "./support/files";
 import { choose } from "./support/select";
 
-test("schreibt, veröffentlicht und löscht einen Beitrag für eine Gruppe", async ({
+test("schreibt und gestaltet, veröffentlicht und löscht einen Beitrag für eine Gruppe", async ({
   adminPage: page,
   api,
   browser,
@@ -20,13 +21,41 @@ test("schreibt, veröffentlicht und löscht einen Beitrag für eine Gruppe", asy
   const dialog = page.getByRole("dialog").last();
   await choose(dialog.getByLabel("Gruppe"), "Musik Beitrag E2E");
   await dialog.getByLabel("Titel").fill("Probe am Freitag");
-  await dialog
-    .getByLabel("Text")
-    .fill('Beginn um **acht**\n\n<img src=x onerror="window.hacked=1">');
-  await dialog.getByRole("button", { name: "Vorschau" }).click();
-  await expect(dialog.locator("strong")).toHaveText("acht");
-  await expect(dialog.locator("img")).toHaveCount(0);
-  await dialog.getByRole("button", { name: "Weiter schreiben" }).click();
+  const text = dialog.getByRole("textbox", { name: "Text", exact: true });
+  const tool = (name: string) =>
+    dialog.getByRole("button", { name, exact: true });
+  /** The editor takes the focus back after a tool. */
+  const write = async (words: string) => {
+    await expect(text).toBeFocused();
+    await page.keyboard.type(words);
+  };
+  await text.click();
+  await dialog.getByLabel("Absatzformat").selectOption("Überschrift 2");
+  await write("Ablauf");
+  await page.keyboard.press("Enter");
+  await page.keyboard.type("Beginn um ");
+  await tool("Fett").click();
+  await write("acht");
+  await tool("Fett").click();
+  await write(' <img src=x onerror="window.hacked=1">');
+  await expect(text.locator("strong")).toHaveText("acht");
+
+  await page.keyboard.press("Enter");
+  await tool("Button").click();
+  const link = page.getByRole("dialog").last();
+  await link.getByLabel("Beschriftung").fill("Zur Anmeldung");
+  await link.getByLabel("Adresse").fill("example.org/fest");
+  await link.getByRole("button", { name: "Übernehmen" }).click();
+
+  // An image from the folder of the group, with text beside it.
+  await tool("Bilder einfügen").click();
+  const picker = page.getByRole("dialog", { name: "Bilder einfügen" });
+  await picker.locator("input[type=file]").setInputFiles(photo);
+  await picker.getByRole("button", { name: "Chorprobe" }).click();
+  await picker.getByRole("button", { name: "Bild einfügen" }).click();
+  await text.locator("figure").click();
+  await dialog.getByLabel("Position").selectOption("Links, Text daneben");
+  await dialog.getByLabel("Beschreibung").fill("Der Chor singt");
   await dialog.getByRole("button", { name: "Als Entwurf speichern" }).click();
 
   // The list follows the draft to where it can be found.
@@ -45,15 +74,24 @@ test("schreibt, veröffentlicht und löscht einen Beitrag für eine Gruppe", asy
   const shown = reader.getByRole("article", { name: "Probe am Freitag" });
   await expect(shown.locator("strong")).toHaveText("acht");
   await expect(shown).toContainText('<img src=x onerror="window.hacked=1">');
-  await expect(shown.locator("img")).toHaveCount(0);
-  await expect(shown.getByRole("button")).toHaveCount(0);
+  const picture = shown.locator("img");
+  await expect(picture).toHaveCount(1);
+  const loaded = (image: HTMLImageElement) => image.naturalWidth;
+  await expect.poll(() => picture.evaluate(loaded)).toBe(512);
   const overflow = () =>
     document.documentElement.scrollWidth - window.innerWidth;
   expect(await reader.evaluate(overflow)).toBeLessThanOrEqual(0);
+  await expect(
+    shown.getByRole("link", { name: "Zur Anmeldung" }),
+  ).toHaveAttribute("href", "https://example.org/fest");
+  await shown.getByRole("button", { name: "Der Chor singt" }).click();
+  const large = reader.getByRole("dialog", { name: "Der Chor singt" });
+  await large.getByRole("button", { name: "Schließen" }).click();
+  await expect(large).toHaveCount(0);
   await shown.getByRole("link", { name: "Probe am Freitag" }).click();
   await expect(reader).toHaveURL(/\/beitraege\/[\da-f-]+$/u);
   await expect(shown).toBeVisible();
-  const link = reader.url();
+  const address = reader.url();
   await reader.close();
 
   const outsider = await browser.newPage(phone);
@@ -62,7 +100,7 @@ test("schreibt, veröffentlicht und löscht einen Beitrag für eine Gruppe", asy
   await expect(
     outsider.getByText("Zurzeit gibt es keine.", { exact: false }),
   ).toBeVisible();
-  await outsider.goto(link);
+  await outsider.goto(address);
   await expect(outsider.getByRole("alert")).toContainText(
     "Eintrag nicht gefunden.",
   );

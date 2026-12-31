@@ -6516,7 +6516,18 @@
                             "maxLength": 150
                           },
                           "text": {
-                            "type": "string"
+                            "type": "object",
+                            "properties": {
+                              "type": {
+                                "type": "string",
+                                "const": "doc"
+                              },
+                              "content": {
+                                "$ref": "#/components/schemas/RichTextBlocks"
+                              }
+                            },
+                            "required": ["type", "content"],
+                            "additionalProperties": false
                           },
                           "state": {
                             "type": "string",
@@ -6645,9 +6656,17 @@
                     "maxLength": 150
                   },
                   "text": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 10000
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "doc"
+                      },
+                      "content": {
+                        "$ref": "#/components/schemas/RichTextBlocks"
+                      }
+                    },
+                    "required": ["type", "content"]
                   },
                   "roleIds": {
                     "maxItems": 25,
@@ -6803,7 +6822,18 @@
                       "maxLength": 150
                     },
                     "text": {
-                      "type": "string"
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "doc"
+                        },
+                        "content": {
+                          "$ref": "#/components/schemas/RichTextBlocks"
+                        }
+                      },
+                      "required": ["type", "content"],
+                      "additionalProperties": false
                     },
                     "state": {
                       "type": "string",
@@ -6935,9 +6965,17 @@
                     "maxLength": 150
                   },
                   "text": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 10000
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "const": "doc"
+                      },
+                      "content": {
+                        "$ref": "#/components/schemas/RichTextBlocks"
+                      }
+                    },
+                    "required": ["type", "content"]
                   },
                   "roleIds": {
                     "maxItems": 25,
@@ -7517,6 +7555,66 @@
           }
         ],
         "summary": "Leeren Ordner löschen",
+        "tags": ["Bilder"]
+      }
+    },
+    "/api/images/{id}/uses": {
+      "get": {
+        "operationId": "ImagesController_uses",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "enum": ["post"]
+                      },
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "title": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "locked": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["kind", "id", "title", "locked"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Texte mit einem Bild auflisten",
         "tags": ["Bilder"]
       }
     },
@@ -33954,6 +34052,571 @@
         "name": "gemeinde_session"
       }
     },
-    "schemas": {}
+    "schemas": {
+      "RichTextBlocks": {
+        "minItems": 1,
+        "maxItems": 5000,
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/RichTextBlock"
+        }
+      },
+      "RichTextBlock": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "paragraph"
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {
+                  "textAlign": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["left", "center", "right"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "content": {
+                "maxItems": 5000,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "text"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50000
+                        },
+                        "marks": {
+                          "maxItems": 8,
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "bold",
+                                      "italic",
+                                      "underline",
+                                      "strike"
+                                    ]
+                                  }
+                                },
+                                "required": ["type"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "link"
+                                  },
+                                  "attrs": {
+                                    "type": "object",
+                                    "properties": {
+                                      "href": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "pattern": "^(?:https?:\\/\\/|mailto:|tel:)\\S+$"
+                                      }
+                                    },
+                                    "required": ["href"]
+                                  }
+                                },
+                                "required": ["type", "attrs"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["textColor", "highlight"]
+                                  },
+                                  "attrs": {
+                                    "type": "object",
+                                    "properties": {
+                                      "color": {
+                                        "type": "string",
+                                        "enum": [
+                                          "blue",
+                                          "purple",
+                                          "teal",
+                                          "orange",
+                                          "pink",
+                                          "green",
+                                          "red"
+                                        ]
+                                      }
+                                    },
+                                    "required": ["color"]
+                                  }
+                                },
+                                "required": ["type", "attrs"]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["type", "text"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "hardBreak"
+                        }
+                      },
+                      "required": ["type"]
+                    }
+                  ]
+                }
+              }
+            },
+            "required": ["type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "heading"
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {
+                  "level": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 3
+                  },
+                  "textAlign": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": ["left", "center", "right"]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": ["level"]
+              },
+              "content": {
+                "maxItems": 5000,
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "text"
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 50000
+                        },
+                        "marks": {
+                          "maxItems": 8,
+                          "type": "array",
+                          "items": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "bold",
+                                      "italic",
+                                      "underline",
+                                      "strike"
+                                    ]
+                                  }
+                                },
+                                "required": ["type"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "const": "link"
+                                  },
+                                  "attrs": {
+                                    "type": "object",
+                                    "properties": {
+                                      "href": {
+                                        "type": "string",
+                                        "maxLength": 2000,
+                                        "pattern": "^(?:https?:\\/\\/|mailto:|tel:)\\S+$"
+                                      }
+                                    },
+                                    "required": ["href"]
+                                  }
+                                },
+                                "required": ["type", "attrs"]
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": ["textColor", "highlight"]
+                                  },
+                                  "attrs": {
+                                    "type": "object",
+                                    "properties": {
+                                      "color": {
+                                        "type": "string",
+                                        "enum": [
+                                          "blue",
+                                          "purple",
+                                          "teal",
+                                          "orange",
+                                          "pink",
+                                          "green",
+                                          "red"
+                                        ]
+                                      }
+                                    },
+                                    "required": ["color"]
+                                  }
+                                },
+                                "required": ["type", "attrs"]
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      "required": ["type", "text"]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "const": "hardBreak"
+                        }
+                      },
+                      "required": ["type"]
+                    }
+                  ]
+                }
+              }
+            },
+            "required": ["type", "attrs"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "horizontalRule"
+              }
+            },
+            "required": ["type"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "image"
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {
+                  "imageId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "alt": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 300
+                  },
+                  "width": {
+                    "type": "string",
+                    "enum": ["small", "medium", "large", "full"]
+                  },
+                  "place": {
+                    "type": "string",
+                    "enum": ["left", "center", "right"]
+                  }
+                },
+                "required": ["imageId", "alt", "caption", "width", "place"]
+              }
+            },
+            "required": ["type", "attrs"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "gallery"
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {
+                  "images": {
+                    "minItems": 1,
+                    "maxItems": 24,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "imageId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                        },
+                        "alt": {
+                          "type": "string",
+                          "maxLength": 300
+                        }
+                      },
+                      "required": ["imageId", "alt"]
+                    }
+                  }
+                },
+                "required": ["images"]
+              }
+            },
+            "required": ["type", "attrs"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "linkButton"
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "href": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "pattern": "^(?:https?:\\/\\/|mailto:|tel:)\\S+$"
+                  }
+                },
+                "required": ["label", "href"]
+              }
+            },
+            "required": ["type", "attrs"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "bulletList"
+              },
+              "content": {
+                "$ref": "#/components/schemas/RichTextItems"
+              }
+            },
+            "required": ["type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "orderedList"
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000
+                  }
+                }
+              },
+              "content": {
+                "$ref": "#/components/schemas/RichTextItems"
+              }
+            },
+            "required": ["type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "blockquote"
+              },
+              "content": {
+                "$ref": "#/components/schemas/RichTextBlocks"
+              }
+            },
+            "required": ["type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "callout"
+              },
+              "attrs": {
+                "type": "object",
+                "properties": {
+                  "tone": {
+                    "type": "string",
+                    "enum": ["info", "success", "warning", "danger"]
+                  }
+                },
+                "required": ["tone"]
+              },
+              "content": {
+                "$ref": "#/components/schemas/RichTextBlocks"
+              }
+            },
+            "required": ["type", "attrs", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "columns"
+              },
+              "content": {
+                "minItems": 2,
+                "maxItems": 3,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "column"
+                    },
+                    "content": {
+                      "$ref": "#/components/schemas/RichTextBlocks"
+                    }
+                  },
+                  "required": ["type", "content"]
+                }
+              }
+            },
+            "required": ["type", "content"]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "const": "table"
+              },
+              "content": {
+                "minItems": 1,
+                "maxItems": 200,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "const": "tableRow"
+                    },
+                    "content": {
+                      "maxItems": 20,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string",
+                            "enum": ["tableCell", "tableHeader"]
+                          },
+                          "attrs": {
+                            "type": "object",
+                            "properties": {
+                              "colspan": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 20
+                              },
+                              "rowspan": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 20
+                              }
+                            }
+                          },
+                          "content": {
+                            "$ref": "#/components/schemas/RichTextBlocks"
+                          }
+                        },
+                        "required": ["type", "content"]
+                      }
+                    }
+                  },
+                  "required": ["type", "content"]
+                }
+              }
+            },
+            "required": ["type", "content"]
+          }
+        ]
+      },
+      "RichTextItems": {
+        "minItems": 1,
+        "maxItems": 5000,
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "listItem"
+            },
+            "content": {
+              "$ref": "#/components/schemas/RichTextBlocks"
+            }
+          },
+          "required": ["type", "content"]
+        }
+      }
+    }
   }
 }

@@ -506,25 +506,27 @@ enum PostState {
   ARCHIVED
 }
 
-/// News for the members of a group. The text is Markdown.
+/// News for the members of a group. The text is a document as in the contract
+/// `rich-text`.
 model Post {
-  id          String     @id @default(uuid())
+  id          String      @id @default(uuid())
   groupId     String
   title       String
-  text        String
-  state       PostState  @default(DRAFT)
-  createdAt   DateTime   @default(now())
+  text        Json
+  state       PostState   @default(DRAFT)
+  createdAt   DateTime    @default(now())
   /// When members could read it for the first time.
   publishedAt DateTime?
   /// Last change of the contents after that.
   editedAt    DateTime?
   /// Empty once the person was deleted.
   authorId    String?
-  revision    Int        @default(0)
-  group       Group      @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  author      Person?    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  revision    Int         @default(0)
+  group       Group       @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  author      Person?     @relation(fields: [authorId], references: [id], onDelete: Restrict)
   /// Limits the post to members with one of these roles; all without any.
   roles       PostRole[]
+  images      PostImage[]
 
   @@index([state, publishedAt])
   @@index([groupId, state, publishedAt])
@@ -540,6 +542,19 @@ model PostRole {
 
   @@unique([postId, roleId])
   @@index([roleId])
+}
+
+/// The images in the text of a post, so that its readers may see them. Goes
+/// with the image, which has to be deletable at any time.
+model PostImage {
+  id      String @id @default(uuid())
+  postId  String
+  imageId String
+  post    Post   @relation(fields: [postId], references: [id], onDelete: Restrict)
+  image   Image  @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, imageId])
+  @@index([imageId])
 }
 
 /// Subfolder for the images of a group.
@@ -564,6 +579,7 @@ model Image {
   createdAt DateTime     @default(now())
   group     Group        @relation(fields: [groupId], references: [id], onDelete: Restrict)
   folder    ImageFolder? @relation(fields: [folderId], references: [id], onDelete: Restrict)
+  posts     PostImage[]
 
   @@index([groupId, folderId, createdAt])
   @@index([folderId])

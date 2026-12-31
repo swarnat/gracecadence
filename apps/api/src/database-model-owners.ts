@@ -69,6 +69,7 @@ export const modelWriteOwners = {
   MeetingSeriesResource: "meetings",
   Post: "posts",
   PostRole: "posts",
+  PostImage: "posts",
   Image: "images",
   ImageFolder: "images",
   Resource: "resources",
@@ -100,6 +101,7 @@ const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "RegistrationOutbox",
   "Post",
   "PostRole",
+  "PostImage",
   "Image",
   "ImageFolder",
 ]);
@@ -260,7 +262,7 @@ const crossModuleReads: Partial<
     "Appointment",
   ],
   images: ["Group", "GroupType"],
-  posts: ["Group", "GroupType", "GroupRole", "Membership", "Person"],
+  posts: ["Group", "GroupType", "GroupRole", "Image", "Membership", "Person"],
   registrations: [
     "Group",
     "GroupType",
