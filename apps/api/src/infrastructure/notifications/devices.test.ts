@@ -52,7 +52,7 @@ function setup({ push = true, accepted = true } = {}) {
     { readOwned: run, writeOwned: run, joinOwnedWrite: run } as never,
     {
       verify: () => () => Promise.resolve(),
-      sources: { POST: source, SERVICE: source },
+      sources: { POST: source, SERVICE: source, TASK: source },
     },
     { publicKey: () => "key", send },
   );

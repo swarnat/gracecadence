@@ -990,6 +990,163 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/follow-ups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eigene und andere lesbare Aufgaben auflisten */
+    get: operations["FollowUpsController_list"];
+    put?: never;
+    /** Eine Aufgabe zu einer Person anlegen */
+    post: operations["FollowUpsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/follow-ups/assignees": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Personen auflisten, die zuständig sein können */
+    get: operations["FollowUpsController_assignees"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/follow-ups/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Eine Aufgabe endgültig löschen */
+    delete: operations["FollowUpsController_remove"];
+    options?: never;
+    head?: never;
+    /** Eine offene Aufgabe ändern oder übergeben */
+    patch: operations["FollowUpsController_update"];
+    trace?: never;
+  };
+  "/api/follow-ups/{id}/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Eine Aufgabe mit Ergebnis abschließen */
+    post: operations["FollowUpsController_complete"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/follow-ups/{id}/postpone": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Eine Aufgabe auf einen anderen Tag verschieben */
+    post: operations["FollowUpsController_postpone"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/contact": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Öffentliches Kontaktformular anzeigen */
+    get: operations["ContactController_publicForm"];
+    put?: never;
+    /** Ohne Konto um Kontakt bitten */
+    post: operations["ContactController_request"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/contact-requests/form": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Standorte und Anlässe zum Erfassen einer Kontaktanfrage */
+    get: operations["ContactController_form"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/contact-requests": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Eine Kontaktanfrage für jemanden erfassen */
+    post: operations["ContactController_record"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/admin/contact": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kontaktformular und Zuständigkeiten lesen */
+    get: operations["ContactController_settings"];
+    /** Kontaktformular und Zuständigkeiten ändern */
+    put: operations["ContactController_updateSettings"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/images": {
     parameters: {
       query?: never;
@@ -7558,6 +7715,474 @@ export interface operations {
       };
     };
   };
+  FollowUpsController_list: {
+    parameters: {
+      query?: {
+        personId?: string;
+        view?: "OWN" | "UNASSIGNED" | "ALL";
+        state?: "OPEN" | "DONE";
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            followUps: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              note: string;
+              /** Format: date */
+              dueOn: string;
+              revision: number;
+              /** @enum {string} */
+              source: "MANUAL" | "CONTACT";
+              /** Format: date-time */
+              createdAt: string;
+              completedAt: string | null;
+              result: string;
+              person: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              personVisible: boolean;
+              contact: {
+                email: string | null;
+                phone: string | null;
+              } | null;
+              possibleDuplicates: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              }[];
+              responsible: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              } | null;
+              canEdit: boolean;
+              canManage: boolean;
+            }[];
+            hasMore: boolean;
+          };
+        };
+      };
+    };
+  };
+  FollowUpsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          title: string;
+          note: string;
+          /** Format: date */
+          dueOn: string;
+          responsibleId: string | null;
+          /** Format: uuid */
+          personId: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  FollowUpsController_assignees: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+          }[];
+        };
+      };
+    };
+  };
+  FollowUpsController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  FollowUpsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          title: string;
+          note: string;
+          /** Format: date */
+          dueOn: string;
+          responsibleId: string | null;
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  FollowUpsController_complete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+          result: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  FollowUpsController_postpone: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+          /** Format: date */
+          dueOn: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  ContactController_publicForm: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            campuses: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            occasions: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            parish: string;
+            enabled: boolean;
+            intro: string;
+            consent: string;
+          };
+        };
+      };
+    };
+  };
+  ContactController_request: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          firstName: string;
+          lastName: string;
+          /** Format: uuid */
+          id: string;
+          email: string | null;
+          phone: string | null;
+          message: string;
+          campusId: string | null;
+          occasionId: string | null;
+          /** @constant */
+          consent: true;
+          website: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  ContactController_form: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            campuses: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            occasions: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  ContactController_record: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          firstName: string;
+          lastName: string;
+          /** Format: uuid */
+          id: string;
+          email: string | null;
+          phone: string | null;
+          message: string;
+          campusId: string | null;
+          occasionId: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  ContactController_settings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            enabled: boolean;
+            intro: string;
+            consent: string;
+            occasions: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            routes: {
+              campusId: string | null;
+              occasionId: string | null;
+              /** Format: uuid */
+              responsibleId: string;
+              responsible: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+            }[];
+            revision: number;
+          };
+        };
+      };
+    };
+  };
+  ContactController_updateSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          enabled: boolean;
+          intro: string;
+          consent: string;
+          occasions: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+          }[];
+          routes: {
+            campusId: string | null;
+            occasionId: string | null;
+            /** Format: uuid */
+            responsibleId: string;
+          }[];
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
   ImagesController_list: {
     parameters: {
       query: {
@@ -9821,16 +10446,33 @@ export interface operations {
                 /** Format: date-time */
                 createdAt: string;
               }[];
+              followUps: {
+                /** @enum {string} */
+                taskPart: "ABOUT" | "RESPONSIBLE";
+                title: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** Format: date */
+                dueOn: string;
+                completedAt: string | null;
+                note: string | null;
+                result: string | null;
+                consent: string | null;
+              }[];
+              followUpRules: {
+                campus: string | null;
+                occasion: string | null;
+              }[];
               notifications: {
                 /** @enum {string} */
-                category: "POST" | "SERVICE";
+                category: "POST" | "SERVICE" | "TASK";
                 /** Format: date-time */
                 createdAt: string;
                 readAt: string | null;
               }[];
               notificationSettings: {
                 /** @enum {string} */
-                category: "POST" | "SERVICE";
+                category: "POST" | "SERVICE" | "TASK";
                 mail: ("IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER") | null;
                 push: boolean;
               }[];
@@ -16251,6 +16893,7 @@ export interface operations {
           "application/json": {
             services: number;
             bookings: number;
+            followUps: number;
             notifications: number;
           };
         };
@@ -16281,7 +16924,7 @@ export interface operations {
               detail: string;
               path: string;
               /** @enum {string} */
-              category: "POST" | "SERVICE";
+              category: "POST" | "SERVICE" | "TASK";
               /** Format: date-time */
               createdAt: string;
               readAt: string | null;
@@ -16421,7 +17064,7 @@ export interface operations {
         content: {
           "application/json": {
             /** @enum {string} */
-            category: "POST" | "SERVICE";
+            category: "POST" | "SERVICE" | "TASK";
             mail: ("IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER") | null;
             push: boolean;
           }[];
@@ -16440,7 +17083,7 @@ export interface operations {
       content: {
         "application/json": {
           /** @enum {string} */
-          category: "POST" | "SERVICE";
+          category: "POST" | "SERVICE" | "TASK";
           mail: ("IMMEDIATE" | "DAILY" | "WEEKLY" | "NEVER") | null;
           push: boolean;
         };

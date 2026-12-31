@@ -52,6 +52,16 @@ import type {
   postState,
 } from "@gemeinde/contracts/posts";
 import type {
+  contactForm,
+  contactSettings,
+  followUp,
+  followUpInput,
+  followUpList,
+  followUpsFilter,
+  publicContactForm,
+  staffContactInput,
+} from "@gemeinde/contracts/followups";
+import type {
   wikiArea,
   wikiOption,
   wikiPage,
@@ -302,6 +312,14 @@ export type Post = z.infer<typeof post>;
 export type PostAction = z.infer<typeof postAction>;
 export type PostGroup = z.infer<typeof postGroup>;
 export type PostPage = z.infer<typeof postPage>;
+export type ContactForm = z.infer<typeof contactForm>;
+export type ContactSettings = z.infer<typeof contactSettings>;
+export type FollowUp = z.infer<typeof followUp>;
+export type FollowUpInput = z.infer<typeof followUpInput>;
+export type FollowUpList = z.infer<typeof followUpList>;
+export type FollowUpsFilter = z.infer<typeof followUpsFilter>;
+export type PublicContactForm = z.infer<typeof publicContactForm>;
+export type StaffContactInput = z.infer<typeof staffContactInput>;
 export type WikiArea = z.infer<typeof wikiArea>;
 export type WikiOption = z.infer<typeof wikiOption>;
 export type WikiPage = z.infer<typeof wikiPage>;

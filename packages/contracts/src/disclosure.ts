@@ -156,6 +156,24 @@ export const personData = z.object({
   wikiVersions: z
     .object({ area: text, title: text, text, createdAt: instant })
     .array(),
+  /** Tasks about the person, and those that they are to take care of. */
+  followUps: z
+    .object({
+      taskPart: z.enum(["ABOUT", "RESPONSIBLE"]),
+      title: text,
+      createdAt: instant,
+      dueOn: date,
+      completedAt: archiveDate,
+      note: optionalText,
+      result: optionalText,
+      /** What they agreed to when they asked for contact. */
+      consent: optionalText,
+    })
+    .array(),
+  /** Contact requests that go to the person. */
+  followUpRules: z
+    .object({ campus: optionalText, occasion: optionalText })
+    .array(),
   notifications: z
     .object({
       category: notificationCategory,

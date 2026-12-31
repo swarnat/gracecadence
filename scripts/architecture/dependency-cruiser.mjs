@@ -45,6 +45,9 @@ const transitions = {
     "config",
     "database",
     "groups-use-cases",
+    // Finds who may be the same as a guest, also for contact requests. Remove
+    // it once the composition root passes the search in as a port.
+    "known-people",
     "mail",
     "mail-kinds",
     // Port type for creating people who register without an account. Remove it
@@ -198,6 +201,7 @@ export default {
     ),
     ...Object.entries({
       ...transitions,
+      followups: [],
       images: [],
       notifications: [],
       posts: [],

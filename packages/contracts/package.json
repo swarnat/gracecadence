@@ -91,6 +91,10 @@
       "types": "./dist/wiki.d.ts",
       "default": "./dist/wiki.js"
     },
+    "./followups": {
+      "types": "./dist/followups.d.ts",
+      "default": "./dist/followups.js"
+    },
     "./images": {
       "types": "./dist/images.d.ts",
       "default": "./dist/images.js"

@@ -1,4 +1,5 @@
 import { Prisma } from "@prisma/client";
+import { crossModuleReads } from "./database-model-reads";
 
 const eventData = "event-data";
 const servicePlanning = "service-planning";
@@ -70,6 +71,10 @@ export const modelWriteOwners = {
   Post: "posts",
   PostRole: "posts",
   PostImage: "posts",
+  FollowUp: "followups",
+  ContactForm: "followups",
+  ContactOccasion: "followups",
+  ContactRoute: "followups",
   WikiArea: "wiki",
   WikiCategory: "wiki",
   WikiPage: "wiki",
@@ -110,6 +115,9 @@ const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "Post",
   "PostRole",
   "PostImage",
+  "FollowUp",
+  "ContactRoute",
+  "ContactOccasion",
   "WikiArea",
   "WikiCategory",
   "WikiPage",
@@ -184,149 +192,8 @@ export const modelDelegates = new Set(
   Object.keys(modelWriteOwners).map(delegateName),
 );
 
-// Each entry describes the read models needed by the adapter. The owner's
-// own models are implicit. Protected account, mail and audit models have no grants.
-const crossModuleReads: Partial<
-  Record<ModelOwner, readonly Prisma.ModelName[]>
-> = {
-  access: [
-    "Person",
-    "Membership",
-    "Group",
-    "GroupType",
-    "GroupRole",
-    "GroupStateChange",
-    "Campus",
-    "EventGroup",
-  ],
-  accounts: [
-    "Person",
-    "Membership",
-    "Group",
-    "GroupType",
-    "EventGroup",
-    "Event",
-    "Appointment",
-    "Venue",
-    "EventAgenda",
-    "Position",
-    "AssignmentAttempt",
-    "Service",
-    "Meeting",
-  ],
-  administration: ["Group", "EventGroup"],
-  agenda: [
-    "Event",
-    "EventCustomData",
-    "EventType",
-    "EventGroup",
-    "Appointment",
-    "Venue",
-    "Person",
-    "Membership",
-    "Service",
-    "ServiceCategory",
-    "Group",
-    "GroupType",
-  ],
-  events: [
-    "Campus",
-    "Position",
-    "Service",
-    "ServiceCategory",
-    "AssignmentAttempt",
-    "Person",
-    "EventType",
-    "Group",
-    "Resource",
-    "SwapRequest",
-    "EventAgenda",
-    "Booking",
-  ],
-  [eventData]: [
-    "Event",
-    "EventGroup",
-    "Appointment",
-    "Group",
-    "GroupType",
-    "Campus",
-  ],
-  groups: [
-    "Campus",
-    "Grant",
-    "Service",
-    "Person",
-    "Offer",
-    "Post",
-    "Image",
-    "WikiArea",
-  ],
-  mail: ["Person"],
-  meetings: [
-    "Group",
-    "GroupType",
-    "Membership",
-    "Event",
-    "EventGroup",
-    "Appointment",
-    "Resource",
-    "Booking",
-  ],
-  people: [
-    "Group",
-    "GroupType",
-    "Membership",
-    "GroupRole",
-    "Campus",
-    "PersonStatus",
-    "AssignmentAttempt",
-    "Position",
-    "Service",
-    "Event",
-    "EventGroup",
-    "Appointment",
-  ],
-  images: ["Group", "GroupType"],
-  notifications: ["Person", "UserAccount"],
-  posts: ["Group", "GroupType", "GroupRole", "Image", "Membership", "Person"],
-  wiki: ["Group", "GroupType", "Image", "Membership", "Person"],
-  registrations: [
-    "Group",
-    "GroupType",
-    "GroupRole",
-    "Membership",
-    "Person",
-    "PersonStatus",
-    "Relationship",
-    "Settings",
-  ],
-  resources: [
-    "Campus",
-    "Group",
-    "GroupType",
-    "Venue",
-    "Event",
-    "EventGroup",
-    "Appointment",
-    "Person",
-    "Meeting",
-    // Members see what their own group meets for in the occupancy plan.
-    "Membership",
-  ],
-  [servicePlanning]: [
-    "Group",
-    "GroupType",
-    "Membership",
-    "Person",
-    "Event",
-    "EventGroup",
-    "Appointment",
-    "Venue",
-    "Settings",
-    "WikiPage",
-    "WikiArea",
-  ],
-};
+const reads: Partial<Record<ModelOwner, readonly Prisma.ModelName[]>> =
+  crossModuleReads;
 
 const queryContainers = new Set([
   "where",
@@ -352,7 +219,7 @@ type AccessOwner = DatabaseWriteOwner | "audit" | undefined;
 function mayRead(owner: AccessOwner, model: Prisma.ModelName) {
   if (owner === modelWriteOwners[model]) return true;
   if (owner === "seed") return seedModels.has(model);
-  return !!owner && !!crossModuleReads[owner]?.includes(model);
+  return !!owner && !!reads[owner]?.includes(model);
 }
 
 export function assertModelRead(

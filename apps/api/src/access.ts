@@ -61,7 +61,7 @@ export function assert(
 }
 
 export function scopesFor(
-  actor: Actor,
+  actor: Pick<Actor, "rights">,
   permission: Permission,
   level = permissions[permission].level,
 ) {
@@ -94,7 +94,7 @@ export function scoped<T>(
 }
 
 export function personWhere(
-  actor: Actor,
+  actor: Pick<Actor, "rights">,
   permission: Permission = "person.read",
   level = permissions[permission].level,
 ) {
@@ -193,6 +193,41 @@ export class Access {
       )
         return true;
     return false;
+  }
+
+  /** Everybody with an account who has the permission for the target now. */
+  async holders(permission: Permission, target: Target) {
+    const db = this.db.readClient("access");
+    const grants = await db.grant.findMany({
+      where: { archivedAt: null },
+      select: {
+        recipientId: true,
+        permission: true,
+        bundle: { select: { entries: true } },
+      },
+    });
+    const groupIds = grants
+      .filter(
+        (grant) =>
+          grant.permission === permission ||
+          JSON.stringify(grant.bundle?.entries ?? "").includes(
+            JSON.stringify(permission),
+          ),
+      )
+      .map(({ recipientId }) => recipientId);
+    const members = await db.membership.findMany({
+      where: { ...activeMemberships(), groupId: { in: groupIds } },
+      distinct: ["personId"],
+      select: { personId: true },
+    });
+    const holders: string[] = [];
+    for (const { personId } of members)
+      if (
+        allows(await this.resolve(personId), permission, target) &&
+        (await this.accounts.hasActiveAccount(personId))
+      )
+        holders.push(personId);
+    return holders;
   }
 
   async resolve(

@@ -69,6 +69,15 @@ export const navLinks: readonly NavLink[] = [
     waiting: ({ services }) => services,
   },
   {
+    to: "/aufgaben",
+    group: "plan",
+    label: "nav.followUps",
+    glyph: "☑",
+    // Everybody can be responsible for a follow-up.
+    show: () => true,
+    waiting: ({ followUps }) => followUps,
+  },
+  {
     to: "/ressourcen",
     group: "plan",
     label: "nav.resources",

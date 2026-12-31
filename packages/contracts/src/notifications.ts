@@ -2,7 +2,7 @@ import { z } from "zod";
 import { archiveDate, id, instant, revision } from "./scalars.js";
 
 /** What a notification is about. */
-export const notificationCategory = z.enum(["POST", "SERVICE"]);
+export const notificationCategory = z.enum(["POST", "SERVICE", "TASK"]);
 /** When a person gets a mail about it; the app shows it at once in any case. */
 export const notificationMail = z.enum([
   "IMMEDIATE",
@@ -20,6 +20,7 @@ export const notificationDefaults: Record<
 > = {
   POST: { mail: "DAILY", push: true },
   SERVICE: { mail: null, push: true },
+  TASK: { mail: "IMMEDIATE", push: true },
 };
 
 /** A record as its reader may see it right now. */

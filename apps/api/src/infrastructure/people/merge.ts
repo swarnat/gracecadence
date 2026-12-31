@@ -2,6 +2,7 @@ import type { MergePeopleTransaction } from "@gemeinde/backend/people";
 import type { Prisma } from "@prisma/client";
 import type { AccountReads } from "../../account-reads";
 import type { Auth } from "../../auth";
+import type { FollowUpTransfers } from "../../followups-use-cases";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
 import type { RegistrationTransfers } from "../../registrations-use-cases";
 import type { PersonAssignmentChanges } from "../../service-planning-command";
@@ -13,6 +14,7 @@ export interface MergeDeps {
   readonly reassignAgendaPerson: (from: string, to: string) => Promise<void>;
   readonly memberships: GroupMembershipTransfers;
   readonly transferRegistrations: RegistrationTransfers;
+  readonly transferFollowUps: FollowUpTransfers;
   readonly assignments: PersonAssignmentChanges;
   readonly changeIdentity: Auth["changeIdentityInTransaction"];
   readonly accountReference: AccountReads["accountReference"];
@@ -74,6 +76,7 @@ export function mergeTransaction(
     reassignAgendaPerson,
     memberships,
     transferRegistrations,
+    transferFollowUps,
     assignments,
     changeIdentity,
     accountReference,
@@ -124,6 +127,12 @@ export function mergeTransaction(
     transferRegistrations: (fromPersonId, toPersonId) =>
       transferRegistrations({
         name: "registrations.transfer-person.v1",
+        fromPersonId,
+        toPersonId,
+      }),
+    transferFollowUps: (fromPersonId, toPersonId) =>
+      transferFollowUps({
+        name: "followups.transfer-person.v1",
         fromPersonId,
         toPersonId,
       }),

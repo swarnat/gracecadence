@@ -78,6 +78,7 @@ export const createGuestsCommand = z.object({
         email: email.nullable(),
         phone: shortText.nullable(),
         birthDate: date.nullable(),
+        campusId: id.nullable().optional(),
         /** Links them as a child of the first person. */
         child: z.boolean().optional(),
       }),

@@ -66,7 +66,12 @@ import {
 } from "../infrastructure/registrations/public-offers";
 import { Mail } from "../mail";
 import { GUEST_CREATION, GUEST_REDUCTION } from "../people-use-cases";
-import { limited, limitMails, rateLimits } from "../rate-limits";
+import {
+  limited,
+  limitMails,
+  rateLimits,
+  type PublicContext,
+} from "../rate-limits";
 import {
   PLACE_ASSIGNMENT,
   REGISTRATION_TRANSFERS,
@@ -83,8 +88,6 @@ const PUBLIC_OFFERS = Symbol("public offers");
 const PLACEMENT_EFFECTS = Symbol("placement effects");
 const REGISTRATION_USE_CASES = Symbol("registration use cases");
 export const REGISTRATION_OPERATIONS = Symbol("registration operations");
-
-type PublicContext = { ip?: string };
 
 function registrationOperations({
   offers,

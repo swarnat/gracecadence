@@ -75,6 +75,10 @@
       "types": "./dist/modules/wiki/public.d.ts",
       "default": "./dist/modules/wiki/public.js"
     },
+    "./followups": {
+      "types": "./dist/modules/followups/public.d.ts",
+      "default": "./dist/modules/followups/public.js"
+    },
     "./images": {
       "types": "./dist/modules/images/public.d.ts",
       "default": "./dist/modules/images/public.js"

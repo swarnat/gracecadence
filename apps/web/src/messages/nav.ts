@@ -4,6 +4,7 @@ export const nav = {
   eventGroups: "Eventgruppen",
   plan: "Dienstplan",
   mine: "Meine Dienste",
+  followUps: "Meine Aufgaben",
   people: "Personen",
   groups: "Gruppen",
   posts: "Beiträge",

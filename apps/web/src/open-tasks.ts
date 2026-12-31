@@ -11,11 +11,13 @@ export const useOpenTasks = defineStore("open-tasks", {
   state: (): OpenTasks & { reads: number } => ({
     services: 0,
     bookings: 0,
+    followUps: 0,
     notifications: 0,
     reads: 0,
   }),
   getters: {
-    total: ({ services, bookings }) => services + bookings,
+    total: ({ services, bookings, followUps }) =>
+      services + bookings + followUps,
   },
   actions: {
     /** Keeps the old numbers when it fails; the menu is no place for errors. */
@@ -51,6 +53,7 @@ export const useOpenTasks = defineStore("open-tasks", {
       this.reads++;
       this.services = 0;
       this.bookings = 0;
+      this.followUps = 0;
       this.notifications = 0;
     },
   },

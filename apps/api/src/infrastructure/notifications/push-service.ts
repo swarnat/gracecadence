@@ -10,6 +10,7 @@ type Send = typeof sendNotification;
 const texts: Record<NotificationCategory, string> = {
   POST: "Es gibt Neues aus einer deiner Gruppen.",
   SERVICE: "Eine Dienstanfrage wartet auf deine Antwort.",
+  TASK: "Eine Aufgabe wartet auf dich.",
 };
 
 /** Answers of a push service for a subscription that has ended. */

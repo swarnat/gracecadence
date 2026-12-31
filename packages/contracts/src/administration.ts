@@ -155,5 +155,7 @@ export const openTasks = z.object({
   /** Booking requests; those of a series count once. */
   bookings: z.number().int(),
   /** Unread notifications. */
+  /** Own follow-ups that are due and visible ones without anybody. */
+  followUps: z.number().int(),
   notifications: z.number().int(),
 });

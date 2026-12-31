@@ -47,6 +47,9 @@ export const adminAreaViews: Record<
     component: defineAsyncComponent(named),
     props: { resource: "person-statuses" },
   },
+  kontakt: {
+    component: defineAsyncComponent(() => import("./AdminContact.vue")),
+  },
   audit: { component: defineAsyncComponent(() => import("./AdminAudit.vue")) },
 };
 
@@ -177,6 +180,11 @@ export function useAdminAreas() {
       label: t("admin.statuses"),
       show: settings.value,
       count: active(store.names["person-statuses"]).length,
+    },
+    {
+      key: "kontakt",
+      label: t("contact.admin"),
+      show: settings.value,
     },
     {
       key: "audit",

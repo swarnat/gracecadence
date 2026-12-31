@@ -71,6 +71,11 @@ const router = createRouter({
       component: () => import("./pages/PublicOfferPage.vue"),
       meta: { public: true },
     },
+    {
+      path: "/oeffentlich/kontakt",
+      component: () => import("./pages/PublicContactPage.vue"),
+      meta: { public: true },
+    },
     { path: "/kalender", component: () => import("./pages/Calendar.vue") },
     {
       path: "/events/:id/ablaufplan",
@@ -98,6 +103,10 @@ const router = createRouter({
     { path: "/beitraege", component: () => import("./pages/PostsPage.vue") },
     { path: "/bilder", component: () => import("./pages/ImagesPage.vue") },
     { path: "/beitraege/:id", component: () => import("./pages/PostPage.vue") },
+    {
+      path: "/aufgaben",
+      component: () => import("./pages/FollowUpsPage.vue"),
+    },
     { path: "/wiki", component: () => import("./pages/WikiPage.vue") },
     {
       path: "/wiki/:id",

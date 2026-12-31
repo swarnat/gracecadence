@@ -41,6 +41,8 @@ const sectionOf: Partial<Record<Prisma.ModelName, keyof PersonData>> = {
   Booking: "bookings",
   Post: "posts",
   WikiVersion: "wikiVersions",
+  FollowUp: "followUps",
+  ContactRoute: "followUpRules",
   Notification: "notifications",
   NotificationPreference: "notificationSettings",
   PushSubscription: "pushDevices",
