@@ -288,7 +288,7 @@ export async function recordMembership<Member>(
       await prepareAccessMembership(tx, personId);
     const member = await announcingState(
       tx,
-      { groupId, personId, from: validFrom, now },
+      { groupId, personId, now },
       async () => {
         if (current)
           await replaceCurrentPeriod(tx, current, {

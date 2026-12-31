@@ -19,7 +19,7 @@ export async function withdrawMember<Member>(
   const input = parseInput(withdrawMemberCommand, command);
   const { validFrom: end } = membershipDates(input.endsOn);
   const { groupId, personId } = input;
-  await announcingState(tx, { groupId, personId, from: end, now }, async () => {
+  await announcingState(tx, { groupId, personId, now }, async () => {
     for (const period of await tx.periods(groupId, personId)) {
       if (period.state === "LEFT" || !input.roleIds.includes(period.roleId))
         continue;

@@ -5,7 +5,7 @@ import {
   type RunTransaction,
 } from "@gemeinde/backend/routines";
 import type { RoutineEvent } from "@gemeinde/contracts/routines";
-import { systemClock } from "@gemeinde/foundation";
+import { parishDay, shiftDay, systemClock } from "@gemeinde/foundation";
 import type { RoutineDatabase, RoutinePorts, Tx } from "./ports";
 import { definitionOf, personName, triggerOf } from "./records";
 
@@ -25,8 +25,13 @@ export const createRoutineEvents =
           return rows.map((row) => ({ id: row.id, trigger: triggerOf(row) }));
         },
         async createRun({ routineId, eventId, personId, dueOn }) {
-          const known = await tx.routineRun.findUnique({
-            where: { routineId_eventId: { routineId, eventId } },
+          const day = ports.days.write(dueOn);
+          const known = await tx.routineRun.findFirst({
+            where: {
+              routineId,
+              OR: [{ eventId }, { personId, dueOn: day, ...waiting }],
+            },
+            select: { id: true },
           });
           if (known) return null;
           return tx.routineRun.create({
@@ -34,7 +39,7 @@ export const createRoutineEvents =
               routineId,
               eventId,
               personId,
-              dueOn: ports.days.write(dueOn),
+              dueOn: day,
             },
             select: { id: true },
           });
@@ -43,11 +48,12 @@ export const createRoutineEvents =
       }),
     );
 
-/** The state of the person today, in the terms of the trigger. */
-async function currentState(
+/** The state of the person on a day, in the terms of the trigger. */
+async function stateOf(
   tx: Tx,
   ports: RoutinePorts,
   { personId, groupId }: { personId: string; groupId: string | null },
+  on: string,
 ) {
   if (!groupId) {
     const person = await tx.person.findUnique({
@@ -56,16 +62,14 @@ async function currentState(
     });
     return person?.statusId ?? null;
   }
+  const day = ports.days.write(on);
   const membership = await tx.membership.findFirst({
     where: {
       groupId,
       personId,
       archivedAt: null,
-      validFrom: { lte: ports.days.write(ports.days.today()) },
-      OR: [
-        { validTo: null },
-        { validTo: { gt: ports.days.write(ports.days.today()) } },
-      ],
+      validFrom: { lte: day },
+      OR: [{ validTo: null }, { validTo: { gt: day } }],
     },
     select: { state: true },
   });
@@ -80,10 +84,12 @@ const runTransaction = (tx: Tx, ports: RoutinePorts): RunTransaction => ({
       data: waiting,
     });
     if (!count) return null;
-    const { dueOn, personId, routine } = await tx.routineRun.findUniqueOrThrow({
+    const run = await tx.routineRun.findUniqueOrThrow({
       where: { id },
       include: { routine: true },
     });
+    const { personId, routine } = run;
+    const dueOn = ports.days.read(run.dueOn);
     const person = await tx.person.findFirst({
       where: { id: personId, archivedAt: null },
       select: { ...personName, email: true },
@@ -103,12 +109,21 @@ const runTransaction = (tx: Tx, ports: RoutinePorts): RunTransaction => ({
       }));
     return {
       id,
-      dueOn: ports.days.read(dueOn),
+      dueOn,
       person,
       group: group
         ? { name: group.name, archived: group.state === "ARCHIVED" }
         : null,
-      state: await currentState(tx, ports, { personId, groupId }),
+      state: await stateOf(
+        tx,
+        ports,
+        { personId, groupId },
+        ports.days.today(),
+      ),
+      previous:
+        groupId && parishDay(run.createdAt) < dueOn
+          ? await stateOf(tx, ports, { personId, groupId }, shiftDay(dueOn, -1))
+          : undefined,
       routine: { ...definitionOf(routine), archived: !!routine.archivedAt },
       template: template || null,
     };

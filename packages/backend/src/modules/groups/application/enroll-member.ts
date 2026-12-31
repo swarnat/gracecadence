@@ -20,8 +20,7 @@ export async function enrollMember<Member>(
   const input = parseInput(enrollMemberCommand, command);
   const { groupId, personId, roleId } = input;
   const { validFrom } = membershipDates(input.validFrom);
-  const start = { groupId, personId, from: validFrom, now };
-  await announcingState(tx, start, () =>
+  await announcingState(tx, { groupId, personId, now }, () =>
     fillGaps(tx, { groupId, personId, roleId }, validFrom, now),
   );
 }

@@ -125,6 +125,59 @@ describe("Routinen", () => {
     expect(await followUpsOf(withdraws.id)).toEqual([]);
   });
 
+  it("begrüßt einmal, wenn die Aufnahme vorgezogen wird", async () => {
+    const choir = await group("Routinevorgezogen");
+    const routine = await office.add(base, welcome(choir, null));
+    const guest = await person("Routinevorgezogen");
+    await join(choir, guest.id, "PENDING");
+    await join(choir, guest.id, "ACTIVE", dayAfter(5));
+    await join(choir, guest.id, "ACTIVE");
+    await outcome(routine.id, "DONE");
+    await outcome(routine.id, "WAITING");
+
+    // The former day comes; the person has been a member since before.
+    const yesterday = new Date(dayAfter(-1));
+    await env.db.membership.updateMany({
+      where: { groupId: choir.id, state: "PENDING" },
+      data: { archivedAt: new Date() },
+    });
+    await env.db.membership.updateMany({
+      where: { groupId: choir.id, state: "ACTIVE", validFrom: new Date(today) },
+      data: { validFrom: yesterday },
+    });
+    await env.db.routineRun.updateMany({
+      where: { routineId: routine.id, outcome: "WAITING" },
+      data: { dueOn: new Date(today), createdAt: yesterday },
+    });
+    await runDailyJob(env.databaseUrl, "gemeinde-routine-sweep");
+    await outcome(routine.id, "SKIPPED");
+    expect(await followUpsOf(guest.id)).toHaveLength(1);
+  });
+
+  it("erfasst auch das Ende einer befristeten Mitgliedschaft", async () => {
+    const choir = await group("Routineende");
+    const goodbye = welcome(choir, null, {
+      trigger: {
+        kind: "MEMBERSHIP",
+        groupId: choir.id,
+        from: "ACTIVE",
+        to: "LEFT",
+      },
+    });
+    const routine = await office.add(base, goodbye);
+    const { id } = await person("Routineende");
+    await office.add(`/api/groups/${choir.id}/members`, {
+      personId: id,
+      roleId: roleOf(choir),
+      state: "ACTIVE",
+      validFrom: today,
+      validTo: dayAfter(5),
+    });
+    expect(
+      await env.db.routineRun.findMany({ where: { routineId: routine.id } }),
+    ).toMatchObject([{ outcome: "WAITING", dueOn: new Date(dayAfter(5)) }]);
+  });
+
   it("folgt dem Status einer Person und ruht, wenn sie angehalten ist", async () => {
     const { id: statusId } = await office.add(
       "/api/admin/directory/person-statuses",

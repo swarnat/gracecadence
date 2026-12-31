@@ -9,8 +9,8 @@ type Span = [from: string, to: string | null, state: MemberPeriod["state"]];
 const day = (value: string) => new Date(value + "T00:00:00.000Z");
 const now = new Date("2027-05-10T10:00:00Z");
 
-/** What is announced when the periods change from a day on. */
-async function change(from: string, before: Span[], after: Span[]) {
+/** What is announced when the periods change. */
+async function change(before: Span[], after: Span[]) {
   const announced: MembershipStateChange[] = [];
   let spans = before;
   const tx = {
@@ -29,21 +29,16 @@ async function change(from: string, before: Span[], after: Span[]) {
       return Promise.resolve();
     },
   };
-  await announcingState(
-    tx,
-    { groupId: "g", personId: "p", from: day(from), now },
-    () => {
-      spans = after;
-      return Promise.resolve();
-    },
-  );
+  await announcingState(tx, { groupId: "g", personId: "p", now }, () => {
+    spans = after;
+    return Promise.resolve();
+  });
   return announced.map((event) => [event.from, event.to, event.effectiveOn]);
 }
 
 it("announces a new state from its first day", async () => {
   expect(
     await change(
-      "2027-06-01",
       [["2027-01-01", null, "PENDING"]],
       [
         ["2027-01-01", "2027-06-01", "PENDING"],
@@ -56,7 +51,6 @@ it("announces a new state from its first day", async () => {
 it("counts an ended membership as left", async () => {
   expect(
     await change(
-      "2027-05-10",
       [["2027-01-01", null, "ACTIVE"]],
       [["2027-01-01", "2027-05-10", "ACTIVE"]],
     ),
@@ -66,7 +60,6 @@ it("counts an ended membership as left", async () => {
 it("announces nothing for the same state or for a closed past", async () => {
   expect(
     await change(
-      "2027-05-10",
       [["2027-01-01", null, "ACTIVE"]],
       [
         ["2027-01-01", "2027-05-10", "ACTIVE"],
@@ -74,7 +67,20 @@ it("announces nothing for the same state or for a closed past", async () => {
       ],
     ),
   ).toEqual([]);
+  expect(await change([], [["2020-01-01", "2021-01-01", "ACTIVE"]])).toEqual(
+    [],
+  );
+});
+
+it("announces the end and what follows a bounded membership", async () => {
+  expect(await change([], [["2027-06-01", "2027-06-10", "ACTIVE"]])).toEqual([
+    ["LEFT", "ACTIVE", "2027-06-01"],
+    ["ACTIVE", "LEFT", "2027-06-10"],
+  ]);
   expect(
-    await change("2020-01-01", [], [["2020-01-01", "2021-01-01", "ACTIVE"]]),
-  ).toEqual([]);
+    await change(
+      [["2027-06-01", "2027-06-10", "ACTIVE"]],
+      [["2027-05-10", "2027-06-10", "ACTIVE"]],
+    ),
+  ).toEqual([["LEFT", "ACTIVE", "2027-05-10"]]);
 });
