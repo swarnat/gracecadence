@@ -4,10 +4,10 @@ import {
   type DeliveryTransaction,
 } from "@gemeinde/backend/newsletters";
 import { newsletterConfirmDays } from "@gemeinde/contracts/newsletters";
-import { richText } from "@gemeinde/contracts/rich-text";
-import { days, minutes, systemClock } from "@gemeinde/foundation";
+import { richText, richTextImages } from "@gemeinde/contracts/rich-text";
+import { days, hours, minutes, systemClock } from "@gemeinde/foundation";
 import type { NewsletterDatabase, NewsletterPorts, Tx } from "./ports";
-import { receiving } from "./records";
+import { deliveringTo, receiving } from "./records";
 
 const sending = { state: "SENDING", newsletter: { archivedAt: null } } as const;
 
@@ -47,18 +47,32 @@ const transaction = (tx: Tx, ports: NewsletterPorts): DeliveryTransaction => ({
       email: email ?? person?.email ?? null,
     }));
   },
-  enqueue: (issueId, { subscriptionId, personId, email }) =>
-    ports.mails.issue(issueId, {
+  async enqueue(issueId, { subscriptionId, personId, email }, startedAt) {
+    // An address that is subscribed twice gets the mail of the first one.
+    const earlier = await tx.newsletterSubscription.findFirst({
+      where: {
+        AND: [receiving, deliveringTo(email)],
+        newsletter: { issues: { some: { id: issueId } } },
+        confirmedAt: { lte: startedAt },
+        id: { lt: subscriptionId },
+      },
+      select: { id: true },
+    });
+    if (earlier) return false;
+    await ports.mails.issue(issueId, {
       subscriptionId,
       to: email,
       recipientId: personId ?? undefined,
-    }),
+    });
+    return true;
+  },
   async advance(id, { after, count }) {
     await tx.newsletterIssue.update({
       where: { id },
       data: {
         recipients: { increment: count },
         reachedId: after,
+        updatedAt: systemClock.now(),
         state: after ? "SENDING" : "SENT",
       },
     });
@@ -85,56 +99,59 @@ export const createNewsletterUpkeep =
       await tx.newsletterSubscription.deleteMany({
         where: { confirmedAt: null, createdAt: { lt: before } },
       });
+      const stuckSince = new Date(+systemClock.now() - hours(1));
       const stuck = await tx.newsletterIssue.findMany({
-        where: sending,
+        // The others have a job that goes on in a minute.
+        where: { ...sending, updatedAt: { lt: stuckSince } },
         select: { id: true },
       });
       for (const { id } of stuck) await ports.queueIssue(id);
     });
 
-type Recipient = { to: string; about?: string[] };
+type Recipient = { to: string };
 
-/**
- * Writes the mails when they go out, so that whoever unsubscribed in the
- * meantime gets none and no link waits in the queue.
- */
-export function createNewsletterMails(
-  db: NewsletterDatabase,
-  { urls }: NewsletterPorts,
-) {
-  const issueOf = (tx: Tx, id: string) =>
-    tx.newsletterIssue.findUnique({
-      where: { id },
-      select: {
-        subject: true,
-        text: true,
-        newsletterId: true,
-        newsletter: { select: { name: true } },
-      },
-    });
-  const write = (
-    issueId: string,
-    issue: NonNullable<Awaited<ReturnType<typeof issueOf>>>,
-    token: string | null,
-  ) => ({
-    ...issueMail(
-      { subject: issue.subject, text: richText.parse(issue.text) },
-      {
-        newsletter: issue.newsletter.name,
-        unsubscribeUrl: token && urls.subscription(token),
-        imageUrl: (imageId) => urls.image(issueId, imageId),
-      },
-    ),
-    unsubscribeUrl: token ? urls.oneClick(token) : undefined,
+const issueOf = (tx: Tx, id: string) =>
+  tx.newsletterIssue.findUnique({
+    where: { id },
+    select: {
+      subject: true,
+      text: true,
+      newsletterId: true,
+      newsletter: { select: { name: true } },
+    },
   });
+const write = (
+  issue: NonNullable<Awaited<ReturnType<typeof issueOf>>>,
+  imageUrl: (imageId: string) => string,
+  /** Where it ends; a test has no subscription. */
+  wayOut?: { page: string; oneClick: string },
+) => ({
+  ...issueMail(
+    { subject: issue.subject, text: richText.parse(issue.text) },
+    {
+      newsletter: issue.newsletter.name,
+      unsubscribeUrl: wayOut?.page ?? null,
+      imageUrl,
+    },
+  ),
+  unsubscribeUrl: wayOut?.oneClick,
+});
+
+const issueMails = (
+  db: NewsletterDatabase,
+  { urls, readImage }: NewsletterPorts,
+) => {
   return {
-    issue: ({ issueId }: { issueId: string }, { to, about }: Recipient) =>
+    issue: (
+      { issueId, subscriptionId }: { issueId: string; subscriptionId: string },
+      { to }: Recipient,
+    ) =>
       db.readOwned("newsletters", async (tx) => {
         const issue = await issueOf(tx, issueId);
         const subscription = await tx.newsletterSubscription.findFirst({
           where: {
             ...receiving,
-            id: about?.[0] ?? "",
+            id: subscriptionId,
             newsletter: { archivedAt: null },
           },
           select: {
@@ -147,33 +164,62 @@ export function createNewsletterMails(
         if (!issue || subscription?.newsletterId !== issue.newsletterId)
           return false;
         const { token, email, person } = subscription;
-        return (email ?? person?.email) === to && write(issueId, issue, token);
+        return (
+          (email ?? person?.email) === to &&
+          write(issue, (id) => urls.image(issueId, id), {
+            page: urls.subscription(token),
+            oneClick: urls.oneClick(token),
+          })
+        );
       }),
-    test: ({ issueId }: { issueId: string }) =>
-      db.readOwned("newsletters", async (tx) => {
-        const issue = await issueOf(tx, issueId);
-        return !!issue && write(issueId, issue, null);
-      }),
-    confirmation: ({ subscriptionId }: { subscriptionId: string }) =>
-      db.readOwned("newsletters", async (tx) => {
-        const request = await tx.newsletterSubscription.findFirst({
-          where: {
-            id: subscriptionId,
-            confirmedAt: null,
-            newsletter: { archivedAt: null },
-          },
-          select: { token: true, newsletter: { select: { name: true } } },
-        });
-        if (!request) return false;
-        const { token, newsletter } = request;
-        return {
-          subject: `Newsletter „${newsletter.name}“ bestätigen`,
-          text: [
-            `Jemand möchte „${newsletter.name}“ an diese Adresse bekommen.`,
-            `Warst du das? Dann bestätige es hier:\n${urls.subscription(token)}`,
-            `Sonst musst du nichts tun. Ohne Bestätigung wird deine Adresse nach ${newsletterConfirmDays} Tagen gelöscht.`,
-          ].join("\n\n"),
-        };
-      }),
+    /** Carries its images, because those of a draft are not public. */
+    test: async ({ issueId }: { issueId: string }) => {
+      const issue = await db.readOwned("newsletters", (tx) =>
+        issueOf(tx, issueId),
+      );
+      if (!issue) return false;
+      const images = [];
+      for (const id of richTextImages(richText.parse(issue.text))) {
+        const content = await readImage(id);
+        if (content) images.push({ id, content });
+      }
+      return { ...write(issue, (id) => "cid:" + id), images };
+    },
   };
-}
+};
+
+const confirmationMail = (
+  db: NewsletterDatabase,
+  { urls }: NewsletterPorts,
+) => ({
+  confirmation: ({ subscriptionId }: { subscriptionId: string }) =>
+    db.readOwned("newsletters", async (tx) => {
+      const request = await tx.newsletterSubscription.findFirst({
+        where: {
+          id: subscriptionId,
+          confirmedAt: null,
+          newsletter: { archivedAt: null, isPublic: true },
+        },
+        select: { token: true, newsletter: { select: { name: true } } },
+      });
+      if (!request) return false;
+      const { token, newsletter } = request;
+      return {
+        subject: `Newsletter „${newsletter.name}“ bestätigen`,
+        text: [
+          `Jemand möchte „${newsletter.name}“ an diese Adresse bekommen.`,
+          `Warst du das? Dann bestätige es hier:\n${urls.subscription(token)}`,
+          `Sonst musst du nichts tun. Ohne Bestätigung wird deine Adresse nach ${newsletterConfirmDays} Tagen gelöscht.`,
+        ].join("\n\n"),
+      };
+    }),
+});
+
+/**
+ * Writes the mails when they go out, so that whoever unsubscribed in the
+ * meantime gets none and no link waits in the queue.
+ */
+export const createNewsletterMails = (
+  db: NewsletterDatabase,
+  ports: NewsletterPorts,
+) => ({ ...issueMails(db, ports), ...confirmationMail(db, ports) });

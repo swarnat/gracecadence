@@ -1,6 +1,7 @@
 import { Logger } from "@nestjs/common";
 import { second } from "@gemeinde/foundation";
 import nodemailer from "nodemailer";
+import type { MailContents } from "./mail-outbox";
 import type { AppConfig } from "./config";
 
 type Environment = AppConfig["env"];
@@ -8,14 +9,7 @@ type Environment = AppConfig["env"];
 const localRelays = ["localhost", "127.0.0.1", "::1"];
 const smtpTimeouts = { connection: 8 * second, socket: 15 * second } as const;
 
-type OutgoingMail = {
-  id: string;
-  to: string;
-  subject: string;
-  text: string;
-  html?: string;
-  unsubscribeUrl?: string;
-};
+type OutgoingMail = MailContents & { id: string; to: string };
 
 /** Technical SMTP fields only: SMTP responses may contain addresses. */
 function smtpErrorDetails(error: unknown) {
@@ -68,6 +62,12 @@ export class MailTransport {
         subject: mail.subject,
         text: mail.text,
         html: mail.html,
+        attachments: mail.images?.map(({ id, content }) => ({
+          cid: id,
+          filename: id + ".jpg",
+          contentType: "image/jpeg",
+          content: Buffer.from(content),
+        })),
         headers: mail.unsubscribeUrl
           ? {
               "List-Unsubscribe": `<${mail.unsubscribeUrl}>`,

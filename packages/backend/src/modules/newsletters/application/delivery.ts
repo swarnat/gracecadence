@@ -19,8 +19,12 @@ export interface DeliveryTransaction {
     issueId: string,
     range: { after: string | null; startedAt: Date; limit: number },
   ): Promise<{ id: string; personId: string | null; email: string | null }[]>;
-  /** Queues nothing if the address already got the issue. */
-  enqueue(issueId: string, recipient: IssueRecipient): Promise<void>;
+  /** False if an earlier subscription already serves the address. */
+  enqueue(
+    issueId: string,
+    recipient: IssueRecipient,
+    startedAt: Date,
+  ): Promise<boolean>;
   /** Remembers how far it got; without `after` the issue is finished. */
   advance(
     issueId: string,
@@ -49,8 +53,8 @@ export function deliverIssue(
     let count = 0;
     for (const { id, personId, email } of rows) {
       if (!email) continue;
-      await tx.enqueue(issueId, { subscriptionId: id, personId, email });
-      count++;
+      const recipient = { subscriptionId: id, personId, email };
+      if (await tx.enqueue(issueId, recipient, issue.startedAt)) count++;
     }
     const last = rows.length === mailsPerMinute ? rows.at(-1) : undefined;
     await tx.advance(issueId, { after: last?.id ?? null, count });

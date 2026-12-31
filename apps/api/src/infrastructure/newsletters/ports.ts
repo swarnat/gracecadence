@@ -30,17 +30,19 @@ export type NewsletterPorts = {
   limitMails(email: string): Promise<void>;
   /** These queue in the open transaction. */
   mails: {
-    /** Does nothing if the address already got the issue. */
+    /** Does nothing if it was queued before. */
     issue(
       issueId: string,
       mail: EmptyMail & { subscriptionId: string },
     ): Promise<void>;
+    /** Whether mails of the issue still wait for their delivery. */
+    areWaiting(issueId: string): Promise<boolean>;
     test(issueId: string, mail: EmptyMail): Promise<void>;
     confirmation(subscriptionId: string, mail: EmptyMail): Promise<void>;
   };
   queueIssue(issueId: string, startAfter?: Date): Promise<void>;
   /** An image as mail programs show it; null without its file. */
-  readImage(imageId: string): Promise<Uint8Array<ArrayBuffer> | null>;
+  readImage: (imageId: string) => Promise<Uint8Array<ArrayBuffer> | null>;
   urls: {
     /** Page to confirm or end a subscription. */
     subscription(token: string): string;

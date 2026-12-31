@@ -6,6 +6,7 @@ import { systemClock } from "@gemeinde/foundation";
 import type { NewsletterPorts, Tx } from "./ports";
 import {
   addressOf,
+  deliveringTo,
   groups,
   loadIssue,
   loadNewsletter,
@@ -35,14 +36,16 @@ export const newsletterWrites = (tx: Tx): NewsletterTransaction => ({
         revision: { increment: 1 },
       },
     });
+    // An issue on its way ends here and does not come back much later.
+    if (archived)
+      await tx.newsletterIssue.updateMany({
+        where: { newsletterId: id, state: "SENDING" },
+        data: { state: "SENT" },
+      });
   },
   async removeAddress(newsletterId, email) {
-    const theirs = { equals: email, mode: "insensitive" } as const;
     await tx.newsletterSubscription.deleteMany({
-      where: {
-        newsletterId,
-        OR: [{ email: theirs }, { person: { email: theirs } }],
-      },
+      where: { newsletterId, ...deliveringTo(email) },
     });
   },
 });
@@ -85,6 +88,7 @@ export const issueWrites = (
     });
     await setImages(tx, id, imageIds);
   },
+  hasWaitingMails: (id) => ports.mails.areWaiting(id),
   async removeIssue(id) {
     await tx.newsletterIssueImage.deleteMany({ where: { issueId: id } });
     await tx.newsletterIssue.delete({ where: { id } });
@@ -100,6 +104,7 @@ export const issueWrites = (
       data: {
         state: "SENDING",
         sentAt: systemClock.now(),
+        updatedAt: systemClock.now(),
         revision: { increment: 1 },
       },
     });

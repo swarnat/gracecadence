@@ -173,16 +173,86 @@ describe("Newsletter", () => {
     // An interrupted issue continues without a second mail to anybody.
     await env.db.newsletterIssue.update({
       where: { id: issue.id },
-      data: { state: "SENDING", reachedId: null },
+      data: { state: "SENDING", reachedId: null, updatedAt: new Date(0) },
     });
     await runDailyJob(env.databaseUrl, "gemeinde-newsletter-upkeep");
     await sent(issue.id);
+    expect((await listed(id)).subscribers).toEqual({ people: 1, guests: 2 });
     const marker = await draft(id, "Danach");
     await send(marker.id);
     await mailText(env.mailUrl, reader.email, "Danach");
     expect(
       await matchingMail(env.mailUrl, reader.email, "Neues im Advent"),
     ).toHaveLength(1);
+
+    // One link ends both ways to the address, and only those.
+    const token = tokenFrom(
+      await mailText(env.mailUrl, reader.email, "Danach"),
+    );
+    await guest.json(link + "/end", "POST", { token });
+    expect((await listed(id)).subscribers).toEqual({ people: 0, guests: 1 });
+  });
+
+  it("behält Abo und Abmeldelink beim Zusammenführen von Personen", async () => {
+    const { id } = await newsletter("Rundbrief Dublette");
+    const twin = await account("Rundzwilling");
+    await twin.client.json(`${base}/${id}/subscription`, "PUT");
+    const before = await env.db.newsletterSubscription.findFirstOrThrow({
+      where: { newsletterId: id },
+    });
+    const kept = await person("Rundbleibt", "rundbleibt@example.test");
+    await office.json(`/api/people/${kept.id}/merge`, "POST", {
+      sourceId: twin.id,
+      takeFromSource: [],
+    });
+    expect(
+      await env.db.newsletterSubscription.findMany({
+        where: { newsletterId: id },
+      }),
+    ).toEqual([{ ...before, personId: kept.id }]);
+  });
+
+  it("beendet Abos auch, wenn der Newsletter eingestellt ist", async () => {
+    const name = "Rundbrief Ende";
+    const { id } = await newsletter(name);
+    const reader = await account("Rundende");
+    await reader.client.json(`${base}/${id}/subscription`, "PUT");
+    const token = await subscribed(id, name, "rundende-gast@example.test");
+    expect((await order(id, "rundspaet@example.test")).status).toBe(200);
+    const late = tokenFrom(
+      await mailText(
+        env.mailUrl,
+        "rundspaet@example.test",
+        confirmationOf(name),
+      ),
+    );
+    const change = (path: string, input: object) =>
+      office.json(`${base}/${id}${path}`, "PATCH", input);
+    await change("", {
+      name,
+      description: "",
+      groupId: null,
+      isPublic: false,
+      revision: 0,
+    });
+    // Whoever had not confirmed yet cannot join an internal newsletter.
+    expect(
+      (await guest.call(link + "/confirm", "POST", { token: late })).status,
+    ).toBe(404);
+
+    await change("/archive", { archived: true, revision: 1 });
+    expect(
+      await guest.json<NewsletterSubscription>(link + "/preview", "POST", {
+        token,
+      }),
+    ).toEqual({ newsletter: name, confirmed: true });
+    const mine = async () =>
+      (await reader.client.json<OwnNewsletter[]>(base + "/mine")).find(
+        (entry) => entry.id === id,
+      );
+    expect(await mine()).toMatchObject({ subscribed: true });
+    await reader.client.json(`${base}/${id}/subscription`, "DELETE");
+    expect(await mine()).toBeUndefined();
   });
 
   it("beendet mit einem Klick nur dieses Abo", async () => {
@@ -305,9 +375,26 @@ describe("Newsletter", () => {
     });
     await mailText(env.mailUrl, requireFixture(admin.email), "[Test] Mit Bild");
 
+    // The test carries the image itself, as nobody else may load it yet.
+    const [test] = await matchingMail(
+      env.mailUrl,
+      "buero@example.test",
+      "[Test] Mit Bild",
+    );
+    const parts = (await (
+      await fetch(`${env.mailUrl}/api/v1/message/${requireFixture(test).ID}`)
+    ).json()) as { HTML: string; Inline: { ContentID: string }[] };
+    expect(parts.HTML).toContain("cid:" + own);
+    expect(parts.Inline).toMatchObject([{ ContentID: own }]);
+
     await subscribed(id, name, "bilder@example.test");
     await send(issue.id);
     await sent(issue.id);
+    // Mail programs load all images of a gallery at once.
+    const loads = await Promise.all(
+      Array.from({ length: 24 }, () => guest.call(address)),
+    );
+    expect(loads.map(({ status }) => status)).toEqual(Array(24).fill(200));
     const image = await guest.call(address);
     expect(image.headers.get("content-type")).toBe("image/jpeg");
     expect((await sharp(await image.arrayBuffer()).metadata()).format).toBe(
@@ -370,6 +457,14 @@ describe("Newsletter", () => {
   it("trägt eine Adresse aus und vergisst unbestätigte Bestellungen", async () => {
     const name = "Rundbrief Pflege";
     const { id } = await newsletter(name);
+    // One character differs, which must not count as a wildcard.
+    const similar = await account("Aus-getragen");
+    await similar.client.json(`${base}/${id}/subscription`, "PUT");
+    await office.json(`${base}/${id}/remove-address`, "POST", {
+      email: "aus_getragen@example.test",
+    });
+    expect((await listed(id)).subscribers.people).toBe(1);
+    await similar.client.json(`${base}/${id}/subscription`, "DELETE");
     const reader = await account("Ausgetragen");
     await reader.client.json(`${base}/${id}/subscription`, "PUT");
     await office.json(`${base}/${id}/remove-address`, "POST", {

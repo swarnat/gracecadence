@@ -63,6 +63,7 @@ function memory(
     update: vi.fn(() => Promise.resolve()),
     createIssue: vi.fn(() => Promise.resolve({ id: issueId })),
     updateIssue: vi.fn(() => Promise.resolve()),
+    hasWaitingMails: vi.fn(() => Promise.resolve(false)),
     removeIssue: vi.fn(() => Promise.resolve()),
     startSending: vi.fn(() => Promise.resolve()),
     queueTest: vi.fn(() => Promise.resolve()),
@@ -280,6 +281,16 @@ describe("issues", () => {
         memory({}, { state: "SENDING" }).port,
       ),
     ).rejects.toMatchObject({ code: "conflict" });
+    const waiting = memory({}, { state: "SENT" });
+    waiting.hasWaitingMails.mockResolvedValue(true);
+    await expect(
+      deleteIssue(
+        actor(),
+        { name: "newsletter-issues.delete.v1", issueId },
+        waiting.port,
+      ),
+    ).rejects.toMatchObject({ code: "conflict" });
+    expect(waiting.removeIssue).not.toHaveBeenCalled();
   });
 
   it("names uses of an image only to whoever manages them", () => {
@@ -379,24 +390,37 @@ describe("subscriptions", () => {
   });
 
   it("moves subscriptions when people are merged", async () => {
-    const { tx, ...spies } = records({});
-    await transferSubscriptions(
-      {
-        name: "newsletters.transfer-person.v1",
-        fromPersonId: personId,
-        toPersonId: otherId,
-      },
-      { ...tx, subscribedTo: () => Promise.resolve([newsletterId]) },
-    );
-    expect(spies.subscribe).toHaveBeenCalledWith(newsletterId, otherId);
-    expect(spies.unsubscribe).toHaveBeenCalledWith(newsletterId, personId);
+    const move = vi.fn(() => Promise.resolve());
+    const remove = vi.fn(() => Promise.resolve());
+    const transfer = (kept: { id: string; newsletterId: string }[]) =>
+      transferSubscriptions(
+        {
+          name: "newsletters.transfer-person.v1",
+          fromPersonId: personId,
+          toPersonId: otherId,
+        },
+        {
+          subscriptionsOf: (id) =>
+            Promise.resolve(
+              id === personId ? [{ id: "moved", newsletterId }] : kept,
+            ),
+          move,
+          remove,
+        },
+      );
+    await transfer([]);
+    expect(move).toHaveBeenCalledWith("moved", otherId);
+    expect(remove).not.toHaveBeenCalled();
+    await transfer([{ id: "kept", newsletterId }]);
+    expect(remove).toHaveBeenCalledWith("moved");
+    expect(move).toHaveBeenCalledOnce();
   });
 });
 
 describe("delivery", () => {
   function run(count: number, claimed = true) {
-    const enqueue = vi.fn<DeliveryTransaction["enqueue"]>(() =>
-      Promise.resolve(),
+    const enqueue = vi.fn<DeliveryTransaction["enqueue"]>((_, { email }) =>
+      Promise.resolve(email !== "2@example.test"),
     );
     const advance = vi.fn<DeliveryTransaction["advance"]>(() =>
       Promise.resolve(),
@@ -427,18 +451,18 @@ describe("delivery", () => {
     };
   }
 
-  it("finishes after the last mail and skips missing addresses", async () => {
+  it("finishes after the last mail and counts each address once", async () => {
     const { done, enqueue, advance, continueLater } = run(3);
     await done;
     expect(enqueue).toHaveBeenCalledTimes(2);
-    expect(advance).toHaveBeenCalledWith(issueId, { after: null, count: 2 });
+    expect(advance).toHaveBeenCalledWith(issueId, { after: null, count: 1 });
     expect(continueLater).not.toHaveBeenCalled();
   });
 
   it("stops at the limit and goes on later", async () => {
     const { done, advance, continueLater } = run(500);
     await done;
-    expect(advance).toHaveBeenCalledWith(issueId, { after: "99", count: 99 });
+    expect(advance).toHaveBeenCalledWith(issueId, { after: "99", count: 98 });
     expect(continueLater).toHaveBeenCalledWith(issueId);
   });
 

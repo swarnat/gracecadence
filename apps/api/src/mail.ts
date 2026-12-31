@@ -108,6 +108,10 @@ export class Mail
     return this.outbox.countFailures(since);
   }
 
+  areWaiting(prefix: string) {
+    return this.outbox.areWaiting(prefix);
+  }
+
   deliveries(prefixes: string[]) {
     return this.outbox.deliveries(prefixes);
   }

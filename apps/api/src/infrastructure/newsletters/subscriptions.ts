@@ -23,70 +23,114 @@ import type {
 } from "@gemeinde/contracts/newsletters";
 import { requireFound, systemClock } from "@gemeinde/foundation";
 import type { NewsletterDatabase, NewsletterPorts, Tx } from "./ports";
-import { addressOf } from "./records";
+import { addressOf, deliveringTo } from "./records";
 
 const running = { archivedAt: null } as const;
 const shown = { id: true, name: true, description: true } as const;
+/** Guests confirm only what is still public. */
+const confirmable = {
+  OR: [{ confirmedAt: { not: null } }, { newsletter: { isPublic: true } }],
+};
 const byName = [{ name: "asc" }, { id: "asc" }] as const;
 
-const writes = (tx: Tx, ports: NewsletterPorts): SubscriptionTransaction => ({
-  running: (id) =>
-    tx.newsletter.findFirst({
-      where: { id, ...running },
-      select: { isPublic: true },
-    }),
-  addressOf: (personId) => addressOf(tx, personId),
-  async subscribe(newsletterId, personId) {
-    const key = { newsletterId, personId };
-    const known = await tx.newsletterSubscription.findUnique({
-      where: { newsletterId_personId: key },
-      select: { id: true },
-    });
-    if (!known)
-      await tx.newsletterSubscription.create({
-        data: {
-          ...key,
-          token: ports.newToken(),
-          confirmedAt: systemClock.now(),
+const accountWrites = (tx: Tx, ports: NewsletterPorts) =>
+  ({
+    running: (id) =>
+      tx.newsletter.findFirst({
+        where: { id, ...running },
+        select: { isPublic: true },
+      }),
+    addressOf: (personId) => addressOf(tx, personId),
+    async subscribe(newsletterId, personId) {
+      const key = { newsletterId, personId };
+      const known = await tx.newsletterSubscription.findUnique({
+        where: { newsletterId_personId: key },
+        select: { id: true },
+      });
+      if (!known)
+        await tx.newsletterSubscription.create({
+          data: {
+            ...key,
+            token: ports.newToken(),
+            confirmedAt: systemClock.now(),
+          },
+        });
+    },
+    async unsubscribe(newsletterId, personId) {
+      const address = await addressOf(tx, personId);
+      await tx.newsletterSubscription.deleteMany({
+        where: {
+          newsletterId,
+          OR: [{ personId }, ...(address ? [deliveringTo(address)] : [])],
         },
       });
-  },
-  async unsubscribe(newsletterId, personId) {
-    await tx.newsletterSubscription.deleteMany({
-      where: { newsletterId, personId },
-    });
-  },
-  async requestFor(newsletterId, email) {
-    const key = { newsletterId, email };
-    const { id, confirmedAt } =
-      (await tx.newsletterSubscription.findUnique({
+    },
+  }) satisfies Partial<SubscriptionTransaction>;
+
+/** What people without an account do with the links from the mails. */
+const linkWrites = (tx: Tx, ports: NewsletterPorts) =>
+  ({
+    async requestFor(newsletterId, email) {
+      const key = { newsletterId, email };
+      const known = await tx.newsletterSubscription.findUnique({
         where: { newsletterId_email: key },
         select: { id: true, confirmedAt: true },
-      })) ??
-      (await tx.newsletterSubscription.create({
-        data: { ...key, token: ports.newToken() },
-        select: { id: true, confirmedAt: true },
-      }));
-    return { id, confirmed: !!confirmedAt };
-  },
-  mailConfirmation: (subscriptionId, to) =>
-    ports.mails.confirmation(subscriptionId, { to }),
-  async confirm(token) {
-    const subscription = await tx.newsletterSubscription.findFirst({
-      where: { token, newsletter: running },
-      select: { id: true, confirmedAt: true },
-    });
-    if (!subscription) return false;
-    if (!subscription.confirmedAt)
-      await tx.newsletterSubscription.update({
-        where: { id: subscription.id },
-        data: { confirmedAt: systemClock.now() },
       });
-    return true;
-  },
-  async end(token) {
-    await tx.newsletterSubscription.deleteMany({ where: { token } });
-  },
+      if (known?.confirmedAt) return { id: known.id, confirmed: true };
+      // The days to confirm start again with every request.
+      const { id } = known
+        ? await tx.newsletterSubscription.update({
+            where: { id: known.id },
+            data: { createdAt: systemClock.now() },
+            select: { id: true },
+          })
+        : await tx.newsletterSubscription.create({
+            data: { ...key, token: ports.newToken() },
+            select: { id: true },
+          });
+      return { id, confirmed: false };
+    },
+    mailConfirmation: (subscriptionId, to) =>
+      ports.mails.confirmation(subscriptionId, { to }),
+    async confirm(token) {
+      const subscription = await tx.newsletterSubscription.findFirst({
+        where: { token, newsletter: running, ...confirmable },
+        select: { id: true, confirmedAt: true },
+      });
+      if (!subscription) return false;
+      if (!subscription.confirmedAt)
+        await tx.newsletterSubscription.update({
+          where: { id: subscription.id },
+          data: { confirmedAt: systemClock.now() },
+        });
+      return true;
+    },
+    async end(token) {
+      const subscription = await tx.newsletterSubscription.findUnique({
+        where: { token },
+        select: {
+          id: true,
+          newsletterId: true,
+          email: true,
+          person: { select: { email: true } },
+        },
+      });
+      if (!subscription) return;
+      const { id, newsletterId, email, person } = subscription;
+      const address = email ?? person?.email;
+      // The address may be subscribed twice, but it gets one mail.
+      await tx.newsletterSubscription.deleteMany({
+        where: {
+          newsletterId,
+          OR: [{ id }, ...(address ? [deliveringTo(address)] : [])],
+        },
+      });
+    },
+  }) satisfies Partial<SubscriptionTransaction>;
+
+const writes = (tx: Tx, ports: NewsletterPorts): SubscriptionTransaction => ({
+  ...accountWrites(tx, ports),
+  ...linkWrites(tx, ports),
 });
 
 export function createSubscriptionUseCases(
@@ -118,11 +162,17 @@ export function createSubscriptionUseCases(
       endSubscription(command, port(null)),
     listOwn: ({ personId }: AccountActor): Promise<OwnNewsletter[]> =>
       db.readOwned("newsletters", async (tx) => {
+        const address = await addressOf(tx, personId);
+        const mine = {
+          confirmedAt: { not: null },
+          OR: [{ personId }, ...(address ? [deliveringTo(address)] : [])],
+        };
         const rows = await tx.newsletter.findMany({
-          where: running,
+          // Whoever is subscribed can end that for an ended one, too.
+          where: { OR: [running, { subscriptions: { some: mine } }] },
           select: {
             ...shown,
-            subscriptions: { where: { personId }, select: { id: true } },
+            subscriptions: { where: mine, select: { id: true }, take: 1 },
           },
           orderBy: [...byName],
         });
@@ -147,7 +197,13 @@ export function createSubscriptionUseCases(
       db.readOwned("newsletters", async (tx) => {
         const { newsletter, confirmedAt } = requireFound(
           await tx.newsletterSubscription.findFirst({
-            where: { token: input.token, newsletter: running },
+            where: {
+              token: input.token,
+              OR: [
+                { confirmedAt: { not: null } },
+                { newsletter: { ...running, isPublic: true } },
+              ],
+            },
             select: { confirmedAt: true, newsletter: { select: shown } },
           }),
         );
@@ -160,17 +216,23 @@ export type SubscriptionUseCases = ReturnType<
 >;
 
 export const createNewsletterTransfers =
-  (db: NewsletterDatabase, ports: NewsletterPorts) =>
-  (command: TransferNewslettersCommand) =>
+  (db: NewsletterDatabase) => (command: TransferNewslettersCommand) =>
     db.joinOwnedWrite("newsletters", (tx) =>
       transferSubscriptions(command, {
-        ...writes(tx, ports),
-        async subscribedTo(personId) {
-          const rows = await tx.newsletterSubscription.findMany({
+        async subscriptionsOf(personId) {
+          return tx.newsletterSubscription.findMany({
             where: { personId },
-            select: { newsletterId: true },
+            select: { id: true, newsletterId: true },
           });
-          return rows.map(({ newsletterId }) => newsletterId);
+        },
+        async move(id, personId) {
+          await tx.newsletterSubscription.update({
+            where: { id },
+            data: { personId },
+          });
+        },
+        async remove(id) {
+          await tx.newsletterSubscription.delete({ where: { id } });
         },
       }),
     );

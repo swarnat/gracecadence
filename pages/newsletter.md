@@ -8,7 +8,7 @@ Einen Newsletter bekommt nur, wer ihn abonniert hat. Eine Gruppe zu verlassen od
 
 **Ohne Konto:** Auf der öffentlichen Seite wählst du einen Newsletter und gibst deine E-Mail-Adresse an. Du bekommst dann eine E-Mail mit einem Link. Erst wenn du dort **Ja, abonnieren** wählst, gilt das Abo. Ohne Bestätigung wird die Adresse nach sieben Tagen gelöscht.
 
-Am Ende jeder Ausgabe steht ein Link zum Abbestellen. Er funktioniert ohne Anmeldung und beendet nur diesen einen Newsletter. Viele Mailprogramme zeigen zusätzlich einen eigenen Knopf zum Abbestellen an. Gib eine Ausgabe deshalb nicht unverändert weiter: Wer den Link öffnet, kann dein Abo beenden.
+Am Ende jeder Ausgabe steht ein Link zum Abbestellen. Er funktioniert ohne Anmeldung und beendet nur diesen einen Newsletter, und zwar für die Adresse, an die er ging. Hast du ihn mit und ohne Konto bestellt oder teilt ihr euch eine Adresse, endet also beides. Viele Mailprogramme zeigen zusätzlich einen eigenen Knopf zum Abbestellen an. Gib eine Ausgabe deshalb nicht unverändert weiter: Wer den Link öffnet, kann dein Abo beenden.
 
 ## Newsletter anlegen
 
@@ -16,7 +16,7 @@ Du brauchst das Recht **Newsletter verwalten**, für die zuständige Gruppe oder
 
 1. Öffne **Verwaltung → Newsletter** und wähle **Newsletter anlegen**.
 2. Gib einen Namen an und beschreibe unter **Worum geht es?** kurz den Inhalt. Beides sehen alle, die abonnieren können.
-3. Wähle die **Zuständige Gruppe**. Aus ihrem Bilderordner kommen die Bilder. Mit **Ganze Gemeinde** besteht der Newsletter nur aus Text. Sobald es eine Ausgabe gibt, bleibt die Gruppe fest.
+3. Wähle die **Zuständige Gruppe**. Aus ihrem Bilderordner kommen die Bilder. Zum Einfügen brauchst du dort Zugriff auf die [Bilder](./kommunikation.md#bilder). Mit **Ganze Gemeinde** besteht der Newsletter nur aus Text. Sobald es eine Ausgabe gibt, bleibt die Gruppe fest.
 4. Setze **Auch ohne Konto abonnierbar**, wenn der Newsletter auf der öffentlichen Seite stehen soll. Deren Adresse endet auf `/oeffentlich/newsletter`.
 
 Newsletter ohne dieses Häkchen können alle mit Konto abonnieren.
@@ -35,7 +35,7 @@ Bilder einer verschickten Ausgabe sind über ihre Adresse ohne Anmeldung erreich
 ## Austragen, beenden und löschen
 
 - **Adresse austragen** beendet alle Abos einer Adresse bei diesem Newsletter, zum Beispiel wenn jemand im Büro darum bittet.
-- **Beenden** nimmt den Newsletter von allen Listen. Auch eine Ausgabe, die gerade verschickt wird, geht nicht weiter hinaus. Mit **Fortsetzen** nimmst du ihn wieder auf.
-- **Löschen** entfernt eine Ausgabe endgültig. In E-Mails, die schon verschickt sind, fehlen danach die Bilder.
+- **Beenden** nimmt den Newsletter von allen Listen. Auch eine Ausgabe, die gerade verschickt wird, geht nicht weiter hinaus, auch nicht später. Bestehende Abos bleiben gespeichert und lassen sich weiter abbestellen. Mit **Fortsetzen** nimmst du den Newsletter für neue Ausgaben wieder auf.
+- **Löschen** entfernt eine Ausgabe endgültig. In E-Mails, die schon verschickt sind, fehlen danach die Bilder. Das geht erst, wenn keine E-Mail der Ausgabe mehr auf die Zustellung wartet.
 
 Du siehst, wie viele Personen einen Newsletter abonniert haben, aber nicht, wer. Beim [endgültigen Löschen einer Person](./verwaltung.md) verschwinden auch ihre Abos, und die [Datenauskunft](./verwaltung.md#datenauskunft-erstellen) nennt sie.

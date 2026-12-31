@@ -46,8 +46,10 @@ export const notificationMail = mailKind("notification", [
   "personId",
   "mailId",
 ]);
-/** One mail of an issue for each address; `address` is its digest. */
-export const newsletterMail = mailKind("newsletter", ["issueId", "address"]);
+export const newsletterMail = mailKind("newsletter", [
+  "issueId",
+  "subscriptionId",
+]);
 export const newsletterTestMail = mailKind("newsletter-test", [
   "issueId",
   "mailId",
