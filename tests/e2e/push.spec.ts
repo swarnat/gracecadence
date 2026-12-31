@@ -56,3 +56,19 @@ test("schaltet Hinweise auf einem Gerät ein und wieder aus", async ({
   ).toBeVisible();
   await context.close();
 });
+
+test("meldet, wenn Hinweise noch nicht bereitstehen", async ({
+  api,
+  browser,
+}) => {
+  const reader = await fixtures(api).person("Hanna", "Ohnehinweis");
+  // Like a development server, which installs no service worker.
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  const page = await context.newPage();
+  await invite(api, page, reader);
+  await signIn(page, reader.email, "/konto");
+  const settings = page.getByRole("region", { name: "Benachrichtigungen" });
+  await settings.getByRole("button", { name: "Hinweise einschalten" }).click();
+  await expect(settings).toContainText("hier noch nicht bereit");
+  await context.close();
+});

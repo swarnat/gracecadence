@@ -17,6 +17,13 @@ export async function currentSubscription() {
 export const allowHints = async () =>
   (await Notification.requestPermission()) === "granted";
 
+/**
+ * Whether hints can arrive here. Without an installed service worker, for
+ * example on a development server, waiting for one would never end.
+ */
+export const pushInstalled = async () =>
+  !!(await navigator.serviceWorker.getRegistration());
+
 /** Has this browser show hints for the signed-in person. */
 export async function subscribeDevice(publicKey: string) {
   const { pushManager } = await navigator.serviceWorker.ready;

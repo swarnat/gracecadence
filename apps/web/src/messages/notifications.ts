@@ -31,6 +31,8 @@ export const notifications = {
     enabled: "Hinweise sind auf diesem Gerät eingeschaltet.",
     denied:
       "Der Browser blockiert Hinweise für diese Seite. Erlaube sie in seinen Einstellungen und versuche es erneut.",
+    notInstalled:
+      "Hinweise sind hier noch nicht bereit. Lade die Seite neu und versuche es erneut.",
     unsupported:
       "Dieser Browser zeigt keine Hinweise. Auf dem iPhone und iPad funktioniert es, wenn du die App über „Teilen“ zum Home-Bildschirm hinzufügst und dort öffnest.",
     others: "Weitere Geräte",
