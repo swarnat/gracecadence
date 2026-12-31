@@ -316,11 +316,16 @@ describe("Dienstplanung", () => {
       personId: original.id,
     });
     const nothing = { services: 0, bookings: 0, notifications: 0 };
-    expect(await browser.json("/api/tasks")).toEqual(nothing);
+    // Without the right the answer goes through the mailed link.
+    expect(await browser.json("/api/tasks")).toEqual({
+      ...nothing,
+      notifications: 1,
+    });
     await grant(grants.id, "service.respond", "EVENT_GROUP", eventGroup.id);
     expect(await browser.json("/api/tasks")).toEqual({
       ...nothing,
       services: 1,
+      notifications: 1,
     });
     await client().json("/api/service-link/answer", "POST", {
       token: tokenFrom(
