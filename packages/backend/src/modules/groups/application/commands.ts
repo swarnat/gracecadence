@@ -177,7 +177,7 @@ export async function saveGroup<Group extends GroupState>(
       (await tx.inUse(previous.id))
     )
       throw UseCaseError.invalid(
-        "Der Gruppentyp wird bereits von Mitgliedschaften, Rechten, Diensten oder einem Anmeldeangebot verwendet.",
+        "Der Gruppentyp wird bereits von Mitgliedschaften, Rechten, Diensten, Beiträgen oder einem Anmeldeangebot verwendet.",
       );
     const type = requireFound(await tx.loadType(input.typeId));
     if (type.purpose === "USER") requirePermission(actor, "access.manage");

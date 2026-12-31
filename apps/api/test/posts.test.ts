@@ -98,6 +98,26 @@ describe("Gruppenbeiträge", () => {
     expect(await titles(unlike.client)).toEqual(["Nur für andere"]);
   });
 
+  it("hält den Gruppentyp fest, solange die Gruppe Beiträge hat", async () => {
+    const music = await group("Musik Typwechsel");
+    const { id: usersId } = await group("Benutzer Typwechsel", "USER");
+    const { typeId } = await env.db.group.findUniqueOrThrow({
+      where: { id: usersId },
+    });
+    const { id } = await write(office, music.id, "Bleibt lesbar");
+    const move = async () =>
+      (
+        await office.call("/api/groups/" + music.id, "PATCH", {
+          name: "Musik Typwechsel",
+          typeId,
+          state: "ACTIVE",
+        })
+      ).status;
+    expect(await move()).toBe(400);
+    expect((await office.call(`${base}/${id}`, "DELETE")).status).toBe(200);
+    expect(await move()).toBe(200);
+  });
+
   it("trennt Schreiben und Veröffentlichen je Gruppe", async () => {
     const [music, youth] = [
       await group("Musik Redaktion"),

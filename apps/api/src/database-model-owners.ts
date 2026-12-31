@@ -229,7 +229,7 @@ const crossModuleReads: Partial<
     "GroupType",
     "Campus",
   ],
-  groups: ["Campus", "Grant", "Service", "Person", "Offer"],
+  groups: ["Campus", "Grant", "Service", "Person", "Offer", "Post"],
   mail: ["Person"],
   meetings: [
     "Group",
