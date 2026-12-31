@@ -93,7 +93,8 @@ export const routinePreview = z.object({
     .object({
       recipient: personLabel,
       /** People without an address get no mail. */
-      hasAddress: z.boolean(),
+      /** Null if the actor may not know it. */
+      hasAddress: z.boolean().nullable(),
       subject: shortText,
       text: z.string(),
       /** Placeholders of the template that stay empty. */

@@ -10975,7 +10975,7 @@
                               "additionalProperties": false
                             },
                             "hasAddress": {
-                              "type": "boolean"
+                              "type": ["boolean", "null"]
                             },
                             "subject": {
                               "type": "string",

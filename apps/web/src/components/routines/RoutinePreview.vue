@@ -86,7 +86,7 @@ const nameOf = ({ firstName, lastName }: PersonLabel) =>
     </div>
     <div v-if="preview" class="stack" role="status">
       <template v-if="preview.mail">
-        <p v-if="!preview.mail.hasAddress">
+        <p v-if="preview.mail.hasAddress === false">
           {{
             $t("routines.previewNoAddress", {
               name: nameOf(preview.mail.recipient),

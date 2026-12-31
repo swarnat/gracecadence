@@ -273,4 +273,46 @@ describe("Routinen", () => {
     expect(await change(renamed, 1)).toBe(409);
     expect(await change(welcome(own, unknown), 2)).toBe(400);
   });
+
+  it("verbirgt Adressen und Zuständige, die man nicht sehen darf", async () => {
+    const own = await group("Routinesicht");
+    const { id: templateId } = await template(
+      "Adressgruß",
+      "{{Vorname}}: {{Email}}",
+    );
+    const boss = await person("Routinechefin", "routinechefin@example.test");
+    await invite(boss.id, "routinechefin@example.test");
+    const guest = await person("Routinegast", "routinegast@example.test");
+    await join(own, guest.id, "ACTIVE");
+    const routine = welcome(own, templateId);
+    const { id: routineId } = await office.add(base, {
+      ...routine,
+      followUp: { ...routine.followUp, responsibleId: boss.id },
+    });
+
+    const { id } = await person("Routineblick");
+    await invite(id, "routineblick@example.test");
+    const leader = await login("routineblick@example.test");
+    const team = await group("Routineblickrechte", "USER");
+    await join(team, id, "ACTIVE");
+    await grant(team.id, "routine.manage", "GROUP", own.id);
+    await grant(team.id, "person.read", "GROUP", own.id, 2);
+    const listed = await leader.json<Routine[]>(base);
+    expect(listed).toMatchObject([{ id: routineId, responsible: null }]);
+    const shown = () =>
+      leader.json<RoutinePreview>(base + "/preview", "POST", {
+        routine,
+        personId: guest.id,
+      });
+    expect((await shown()).mail).toMatchObject({
+      hasAddress: null,
+      text: "Routinegast: ",
+      missing: ["Email"],
+    });
+    await grant(team.id, "person.read", "GROUP", own.id, 3);
+    expect((await shown()).mail).toMatchObject({
+      hasAddress: true,
+      text: "Routinegast: routinegast@example.test",
+    });
+  });
 });
