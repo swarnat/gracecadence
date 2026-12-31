@@ -10,6 +10,7 @@ export {
   type ImageTransaction,
 } from "./application/images.js";
 export {
+  listImageGroups,
   listImages,
   readImageFile,
   type ImageReads,

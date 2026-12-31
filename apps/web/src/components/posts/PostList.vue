@@ -112,7 +112,7 @@ void run(load);
           </option>
         </select>
         <q-btn
-          v-if="canWrite"
+          v-if="isEditor"
           flat
           no-caps
           :label="$t('images.title')"

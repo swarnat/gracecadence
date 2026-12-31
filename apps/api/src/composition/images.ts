@@ -3,6 +3,7 @@ import {
   imageFoldersDeleteCommand,
   imageFoldersRenameCommand,
   imagesDeleteCommand,
+  imagesListGroupsQuery,
   imagesListQuery,
   imagesReadFileQuery,
   imagesUpdateCommand,
@@ -43,6 +44,7 @@ function imageOperations({ images }: { images: ImageUseCases }) {
       operation(imageFoldersDeleteCommand, images.deleteFolder),
     ],
     queries: [
+      operation(imagesListGroupsQuery, images.listGroups),
       operation(imagesListQuery, images.list),
       operation(imagesReadFileQuery, images.readFile),
     ],

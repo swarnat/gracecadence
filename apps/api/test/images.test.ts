@@ -1,6 +1,10 @@
 import { readdir, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Image, ImagePage } from "@gemeinde/contracts/images";
+import type {
+  Image,
+  ImageGroupOption,
+  ImagePage,
+} from "@gemeinde/contracts/images";
 import sharp from "sharp";
 import { beforeAll, describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
@@ -199,6 +203,33 @@ describe("Bilder einer Gruppe", () => {
       404,
     );
     expect((await fetch(`${env.url}${base}/${own}/file`)).status).toBe(401);
+  });
+
+  it("nennt Gruppen mit sichtbaren Bildern, auch beendete", async () => {
+    const ended = await group("Musik Beendet");
+    const empty = await group("Jugend Beendet");
+    await upload(office, ended.id);
+    const publisher = await editorOf(ended.id, "Bildauswahl", ["post.publish"]);
+    const { typeId } = await env.db.group.findUniqueOrThrow({
+      where: { id: ended.id },
+    });
+    for (const { id, name } of [
+      { id: ended.id, name: "Musik Beendet" },
+      { id: empty.id, name: "Jugend Beendet" },
+    ])
+      await office.json("/api/groups/" + id, "PATCH", {
+        name,
+        typeId,
+        state: "ENDED",
+      });
+    const groups = (client: Client) =>
+      client.json<ImageGroupOption[]>(base + "/groups");
+    expect(await groups(publisher)).toEqual([
+      { id: ended.id, name: "Musik Beendet" },
+    ]);
+    const names = (await groups(office)).map(({ name }) => name);
+    expect(names).toContain("Musik Beendet");
+    expect(names).not.toContain("Jugend Beendet");
   });
 
   it("löscht Bilder mit Dateien und Namen im Audit-Log", async () => {
