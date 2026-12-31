@@ -196,60 +196,59 @@ export default {
         ],
       },
     ),
-    ...Object.entries({ ...transitions, posts: [], resources: [] }).flatMap(
-      ([name, dependencies]) => {
-        const adapter = "^apps/api/src/infrastructure/" + name + "/";
-        const module = backend + "modules/" + name + "/";
-        const publicEntry = module + "public\\.(ts|js|d\\.ts)$";
-        return [
-          forbid(
-            name + "-adapters-use-composition-root",
-            // The module's composition file wires its adapters.
-            { pathNot: ["^apps/api/src/composition/", adapter] },
-            { path: adapter },
-          ),
-          forbid(
-            name + "-adapters-use-explicit-transition-dependencies",
-            { path: adapter },
-            {
-              path: "^apps/api/src/",
-              pathNot: [
-                adapter,
-                "^apps/api/src/(" + dependencies.join("|") + ")\\.ts$",
-                // Shared helpers for all adapters, not module transitions.
-                "^apps/api/src/infrastructure/(write-transaction|use-case-input|stored-secrets)\\.ts$",
-              ],
-            },
-          ),
-          forbid(
-            name + "-domain-dependencies",
-            { path: module + "domain/" },
-            {
-              pathNot: [module + "domain/", foundation],
-            },
-          ),
-          forbid(
-            name + "-application-dependencies",
-            { path: module + "application/" },
-            {
-              pathNot: [
-                module + "(domain|application)/",
-                foundation,
-                contracts,
-              ],
-            },
-          ),
-          forbid(
-            name + "-public-entry-only",
-            { pathNot: module },
-            {
-              path: module,
-              pathNot: publicEntry,
-            },
-          ),
-        ];
-      },
-    ),
+    ...Object.entries({
+      ...transitions,
+      images: [],
+      posts: [],
+      resources: [],
+    }).flatMap(([name, dependencies]) => {
+      const adapter = "^apps/api/src/infrastructure/" + name + "/";
+      const module = backend + "modules/" + name + "/";
+      const publicEntry = module + "public\\.(ts|js|d\\.ts)$";
+      return [
+        forbid(
+          name + "-adapters-use-composition-root",
+          // The module's composition file wires its adapters.
+          { pathNot: ["^apps/api/src/composition/", adapter] },
+          { path: adapter },
+        ),
+        forbid(
+          name + "-adapters-use-explicit-transition-dependencies",
+          { path: adapter },
+          {
+            path: "^apps/api/src/",
+            pathNot: [
+              adapter,
+              "^apps/api/src/(" + dependencies.join("|") + ")\\.ts$",
+              // Shared helpers for all adapters, not module transitions.
+              "^apps/api/src/infrastructure/(write-transaction|use-case-input|stored-secrets)\\.ts$",
+            ],
+          },
+        ),
+        forbid(
+          name + "-domain-dependencies",
+          { path: module + "domain/" },
+          {
+            pathNot: [module + "domain/", foundation],
+          },
+        ),
+        forbid(
+          name + "-application-dependencies",
+          { path: module + "application/" },
+          {
+            pathNot: [module + "(domain|application)/", foundation, contracts],
+          },
+        ),
+        forbid(
+          name + "-public-entry-only",
+          { pathNot: module },
+          {
+            path: module,
+            pathNot: publicEntry,
+          },
+        ),
+      ];
+    }),
   ],
   options: {
     doNotFollow: { path: "(^|/)(node_modules|dist)(/|$)" },

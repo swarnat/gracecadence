@@ -814,6 +814,94 @@ export interface paths {
     patch: operations["PostsController_archive"];
     trace?: never;
   };
+  "/api/images": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Ordner und Bilder einer Gruppe auflisten */
+    get: operations["ImagesController_list"];
+    put?: never;
+    /** Bild für eine Gruppe hochladen */
+    post: operations["ImagesController_upload"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/images/folders": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ordner für Bilder einer Gruppe anlegen */
+    post: operations["ImagesController_createFolder"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/images/folders/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Leeren Ordner löschen */
+    delete: operations["ImagesController_deleteFolder"];
+    options?: never;
+    head?: never;
+    /** Ordner umbenennen */
+    patch: operations["ImagesController_renameFolder"];
+    trace?: never;
+  };
+  "/api/images/{id}/file": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Bild ansehen */
+    get: operations["ImagesController_file"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/images/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Bild endgültig löschen */
+    delete: operations["ImagesController_remove"];
+    options?: never;
+    head?: never;
+    /** Bild umbenennen oder verschieben */
+    patch: operations["ImagesController_update"];
+    trace?: never;
+  };
   "/api/offers": {
     parameters: {
       query?: never;
@@ -6435,6 +6523,245 @@ export interface operations {
       };
     };
   };
+  ImagesController_list: {
+    parameters: {
+      query: {
+        groupId: string;
+        folderId?: string;
+        page?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            folders: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              images: number;
+            }[];
+            images: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+              folderId: string | null;
+              width: number;
+              height: number;
+              /** Format: date-time */
+              createdAt: string;
+            }[];
+            hasMore: boolean;
+            canEdit: boolean;
+          };
+        };
+      };
+    };
+  };
+  ImagesController_upload: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": {
+          /** Format: uuid */
+          groupId: string;
+          /** Format: uuid */
+          folderId?: string;
+          /** Format: binary */
+          image: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  ImagesController_createFolder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+          /** Format: uuid */
+          groupId: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  ImagesController_deleteFolder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  ImagesController_renameFolder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  ImagesController_file: {
+    parameters: {
+      query?: {
+        size?: "small" | "large";
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": string;
+          "image/png": string;
+          "image/webp": string;
+        };
+      };
+    };
+  };
+  ImagesController_remove: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  ImagesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+          folderId: string | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
   OffersController_list: {
     parameters: {
       query?: {
@@ -11583,6 +11910,7 @@ export interface operations {
         content: {
           "image/jpeg": string;
           "image/png": string;
+          "image/webp": string;
         };
       };
     };

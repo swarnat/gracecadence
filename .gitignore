@@ -8,3 +8,4 @@ playwright-report/
 *.tsbuildinfo
 .claude/worktrees/
 deploy/backups/
+apps/api/data/

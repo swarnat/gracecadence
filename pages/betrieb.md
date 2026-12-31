@@ -56,7 +56,12 @@ Die Datenbank wird beim Start automatisch angepasst. Während des Neustarts ist 
 
 ## Sichern
 
-Der Dienst `backup` sichert die Datenbank alle 24 Stunden in den Ordner `deploy/backups`. Darin steckt alles, auch hochgeladene Dokumente, Lieder und Bilder. Sicherungen werden nach 14 Tagen gelöscht, aber nur, wenn eine neue gelungen ist. Den Ordner und die Frist änderst du mit `BACKUP_DIR` und `BACKUP_KEEP_DAYS` in `.env`.
+Der Dienst `backup` sichert alle 24 Stunden in den Ordner `deploy/backups`:
+
+- Jede Datei `gemeinde-….dump` enthält die ganze Datenbank, auch Dokumente, Lieder und Abkündigungen.
+- Der Unterordner `files` enthält die [Bilder der Gruppen](./kommunikation.md#bilder). Er gilt für alle Sicherungen gemeinsam, und jede Sicherung ergänzt nur neue Bilder.
+
+Sicherungen werden nach 14 Tagen gelöscht, aber nur, wenn eine neue gelungen ist. Ein gelöschtes Bild bleibt so lange in `files`, wie eine Sicherung es noch braucht. Den Ordner und die Frist änderst du mit `BACKUP_DIR` und `BACKUP_KEEP_DAYS` in `.env`.
 
 Eine zusätzliche Sicherung erstellst du mit:
 
@@ -64,11 +69,11 @@ Eine zusätzliche Sicherung erstellst du mit:
 docker compose exec backup sh /usr/local/bin/backup.sh now
 ```
 
-**Kopiere die Sicherungen täglich auf ein anderes Gerät.** Fällt der Server aus, sind sonst auch sie weg. Die Dateien enthalten alle Personendaten unverschlüsselt. Verschlüssele sie deshalb vor der Übertragung, zum Beispiel mit `restic` oder `age`, und beschränke den Zugriff. Sichere `.env` getrennt davon.
+**Kopiere den ganzen Ordner täglich auf ein anderes Gerät, auch `files`.** Fällt der Server aus, sind sonst auch sie weg. Die Dateien enthalten alle Personendaten unverschlüsselt. Verschlüssele sie deshalb vor der Übertragung, zum Beispiel mit `restic` oder `age`, und beschränke den Zugriff. Sichere `.env` getrennt davon.
 
 ### Sicherungen und gelöschte Personen
 
-Löschst du eine Person endgültig, bleibt sie in älteren Sicherungen enthalten, bis diese gelöscht werden. Halte die Frist deshalb kurz und wende sie auch auf Kopien an anderen Orten an. Nenne die Frist in deinem Verzeichnis der Verarbeitungstätigkeiten.
+Löschst du eine Person oder ein Bild endgültig, bleiben sie in älteren Sicherungen enthalten, bis diese gelöscht werden. Halte die Frist deshalb kurz und wende sie auch auf Kopien an anderen Orten an. Nenne die Frist in deinem Verzeichnis der Verarbeitungstätigkeiten.
 
 ## Wiederherstellen
 
@@ -97,11 +102,11 @@ Die Wiederherstellung ersetzt alle Daten. Was nach der Sicherung eingegeben wurd
    docker compose up --detach --wait
    ```
 
-4. **Lösche erneut, was seit der Sicherung endgültig gelöscht wurde.** Der Befehl zeigt dir dafür die Adressen der betroffenen Personen und Angebote. Auf einem neuen Server fehlt dieser Vergleich. Notiere dir endgültige Löschungen deshalb mit Datum und der Kennung aus der Adresse des Profils, solange ältere Sicherungen bestehen.
+4. **Lösche erneut, was seit der Sicherung endgültig gelöscht wurde.** Der Befehl zeigt dir dafür die Adressen der betroffenen Personen, Angebote und Bilderordner. Auf einem neuen Server fehlt dieser Vergleich. Notiere dir endgültige Löschungen deshalb mit Datum und der Kennung aus der Adresse des Profils, solange ältere Sicherungen bestehen.
 
 E-Mails, die zum Zeitpunkt der Sicherung noch auf den Versand gewartet haben, werden nach der Wiederherstellung verschickt, auch wenn sie inzwischen angekommen sind.
 
-**Auf einem neuen Server** installierst du zuerst wie oben mit der aufbewahrten `.env`. Lege danach die Sicherung in den Ordner `deploy/backups` und stelle sie wieder her.
+**Auf einem neuen Server** installierst du zuerst wie oben mit der aufbewahrten `.env`. Lege danach die Sicherung und den Ordner `files` in den Ordner `deploy/backups` und stelle sie wieder her.
 
 Probiere die Wiederherstellung einmal aus, bevor du sie brauchst, am besten auf einem zweiten Rechner.
 
@@ -110,7 +115,7 @@ Probiere die Wiederherstellung einmal aus, bevor du sie brauchst, am besten auf 
 - `docker compose ps` zeigt den Zustand aller Dienste. Der Dienst `backup` wird **unhealthy**, wenn die letzte Sicherung älter als 26 Stunden ist.
 - `https://deine-adresse/health` antwortet mit `{"status":"ok"}`, solange die Anwendung läuft. Trage die Adresse in einen Überwachungsdienst ein, der dich bei einem Ausfall benachrichtigt.
 - `docker compose logs app` zeigt Meldungen der Anwendung, zum Beispiel zu fehlgeschlagenen E-Mails.
-- Prüfe den freien Speicherplatz. Jede Sicherung ist etwa so groß wie alle hochgeladenen Dateien zusammen.
+- Prüfe den freien Speicherplatz. Jede Sicherung ist etwa so groß wie die Datenbank. Die Bilder der Gruppen belegen etwa zweimal ihren Platz: einmal in der Anwendung und einmal in `files`. Ein Bild braucht meist weniger als 1 MB.
 
 ## Schlüssel wechseln
 

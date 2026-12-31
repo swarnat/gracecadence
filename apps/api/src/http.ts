@@ -78,7 +78,7 @@ const text = { schema: { type: "string" } };
 const imageContent = { "image/jpeg": binary, "image/png": binary };
 const responseContent = {
   "document-file": { "application/pdf": binary, ...imageContent },
-  "image-file": imageContent,
+  "image-file": { ...imageContent, "image/webp": binary },
   "video-file": { "video/mp4": binary },
   "binary-file": { "application/octet-stream": binary },
   "calendar-file": { "text/calendar": text },

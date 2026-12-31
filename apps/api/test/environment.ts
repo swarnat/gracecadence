@@ -3,7 +3,9 @@ import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import { createServer as createHttpServer } from "node:http";
 import { createConnection, createServer, type Socket } from "node:net";
-import { resolve } from "node:path";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { PostgreSqlContainer } from "@testcontainers/postgresql";
 import { GenericContainer, Wait } from "testcontainers";
@@ -23,6 +25,8 @@ export interface EnvironmentInfo {
   url: string;
   mailUrl: string;
   databaseUrl: string;
+  /** Where the app keeps uploaded files. */
+  filesDirectory: string;
   /** Serves GET /logs and GET/PUT /smtp for the SMTP relay of the app. */
   controlUrl: string;
 }
@@ -212,8 +216,11 @@ export async function startEnvironment(
     cleanups.push(() => close(control.server));
     const port = await freePort();
     const url = "http://127.0.0.1:" + port;
+    const filesDirectory = await mkdtemp(join(tmpdir(), "gemeinde-files-"));
+    cleanups.push(() => rm(filesDirectory, { recursive: true, force: true }));
     const env = {
       ...process.env,
+      FILES_DIR: filesDirectory,
       DATABASE_URL: databaseUrl,
       APP_SECRET: randomBytes(32).toString("hex"),
       APP_URL: url,
@@ -247,6 +254,7 @@ export async function startEnvironment(
       url,
       mailUrl,
       databaseUrl,
+      filesDirectory,
       controlUrl: "http://127.0.0.1:" + control.port,
       restart: async (changes) => {
         await app.stop();

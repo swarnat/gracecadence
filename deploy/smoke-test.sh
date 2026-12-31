@@ -70,9 +70,17 @@ compose run --rm -T setup
 echo "Sicherung und Wiederherstellung"
 person() { sql "INSERT INTO \"Person\" (id, \"firstName\", \"lastName\") VALUES ('$1', 'Test', '$1')"; }
 person before
+image() { compose exec -T app sh -c "mkdir -p /files/images/te && echo \"\$1\" >/files/images/te/$1.large.webp" ; }
+images() { compose exec -T app sh -c 'cd /files/images/te && ls'; }
+image test-before
+sql "INSERT INTO \"Group\" (id, name, \"typeId\") SELECT 'team', 'Team', id FROM \"GroupType\" LIMIT 1"
+sql "INSERT INTO \"ImageFolder\" (id, \"groupId\", name) VALUES ('fotos', 'team', 'Fotos')"
+sql "INSERT INTO \"Image\" (id, \"groupId\", \"folderId\", name, width, height) VALUES ('test-before', 'team', 'fotos', 'Bild', 1, 1)"
 compose exec -T backup sh /usr/local/bin/backup.sh now
 file=$(compose exec -T backup sh -c 'ls -t /backups | head -n 1')
 sql "DELETE FROM \"Person\" WHERE id = 'before'"
+sql "DELETE FROM \"Image\""
+compose exec -T app rm /files/images/te/test-before.large.webp
 person after
 restore() { compose run --rm --no-deps -T backup restore "$1" 2>&1; }
 if restore "$file" >/dev/null; then fail "Wiederherstellung bei laufender Anwendung"; fi
@@ -82,8 +90,11 @@ if restore missing.dump >/dev/null; then fail "Fehlende Sicherung"; fi
 output=$(restore "$file") || fail "Wiederherstellung: $output"
 echo "$output"
 grep -q '/personen/before' <<<"$output" || fail "Hinweis auf gelöschte Personen"
+grep -q '/bilder?gruppe=team&ordner=fotos' <<<"$output" || fail "Hinweis auf gelöschte Bilder"
 compose up --detach --wait --wait-timeout 120 --no-build
 [ "$(sql "SELECT string_agg(id, ',') FROM \"Person\" WHERE id IN ('before', 'after')")" = before ] || fail "Wiederhergestellte Personen"
+[ "$(images)" = test-before.large.webp ] || fail "Wiederhergestellte Bilder"
+compose exec -T app sh -c 'touch /files/images/te/test-before.large.webp' || fail "Bilder gehören nicht der Anwendung"
 request --retry 10 --retry-delay 1 --retry-all-errors --fail --output /dev/null "$url/health" || fail "Statusabfrage nach der Wiederherstellung"
 [ "$(login)" = 201 ] || fail "Anmeldung nach der Wiederherstellung"
 echo "Alle Prüfungen bestanden."

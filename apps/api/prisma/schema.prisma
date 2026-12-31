@@ -242,6 +242,8 @@ model Group {
   meetings           Meeting[]
   meetingSeries      MeetingSeries[]
   posts              Post[]
+  images             Image[]
+  imageFolders       ImageFolder[]
 
   @@index([campusId])
 }
@@ -538,6 +540,33 @@ model PostRole {
 
   @@unique([postId, roleId])
   @@index([roleId])
+}
+
+/// Subfolder for the images of a group.
+model ImageFolder {
+  id      String  @id @default(uuid())
+  groupId String
+  name    String
+  group   Group   @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  images  Image[]
+
+  @@unique([groupId, name])
+}
+
+/// The files lie in the file directory of the server under the id.
+model Image {
+  id        String       @id
+  groupId   String
+  folderId  String?
+  name      String
+  width     Int
+  height    Int
+  createdAt DateTime     @default(now())
+  group     Group        @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  folder    ImageFolder? @relation(fields: [folderId], references: [id], onDelete: Restrict)
+
+  @@index([groupId, folderId, createdAt])
+  @@index([folderId])
 }
 
 model EventType {

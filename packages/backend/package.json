@@ -70,6 +70,10 @@
     "./posts": {
       "types": "./dist/modules/posts/public.d.ts",
       "default": "./dist/modules/posts/public.js"
+    },
+    "./images": {
+      "types": "./dist/modules/images/public.d.ts",
+      "default": "./dist/modules/images/public.js"
     }
   },
   "scripts": {

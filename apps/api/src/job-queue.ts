@@ -13,6 +13,7 @@ export const queueNames = {
   announcementCleanup: "gemeinde-announcement-cleanup",
   registrationCleanup: "gemeinde-guest-registration-cleanup",
   meetingSeries: "gemeinde-meeting-series",
+  imageCleanup: "gemeinde-image-cleanup",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -35,6 +36,7 @@ const dailySchedules = {
   [queueNames.calendarSeries]: "15 2 * * *",
   [queueNames.registrationCleanup]: "45 2 * * *",
   [queueNames.meetingSeries]: "30 2 * * *",
+  [queueNames.imageCleanup]: "0 3 * * *",
 } as const;
 
 export type ServiceJobTask = "expire" | "remind";

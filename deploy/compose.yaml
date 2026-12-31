@@ -17,6 +17,8 @@ x-app: &app
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
   tmpfs: ["/tmp:size=1g"]
+  # Also for "migrate", which starts first and so sets the owner of the volume.
+  volumes: [files:/files]
   env_file: ${ENV_FILE:-.env}
   environment:
     DATABASE_URL: postgresql://gemeinde:${POSTGRES_PASSWORD:?Trage POSTGRES_PASSWORD in deploy/.env ein}@postgres:5432/gemeinde
@@ -101,6 +103,7 @@ services:
     volumes:
       - ./backup.sh:/usr/local/bin/backup.sh:ro
       - ${BACKUP_DIR:-./backups}:/backups
+      - files:/files
     networks: [database]
     healthcheck:
       test: ["CMD", "sh", "/usr/local/bin/backup.sh", "check"]
@@ -118,5 +121,6 @@ networks:
 
 volumes:
   postgres:
+  files:
   proxy-data:
   proxy-config:

@@ -95,6 +95,7 @@ const router = createRouter({
       component: () => import("./pages/DisclosurePage.vue"),
     },
     { path: "/beitraege", component: () => import("./pages/PostsPage.vue") },
+    { path: "/bilder", component: () => import("./pages/ImagesPage.vue") },
     { path: "/beitraege/:id", component: () => import("./pages/PostPage.vue") },
     { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
     {

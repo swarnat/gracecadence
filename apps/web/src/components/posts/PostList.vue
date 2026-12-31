@@ -113,6 +113,13 @@ void run(load);
         </select>
         <q-btn
           v-if="canWrite"
+          flat
+          no-caps
+          :label="$t('images.title')"
+          :to="{ path: '/bilder', query: { gruppe: group?.id } }"
+        />
+        <q-btn
+          v-if="canWrite"
           color="primary"
           no-caps
           :label="$t('posts.new')"

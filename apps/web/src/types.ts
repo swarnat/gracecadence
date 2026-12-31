@@ -2,6 +2,7 @@
  * Named types for the HTTP DTOs the web app uses. Import these instead of
  * writing z.infer<typeof dto.…> in components (W-15).
  */
+import type { image, imageFolder, imagePage } from "@gemeinde/contracts/images";
 import type {
   bundle,
   bundleInput,
@@ -271,6 +272,9 @@ export type MeetingInput = z.infer<typeof meetingInput>;
 export type MeetingPage = z.infer<typeof meetingPage>;
 export type MeetingScope = z.infer<typeof meetingScope>;
 export type MeetingPeriod = z.infer<typeof meetingsFilter>["period"];
+export type Image = z.infer<typeof image>;
+export type ImageFolder = z.infer<typeof imageFolder>;
+export type ImagePage = z.infer<typeof imagePage>;
 export type Post = z.infer<typeof post>;
 export type PostAction = z.infer<typeof postAction>;
 export type PostGroup = z.infer<typeof postGroup>;

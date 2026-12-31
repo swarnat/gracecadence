@@ -29,6 +29,7 @@ export function createQueries(modules: ModuleOperations) {
       ...modules.registrations.queries,
       ...modules.meetings.queries,
       ...modules.posts.queries,
+      ...modules.images.queries,
       ...available("resources", modules.resources.queries),
       ...modules.servicePlanning.queries,
       ...available("songs", modules.songs.queries),
