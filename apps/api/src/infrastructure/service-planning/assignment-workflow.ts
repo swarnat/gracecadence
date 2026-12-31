@@ -31,7 +31,11 @@ const attemptInclude = {
   position: {
     include: {
       event: { include: eventScheduleInclude },
-      service: { include: { wikiPage: { select: { id: true, title: true } } } },
+      service: {
+        include: {
+          wikiPage: { select: { id: true, title: true, areaId: true } },
+        },
+      },
     },
   },
   person: true,
@@ -136,6 +140,13 @@ function canOfferSwap(
   );
 }
 
+/** The ids of the wiki areas that the actor may read now. */
+export type ReadableWikiAreas = (actor: Actor) => Promise<string[]>;
+
+/**
+ * `areaIds` are the wiki areas that the person may read. The answer link opens
+ * none, so it does not name the instructions either.
+ */
 function personalService(
   record: {
     assignment: Pick<
@@ -147,12 +158,14 @@ function personalService(
     canRespond: boolean;
   },
   actor?: Actor,
+  areaIds: readonly string[] = [],
 ) {
   const {
     assignment: { id, position, state, reconfirm, supersededAt },
     canRespond,
   } = record;
   const { appointment, eventGroup } = position.event;
+  const { wikiPage } = position.service;
   return {
     id,
     state: personalState(state, reconfirm, position.state),
@@ -166,8 +179,10 @@ function personalService(
     },
     serviceName: position.service.name,
     number: position.number,
-    // The answer link opens nothing else, so it does not name the page either.
-    instructions: actor ? position.service.wikiPage : null,
+    instructions:
+      wikiPage && areaIds.includes(wikiPage.areaId)
+        ? { id: wikiPage.id, title: wikiPage.title }
+        : null,
   };
 }
 
@@ -242,7 +257,7 @@ async function upcomingAttempts(
 const answerable = new Set<string>(["REQUESTED", "ACCEPTED"]);
 
 export async function listPersonalServices(
-  db: Database,
+  { db, readableAreas }: { db: Database; readableAreas: ReadableWikiAreas },
   actor: Actor,
   query: UseCaseInput<typeof listPersonalAssignments>,
 ) {
@@ -262,7 +277,12 @@ export async function listPersonalServices(
       );
     },
   });
-  return results.map((entry) => personalService(entry, actor));
+  const areaIds = results.some(
+    ({ assignment }) => assignment.position.service.wikiPage,
+  )
+    ? await readableAreas(actor)
+    : [];
+  return results.map((entry) => personalService(entry, actor, areaIds));
 }
 
 type Reminder = AttemptRow & {
