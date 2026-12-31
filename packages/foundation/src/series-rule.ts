@@ -147,9 +147,12 @@ function movedStart(old: RecurrenceFields, moveSlot: MoveSlot, moved: number) {
  * The end after a move: as many occurrences lie before it as until now. Only
  * those close to the end can cross it, so a distant end costs nothing.
  */
-function movedUntil(old: RecurrenceFields, moveSlot: MoveSlot, moved: number) {
+function movedUntil(
+  old: RecurrenceFields & { until: string },
+  moveSlot: MoveSlot,
+  moved: number,
+) {
   const { until } = old;
-  if (!until) return undefined;
   const shifted = shiftWithinCalendar(until, moved);
   if (old.frequency === "weekly" || !moved) return shifted;
   const near = shiftDay(until, -maxDeviation);
@@ -162,6 +165,30 @@ function movedUntil(old: RecurrenceFields, moveSlot: MoveSlot, moved: number) {
   );
   const early = next && next <= shifted ? shiftDay(next, -1) : shifted;
   return last && last > early ? last : early;
+}
+
+/**
+ * The first day after a series that was split, once the occurrence on `date`
+ * moved to `newDay`. Days of a month can change their order in a move, so the
+ * cutoff follows the occurrences before it. It never drops one of them.
+ */
+export function movedCutoff(
+  rule: RecurrenceFields,
+  endsBefore: string,
+  date: string,
+  newDay: string,
+) {
+  const segment = {
+    ...rule,
+    count: undefined,
+    until: shiftDay(endsBefore, -1),
+  };
+  const last = movedUntil(
+    segment,
+    slotMover(rule, date, newDay),
+    dayDifference(date, newDay),
+  );
+  return shiftDay(last, 1);
 }
 
 type RuleChange = {
@@ -193,13 +220,17 @@ export function changedRule(
       : 0;
   return new Recurrence({
     ...old,
-    startDate:
-      scope === "following" ? newDay : movedStart(old, moveSlot, moved),
+    startDate: movedStart(
+      scope === "following" ? { ...old, startDate: date } : old,
+      moveSlot,
+      moved,
+    ),
     weekdays: old.weekdays.map((day) => shiftWeekday(day, moved)),
     ordinals: old.ordinals && shiftOrdinals(old.ordinals, date, newDay),
     localTime: berlinWallTime(next.startsAt),
     durationMinutes: (+next.endsAt - +next.startsAt) / minutes(1),
-    until: movedUntil(old, moveSlot, moved),
+    until:
+      old.until && movedUntil({ ...old, until: old.until }, moveSlot, moved),
     count: old.count === undefined ? undefined : old.count - elapsed,
   }).fields;
 }

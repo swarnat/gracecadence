@@ -533,8 +533,12 @@ describe("series date reconciliation", () => {
         assert(row, "No occurrence on " + date);
         return row;
       };
-      /** Moves the occurrence on a day and with it the whole series. */
-      const move = (from: string, to: string, explicit?: Rule) =>
+      /** Moves the occurrence on a day, by default with the whole series. */
+      const move = (
+        from: string,
+        to: string,
+        change: { rule?: Rule; scope?: "following" } = {},
+      ) =>
         updateSeries(
           {
             occurrenceId: on(from).id,
@@ -546,15 +550,16 @@ describe("series date reconciliation", () => {
               startsAt: to + "T08:00:00Z",
               endsAt: to + "T09:00:00Z",
             },
-            rule: explicit,
+            ...change,
           },
           planner,
           store,
           now,
         );
-      const dates = (count: number) =>
+      const dates = (count: number, seriesId?: string) =>
         occurrences
-          .filter(({ archived }) => !archived)
+          .filter((item) => !item.archived)
+          .filter((item) => !seriesId || item.seriesId === seriesId)
           .map(({ date }) => date)
           .sort()
           .slice(0, count);
@@ -588,13 +593,46 @@ describe("series date reconciliation", () => {
       ]);
     });
 
+    it("keeps the last date of a split series whose days swap order", async () => {
+      const { move, dates } = await planned({
+        ...monthly,
+        weekdays: [6, 7],
+        startDate: "2026-04-04",
+      });
+      // June 6 stays in the first part, June 7 starts the second one.
+      await move("2026-06-07", "2026-06-07", { scope: "following" });
+      expect(dates(9, "s1").at(-1)).toBe("2026-06-06");
+      await move("2026-04-05", "2026-04-06");
+      // Saturday June 6 becomes Sunday June 7. June 1 is the Monday that
+      // belongs to that weekend, so no cutoff can separate the two.
+      expect(dates(9, "s1")).toEqual([
+        "2026-04-05",
+        "2026-04-06",
+        "2026-05-03",
+        "2026-05-04",
+        "2026-06-01",
+        "2026-06-07",
+      ]);
+    });
+
+    it("keeps a following date that moves before the edited one", async () => {
+      const { move, dates } = await planned({
+        ...monthly,
+        weekdays: [6, 7],
+        startDate: "2026-04-04",
+      });
+      // Saturday June 6 becomes Sunday the 7th, Sunday June 7 Monday the 1st.
+      await move("2026-06-06", "2026-06-07", { scope: "following" });
+      expect(dates(2, "s2")).toEqual(["2026-06-01", "2026-06-07"]);
+    });
+
     it("brings all dates back when an interval is changed and restored", async () => {
       const { move, dates } = await planned(input.rule);
       const original = dates(9);
       const day = input.rule.startDate;
-      await move(day, day, { ...input.rule, interval: 2 });
+      await move(day, day, { rule: { ...input.rule, interval: 2 } });
       expect(dates(3)).toEqual(["2026-03-22", "2026-04-05", "2026-04-19"]);
-      await move(day, day, input.rule);
+      await move(day, day, { rule: input.rule });
       expect(dates(9)).toEqual(original);
     });
   });

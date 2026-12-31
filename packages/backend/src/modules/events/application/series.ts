@@ -5,7 +5,7 @@ import type {
 import {
   assertWritable,
   changedRule,
-  dayDifference,
+  movedCutoff,
   parishDay,
   Recurrence,
   requireAllowed,
@@ -246,13 +246,6 @@ async function loadUpdate(
   return { occurrence, previous, venue };
 }
 
-/** The first day that belongs to the next part of a split series. */
-const movedCutoff = (
-  endsBefore: string,
-  moveSlot: MoveSlot,
-  { from, to }: { from: string; to: string },
-) => moveSlot(endsBefore) ?? shiftDay(endsBefore, dayDifference(from, to));
-
 async function planUpdate(
   input: SeriesUpdate & { scope: "all" | "following" },
   { previous, occurrence }: { previous: Series; occurrence: SeriesOccurrence },
@@ -280,11 +273,14 @@ async function planUpdate(
     venueId: schedule.venueId,
     rule,
     endsBefore:
-      previous.endsBefore &&
-      movedCutoff(previous.endsBefore, moveSlot, {
-        from: occurrence.date,
-        to: input.rule ? occurrence.date : newDay,
-      }),
+      previous.endsBefore && !input.rule
+        ? movedCutoff(
+            previous.rule,
+            previous.endsBefore,
+            occurrence.date,
+            newDay,
+          )
+        : previous.endsBefore,
   };
   const earliest = [rule.startDate, previous.rule.startDate].sort()[0];
   const from = split ? rule.startDate : (earliest ?? rule.startDate);
