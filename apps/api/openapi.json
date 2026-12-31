@@ -34095,7 +34095,7 @@
     "schemas": {
       "RichTextBlocks": {
         "minItems": 1,
-        "maxItems": 5000,
+        "maxItems": 12000,
         "type": "array",
         "items": {
           "$ref": "#/components/schemas/RichTextBlock"
@@ -34127,7 +34127,7 @@
                 }
               },
               "content": {
-                "maxItems": 5000,
+                "maxItems": 12000,
                 "type": "array",
                 "items": {
                   "oneOf": [
@@ -34264,7 +34264,7 @@
                 "required": ["level"]
               },
               "content": {
-                "maxItems": 5000,
+                "maxItems": 12000,
                 "type": "array",
                 "items": {
                   "oneOf": [
@@ -34641,7 +34641,7 @@
       },
       "RichTextItems": {
         "minItems": 1,
-        "maxItems": 5000,
+        "maxItems": 12000,
         "type": "array",
         "items": {
           "type": "object",
