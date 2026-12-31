@@ -2,6 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { api, result } from "../../api";
 import { formatDay } from "../../date";
+import { useLatest } from "../../latest";
 import { personChoices } from "../../option-search";
 import { useTask } from "../../task";
 import type { PersonLabel, RoutineInput, RoutinePreview } from "../../types";
@@ -20,35 +21,44 @@ const groupId = computed(() =>
     ? props.routine.trigger.groupId
     : undefined,
 );
-async function loadPeople() {
-  personId.value = "";
-  people.value = [];
-  if (groupId.value === "") return;
-  if (!groupId.value) {
-    people.value = await result(api.GET("/api/people/names"));
-    return;
-  }
+const choices = useLatest(async (signal): Promise<PersonLabel[]> => {
+  if (groupId.value === "") return [];
+  if (!groupId.value) return result(api.GET("/api/people/names", { signal }));
   const members = await result(
     api.GET("/api/groups/{id}/member-history", {
       params: { path: { id: groupId.value } },
+      signal,
     }),
   );
-  people.value = [
+  return [
     ...new Map(members.map(({ person }) => [person.id, person])).values(),
   ];
+});
+async function loadPeople() {
+  personId.value = "";
+  people.value = [];
+  people.value = (await choices.run()) ?? people.value;
 }
 watch(groupId, () => void run(loadPeople), { immediate: true });
+const latest = useLatest((signal) =>
+  result(
+    api.POST("/api/routines/preview", {
+      body: { routine: props.routine, personId: personId.value },
+      signal,
+    }),
+  ),
+);
+// An answer for what the form said before must not appear.
 watch(
   () => [props.routine, personId.value],
-  () => (preview.value = undefined),
+  () => {
+    latest.abort();
+    preview.value = undefined;
+  },
 );
 const show = () =>
   run(async () => {
-    preview.value = await result(
-      api.POST("/api/routines/preview", {
-        body: { routine: props.routine, personId: personId.value },
-      }),
-    );
+    preview.value = await latest.run();
   });
 const nameOf = ({ firstName, lastName }: PersonLabel) =>
   firstName + " " + lastName;
