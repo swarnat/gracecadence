@@ -72,11 +72,16 @@ export async function listFollowUps(
 
 /** What a notification says; it never names the person. */
 export const followUpSubjects = (
-  followUps: readonly { id: string; title: string; dueOn: string }[],
+  followUps: readonly {
+    id: string;
+    title: string;
+    dueOn: string;
+    responsible: object | null;
+  }[],
 ): NotificationSubject[] =>
-  followUps.map(({ id, title, dueOn }) => ({
+  followUps.map(({ id, title, dueOn, responsible }) => ({
     id,
     title,
     detail: "Aufgabe bis " + dueOn.split("-").reverse().join("."),
-    path: "/aufgaben",
+    path: responsible ? "/aufgaben" : "/aufgaben?ansicht=offen",
   }));

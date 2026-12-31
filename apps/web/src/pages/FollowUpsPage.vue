@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 import ContactRequestDialog from "../components/followups/ContactRequestDialog.vue";
 import FollowUpDialog from "../components/followups/FollowUpDialog.vue";
 import FollowUpEntries from "../components/followups/FollowUpEntries.vue";
@@ -7,6 +8,7 @@ import PageHeading from "../components/PageHeading.vue";
 import { useSession } from "../session";
 import type { FollowUpsFilter } from "../types";
 
+const route = useRoute();
 const session = useSession();
 const manages = computed(() => session.has("followup.manage"));
 const views = computed((): FollowUpsFilter["view"][] => [
@@ -15,6 +17,14 @@ const views = computed((): FollowUpsFilter["view"][] => [
   ...(manages.value || session.has("followup.read") ? (["ALL"] as const) : []),
 ]);
 const view = ref<FollowUpsFilter["view"]>("OWN");
+// A notification about a task without a responsible person links to them.
+watch(
+  () => route.query.ansicht,
+  (wanted) => {
+    if (wanted === "offen" && manages.value) view.value = "UNASSIGNED";
+  },
+  { immediate: true },
+);
 const state = ref<"OPEN" | "DONE">("OPEN");
 const filter = computed(() => ({ view: view.value, state: state.value }));
 const adding = ref<"followUp" | "contact">();

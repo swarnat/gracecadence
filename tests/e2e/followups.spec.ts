@@ -70,8 +70,13 @@ test("nimmt eine Kontaktanfrage an, erledigt sie und zeigt sie im Verlauf", asyn
   await history.getByRole("button", { name: "Aufgabe anlegen" }).click();
   const added = page.getByRole("dialog");
   await added.getByLabel("Aufgabe", { exact: true }).fill("Nachfragen");
+  await choose(added.getByLabel("Zuständig"), "Niemand");
   await added.getByRole("button", { name: "Speichern" }).click();
   await expect(
     history.getByRole("article", { name: "Nachfragen" }),
   ).toBeVisible();
+
+  // Notifications about tasks without a responsible person link here.
+  await page.goto(url() + "/aufgaben?ansicht=offen");
+  await expect(page.getByRole("article", { name: "Nachfragen" })).toBeVisible();
 });
