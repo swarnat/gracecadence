@@ -6,6 +6,16 @@ export const groupState = z.enum(["DRAFT", "ACTIVE", "ENDED", "ARCHIVED"]);
 export const memberState = z.enum(["ACTIVE", "PENDING", "LEFT"]);
 export const groupPurpose = z.enum(["TEAM", "USER", "OFFER", "OTHER"]);
 
+type GroupKind = { purpose: z.infer<typeof groupPurpose> };
+/** User groups only hand out rights, so they have no meetings or posts. */
+export const isParishGroup = ({ purpose }: GroupKind) => purpose !== "USER";
+/** Ended groups keep their meetings and posts but get no new ones. */
+export const isRunningParishGroup = ({
+  state,
+  ...group
+}: GroupKind & { state: z.infer<typeof groupState> }) =>
+  isParishGroup(group) && (state === "DRAFT" || state === "ACTIVE");
+
 export const role = z.object({ id, name, typeId: id });
 export const groupTypeInput = z.object({
   name,

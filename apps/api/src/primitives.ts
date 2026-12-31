@@ -44,6 +44,11 @@ export function activeMemberships(day = dayOf()): Prisma.MembershipWhereInput {
   };
 }
 
+/** The memberships that make the person part of groups today. */
+export const ownMemberships = (
+  personId: string,
+): Prisma.MembershipWhereInput => ({ ...activeMemberships(), personId });
+
 export function personLabel(
   person: Pick<Person, "id" | "firstName" | "lastName">,
 ) {

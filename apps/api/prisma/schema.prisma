@@ -119,6 +119,7 @@ model Person {
 
   registrations          Registration[]
   submittedRegistrations RegistrationBundle[]
+  posts                  Post[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -215,6 +216,7 @@ model GroupRole {
   offerRoles  OfferRole[]
 
   registrations Registration[]
+  posts         PostRole[]
 
   @@unique([typeId, name])
 }
@@ -239,6 +241,7 @@ model Group {
   offer              Offer?
   meetings           Meeting[]
   meetingSeries      MeetingSeries[]
+  posts              Post[]
 
   @@index([campusId])
 }
@@ -493,6 +496,48 @@ model Meeting {
   @@unique([seriesId, occurrenceDate])
   @@index([groupId, archivedAt, startsAt])
   @@index([eventId])
+}
+
+enum PostState {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// News for the members of a group. The text is Markdown.
+model Post {
+  id          String     @id @default(uuid())
+  groupId     String
+  title       String
+  text        String
+  state       PostState  @default(DRAFT)
+  createdAt   DateTime   @default(now())
+  /// When members could read it for the first time.
+  publishedAt DateTime?
+  /// Last change of the contents after that.
+  editedAt    DateTime?
+  /// Empty once the person was deleted.
+  authorId    String?
+  revision    Int        @default(0)
+  group       Group      @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  author      Person?    @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  /// Limits the post to members with one of these roles; all without any.
+  roles       PostRole[]
+
+  @@index([state, publishedAt])
+  @@index([groupId, state, publishedAt])
+  @@index([authorId])
+}
+
+model PostRole {
+  id     String    @id @default(uuid())
+  postId String
+  roleId String
+  post   Post      @relation(fields: [postId], references: [id], onDelete: Restrict)
+  role   GroupRole @relation(fields: [roleId], references: [id], onDelete: Restrict)
+
+  @@unique([postId, roleId])
+  @@index([roleId])
 }
 
 model EventType {

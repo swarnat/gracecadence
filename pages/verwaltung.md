@@ -36,7 +36,8 @@ Gelöscht werden das Konto, Mitgliedschaften, Beziehungen, Dienste, Abwesenheite
 Beachte dabei:
 
 - Kinder und andere Personen, die gemeinsam mit der Person angemeldet wurden, bleiben angemeldet. Als anmeldend gilt dann eine von ihnen, möglichst jemand, der noch teilnimmt.
-- Einen Namen, der in Freitexten steht, etwa in Notizen, Dokumenten oder Terminen, findet die Anwendung nicht. Lösche ihn dort von Hand.
+- [Beiträge](./kommunikation.md), die die Person geschrieben hat, bleiben der Gruppe ohne ihren Namen erhalten.
+- Einen Namen, der in Freitexten steht, etwa in Notizen, Beiträgen, Dokumenten oder Terminen, findet die Anwendung nicht. Lösche ihn dort von Hand.
 - In Datensicherungen des Servers und in schon verschickten E-Mails oder exportierten Dateien bleiben die Daten, bis diese gelöscht werden.
 
 Eine einzelne Anmeldung löschst du auf der [Seite des Angebots](./angebote.md#anmeldung-endgultig-loschen).
@@ -168,13 +169,13 @@ Benutzergruppen und deren Mitgliedschaften sind der Rechteverwaltung vorbehalten
 
 Diese Rollenbündel sind nach der Installation vorhanden. Du kannst sie unter **Rollen und Rechte** anpassen.
 
-| Rollenbündel          | Gedacht für                                                                                                                                                                         | Vergeben für                            |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| **Büro**              | Personen, Gruppen, Treffen, Kalender, Dienste, Ressourcen, [Angebote](./angebote.md) mit allen Anmeldungen und [Abkündigungen](./abkuendigungen.md) verwalten                       | global                                  |
-| **Leitung**           | Events und Treffen planen, Dienste einteilen und tauschen, Ressourcen buchen, Mitgliedschaften und Abwesenheiten pflegen                                                            | global oder einen Standort              |
-| **Gruppenleitung**    | eine einzelne Gruppe oder Freizeit leiten: Mitglieder und ihre Kontaktdaten sehen, Mitgliedschaften und Abwesenheiten pflegen, Treffen planen, Anmeldungen sehen und E-Mails senden | eine Gruppe, einen Standort oder global |
-| **Mitglied**          | Kalender, Gruppen und Ressourcen sehen, auf Dienstanfragen antworten, Dienste tauschen und Anmeldungen abgeben                                                                      | global oder einen Standort              |
-| **Ressourcenmanager** | Ressourcen verwalten, buchen und Buchungen freigeben                                                                                                                                | global oder einen Standort              |
+| Rollenbündel          | Gedacht für                                                                                                                                                                                                                         | Vergeben für                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| **Büro**              | Personen, Gruppen, Treffen, [Beiträge](./kommunikation.md), Kalender, Dienste, Ressourcen, [Angebote](./angebote.md) mit allen Anmeldungen und [Abkündigungen](./abkuendigungen.md) verwalten                                       | global                                  |
+| **Leitung**           | Events und Treffen planen, [Beiträge](./kommunikation.md) veröffentlichen, Dienste einteilen und tauschen, Ressourcen buchen, Mitgliedschaften und Abwesenheiten pflegen                                                            | global oder einen Standort              |
+| **Gruppenleitung**    | eine einzelne Gruppe oder Freizeit leiten: Mitglieder und ihre Kontaktdaten sehen, Mitgliedschaften und Abwesenheiten pflegen, Treffen planen, [Beiträge](./kommunikation.md) veröffentlichen, Anmeldungen sehen und E-Mails senden | eine Gruppe, einen Standort oder global |
+| **Mitglied**          | Kalender, Gruppen und Ressourcen sehen, auf Dienstanfragen antworten, Dienste tauschen und Anmeldungen abgeben                                                                                                                      | global oder einen Standort              |
+| **Ressourcenmanager** | Ressourcen verwalten, buchen und Buchungen freigeben                                                                                                                                                                                | global oder einen Standort              |
 
 Ein Rollenbündel lässt sich nur dort vergeben, wo alle seine Rechte gelten. Deshalb gibt es für einzelne Gruppen das Bündel **Gruppenleitung**.
 
@@ -189,6 +190,8 @@ Das Team sieht dann nur die Anmeldungen dieser Freizeit. Antworten ab der Stufe 
 Fehlt nach einem Update ein Rollenbündel, ergänzt es der Betrieb des Servers, wie unter [Aktualisieren](./betrieb.md#aktualisieren) beschrieben. Vorhandene Bündel ändern sich dabei nicht. Neue Rechte trägst du dort selbst nach.
 
 ## E-Mails verschicken
+
+Für Neuigkeiten an die Mitglieder einer Gruppe eignen sich auch [Beiträge](./kommunikation.md).
 
 Öffne **Nachrichten**, filtere bei Bedarf nach Gruppe oder Name und markiere die Empfänger. Wähle optional eine Vorlage und prüfe Betreff und Nachricht. Mit **E-Mail einplanen** übergibst du die Nachricht zum Versand. Die Anwendung prüft die gesamte Empfängerauswahl beim Einplanen erneut. Platzhalter für Felder, die du nicht sehen darfst, bleiben in der versendeten Nachricht leer. Unter **Mailvorlagen** kannst du mit der entsprechenden Berechtigung wiederkehrende Texte pflegen.
 

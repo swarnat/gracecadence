@@ -6,6 +6,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Beiträge für Gruppen:** Unter **Beiträge** und auf der Seite einer Gruppe liest du Neuigkeiten aus deinen Gruppen. Leitungen schreiben sie mit Vorschau, speichern Entwürfe und beschränken sie bei Bedarf auf bestimmte Rollen. Wer nicht zur Gruppe gehört oder sie verlässt, sieht nichts davon. Mehr dazu unter [Beiträge für Gruppen](./kommunikation.md).
 - **Anmeldungen:** Mitglieder melden sich und ihre Kinder unter **Anmeldungen** selbst für Freizeiten und Kurse an. Freie Plätze werden sofort vergeben, danach gilt die Warteliste. Geschwister aus einem Vorgang bleiben zusammen. Mehr dazu unter [Anmeldungen](./anmeldung.md).
 - **Anmeldungen verwalten:** Auf der Seite eines Angebots siehst du alle Anmeldungen mit Warteliste und Antworten. Du gibst sie frei, lehnst sie ab, ziehst sie auf der Warteliste vor, exportierst sie als CSV und schreibst den Anmeldenden. Antworten erscheinen nur bis zur eigenen Sicherheitsstufe. Mehr dazu unter [Anmeldungen bearbeiten](./angebote.md#anmeldungen-bearbeiten).
 - **Anmeldung durch das Büro:** Über **Person anmelden** trägst du telefonische Anmeldungen und Papierformulare samt Antworten ein, auch für Gäste, die noch nicht erfasst sind. Sie werden dabei mit dem Status **Gast** angelegt und Kinder auf Wunsch gleich mit dem Elternteil verknüpft. Derselbe Dialog steht auf der Seite des Angebots und unter **Anmeldungen** bereit. Mehr dazu unter [Jemanden anmelden](./angebote.md#jemanden-anmelden).
@@ -69,6 +70,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Das öffentliche Anmeldeformular sagt genauer, was mit den Angaben passiert.
 - Der Menüpunkt **Anmeldungen** erscheint für alle mit Konto.
 - Personen, die sich ohne Konto anmelden, bekommen den Personenstatus **Gast**. Er wird bei der ersten solchen Anmeldung angelegt.
+- **Rechte für Beiträge:** Vorhandene Rollenbündel ändern sich bei einem Update nicht. Trage **Gruppenbeiträge bearbeiten** und **Gruppenbeiträge veröffentlichen** unter **Rollen und Rechte** selbst nach, zum Beispiel bei **Büro** und **Gruppenleitung**.
 - **Startdaten ergänzen:** In bestehenden Installationen fehlt das Rollenbündel **Gruppenleitung** zunächst. Führe nach dem Update auf dem Server `docker compose run --rm setup` aus, in der lokalen Umgebung `pnpm db:seed`. Das funktioniert jetzt auch, wenn das erste Bürokonto eine andere E-Mail-Adresse bekommen hat. Mehr dazu unter [Aktualisieren](./betrieb.md#aktualisieren).
 - In bestehenden Installationen legt `pnpm db:seed` den Gruppentyp **Freizeit** nachträglich an. Gibt es ihn schon, werden nur fehlende Rollen ergänzt.
 - Das Archivieren von Personen und Rollenbündeln sowie das Veröffentlichen und Zurückziehen von Dokumenten verlangen eine Bestätigung.
@@ -82,6 +84,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - Passt `APP_SECRET` nicht zu den gespeicherten Daten, startet die Anwendung nicht mehr. Bisher scheiterten danach einzelne Anmeldungen und E-Mails.
 - Bekannte Sicherheitslücken in Entwicklungswerkzeugen sind durch aktualisierte Pakete behoben. Die ausgelieferte Anwendung war nicht betroffen.
 - **Vor dem Aktualisieren beachten:** In der ersten Nacht nach dem Update werden die Antworten aller Angebote gelöscht, die vor mehr als 30 Tagen geendet haben. Exportiere vorher, was du noch brauchst.
-- Die Datenbank bekommt neue Migrationen für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
+- Neue Abhängigkeit `markdown-it` für die Anzeige von Beiträgen.
+- Die Datenbank bekommt neue Migrationen für Beiträge, für die Löschfrist der Antworten, für die Beschreibung und Veröffentlichung von Angeboten und für Anmeldungen ohne Konto.
 - Für das Abkündigungsvideo muss **ffmpeg** mit `libx264` auf dem API-Server installiert sein.
 - Die Schriftart Inter (`@fontsource-variable/inter`) wird mit der Weboberfläche ausgeliefert.

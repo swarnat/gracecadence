@@ -10,6 +10,7 @@ import { useTypeFilter } from "../../type-filter";
 import Feedback from "../Feedback.vue";
 import GroupFormDialog from "./GroupFormDialog.vue";
 import GroupMeetings from "./GroupMeetings.vue";
+import PostList from "../posts/PostList.vue";
 import GroupHistory from "./GroupHistory.vue";
 import GroupMemberDialog from "./GroupMemberDialog.vue";
 import GroupMemberTable from "./GroupMemberTable.vue";
@@ -229,6 +230,7 @@ function print() {
         </div>
       </section>
       <GroupMeetings v-if="!userGroups" :group="group" />
+      <PostList v-if="!userGroups" :key="group.id" :group="group" />
       <GroupHistory
         :group-id="group.id"
         :manageable="manageable"

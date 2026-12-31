@@ -196,7 +196,7 @@ export default {
         ],
       },
     ),
-    ...Object.entries({ ...transitions, resources: [] }).flatMap(
+    ...Object.entries({ ...transitions, posts: [], resources: [] }).flatMap(
       ([name, dependencies]) => {
         const adapter = "^apps/api/src/infrastructure/" + name + "/";
         const module = backend + "modules/" + name + "/";

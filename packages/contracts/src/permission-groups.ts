@@ -35,6 +35,18 @@ export const meetingPermissions = [
   "meeting.edit",
 ] as const satisfies readonly Permission[];
 
+/** Rights that show and change posts of a group that are not published. */
+export const postEditorPermissions = [
+  "post.edit",
+  "post.publish",
+] as const satisfies readonly Permission[];
+
+/** Rights that show the posts of a group to people outside of it. */
+export const postPermissions = [
+  "post.read",
+  ...postEditorPermissions,
+] as const satisfies readonly Permission[];
+
 /** Rights that open the event data overview and its columns. */
 export const eventDataPermissions = [
   "event.data.read",

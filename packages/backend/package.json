@@ -66,6 +66,10 @@
     "./meetings": {
       "types": "./dist/modules/meetings/public.d.ts",
       "default": "./dist/modules/meetings/public.js"
+    },
+    "./posts": {
+      "types": "./dist/modules/posts/public.d.ts",
+      "default": "./dist/modules/posts/public.js"
     }
   },
   "scripts": {

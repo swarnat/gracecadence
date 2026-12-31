@@ -82,6 +82,10 @@
     "./meetings": {
       "types": "./dist/meetings.d.ts",
       "default": "./dist/meetings.js"
+    },
+    "./posts": {
+      "types": "./dist/posts.d.ts",
+      "default": "./dist/posts.js"
     }
   },
   "scripts": {

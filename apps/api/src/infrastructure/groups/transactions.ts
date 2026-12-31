@@ -87,6 +87,10 @@ export function groups(
         (await tx.offer.findUnique({
           where: { groupId: id },
           select: idOnly,
+        })) ||
+        (await tx.post.findFirst({
+          where: { groupId: id },
+          select: idOnly,
         }))
       );
     },

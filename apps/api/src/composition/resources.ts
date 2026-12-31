@@ -18,7 +18,7 @@ import {
   type ResourceUseCases,
 } from "../infrastructure/resources/resources";
 import { Mail } from "../mail";
-import { activeMemberships } from "../primitives";
+import { ownMemberships } from "../primitives";
 import { verifyWriteActor } from "../security";
 import { createBookingErasure } from "../infrastructure/resources/erasure";
 import { recordProvider } from "./record-provider";
@@ -97,10 +97,7 @@ export const resourceProviders: Provider[] = [
         can: (actor, right, target) => allows(actor.rights, right, target),
         seesOccasion,
         visiblePeople: (actor) => personWhere(actor),
-        ownMemberships: ({ personId }) => ({
-          ...activeMemberships(),
-          personId,
-        }),
+        ownMemberships: ({ personId }) => ownMemberships(personId),
         seesUserGroups: (actor) => allows(actor.rights, "access.manage"),
         lock: (key) => db.lockUntilCommit(key),
         canEditEvent: (actor, target) => canEditEvent(principal(actor), target),

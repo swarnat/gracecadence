@@ -123,6 +123,14 @@ export function serviceTraces({
         decidedById: owner,
       },
     });
+    const post = await env.db.post.create({
+      data: {
+        groupId: team.id,
+        title: `${label}beitrag`,
+        text: "Probe am Freitag",
+        authorId: owner,
+      },
+    });
     const bookedFor = await env.db.booking.create({
       data: {
         resourceId: resource.id,
@@ -140,6 +148,7 @@ export function serviceTraces({
       agendaId: agenda.id,
       booking,
       bookedFor,
+      post,
     };
   };
 }

@@ -1,4 +1,5 @@
 import { person } from "./person";
+import { posts } from "./posts";
 import { state } from "./state";
 
 const profile = {
@@ -43,6 +44,7 @@ export const disclosure = {
     registrations: "Anmeldungen zu Angeboten",
     submissions: "Abgeschickte Anmeldungen",
     bookings: "Ressourcenbuchungen",
+    posts: "Verfasste Beiträge",
     changes: "Frühere Änderungen an den Stammdaten",
     activity: "Protokollierte Aktivität",
   },
@@ -95,6 +97,10 @@ export const disclosure = {
     resource: "Ressource",
     bookingState: "Status",
     purpose: "Zweck",
+    title: posts.name,
+    text: posts.text,
+    postState: posts.state,
+    publishedAt: "Veröffentlicht am",
     at: "Zeitpunkt",
     field: "Feld",
     before: "Vorher",
@@ -141,6 +147,7 @@ export const disclosure = {
       REJECTED: "Abgelehnt",
       CANCELED: "Storniert",
     },
+    postState: posts.states,
     parts: {
       REQUESTED: "Selbst gebucht",
       CONTACT: "Für diese Person gebucht",

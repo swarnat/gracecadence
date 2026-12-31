@@ -94,6 +94,8 @@ const router = createRouter({
       path: "/personen/:id/auskunft",
       component: () => import("./pages/DisclosurePage.vue"),
     },
+    { path: "/beitraege", component: () => import("./pages/PostsPage.vue") },
+    { path: "/beitraege/:id", component: () => import("./pages/PostPage.vue") },
     { path: "/gruppen", component: () => import("./pages/GroupsPage.vue") },
     {
       path: "/anmeldungen",
