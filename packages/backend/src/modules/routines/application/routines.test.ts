@@ -274,11 +274,15 @@ describe("running routines", () => {
   }
 
   it("sends the mail and creates the task once", async () => {
-    expect(await run({}, 2)).toEqual(["Hallo Anna Chor", "2027-05-13", "DONE"]);
+    const everything = ["Hallo Anna Chor", "2027-05-13", "DONE"];
+    expect(await run({}, 2)).toEqual(everything);
+    expect(await run({ previous: "PENDING" })).toEqual(everything);
   });
   it("does nothing if the change no longer holds", async () => {
     const reasons: Partial<LoadedRun>[] = [
       { state: "LEFT" },
+      // Entered ahead, but by now the change happened on an earlier day.
+      { previous: "ACTIVE" },
       { person: null },
       { group: { name: "Chor", archived: true } },
       { routine: { ...routine, archived: true } },

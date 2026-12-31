@@ -27,7 +27,7 @@ export async function recordRoutineEvent(
     routines(
       groupId: string | null,
     ): Promise<{ id: string; trigger: RoutineInput["trigger"] }[]>;
-    /** Null if the event has started this routine before. */
+    /** Null if the routine already ran for the event or waits for the day. */
     createRun(run: {
       routineId: string;
       eventId: string;
@@ -64,6 +64,11 @@ export type LoadedRun = {
   group: { name: string; archived: boolean } | null;
   /** The state that the person has today. */
   state: string | null;
+  /**
+   * The state on the day before the change, if the change was entered ahead.
+   * It may have been moved since, which starts a run of its own.
+   */
+  previous?: string | null;
   routine: RoutineInput & { archived: boolean };
   /** Used even if it was archived since. */
   template: RoutineTemplate | null;
@@ -88,8 +93,12 @@ export interface RunTransaction {
 }
 
 /** Whether the change that started the run still holds. */
-const applies = ({ routine, group, state }: LoadedRun) =>
-  !routine.archived && !group?.archived && state === routine.trigger.to;
+const applies = ({ routine, group, state, previous }: LoadedRun) =>
+  !routine.archived &&
+  !group?.archived &&
+  state === routine.trigger.to &&
+  (previous === undefined ||
+    startsWith(routine.trigger, { from: previous, to: state }));
 
 /**
  * Carries out a run in one transaction: either everything happens or the job

@@ -6,6 +6,7 @@ import { dateTime } from "../../date";
 import {
   allowHints,
   currentSubscription,
+  pushInstalled,
   pushSupported,
   subscribeDevice,
   unsubscribeDevice,
@@ -38,6 +39,8 @@ const others = computed(() =>
 
 const enable = () =>
   run(async () => {
+    if (!(await pushInstalled()))
+      throw new Error(t("notifications.devices.notInstalled"));
     if (!(await allowHints()))
       throw new Error(t("notifications.devices.denied"));
     await subscribeDevice(props.publicKey);
