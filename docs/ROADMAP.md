@@ -349,12 +349,12 @@ Die Anwesenheit (M5-11 und M5-12) ist eine **Idee für später** und zunächst n
 ##### Abschluss
 
 - **M5-19 Startprofile und Doku** — Startprofile ergänzen: Büro mit `registration.*` und `meeting.*`, Gruppenleitung (neues Profil, je Gruppe vergebbar) mit `registration.read` und `meeting.edit`, Mitglied mit `registration.apply`. Neue Seite `pages/anmeldung.md`, Ergänzung in `pages/verwaltung.md`. *api, Doku* · Abh.: M5-01 bis M5-10, M5-18 · Größe: 1 PT · Status: umgesetzt · Hinweis: Das Profil Leitung bekommt `registration.read` nicht. Es ist nur global oder je Standort vergebbar und würde alle Anmeldungen zeigen. `attendance.edit`, `checkin.perform` und die Seite `pages/check-in.md` folgen erst mit der Anwesenheit (Idee für später).
-- **M5-20 E2E-Abnahme M5** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle M5-Aufgaben · Größe: 1,5 PT.
+- **M5-20 E2E-Abnahme M5** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle M5-Aufgaben · Größe: 1,5 PT · Status: Szenarien 1, 2 und 4 umgesetzt in `tests/e2e/registration-acceptance.spec.ts` und `tests/e2e/registrations.spec.ts`; Szenario 3 folgt mit dem Check-in.
 
 **Abnahme M5 (E2E):**
 1. Eine Freizeit ist voll. Nach einer Absage rückt ein Kind nach und die Eltern bekommen eine Mail.
 2. Zwei Geschwister mit gemeinsamer Anmeldung bleiben bei nur einem freien Platz auf der Warteliste.
-3. Am Anreisetag unterscheidet das Empfangsteam angekommene und noch erwartete Kinder, druckt Etikett und Abholschein und erfasst die Abholung mit Code.
+3. *Idee für später, zusammen mit der Anwesenheit:* Am Anreisetag unterscheidet das Empfangsteam angekommene und noch erwartete Kinder, druckt Etikett und Abholschein und erfasst die Abholung mit Code.
 4. Eine Anmeldung ohne Konto belegt erst nach dem Opt-in einen Platz.
 
 **Kritischer Pfad und Reihenfolge:** M5-01 → M5-02/M5-03 → M5-05 bis M5-08 → M5-13 bis M5-16. Treffen (M5-10 bis M5-12) brauchen M4-03 und laufen parallel zur Anmeldung. Rückt M5 nach der alternativen Reihenfolge (Abschnitt 1) direkt hinter M1, wird M4-03 vorgezogen. **Summe:** etwa 30 PT.
