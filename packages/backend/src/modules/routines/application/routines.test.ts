@@ -176,7 +176,7 @@ describe("configuring routines", () => {
       lastName: "Neu",
       email: "anna@example.test",
     };
-    const preview = (found: typeof anna | null) =>
+    const preview = (found: typeof anna | null, seesAddress = true) =>
       previewRoutine(
         actor("GROUP"),
         { name: "routines.preview.v1", input: { routine, personId: person } },
@@ -184,6 +184,7 @@ describe("configuring routines", () => {
           loadGroup: memory().tx.loadGroup,
           today: () => today,
           findPerson: () => Promise.resolve(found),
+          seesAddress: () => Promise.resolve(seesAddress),
           loadTemplate: () =>
             Promise.resolve({ subject: "Willkommen", text: "Hallo" }),
           label: (id) =>
@@ -195,6 +196,7 @@ describe("configuring routines", () => {
       mail: { hasAddress: true, text: "Hallo Anna Chor" },
       followUp: { dueOn: "2027-05-13", responsible: { firstName: "Lea" } },
     });
+    expect((await preview(anna, false)).mail?.hasAddress).toBeNull();
     await expect(preview(null)).rejects.toMatchObject({ code: "not_found" });
   });
 });

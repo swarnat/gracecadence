@@ -162,6 +162,8 @@ export async function previewRoutine(
       personId: string,
       groupId: string | null,
     ): Promise<RoutinePerson | null>;
+    /** Whether the actor may see the mail address of the person. */
+    seesAddress(personId: string): Promise<boolean>;
     loadTemplate(id: string): Promise<RoutineTemplate | null>;
     label(personId: string): Promise<PersonLabel | null>;
     render: RenderTemplate;
@@ -183,11 +185,13 @@ export async function previewRoutine(
     : null;
   const task = planFollowUp(routine.followUp, port.today());
   const { id, firstName, lastName } = person;
+  const seesAddress = await port.seesAddress(id);
+  const shown = seesAddress ? person : { ...person, email: null };
   return {
     mail: template && {
       recipient: { id, firstName, lastName },
-      hasAddress: !!person.email,
-      ...port.render(template, routineFields(person, group)),
+      hasAddress: seesAddress ? !!person.email : null,
+      ...port.render(template, routineFields(shown, group)),
     },
     followUp: task && {
       title: task.title,

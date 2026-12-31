@@ -8489,7 +8489,7 @@ export interface operations {
                 firstName: string;
                 lastName: string;
               };
-              hasAddress: boolean;
+              hasAddress: boolean | null;
               subject: string;
               text: string;
               missing: string[];
