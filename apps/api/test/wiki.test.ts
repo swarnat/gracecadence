@@ -252,6 +252,12 @@ describe("Wiki", () => {
       ...input,
       wikiPageId: page.id,
     });
+    // Another team could not read the instructions that the service keeps.
+    const moved = await office.call("/api/services/" + service.id, "PATCH", {
+      ...input,
+      teamId: foreign.id,
+    });
+    expect(moved.status).toBe(400);
 
     const eventGroup = await office.add("/api/event-groups", {
       name: "Gottesdienste Anleitung",

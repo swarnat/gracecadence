@@ -59,13 +59,14 @@ function catalog(
         where: { id, area: { OR: [{ groupId: null }, { groupId: teamId }] } },
         select: { id: true },
       })),
-    async loadExistingTeam(id) {
-      const service = await tx.service.findUnique({
+    loadExisting: (id) =>
+      tx.service.findUnique({
         where: { id },
-        select: { team: { select: { id: true, campusId: true } } },
-      });
-      return service?.team ?? null;
-    },
+        select: {
+          team: { select: { id: true, campusId: true } },
+          wikiPageId: true,
+        },
+      }),
     create: (data) => tx.service.create({ data, include: includeCategory }),
     update: (id, data) =>
       tx.service.update({ where: { id }, data, include: includeCategory }),

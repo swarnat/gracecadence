@@ -33,7 +33,9 @@ export interface ServiceCatalogTransaction<Service> {
   categoryExists(id: string): Promise<boolean>;
   /** Whether everybody in the team may read the wiki page. */
   teamReadsPage(teamId: string, pageId: string): Promise<boolean>;
-  loadExistingTeam(serviceId: string): Promise<ServiceTeam | null>;
+  loadExisting(
+    serviceId: string,
+  ): Promise<{ team: ServiceTeam; wikiPageId: string | null } | null>;
   create(input: ServiceInput): Promise<Service>;
   update(id: string, input: ServiceInput): Promise<Service>;
 }
@@ -86,17 +88,21 @@ export async function changeService<Service>(
     );
     if (!(await tx.categoryExists(input.categoryId)))
       throw UseCaseError.notFound();
-    const { teamId, wikiPageId } = input;
+    const existing =
+      request.name === "services.update.v1"
+        ? requireFound(await tx.loadExisting(request.serviceId))
+        : null;
+    if (existing) requireAllowed(actor.allowed(existing.team));
+    const { teamId } = input;
+    // Without a page in the input the service keeps the one it has.
+    const wikiPageId =
+      input.wikiPageId === undefined ? existing?.wikiPageId : input.wikiPageId;
     if (wikiPageId && !(await tx.teamReadsPage(teamId, wikiPageId)))
       throw UseCaseError.invalid(
         "Das Team kann diese Wiki-Seite nicht lesen. Wähle eine Seite aus einem Bereich des Teams oder einem Bereich für alle.",
       );
     if (request.name === "services.create.v1") return tx.create(input);
-    const { serviceId } = request;
-    requireAllowed(
-      actor.allowed(requireFound(await tx.loadExistingTeam(serviceId))),
-    );
-    return tx.update(serviceId, input);
+    return tx.update(request.serviceId, input);
   });
 }
 

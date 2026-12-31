@@ -122,3 +122,27 @@ test("verknüpft einen Dienst mit seiner Anleitung", async ({
     )
     .toBe(true);
 });
+
+test("verwirft die Seiten eines Bereichs auf dem Weg zurück zur Übersicht", async ({
+  adminPage: page,
+  api,
+}) => {
+  await post(api, "/api/wiki/areas", {
+    name: "Langsamer Bereich",
+    groupId: null,
+    categories: [],
+  });
+  // The pages never arrive, so the request ends only by being aborted.
+  await page.route("**/api/wiki/pages?*", () => undefined);
+  await page.goto(url() + "/wiki");
+  const link = page.getByRole("link", { name: /Langsamer Bereich/u });
+  const requested = page.waitForRequest(/\/api\/wiki\/pages\?/u);
+  await link.click();
+  await requested;
+  const aborted = page.waitForEvent("requestfailed", (request) =>
+    request.url().includes("/api/wiki/pages?"),
+  );
+  await page.goBack();
+  await aborted;
+  await expect(link).toBeVisible();
+});
