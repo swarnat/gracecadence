@@ -25,6 +25,7 @@ async function staff(
   label: string,
   offer: Camp,
   rights: [permission: string, level?: number][],
+  bundleId?: string,
 ) {
   const users = await group("Leitung " + label, "USER");
   const email = label.toLowerCase() + "-leitung@example.test";
@@ -32,6 +33,13 @@ async function staff(
   await member(users.id, id, requireFixture(users.roles[0]).id);
   for (const [permission, level] of rights)
     await grant(users.id, permission, "GROUP", offer.groupId, level);
+  if (bundleId)
+    await office.add("/api/access/grants", {
+      recipientId: users.id,
+      bundleId,
+      scope: "GROUP",
+      scopeId: offer.groupId,
+    });
   await invite(id, email);
   return login(email);
 }
@@ -212,5 +220,49 @@ describe("Anmeldungen verwalten", () => {
           )
         ).status,
       ).toBe(403);
+  });
+
+  it("zeigt der Gruppenleitung nur die Anmeldungen ihrer Gruppe", async () => {
+    const own = await camp("Eigene Freizeit", 5);
+    const other = await camp("Andere Freizeit", 5);
+    const { id: bundleId } = await env.db.bundle.findUniqueOrThrow({
+      where: { name: "Gruppenleitung" },
+    });
+    const [contact, secret] = [3, 4].map((level) => ({
+      id: crypto.randomUUID(),
+      label: `Frage ${level}`,
+      kind: "TEXT",
+      required: false,
+      level,
+      options: [],
+      archived: false,
+    }));
+    const fields = [requireFixture(contact), requireFixture(secret)] as const;
+    await office.json(`/api/offers/${own.id}/fields`, "PUT", {
+      revision: 0,
+      fields,
+    });
+    const parent = requireFixture((await parents(1, "Gruppenleitung"))[0]);
+    await submit(
+      parent.session,
+      body(own, [parent.id], {
+        [fields[0].id]: "vegetarisch",
+        [fields[1].id]: "Haselnuss",
+      }),
+    );
+    await submit(parent.session, body(other, [parent.id]));
+
+    const leader = await staff("Gruppenleitung", own, [], bundleId);
+    const seen = await list(leader, own);
+    expect(seen.registrations).toMatchObject([{ person: { id: parent.id } }]);
+    expect(JSON.stringify(seen)).toContain("vegetarisch");
+    expect(JSON.stringify(seen)).not.toContain("Haselnuss");
+    expect(await leader.json("/api/offers")).toMatchObject([
+      { name: own.name, canManage: false },
+    ]);
+    const { status } = await leader.call(
+      `/api/offers/${other.id}/registrations`,
+    );
+    expect(status).toBe(403);
   });
 });

@@ -1,6 +1,6 @@
 # Angebote
 
-Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Mit dem Recht **Anmeldungen sehen** siehst du die Angebote und ihre Anmeldungen, änderst aber nichts. Zum Veröffentlichen brauchst du das Recht **Anmeldeangebote veröffentlichen**. Du siehst nur Angebote, für die du eines dieser Rechte hast.
+Unter **Angebote** richtest du die Anmeldung für Freizeiten, Kurse und ähnliche Gruppen ein. Dafür brauchst du das Recht **Anmeldungen und Warteliste bearbeiten** für die jeweilige Gruppe, ihren Standort oder global. Mit dem Recht **Anmeldungen sehen** siehst du die Angebote und ihre Anmeldungen, änderst aber nichts. Zum Veröffentlichen brauchst du das Recht **Anmeldeangebote veröffentlichen**. Du siehst nur Angebote, für die du eines dieser Rechte hast. Wie du dem Team einer einzelnen Freizeit Einblick gibst, steht unter [Mitgelieferte Rollenbündel](./verwaltung.md#mitgelieferte-rollenbundel).
 
 Hier legst du die Bedingungen fest und siehst, wer teilnimmt. Mitglieder mit dem Recht **Anmeldungen abgeben** melden sich und ihre Kinder unter [Anmeldungen](./anmeldung.md) selbst an. Bei einer frischen Installation enthält das Rollenbündel **Mitglied** dieses Recht. In einer bestehenden Installation ergänzt du es unter **Rollen und Rechte**.
 

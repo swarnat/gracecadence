@@ -162,9 +162,31 @@ Unter **Zugriff erklären** kannst du prüfen, ob eine Person eine bestimmte Ber
 
 Die Simulation zeigt, was die Rechte der Person erlauben, aber nicht ihre eigenen Daten. **Meine Dienste** bleibt deshalb leer, und unter **Anmeldungen** stehen Angebote ohne die Anmeldungen der Person. Auch Treffen, Ablaufpläne und Buchungen, die die Person nur sieht, weil sie selbst beteiligt ist, fehlen.
 
-Bei einer frischen Installation enthält das Rollenbündel **Büro** Rechte für die Verwaltung, Buchung und Freigabe von Ressourcen, für Abwesenheiten, für die Einrichtung der [Angebote](./angebote.md) sowie für das Verwalten und Herunterladen der [Abkündigungen](./abkuendigungen.md). **Büro** und **Leitung** dürfen außerdem [Treffen einer Gruppe](#treffen-einer-gruppe) planen. **Leitung** enthält Rechte für den Diensttausch, das Buchen von Ressourcen und die Pflege von Abwesenheiten. Für die Pflege im eigenen Team lässt sich **Abwesenheiten pflegen** als Einzelrecht für die Gruppe vergeben. **Mitglied** enthält die Rechte für den Diensttausch und das Anzeigen von Ressourcen. Bei bestehenden Installationen prüfst und ergänzt du die Rechte in den vorhandenen Bündeln.
-
 Benutzergruppen und deren Mitgliedschaften sind der Rechteverwaltung vorbehalten. Mindestens ein aktives Konto muss die globale Rechteverwaltung behalten. Standortbezogene Rechte eines archivierten Standorts sind inaktiv. Beim Reaktivieren eines Rollenbündels legst du die benötigten Freigaben neu an.
+
+### Mitgelieferte Rollenbündel
+
+Diese Rollenbündel sind nach der Installation vorhanden. Du kannst sie unter **Rollen und Rechte** anpassen.
+
+| Rollenbündel          | Gedacht für                                                                                                                                                                         | Vergeben für                            |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| **Büro**              | Personen, Gruppen, Treffen, Kalender, Dienste, Ressourcen, [Angebote](./angebote.md) mit allen Anmeldungen und [Abkündigungen](./abkuendigungen.md) verwalten                       | global                                  |
+| **Leitung**           | Events und Treffen planen, Dienste einteilen und tauschen, Ressourcen buchen, Mitgliedschaften und Abwesenheiten pflegen                                                            | global oder einen Standort              |
+| **Gruppenleitung**    | eine einzelne Gruppe oder Freizeit leiten: Mitglieder und ihre Kontaktdaten sehen, Mitgliedschaften und Abwesenheiten pflegen, Treffen planen, Anmeldungen sehen und E-Mails senden | eine Gruppe, einen Standort oder global |
+| **Mitglied**          | Kalender, Gruppen und Ressourcen sehen, auf Dienstanfragen antworten, Dienste tauschen und Anmeldungen abgeben                                                                      | global oder einen Standort              |
+| **Ressourcenmanager** | Ressourcen verwalten, buchen und Buchungen freigeben                                                                                                                                | global oder einen Standort              |
+
+Ein Rollenbündel lässt sich nur dort vergeben, wo alle seine Rechte gelten. Deshalb gibt es für einzelne Gruppen das Bündel **Gruppenleitung**.
+
+So gibst du dem Team einer Freizeit Einblick in deren Anmeldungen:
+
+1. Lege eine [Benutzergruppe](#benutzergruppen) an, zum Beispiel „Leitung Kinderfreizeit“, und trage das Team ein.
+2. Wähle unter **Rollen und Rechte → Rechtefreigaben** **Recht vergeben** und diese Benutzergruppe.
+3. Wähle das Rollenbündel **Gruppenleitung** und als Geltungsbereich die Gruppe der Freizeit.
+
+Das Team sieht dann nur die Anmeldungen dieser Freizeit. Antworten ab der Stufe **Leiterdetails**, zum Beispiel Allergien, bleiben verborgen. Braucht das Team sie, vergib zusätzlich das Einzelrecht **Anmeldungen sehen** mit Stufe 4 für dieselbe Gruppe. Freigeben, Ablehnen und Vorziehen erlaubt erst **Anmeldungen und Warteliste bearbeiten**.
+
+Ein Update ergänzt fehlende Rollenbündel, ändert vorhandene aber nicht. Neue Rechte trägst du dort selbst nach.
 
 ## E-Mails verschicken
 

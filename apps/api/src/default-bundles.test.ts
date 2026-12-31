@@ -1,3 +1,4 @@
+import { permissions } from "@gemeinde/contracts/access";
 import { describe, expect, it } from "vitest";
 import { defaultBundles } from "./default-bundles";
 
@@ -5,11 +6,12 @@ const permissionsOf = (bundle: string) =>
   defaultBundles[bundle]?.map(({ permission }) => permission);
 
 describe("defaultBundles", () => {
-  it("offers the four starting bundles", () => {
+  it("offers the five starting bundles", () => {
     expect(Object.keys(defaultBundles)).toEqual([
       "Ressourcenmanager",
       "Büro",
       "Leitung",
+      "Gruppenleitung",
       "Mitglied",
     ]);
   });
@@ -43,11 +45,26 @@ describe("defaultBundles", () => {
     ]);
   });
 
+  it("lets leaders read registrations of single groups only", () => {
+    expect(permissionsOf("Gruppenleitung")).toEqual(
+      expect.arrayContaining([
+        "registration.read",
+        "meeting.read",
+        "meeting.edit",
+      ]),
+    );
+    // Otherwise the bundle could not be granted for one group.
+    for (const permission of permissionsOf("Gruppenleitung") ?? [])
+      expect(permissions[permission].scopes).toContain("GROUP");
+    expect(permissionsOf("Leitung")).not.toContain("registration.read");
+  });
+
   it("limits leaders to contact details and gives the office full levels", () => {
-    expect(defaultBundles.Leitung?.[0]).toEqual({
-      permission: "person.read",
-      level: 3,
-    });
+    for (const name of ["Leitung", "Gruppenleitung"])
+      expect(defaultBundles[name]?.[0]).toEqual({
+        permission: "person.read",
+        level: 3,
+      });
     expect(defaultBundles.Büro?.every(({ level }) => level === 5)).toBe(true);
   });
 

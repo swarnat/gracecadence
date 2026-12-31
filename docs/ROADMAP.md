@@ -348,7 +348,7 @@ Die Anwesenheit (M5-11 und M5-12) ist eine **Idee für später** und zunächst n
 
 ##### Abschluss
 
-- **M5-19 Startprofile und Doku** — Startprofile ergänzen: Büro mit `registration.*` und `meeting.*`, Leitung mit `registration.read`, `meeting.edit`, `attendance.edit` und `checkin.perform` (Gruppe), Mitglied mit `registration.apply`. Neue Seiten `pages/anmeldung.md` und `pages/check-in.md`, Ergänzung in `pages/verwaltung.md`. *shared, Doku* · Abh.: M5-01 bis M5-18 · Größe: 1 PT.
+- **M5-19 Startprofile und Doku** — Startprofile ergänzen: Büro mit `registration.*` und `meeting.*`, Gruppenleitung (neues Profil, je Gruppe vergebbar) mit `registration.read` und `meeting.edit`, Mitglied mit `registration.apply`. Neue Seite `pages/anmeldung.md`, Ergänzung in `pages/verwaltung.md`. *api, Doku* · Abh.: M5-01 bis M5-10, M5-18 · Größe: 1 PT · Status: umgesetzt · Hinweis: Das Profil Leitung bekommt `registration.read` nicht. Es ist nur global oder je Standort vergebbar und würde alle Anmeldungen zeigen. `attendance.edit`, `checkin.perform` und die Seite `pages/check-in.md` folgen erst mit der Anwesenheit (Idee für später).
 - **M5-20 E2E-Abnahme M5** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle M5-Aufgaben · Größe: 1,5 PT.
 
 **Abnahme M5 (E2E):**

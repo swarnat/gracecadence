@@ -32,6 +32,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 - **Erweiterungen:** Der Betrieb kann geprüfte lokale Erweiterungen einbinden.
 - **Betrieb auf einem eigenen Server:** Für den Betrieb gibt es jetzt ein Docker-Image und eine fertige Konfiguration mit HTTPS, täglicher Sicherung und Wiederherstellung. Mehr dazu unter [Betrieb und Sicherung](./betrieb.md).
 - **Schlüssel wechseln:** `APP_SECRET` lässt sich austauschen, ohne dass zweite Faktoren oder wartende E-Mails verloren gehen. Mehr dazu unter [Schlüssel wechseln](./betrieb.md#schlussel-wechseln).
+- **Rollenbündel Gruppenleitung:** Das neue Bündel passt für alle, die eine einzelne Gruppe oder Freizeit leiten. Sie sehen deren Mitglieder und Anmeldungen und planen Treffen, ohne Einblick in andere Freizeiten zu bekommen. Es steht auch nach einem Update bereit. Mehr dazu unter [Mitgelieferte Rollenbündel](./verwaltung.md#mitgelieferte-rollenbundel).
 
 ### Fehler
 
