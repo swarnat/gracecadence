@@ -144,4 +144,13 @@ describe("formatted text", () => {
     expect(isEmptyRichText(parse(button))).toBe(false);
     expect(isEmptyRichText(parse(callout))).toBe(false);
   });
+
+  it("accepts the longest former posts line by line", () => {
+    const line = [{ type: "text", text: "a" }, { type: "hardBreak" }];
+    const content = Array.from({ length: 5000 }, () => line).flat();
+    expect(accepts({ type: "paragraph", content })).toBe(true);
+    expect(
+      accepts({ type: "paragraph", content: [...content, ...content] }),
+    ).toBe(false);
+  });
 });

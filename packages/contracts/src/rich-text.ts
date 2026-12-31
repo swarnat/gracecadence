@@ -8,8 +8,12 @@ import { id } from "./scalars.js";
  */
 const maxPlainText = 50_000;
 const maxDepth = 12;
-const maxElements = 5000;
-const maxGalleryImages = 24;
+/**
+ * Posts from before the editor had up to 10,000 characters. If every other one
+ * was a line break, each character became an element.
+ */
+const maxElements = 12_000;
+export const maxGalleryImages = 24;
 const shortLine = z.string().trim().max(300);
 
 /** Colours of the design system, readable on every background they meet. */
