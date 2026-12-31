@@ -21,8 +21,14 @@ export const queuedMessage = z.object({
 });
 export type Message = z.infer<typeof queuedMessage>;
 export type MailRecipient = Pick<Message, "to" | "recipientId" | "about">;
+/** What a mail says when it goes out. */
+export type MailContents = Pick<Message, "subject" | "text"> & {
+  html?: string;
+  /** Ends a subscription with a single request (RFC 8058). */
+  unsubscribeUrl?: string;
+};
 /** Whether a mail may go out, or what it has to say by now. */
-type Verdict = boolean | Pick<Message, "subject" | "text">;
+export type Verdict = boolean | MailContents;
 
 /** Mails of older versions carry the recipient in this key prefix. */
 const legacyMessagePrefix = "message:";
@@ -189,7 +195,10 @@ export class MailOutbox {
     await this.settle(id, "sentAt");
   }
 
-  private async currentVersion(mail: OutboundMail, queued: Message) {
+  private async currentVersion(
+    mail: OutboundMail,
+    queued: Message,
+  ): Promise<(Message & MailContents) | null> {
     const now = new Date();
     if (mail.attemptId && this.currentMessage)
       return this.currentMessage(

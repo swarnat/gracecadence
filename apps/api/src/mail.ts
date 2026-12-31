@@ -15,6 +15,7 @@ import {
   type CurrentMessage,
   type MailRecipient,
   type Message,
+  type Verdict,
 } from "./mail-outbox";
 import { MailTransport } from "./mail-transport";
 import { guestRegistrationToken, serviceResponseToken } from "./primitives";
@@ -90,7 +91,7 @@ export class Mail
       parts: Record<Field, string>,
       recipient: MailRecipient,
       now: Date,
-    ) => Promise<boolean | Pick<Message, "subject" | "text">>,
+    ) => Promise<Verdict>,
   ) {
     this.outbox.registerDeliveryCheck(kind, check);
   }
@@ -208,6 +209,22 @@ export class Mail
 
   dailyMessageCleanup(clean: () => Promise<void>) {
     return this.jobs.daily(queueNames.messageCleanup, clean);
+  }
+
+  newsletterIssues(deliver: (issueId: string) => Promise<void>) {
+    return this.jobs.forEachRecord(queueNames.newsletterIssues, deliver);
+  }
+
+  queueNewsletterIssue(issueId: string, startAfter?: Date) {
+    return this.jobs.sendInTransaction(
+      queueNames.newsletterIssues,
+      { id: issueId },
+      startAfter,
+    );
+  }
+
+  dailyNewsletterUpkeep(work: () => Promise<void>) {
+    return this.jobs.daily(queueNames.newsletterUpkeep, work);
   }
 
   dailySeries(extend: () => Promise<void>) {

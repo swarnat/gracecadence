@@ -43,7 +43,11 @@ export class Security implements CanActivate {
     // Every route declares a contract; a route without one is never served.
     if (!contract) throw UseCaseError.forbidden();
     if (!isRead(req))
-      verifyWriteRequest(req, contract.formFiles, this.config.env.APP_URL);
+      verifyWriteRequest(
+        req,
+        contract.formFiles ?? contract.plainForm,
+        this.config.env.APP_URL,
+      );
     if (!this.reflector.get(PUBLIC, context.getHandler()))
       req.actor = await this.authenticate(
         req,
@@ -106,18 +110,14 @@ const isRead = (req: AppRequest) =>
 const isBackground = (req: AppRequest) =>
   !!req.get("x-background") || req.get("accept") === "text/event-stream";
 
-function verifyWriteRequest(
-  req: AppRequest,
-  formFiles: unknown,
-  appUrl: string,
-) {
+function verifyWriteRequest(req: AppRequest, form: unknown, appUrl: string) {
   const origin = req.get("origin");
   if (
     (origin && origin !== new URL(appUrl).origin) ||
     ["cross-site", "same-site"].includes(req.get("sec-fetch-site") ?? "")
   )
     throw UseCaseError.forbidden("Anfrage von einer fremden Website.");
-  if (!formFiles && req.body && !req.is("application/json"))
+  if (!form && req.body && !req.is("application/json"))
     throw UseCaseError.forbidden("JSON-Anfrage erforderlich.");
 }
 

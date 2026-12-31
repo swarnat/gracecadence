@@ -13,6 +13,8 @@ type OutgoingMail = {
   to: string;
   subject: string;
   text: string;
+  html?: string;
+  unsubscribeUrl?: string;
 };
 
 /** Technical SMTP fields only: SMTP responses may contain addresses. */
@@ -65,6 +67,13 @@ export class MailTransport {
         to: mail.to,
         subject: mail.subject,
         text: mail.text,
+        html: mail.html,
+        headers: mail.unsubscribeUrl
+          ? {
+              "List-Unsubscribe": `<${mail.unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            }
+          : undefined,
         from: env.MAIL_FROM,
         messageId: "<" + mail.id + "@" + new URL(env.APP_URL).hostname + ">",
       });

@@ -52,6 +52,15 @@ import type {
   postState,
 } from "@gemeinde/contracts/posts";
 import type {
+  newsletter,
+  newsletterIssue,
+  newsletterIssueList,
+  newsletterList,
+  newsletterSubscription,
+  ownNewsletter,
+  publicNewsletters,
+} from "@gemeinde/contracts/newsletters";
+import type {
   routine,
   routineInput,
   routineOptions,
@@ -346,3 +355,10 @@ export type WikiVersion = z.infer<typeof wikiVersionDetail>;
 export type WikiVersionList = z.infer<typeof wikiVersionList>;
 export type PostState = z.infer<typeof postState>;
 export type Disclosure = z.infer<typeof disclosure>;
+export type Newsletter = z.infer<typeof newsletter>;
+export type NewsletterIssue = z.infer<typeof newsletterIssue>;
+export type NewsletterIssueList = z.infer<typeof newsletterIssueList>;
+export type NewsletterList = z.infer<typeof newsletterList>;
+export type NewsletterSubscription = z.infer<typeof newsletterSubscription>;
+export type OwnNewsletter = z.infer<typeof ownNewsletter>;
+export type PublicNewsletters = z.infer<typeof publicNewsletters>;

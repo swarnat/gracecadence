@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import type { AccountReads } from "../../account-reads";
 import type { Auth } from "../../auth";
 import type { FollowUpTransfers } from "../../followups-use-cases";
+import type { NewsletterTransfers } from "../../newsletters-use-cases";
 import type { RoutineTransfers } from "../../routines-use-cases";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
 import type { RegistrationTransfers } from "../../registrations-use-cases";
@@ -17,6 +18,7 @@ export interface MergeDeps {
   readonly transferRegistrations: RegistrationTransfers;
   readonly transferFollowUps: FollowUpTransfers;
   readonly transferRoutines: RoutineTransfers;
+  readonly transferNewsletters: NewsletterTransfers;
   readonly assignments: PersonAssignmentChanges;
   readonly changeIdentity: Auth["changeIdentityInTransaction"];
   readonly accountReference: AccountReads["accountReference"];
@@ -77,9 +79,13 @@ const recordTransfers = ({
   transferRegistrations,
   transferFollowUps,
   transferRoutines,
+  transferNewsletters,
 }: MergeDeps): Pick<
   MergePeopleTransaction,
-  "transferRegistrations" | "transferFollowUps" | "transferRoutines"
+  | "transferRegistrations"
+  | "transferFollowUps"
+  | "transferRoutines"
+  | "transferNewsletters"
 > => ({
   transferRegistrations: (fromPersonId, toPersonId) =>
     transferRegistrations({
@@ -96,6 +102,12 @@ const recordTransfers = ({
   transferRoutines: (fromPersonId, toPersonId) =>
     transferRoutines({
       name: "routines.transfer-person.v1",
+      fromPersonId,
+      toPersonId,
+    }),
+  transferNewsletters: (fromPersonId, toPersonId) =>
+    transferNewsletters({
+      name: "newsletters.transfer-person.v1",
       fromPersonId,
       toPersonId,
     }),

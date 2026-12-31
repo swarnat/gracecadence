@@ -35,7 +35,7 @@ export const imagesFilter = z.object({
 });
 /** Where an image appears. */
 export const imageUse = z.object({
-  kind: z.enum(["post", "wiki"]),
+  kind: z.enum(["post", "wiki", "newsletter"]),
   id,
   title: name,
   /** Whether readers see it there and the asking person may not change that. */

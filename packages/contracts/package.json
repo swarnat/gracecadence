@@ -99,6 +99,10 @@
       "types": "./dist/routines.d.ts",
       "default": "./dist/routines.js"
     },
+    "./newsletters": {
+      "types": "./dist/newsletters.d.ts",
+      "default": "./dist/newsletters.js"
+    },
     "./images": {
       "types": "./dist/images.d.ts",
       "default": "./dist/images.js"

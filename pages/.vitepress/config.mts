@@ -14,6 +14,7 @@ export default defineConfig({
       { text: "Beiträge für Gruppen", link: "/kommunikation" },
       { text: "Wiki", link: "/wiki" },
       { text: "Begleitung und Kontaktanfragen", link: "/begleitung" },
+      { text: "Newsletter", link: "/newsletter" },
       { text: "Routinen", link: "/routinen" },
       { text: "Benachrichtigungen", link: "/benachrichtigungen" },
       { text: "Angebote", link: "/angebote" },

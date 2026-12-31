@@ -1,0 +1,77 @@
+export const newsletters = {
+  title: "Newsletter",
+  summary:
+    "Einen Newsletter bekommt nur, wer ihn abonniert hat. Mitgliedschaften in Gruppen ändern daran nichts.",
+  empty: "Es gibt noch keinen Newsletter.",
+  new: "Newsletter anlegen",
+  edit: "Newsletter bearbeiten",
+  editLabel: "{name} bearbeiten",
+  name: "Name",
+  description: "Worum geht es?",
+  group: "Zuständige Gruppe",
+  parish: "Ganze Gemeinde",
+  groupHint:
+    "Bilder für die Ausgaben kommen aus dem Bilderordner dieser Gruppe. Ohne Gruppe gibt es nur Text.",
+  isPublic: "Auch ohne Konto abonnierbar",
+  publicHint:
+    "Er steht dann auf der öffentlichen Seite. Wer dort bestellt, bestätigt die Adresse über einen Link.",
+  publicPage: "Öffentliche Seite öffnen",
+  subscribers: "{people} mit Profil, {guests} ohne Profil",
+  ended: "Beendet",
+  end: "Beenden",
+  resume: "Fortsetzen",
+  endTitle: "Newsletter beenden?",
+  endMessage:
+    "„{name}“ kann dann niemand mehr abonnieren. Auch eine Ausgabe, die gerade verschickt wird, geht nicht weiter hinaus. Die Abos bleiben gespeichert.",
+  removeAddress: "Adresse austragen",
+  removeHint:
+    "Beendet alle Abos dieser Adresse, zum Beispiel wenn jemand im Büro darum bittet.",
+  removed: "Die Adresse bekommt diesen Newsletter nicht mehr.",
+  email: "E-Mail-Adresse",
+  issues: "Ausgaben",
+  noIssues: "Es gibt noch keine Ausgabe.",
+  newIssue: "Ausgabe schreiben",
+  editIssue: "Ausgabe bearbeiten",
+  subject: "Betreff",
+  text: "Text",
+  saveDraft: "Entwurf speichern",
+  states: {
+    DRAFT: "Entwurf vom {date}",
+    SENDING: "Wird verschickt seit {date}",
+    SENT: "Verschickt am {date}",
+  },
+  recipients: "{count} E-Mail | {count} E-Mails",
+  show: "Ansehen",
+  test: "Test an mich",
+  tested: "Der Test ist unterwegs an deine E-Mail-Adresse.",
+  send: "Verschicken",
+  sendTitle: "Ausgabe verschicken?",
+  sendMessage:
+    "„{subject}“ geht an alle, die „{name}“ abonniert haben ({subscribers}). Danach lässt sich die Ausgabe nicht mehr ändern.",
+  sending: "Die Ausgabe wird verschickt.",
+  deleteTitle: "Ausgabe löschen?",
+  deleteMessage:
+    "„{subject}“ wird endgültig gelöscht. In verschickten E-Mails fehlen danach die Bilder.",
+  own: "Meine Newsletter",
+  ownHint:
+    "Du bekommst sie an die E-Mail-Adresse deines Profils und kannst sie jederzeit abbestellen.",
+  subscribe: "Abonnieren",
+  publicTitle: "Newsletter abonnieren",
+  publicTitleFor: "Newsletter der Gemeinde {parish}",
+  publicEmpty: "Im Moment gibt es keinen Newsletter zum Abonnieren.",
+  consent:
+    "Ich bin einverstanden, dass die Gemeinde meine E-Mail-Adresse speichert, um mir diesen Newsletter zu schicken. Ich kann ihn jederzeit abbestellen.",
+  requestedTitle: "Bitte bestätige deine Adresse",
+  requested:
+    "Wir haben dir eine E-Mail geschickt. Öffne den Link darin, dann bekommst du den Newsletter.",
+  confirmTitle: "Newsletter bestätigen",
+  confirmText: "Möchtest du „{name}“ per E-Mail bekommen?",
+  confirm: "Ja, abonnieren",
+  confirmed: "Du bekommst jetzt „{name}“.",
+  manageTitle: "Newsletter abbestellen",
+  manageText: "Du bekommst „{name}“ per E-Mail.",
+  unsubscribe: "Abbestellen",
+  unsubscribed: "Du bekommst „{name}“ nicht mehr.",
+  unknownLink:
+    "Dieser Link gilt nicht mehr. Vielleicht hast du den Newsletter schon abbestellt.",
+};

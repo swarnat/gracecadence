@@ -189,6 +189,8 @@ export const personData = z.object({
       createdAt: instant,
     })
     .array(),
+  /** Newsletters that the person gets. */
+  newsletters: z.object({ name: text, createdAt: instant }).array(),
   /** Contact requests that go to the person. */
   followUpRules: z
     .object({ campus: optionalText, occasion: optionalText })

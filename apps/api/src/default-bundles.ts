@@ -72,6 +72,7 @@ const office = [
   absenceEdit,
   mailSend,
   "mail.template.manage",
+  "newsletter.manage",
   ...announcementPermissions,
   "settings.manage",
   "audit.read",

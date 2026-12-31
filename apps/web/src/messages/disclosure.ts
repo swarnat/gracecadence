@@ -53,6 +53,7 @@ export const disclosure = {
     followUps: "Begleitung und Aufgaben",
     routines: "Routinen",
     messages: "Nachrichten und Briefe",
+    newsletters: "Newsletter",
     followUpRules: "Zuständigkeit für Kontaktanfragen",
     notifications: "Benachrichtigungen",
     notificationSettings: "Einstellungen für Benachrichtigungen",

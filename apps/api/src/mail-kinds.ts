@@ -46,6 +46,17 @@ export const notificationMail = mailKind("notification", [
   "personId",
   "mailId",
 ]);
+/** One mail of an issue for each address; `address` is its digest. */
+export const newsletterMail = mailKind("newsletter", ["issueId", "address"]);
+export const newsletterTestMail = mailKind("newsletter-test", [
+  "issueId",
+  "mailId",
+]);
+/** Asks somebody without an account to confirm a subscription. */
+export const newsletterConfirmMail = mailKind("newsletter-confirm", [
+  "subscriptionId",
+  "mailId",
+]);
 /** `registrationId` is one of the promoted submission. */
 export const registrationPromotedMail = mailKind("registration-promoted", [
   "registrationId",

@@ -176,6 +176,20 @@ export function serviceTraces({
           letterFile: { create: { content: Buffer.from(`${label}pdf`) } },
         },
       });
+    // One with the profile, one ordered as a guest with the same address.
+    const { email } = await env.db.person.findUniqueOrThrow({
+      where: { id: owner },
+    });
+    for (const subscriber of [{ personId: owner }, { email }])
+      await env.db.newsletter.create({
+        data: {
+          name: `${label}rundbrief`,
+          description: "",
+          subscriptions: {
+            create: { ...subscriber, token: randomUUID() },
+          },
+        },
+      });
     const routine = await env.db.routine.create({
       data: {
         name: `${label}routine`,

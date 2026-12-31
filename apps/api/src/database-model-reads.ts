@@ -124,6 +124,7 @@ export const crossModuleReads = {
     "PersonStatus",
     "UserAccount",
   ],
+  newsletters: ["Group", "GroupType", "Image", "Person", "Settings"],
   wiki: ["Group", "GroupType", "Image", "Membership", "Person"],
   registrations: [
     // Guests keep their contact details while somebody is to contact them.
