@@ -67,8 +67,10 @@ export interface PostTransaction {
   create(groupId: string, content: CheckedContent): Promise<{ id: string }>;
   /** Applies the change and raises the revision. */
   change(id: string, change: PostChange): Promise<void>;
-  /** Calls `releasePost` after the transaction or at the time. */
-  release(id: string, at?: Date): Promise<void>;
+  /** Calls `releasePost` at the time. */
+  release(id: string, at: Date): Promise<void>;
+  /** Calls `announcePost` after the transaction. */
+  announce(id: string): Promise<void>;
   /** Deletes the post with its roles for good. */
   remove(id: string): Promise<void>;
 }
@@ -147,7 +149,7 @@ export function updatePost(
       ...(published && { editedAt: port.now() }),
       ...(announced && { notices: post.notices + 1 }),
     });
-    if (announced) await tx.release(postId);
+    if (announced) await tx.announce(postId);
     return done;
   });
 }
@@ -190,7 +192,7 @@ export function publishPost(
       publishAt: null,
       ...(!post.publishedAt && { notices: post.notices + 1 }),
     });
-    if (!post.publishedAt) await tx.release(postId);
+    if (!post.publishedAt) await tx.announce(postId);
     return done;
   });
 }

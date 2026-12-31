@@ -7,6 +7,7 @@ import type { Post, PostPage } from "@gemeinde/contracts/posts";
 import { paragraphs } from "@gemeinde/contracts/rich-text";
 import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
+import { mailText } from "./mailbox";
 import { apiTest } from "./support/api";
 import { runDailyJob } from "./support/daily-job";
 import { futureEnd, futureStart, today } from "./support/dates";
@@ -217,6 +218,68 @@ describe("Benachrichtigungen", () => {
     expect(await mailed(atOnce.id)).toBe(1);
     expect(await mailed(never.id)).toBe(0);
     expect(await unread(never.client)).toBe(1);
+  });
+
+  it("nennt in wartenden E-Mails nur, was noch lesbar ist", async () => {
+    const [left, kept] = [
+      await group("Verlassene Musik"),
+      await group("Bleibende Musik"),
+    ];
+    const reader = await memberOf(left, "Postleser");
+    await member(kept.id, reader.id, roleOf(kept));
+    const leaver = await memberOf(left, "Postaustritt");
+    const queued = (personId: string) =>
+      env.db.outboundMail.findFirst({
+        where: { key: { startsWith: `notification:${personId}:` } },
+      });
+    await env.smtp.block(true);
+    try {
+      for (const [target, title] of [
+        [left, "Nicht mehr lesbar"],
+        [kept, "Weiter lesbar"],
+      ] as const) {
+        const { id } = await write(target, title);
+        await act(id, "publish", { revision: 0 });
+        await told(id, reader.id);
+      }
+      await digest();
+      await waitFor(() => queued(reader.id), "Die E-Mail wartet nicht");
+      await waitFor(() => queued(leaver.id), "Die E-Mail wartet nicht");
+      await leave(left, reader.id);
+      await leave(left, leaver.id);
+    } finally {
+      await env.smtp.block(false);
+    }
+    const text = await mailText(
+      env.mailUrl,
+      "postleser@example.test",
+      "Bleibende Musik: Weiter lesbar",
+    );
+    expect(text).not.toContain("Nicht mehr lesbar");
+    await waitFor(
+      async () => (await queued(leaver.id))?.canceledAt,
+      "Die E-Mail wurde nicht verworfen",
+    );
+  });
+
+  it("meldet einen früher veröffentlichten Beitrag nicht noch einmal", async () => {
+    const music = await group("Musik Vorgezogen");
+    const { id } = await write(music, "Doch schon jetzt");
+    const publishAt = new Date(Date.now() + 2000).toISOString();
+    await act(id, "schedule", { revision: 0, publishAt });
+    expect(await act(id, "publish", { revision: 1 })).toBe(200);
+    const late = await memberOf(music, "Spaeteinsteiger");
+    await waitFor(
+      () =>
+        env.db.$queryRaw<unknown[]>`
+          SELECT 1 FROM pgboss.job
+          WHERE name = 'gemeinde-post-publication' AND state = 'completed'
+            AND data->>'id' = ${id}`.then(([job]) => job),
+      "Der geplante Zeitpunkt wurde nicht verarbeitet",
+    );
+    expect(
+      await env.db.notification.count({ where: { personId: late.id } }),
+    ).toBe(0);
   });
 
   it("veröffentlicht geplante Beiträge zum Zeitpunkt für die Mitglieder von dann", async () => {

@@ -105,6 +105,7 @@ function memory(overrides: Partial<StoredPost> = {}) {
     change: (id, change) => log("change", id, change),
     remove: (id) => log("remove", id),
     release: (id, at) => log("release", id, at),
+    announce: (id) => log("announce", id),
   };
   return {
     calls,
@@ -204,7 +205,7 @@ describe("writing posts", () => {
         postId,
         { state: "PUBLISHED", publishedAt: now, publishAt: null, notices: 1 },
       ],
-      ["release", postId, undefined],
+      ["announce", postId],
     ]);
   });
 
@@ -248,7 +249,7 @@ describe("writing posts", () => {
     await update(editor, port, 2, { ...content, notify: true });
     expect(port.calls).toMatchObject([
       ["change", postId, { notices: 2 }],
-      ["release", postId, undefined],
+      ["announce", postId],
     ]);
     const draft = memory();
     await update(editor, draft, 2, { ...content, notify: true });

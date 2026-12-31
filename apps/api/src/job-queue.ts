@@ -15,6 +15,7 @@ export const queueNames = {
   meetingSeries: "gemeinde-meeting-series",
   imageCleanup: "gemeinde-image-cleanup",
   postPublications: "gemeinde-post-publication",
+  postAnnouncements: "gemeinde-post-announcement",
   notificationMails: "gemeinde-notification-mail",
   notificationPushes: "gemeinde-notification-push",
   notificationDigest: "gemeinde-notification-digest",
@@ -51,6 +52,7 @@ const dailySchedules = {
 type RecordQueue = (typeof queueNames)[
   | "swapExpirations"
   | "postPublications"
+  | "postAnnouncements"
   | "notificationMails"
   | "notificationPushes"];
 
