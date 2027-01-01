@@ -7,7 +7,7 @@ import { newsletterConfirmDays } from "@gemeinde/contracts/newsletters";
 import { richText, richTextImages } from "@gemeinde/contracts/rich-text";
 import { days, hours, minutes, systemClock } from "@gemeinde/foundation";
 import type { NewsletterDatabase, NewsletterPorts, Tx } from "./ports";
-import { deliveringTo, receiving } from "./records";
+import { addressOf, deliveringTo, receiving } from "./records";
 
 const sending = { state: "SENDING", newsletter: { archivedAt: null } } as const;
 
@@ -108,7 +108,7 @@ export const createNewsletterUpkeep =
       for (const { id } of stuck) await ports.queueIssue(id);
     });
 
-type Recipient = { to: string };
+type Recipient = { to: string; recipientId?: string };
 
 const issueOf = (tx: Tx, id: string) =>
   tx.newsletterIssue.findUnique({
@@ -172,11 +172,19 @@ const issueMails = (
           })
         );
       }),
-    /** Carries its images, because those of a draft are not public. */
-    test: async ({ issueId }: { issueId: string }) => {
-      const issue = await db.readOwned("newsletters", (tx) =>
-        issueOf(tx, issueId),
-      );
+    /**
+     * Only for whoever asked for it, as long as the address is still theirs.
+     * Carries its images, because those of a draft are not public.
+     */
+    test: async (
+      { issueId }: { issueId: string },
+      { to, recipientId }: Recipient,
+    ) => {
+      const issue = await db.readOwned("newsletters", async (tx) => {
+        const isTheirs =
+          !!recipientId && (await addressOf(tx, recipientId)) === to;
+        return isTheirs ? issueOf(tx, issueId) : null;
+      });
       if (!issue) return false;
       const images = [];
       for (const id of richTextImages(richText.parse(issue.text))) {

@@ -138,14 +138,34 @@ export function runRoutine(
   });
 }
 
-/** Part of merging people: runs and tasks move to the remaining person. */
+/**
+ * Part of merging people: runs and tasks move to the remaining person. Where
+ * both had a run for the same change, only one acts.
+ */
 export async function transferRoutines(
   command: TransferRoutinesCommand,
-  tx: { move(fromPersonId: string, toPersonId: string): Promise<void> },
+  tx: {
+    move(fromPersonId: string, toPersonId: string): Promise<void>;
+    /** Runs of the person that act or acted. */
+    runs(
+      personId: string,
+    ): Promise<
+      { id: string; routineId: string; dueOn: string; waiting: boolean }[]
+    >;
+    finish: RunTransaction["finish"];
+  },
 ) {
   const { fromPersonId, toPersonId } = parseInput(
     transferRoutinesCommand,
     command,
   );
   await tx.move(fromPersonId, toPersonId);
+  const runs = await tx.runs(toPersonId);
+  const changeOf = (run: (typeof runs)[number]) =>
+    run.routineId + ":" + run.dueOn;
+  const served = new Set(runs.filter(({ waiting }) => !waiting).map(changeOf));
+  for (const run of runs.filter(({ waiting }) => waiting)) {
+    if (served.has(changeOf(run))) await tx.finish(run.id, "SKIPPED");
+    served.add(changeOf(run));
+  }
 }
