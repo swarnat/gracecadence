@@ -7,7 +7,7 @@ Grundlage: [PLAN/PLAN.md](PLAN/PLAN.md) (primär) und [PLAN/PLAN2.md](PLAN/PLAN2
 - **Leitszenario:** Besetzung eines Sonntagsgottesdienstes. Das Büro legt den Termin an, die Gottesdienstleitung fragt Ehrenamtliche an und organisiert Ersatz, jede angefragte Person sieht ihren aktuellen Einsatz.
 - **Erfolgskriterium:** Nach vier Sonntagen gibt die Leitung ihre parallele Dienstplanliste auf.
 - **Vorgehen:** Ein knappes Fundament (M0), dann vertikale Etappen. Jede Etappe ist für eine echte Gemeinde nutzbar und hat ein Abnahmeszenario aus dem Gemeindealltag. Rechte-, Felder- und Mitgliedschaftsmodell werden von Anfang an vollständig entworfen, damit spätere Module ohne Umbau passen.
-- **Detailgrad:** M0–M6 sind bis auf Einzelaufgaben ausgeplant. M7, M8 und Finanzen sind Milestones mit Aufgabenpaketen und werden vor Beginn verfeinert.
+- **Detailgrad:** M0–M7 sind bis auf Einzelaufgaben ausgeplant. M8 und Finanzen sind Milestones mit Aufgabenpaketen und werden vor Beginn verfeinert.
 - **Alternative Reihenfolge:** Liegt der größte Aufwand der Pilotgemeinde bei Freizeiten oder Kinderangeboten, rückt M5 direkt hinter M1.
 
 ## 2. Technische Leitentscheidungen
@@ -52,7 +52,7 @@ Diese Entscheidungen gelten ab M1 und dürfen später nicht ohne Migration geän
 | M3 | Pilotbetrieb nach Abnahme der Ablaufpläne | PLAN Pilotbetrieb | zurückgestellt |
 | M5 | Anmeldung und Durchführung | PLAN Etappe 4 | fein |
 | M6 | Kommunikation und Begleitung | PLAN Etappe 5 | fein |
-| M7 | Auswertung und Öffentlichkeit | PLAN Etappe 6 | grob |
+| M7 | Auswertung und Öffentlichkeit | PLAN Etappe 6 | fein |
 | M8 | Ökosystem (optional) | PLAN2 Phase 7 | grob |
 | F | Finanzen (eigener Entscheidungsweg) | PLAN Finanzen, PLAN2 4.17 | grob |
 
@@ -176,11 +176,11 @@ Aufgabenformat: **ID Titel** — Beschreibung. *Bereich*, *Abhängig von*, *Akze
 
 ## 6. Spätere Milestones
 
-Der Ablaufplan aus M4 kommt vor dem Pilot. M4–M6 sind in Einzelaufgaben geplant (Stand: 30.11.2026). M7, M8 und Finanzen werden vor Beginn verfeinert.
+Der Ablaufplan aus M4 kommt vor dem Pilot. M4–M6 (Stand: 30.11.2026) und M7 (Stand: 01.01.2027) sind in Einzelaufgaben geplant. M8 und Finanzen werden vor Beginn verfeinert.
 
-### Gemeinsame Regeln für M4–M6
+### Gemeinsame Regeln für M4–M7
 
-Diese Regeln gelten zusätzlich zur Definition of Done (Abschnitt 8) für jede Aufgabe aus M4–M6.
+Diese Regeln gelten zusätzlich zur Definition of Done (Abschnitt 8) für jede Aufgabe aus M4–M7.
 
 - **Modulschnitt:** Neue Fachbereiche folgen dem [Architekturumbau](ARCHITEKTUR-UMSTELLUNG.md). Ein neues Modul bekommt `domain/`, `application/`, `public.ts` unter `packages/backend/src/modules/<modul>/`, Verträge unter `packages/contracts/src/<modul>.ts` und einen Prisma-Adapter unter `apps/api/src/infrastructure/<modul>/`. Seine Modelle stehen in `apps/api/src/database-model-owners.ts`. `pnpm arch:check` ist grün und es gibt keine neuen Übergangskanten.
 - **Commands und Queries:** Jede fachliche Aktion ist als versionierter Command oder versionierte Query registriert, z. B. `resources.book.v1`. Für jeden neuen Command werden Eingabe, Rechte, Fehlerfälle, Transaktionsgrenze und Tests dokumentiert, und zwar im passenden Abschnitt von `ARCHITEKTUR-UMSTELLUNG.md`.
@@ -444,12 +444,111 @@ Die Anwesenheit (M5-11 und M5-12) ist eine **Idee für später** und zunächst n
 **Kritischer Pfad und Reihenfolge:** M6-01 → Beiträge M6-05 bis M6-08 (Anforderung 5) → Begleitung M6-16/M6-17 → Routinen M6-18/M6-19. Wiki (M6-13 bis M6-15) und Newsletter (M6-11/M6-12) laufen parallel. M6-10 braucht `pdf-lib` aus M5-17. Kommt M6 vor M5, wandert diese Grundlage in M6-10. **Summe:** etwa 35 PT.
 
 ### M7 – Auswertung und Öffentlichkeit (PLAN Etappe 6)
-- Reports mit dokumentierten Zählregeln, Fakten (Besucherzahl, Kollekte)
-- Offene Dienste, Anmeldungen und tatsächliche Teilnahmen getrennt ausweisen
-- Öffentliche Termine und Gruppenangebote nur mit ausdrücklicher Freigabe, Kontakt zur Leitung, Einbettung, Foyer-Bildschirm
-- Standortübergreifende Übersichten
 
-**Abnahme:** Die Leitung weist für einen Monat offene Dienste, Anmeldungen und tatsächliche Teilnahmen getrennt aus. Interessierte finden das veröffentlichte Angebot und erreichen die Leitung.
+**Ziel:** Die Leitung sieht je Monat und Standort verlässliche Zahlen, und zu jeder Zahl steht, was gezählt wird. Interessierte finden freigegebene Termine, Gruppen und Angebote auf der Gemeindewebsite und im Foyer und erreichen die Leitung, ohne dass jemand etwas doppelt pflegt.
+
+**Ausgangslage im Code:** Die Rechte `report.read` (global, Standort) und `public.publish` (global, Standort, Eventgruppe) stehen schon im Katalog, werden aber noch nirgends verwendet. Öffentliche Seiten gibt es für Angebote, Newsletter und das Kontaktformular. Zahlenfelder je Veranstaltung gibt es als Zusatzinfos. Es fehlen die Freigabe von Terminen und Gruppen, jede Auswertung und Links zu Impressum und Datenschutz auf den öffentlichen Seiten.
+
+#### Vorentscheidungen (vor Beginn bestätigen)
+
+| Nr. | Frage | Empfehlung |
+|---|---|---|
+| E7-1 | Was zählt als tatsächliche Teilnahme, solange es keine Anwesenheit gibt (E5-8)? | **Gezählte Summen ohne Namen:** die Besucherzahl je Veranstaltung und eine Zahl der Teilnehmenden je Angebot. Treffen werden nicht gezählt, und die Auswertung sagt das ausdrücklich, statt 0 zu zeigen. Kommt die Anwesenheit später, liefert sie eine eigene Kennzahl. |
+| E7-2 | Wie werden Besucherzahl und Kollekte erfasst? | Als Zahlenfeld in den vorhandenen **Zusatzinfos**, kein zweiter Erfassungsweg. Neu ist eine Liste gemeinsamer Kennzahlen. Ein Zahlenfeld wird mit einer Kennzahl verknüpft, damit „Besucher“ über alle Veranstaltungstypen hinweg zusammengezählt wird. |
+| E7-3 | Ändern sich alte Auswertungen, wenn eine Person gelöscht wird? | **Nein.** Kennzahlen aus Personendaten werden je Monat als reine Summen festgehalten, ohne Bezug zu Personen. Ohne das würden gelöschte Anmeldungen fehlen und vergangene Dienste der Person nachträglich als offen zählen. Auch der frühere Personenstatus lässt sich nur so auswerten, weil nur das Audit-Log Statuswechsel mit Datum kennt und deren Kopien beim Löschen einer Person entfallen. |
+| E7-4 | Gibt es Auswertungen über einzelne Personen? | **Nein.** Es gibt keine Ranglisten und keine Zahl der Einsätze je Person. Die Auswertung zeigt Summen. Namen stehen nur in den vorhandenen Listen und nach deren Rechten. |
+| E7-5 | Brauchen kleine Zahlen einen Schutz? | Zunächst nein. `report.read` ist ein Recht der Stufe 4 für die Leitung. Auswertungen sind nie öffentlich. Will die Gemeinde es strenger, zeigen Personenkennzahlen unter 5 nur „unter 5“. |
+| E7-6 | Freie Berichte zum Selbstbauen? | Nein. Es gibt feste Kennzahlen mit Filter und CSV-Export. Für eigene Listen reichen die gespeicherten Ansichten der Personenliste. |
+| E7-7 | Wer gibt öffentlich frei? | Termine und Gruppen: `public.publish`, das dafür auch je Gruppe vergebbar wird. Angebote behalten `registration.publish`. Bearbeiten allein genügt nie. Die Startprofile geben das Recht nur dem Büro. |
+| E7-8 | Gilt die Freigabe einer Serie für künftige Termine? | Ja, wenn sie für die Serie erteilt wird. Neue Termine übernehmen sie. Einzelne Termine lassen sich ausnehmen. |
+| E7-9 | Was sehen Interessierte, wenn ein freigegebener Termin ausfällt? | Beim Entfernen wählt man **Als abgesagt anzeigen** (Vorauswahl) oder **Nicht mehr anzeigen**. Abgesagte Termine bleiben bis zum Ende des Tages sichtbar. |
+| E7-10 | Wie erreichen Interessierte die Leitung? | Über das vorhandene Kontaktformular mit Bezug zur Gruppe oder zum Angebot. Daraus entsteht eine Aufgabe für die hinterlegte Kontaktperson. E-Mail-Adresse und Telefonnummer der Leitung erscheinen nie, der Name nur, wenn er ausdrücklich freigegeben wird. |
+| E7-11 | Wie wird eingebettet? | Als `iframe` über eigene Adressen unter `/einbetten/`. Nur Websites, die in den Einstellungen stehen, dürfen sie einbinden. Dort gibt es keine Anmeldung und keine Formulare, Links öffnen die volle Seite. Alle anderen Seiten bleiben gegen Einbettung gesperrt. Für Kalenderprogramme gibt es ein öffentliches Abonnement (iCal). |
+| E7-12 | Wer darf den Foyer-Bildschirm öffnen? | Wer den geheimen, widerrufbaren Link hat, wie beim Kalenderabonnement. Abkündigungen sind nicht öffentlich, deshalb genügt eine öffentliche Seite nicht. |
+| E7-13 | Website-Baukasten, Gemeindeverzeichnis, Ticketverkauf? | Nicht in M7. Die Gemeindewebsite bleibt, was sie ist, und bindet die Inhalte ein. Gemeindeverzeichnis und Online-Zahlung stehen in M8. |
+
+#### Zählregeln
+
+Jede Kennzahl hat genau eine Regel. Sie steht im Katalog in `@gemeinde/contracts`, die Oberfläche zeigt sie neben der Zahl. Ein Monat beginnt und endet in `Europe/Berlin`. Archivierte Termine und Events zählen nicht mit.
+
+| Kennzahl | Gezählt wird | Nicht gezählt wird | Zeitbezug |
+|---|---|---|---|
+| Benötigte Dienste | jede Position, die nicht entfernt wurde | aufgehobene Positionen | Beginn des Events |
+| Besetzte Dienste | Positionen mit Zusage, auch bei laufendem Tausch oder ausstehender erneuter Bestätigung | angefragte Positionen | Beginn des Events |
+| Angefragte Dienste | Positionen mit unbeantworteter Anfrage | | Beginn des Events |
+| Offene Dienste | alle übrigen Positionen. Besetzt, angefragt und offen ergeben zusammen die benötigten | | Beginn des Events |
+| Eingegangene Anmeldungen | jede angemeldete Person einzeln, unabhängig vom heutigen Stand, auch wenn sie sich wieder abgemeldet hat | Gastanmeldungen ohne Bestätigung per E-Mail | Tag der Anmeldung |
+| Bestätigte Anmeldungen | bestätigte Anmeldungen, getrennt nach Rollen mit und ohne Platz | Warteliste, Abgelehnte, Abgemeldete | Beginn des Angebots |
+| Warteliste | Anmeldungen auf der Warteliste | | Beginn des Angebots |
+| Besucher und Teilnehmende | Summe der erfassten Zahlen, dazu „erfasst für 3 von 4“ | Veranstaltungen und Angebote ohne Angabe. Eine fehlende Angabe ist nie 0 | Beginn des Events oder Angebots |
+| Kollekte und weitere Kennzahlen | Summe der erfassten Beträge oder Zahlen, dazu Durchschnitt je Veranstaltung mit Angabe | wie oben | Beginn des Events |
+| Personen je Status | nicht archivierte Personen | Archivierte und zusammengeführte Personen | letzter Tag des Monats |
+| Mitglieder je Gruppentyp | Personen mit mindestens einer aktiven Mitgliedschaft in einer aktiven Gruppe, jede je Gruppentyp und Standort nur einmal | Benutzergruppen | letzter Tag des Monats |
+| Eintritte und Austritte | Mitgliedschaften, die in diesem Monat beginnen oder enden | Rollenwechsel in derselben Gruppe | Datum der Mitgliedschaft |
+
+Der Standort kommt bei Diensten und Events von der Eventgruppe, bei Anmeldungen und Mitgliedschaften von der Gruppe, bei Personen von der Person. Datensätze ohne Standort stehen in einer eigenen Zeile **Ohne Standort**, die nur mit globalem Recht sichtbar ist. So stimmt die Summe der Zeilen mit dem Gesamtwert überein.
+
+#### Datenmodell und Module
+
+| Modul | Neue oder geänderte Modelle |
+|---|---|
+| Auswertung (`reports`, neu) | `MetricMonth` (Kennzahl, Monat, Standort, optional Eventgruppe, Gruppentyp oder Personenstatus, Wert, festgehalten am). Eindeutig je Kombination, ohne Personenbezug. Die Werte liefern die Fachmodule über einen gemeinsamen Port, wie bei Datenauskunft und Bildnutzung. |
+| Zusatzinfos (`event-data`) | `FactKind` (Name, Einheit Anzahl oder Euro, zählt als Teilnahme, archiviert am). Ein Zahlenfeld des Veranstaltungstyps erhält optional `factKindId`. |
+| Anmeldung (`registrations`) | `Offer.attended` (Zahl der Teilnehmenden, leer bis zur Erfassung). |
+| Veranstaltungen (`events`) | `EventPublication` (Event, optional öffentlicher Titel, Beschreibung, abgesagt am, Revision). `SeriesPublication` (Serie, dieselben Angaben) als Vorgabe für neue Termine. Ort und Zeit werden nie kopiert. |
+| Gruppen (`groups`) | `GroupPublication` (Gruppe, Beschreibung, Treffzeiten als Text, Titelbild, Revision). `GroupContact` (Gruppe, Kontaktperson, Name öffentlich). Er gilt für Gruppen und Angebote. |
+| Begleitung (`followups`) | `FollowUp.groupId` für Anfragen mit Bezug zu einer Gruppe oder einem Angebot. |
+| Gemeinde (`administration`) | `Settings` erhält Adressen für Impressum und Datenschutz. `EmbedOrigin` (erlaubte Website). |
+| Anzeige (`screens`, neu) | `Screen` (Name, Standort, Zeitraum in Tagen, mit Abkündigungen, Digest, widerrufen am). |
+
+#### Aufgaben
+
+##### Kennzahlen
+
+- **M7-01 Modul `reports` und Kennzahlenkatalog** — Katalog mit Name, Einheit, Zählregel und Zusammenfassung (Summe oder Bestand), Port für die Fachmodule, `reports.get.v1` mit Monaten und Standorten. Rechte: `report.read`. *shared, backend, api* · Abh.: – · Größe: 2 PT · Akzeptanz: Eine Kennzahl ohne Zählregel oder ohne Lieferanten lässt die Prüfung scheitern. Wer `report.read` nur für Standort A hat, bekommt für Standort B und für „Ohne Standort“ 403.
+- **M7-02 Monatswerte festhalten** — Ein täglicher Job hält Bestände (Personenstatus, Mitglieder) am Monatsende fest und Vorgänge (Dienste, Anmeldungen) einen Monat später, damit Nachträge noch einfließen. Bis dahin wird live gerechnet, die Zahl ist als vorläufig gekennzeichnet, und Löschungen wirken sich noch aus. Veranstaltungszahlen wie Besucher und Kollekte haben keinen Personenbezug und werden immer live gerechnet. Ausgefallene Läufe werden nachgeholt. Bestände, die sich nicht mehr ermitteln lassen, bleiben leer statt geschätzt. *backend, api* · Abh.: M7-01 · Größe: 2 PT · Akzeptanz: Nach dem endgültigen Löschen einer Person bleiben die Werte abgeschlossener Monate gleich, und `person-deletion.test.ts` findet keinen Rest. Ein zweiter Lauf ändert nichts.
+- **M7-03 Dienste** — Benötigt, besetzt, angefragt und offen je Eventgruppe. *backend, api* · Abh.: M7-01 · Größe: 1 PT · Akzeptanz: Die drei Teile ergeben zusammen immer den Bedarf, geprüft für jeden Status. Ein Event am 31. um 23:30 Uhr zählt zum richtigen Monat.
+- **M7-04 Anmeldungen** — Eingegangen, bestätigt und Warteliste. *backend, api* · Abh.: M7-01 · Größe: 1 PT · Akzeptanz: Zwei Geschwister in einem Vorgang zählen als zwei Anmeldungen. Eine unbestätigte Gastanmeldung zählt nicht.
+- **M7-05 Kennzahlen für Veranstaltungen** — `FactKind` unter **Verwaltung → Kennzahlen** pflegen, im Veranstaltungstyp ein Zahlenfeld damit verknüpfen. Werte sind nie negativ, Anzahlen ganzzahlig, Euro auf den Cent genau. Verknüpfte Felder haben keine Vorbelegung, damit niemand eine ungeprüfte Zahl speichert. Je Veranstaltungstyp höchstens ein Feld pro Kennzahl. Rechte: `settings.manage` für die Liste, `event.data.edit` für die Werte. *shared, backend, api, web* · Abh.: M7-01 · Größe: 2 PT · Akzeptanz: „Besucher“ aus Gottesdienst und Konzert erscheint in einer gemeinsamen Summe. Beim Verknüpfen eines vorhandenen Felds zählen seine bisherigen Werte mit. Passen Werte nicht, nennt die Meldung die betroffenen Veranstaltungen.
+- **M7-06 Fehlende Zahlen nachtragen** — Liste vergangener Veranstaltungen und Angebote ohne Angabe. Sie öffnet den vorhandenen Dialog der Zusatzinfos. Auf der Seite des Angebots kommt **Zahl der Teilnehmenden** dazu (`registration.manage`). *api, web* · Abh.: M7-05 · Größe: 1,5 PT · Akzeptanz: Nach dem Eintragen verschwindet die Zeile. 0 ist eine gültige Angabe.
+- **M7-07 Besucher, Teilnehmende und Kollekte** — Summe, Durchschnitt und Vollständigkeit. Treffen stehen als „wird nicht erfasst“ daneben (E7-1). *backend, api* · Abh.: M7-05, M7-06 · Größe: 1 PT · Akzeptanz: Bei drei von vier erfassten Gottesdiensten teilt der Durchschnitt durch drei, und die Auswertung zeigt „erfasst für 3 von 4“.
+- **M7-08 Personen und Mitgliedschaften** — Bestand je Status und Gruppentyp, Eintritte und Austritte. *backend, api* · Abh.: M7-02 · Größe: 1,5 PT · Akzeptanz: Wer in zwei Teams ist, zählt beim Gruppentyp „Team“ einmal. Ein Rollenwechsel ist kein Austritt.
+- **M7-09 Seite „Auswertungen“** — Monat oder Zeitraum aus ganzen Monaten, Vergleich mit dem Vorjahr, Standorte nebeneinander, Zählregel an jeder Zahl, CSV mit `csvText`, druckbare Ansicht. Darstellung als Tabelle mit einfachen Balken ohne neue Bibliothek. Offene Dienste verlinken auf den Dienstplan, sofern man ihn sehen darf. *api, web* · Abh.: M7-03, M7-04, M7-07, M7-08 · Größe: 2,5 PT · Akzeptanz: Die CSV enthält dieselben Zahlen und die Zählregeln. Bestände werden über mehrere Monate nicht addiert. Die Seite ist auf Smartphone-Breite und ohne Farbwahrnehmung lesbar.
+- **M7-10 Standortfilter in Kalender und Dienstplan** — Auswahl des Standorts, wenn es mehrere sichtbare gibt. Die Auswahl bleibt auf dem Gerät erhalten. *web* · Abh.: – · Größe: 1 PT · Akzeptanz: Mit einem einzigen Standort erscheint kein Filter. Der Filter zeigt nie Termine, die ohne ihn verborgen wären.
+
+##### Öffentliche Seiten
+
+- **M7-11 Öffentlicher Rahmen** — Gemeinsame Navigation, Name der Gemeinde statt des Produktnamens, Links zu Impressum und Datenschutz aus den Gemeindeeinstellungen, Startseite `/oeffentlich` mit allem, was es gerade gibt. *api, web* · Abh.: – · Größe: 1,5 PT · Akzeptanz: Die Links stehen auf jeder öffentlichen Seite, auch beim Kontaktformular und bei Gastanmeldungen. Fehlen sie, weist die Verwaltung bei der ersten Freigabe darauf hin. Leere Bereiche erscheinen nicht.
+- **M7-12 Termin freigeben** — `events.publish.v1`, `events.withdraw.v1` und Angaben mit Vorschau genau dessen, was öffentlich wird: Titel, Zeit, Ort, Beschreibung. Dienste, Namen, Ablauf und Zusatzinfos sind nie dabei. Nur Events lassen sich freigeben, keine Termine ohne Event. Rechte: `public.publish` für die Eventgruppe. *backend, api, web* · Abh.: M7-11 · Größe: 2 PT · Akzeptanz: Mit `event.edit` allein geht es nicht. Nach einer Verschiebung zeigt die öffentliche Seite die neue Zeit ohne weitere Bearbeitung.
+- **M7-13 Serien und Absagen** — Freigabe für **Nur dieser Termin**, **Dieser und folgende** oder **Alle Termine** wie beim Bearbeiten. Neu erzeugte Termine übernehmen die Freigabe der Serie, auch nach einer Teilung. Beim Entfernen gilt E7-9. *backend, api, web* · Abh.: M7-12 · Größe: 2 PT · Akzeptanz: Ein zurückgezogener Einzeltermin wird vom täglichen Job nicht wieder freigegeben. Ein abgesagter Gottesdienst steht bis zum Abend als abgesagt auf der Seite.
+- **M7-14 Seite „Termine“ und Kalenderabonnement** — `/oeffentlich/termine` mit Filter nach Standort, Seite je Termin, Kalenderdatei und öffentliches iCal-Abonnement. Rate-Limit und kurzer Cache wie bei den Angeboten. *api, web* · Abh.: M7-12, M7-13 · Größe: 2 PT · Akzeptanz: Die Antwort enthält genau die freigegebenen Felder, geprüft über die vollständige Liste der Schlüssel. Nicht freigegebene und unbekannte Termine liefern dieselbe 404. Im Abonnement bleibt die Kennung eines verschobenen Termins gleich, und eine Absage kommt dort an.
+- **M7-15 Gruppe freigeben** — Gruppen des Gemeindelebens (`isParishGroup`) mit Beschreibung und Treffzeiten veröffentlichen. Sie stehen zusammen mit den Angeboten auf einer Seite, gefiltert nach Standort und Gruppentyp. Gruppen mit Anmeldung werden weiterhin nur über ihr Angebot veröffentlicht. `public.publish` erhält den Geltungsbereich Gruppe. *shared, backend, api, web* · Abh.: M7-11 · Größe: 2 PT · Akzeptanz: Mitgliederzahl, Namen und Orte einzelner Treffen erscheinen nicht, weil Hauskreise sich privat treffen. Eine Benutzergruppe lässt sich nicht freigeben. Endet die Gruppe, verschwindet sie.
+- **M7-16 Titelbild** — Ein Bild aus dem Bilderordner der Gruppe für Gruppe oder Angebot, eingetragen in `IMAGE_USAGE`. Der Bilderordner warnt vor dem Löschen wie bisher. *backend, api, web* · Abh.: M7-15 · Größe: 1 PT · Akzeptanz: Öffentlich abrufbar ist nur das gewählte Bild und nur während der Freigabe. Ein Alternativtext ist Pflicht.
+- **M7-17 Kontakt zur Leitung** — Kontaktperson je Gruppe oder Angebot festlegen. **Kontakt aufnehmen** öffnet das vorhandene Formular mit festem Bezug. Die Aufgabe geht an die Kontaktperson. Ist sie nicht mehr aktiv, gelten die Zuständigkeitsregeln aus M6-17. Kontaktperson und Aufgabenbezug gehören in Löschung, Zusammenführung und Datenauskunft. *backend, api, web* · Abh.: M7-15 · Größe: 2 PT · Akzeptanz: Eine Anfrage erzeugt genau eine Aufgabe. Die öffentliche Antwort enthält weder Namen ohne Freigabe noch Kontaktdaten oder Kennungen der Person. Ist das Formular ausgeschaltet, erscheint keine Schaltfläche, und die Verwaltung nennt den Grund.
+
+##### Website und Foyer
+
+- **M7-18 Einbettung** — `/einbetten/termine` und `/einbetten/angebote` mit Filtern, dazu eine Seite, die den fertigen Code zum Kopieren erzeugt. Erlaubte Websites unter **Verwaltung → Einbettung** (`settings.manage`). Der Server setzt `frame-ancestors` nur für diese Adressen aus der Liste und lässt dort `X-Frame-Options` weg. *api, web* · Abh.: M7-14, M7-15 · Größe: 2 PT · Akzeptanz: Ein echter Browser zeigt die Seite auf einer erlaubten Website und blockiert sie auf einer anderen. Die Anmeldung und alle übrigen Seiten bleiben überall gesperrt. Die Liste nimmt nur vollständige `https`-Adressen ohne Platzhalter an.
+- **M7-19 Foyer-Bildschirm** — Bildschirm mit Standort und Zeitraum anlegen, Link einmal anzeigen, widerrufen. Die Ansicht zeigt heutige und kommende freigegebene Termine in großer Schrift, aktualisiert sich selbst und läuft über Mitternacht und bei Netzausfall weiter, dann mit dem Hinweis auf den letzten Stand. Rechte: `public.publish` für den Standort. *backend, api, web* · Abh.: M7-14 · Größe: 2 PT · Akzeptanz: Ein verlegter Termin erscheint nach spätestens fünf Minuten mit neuer Zeit. Ein widerrufener Link zeigt danach nichts mehr. Das Geheimnis steht hinter dem `#` der Adresse und damit nie in Serverprotokollen.
+- **M7-20 Abkündigungen im Foyer** — Der Bildschirm wechselt auf Wunsch zwischen Terminen und den Bildern aus **Abkündigungen**, mit deren Löschdatum und ohne zweites Hochladen. Zum Einschalten braucht man zusätzlich `announcement.manage`. Bei abgeschaltetem Bereich entfällt die Option. *api, web* · Abh.: M7-19 · Größe: 1 PT · Akzeptanz: Ein gelöschtes Bild verschwindet beim nächsten Aktualisieren. Ohne gültigen Link ist kein Bild abrufbar. Bei reduzierter Bewegung wechselt die Ansicht ohne Animation.
+
+##### Optionale Pakete und Abschluss
+
+- **M7-21 Liednutzung (optional)** — Wie oft ein Lied im Zeitraum in Ablaufplänen stand, als CSV für die Lizenzmeldung. *backend, api, web* · Abh.: M7-09 · Größe: 1,5 PT · Startet, wenn: die Gemeinde Lieder an CCLI oder VG Musikedition melden muss.
+- **M7-22 Auslastung von Räumen (optional)** — Bestätigte Stunden je Ressource und Monat. *backend, api, web* · Abh.: M7-09 · Größe: 1 PT · Startet, wenn: über Räume oder Anschaffungen entschieden wird. · Akzeptanz: Zweck und Namen von Buchungen erscheinen nicht.
+- **M7-23 Startprofile und Doku** — Büro erhält `report.read` und `public.publish`, Leitung `report.read`. Vorhandene Installationen ergänzen die Rechte selbst, die Doku sagt wo. Neue Seiten `pages/auswertungen.md` mit allen Zählregeln und `pages/oeffentlichkeit.md` mit Freigabe, Einbettung und Foyer. Ein Test vergleicht die Zählregeln der Doku mit dem Katalog. *shared, Doku* · Abh.: M7-01 bis M7-20 · Größe: 1 PT.
+- **M7-24 E2E-Abnahme M7** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle nicht optionalen M7-Aufgaben · Größe: 1,5 PT.
+
+**Abnahme M7 (E2E):**
+1. Die Leitung öffnet die Auswertung eines Monats und sieht offene Dienste, Anmeldungen und gezählte Teilnahmen getrennt, jeweils mit Zählregel. Eine fehlende Besucherzahl erscheint als fehlend und nicht als 0.
+2. Nach dem endgültigen Löschen einer Person, die in einem abgeschlossenen Monat gedient und sich angemeldet hat, bleiben dessen Zahlen gleich.
+3. Eine Leitung mit Recht für einen Standort sieht nur dessen Zahlen, auch per API. Mit globalem Recht stehen beide Standorte nebeneinander und ergeben mit „Ohne Standort“ die Gesamtsumme.
+4. Interessierte finden eine freigegebene Gruppe, schreiben über **Kontakt aufnehmen**, und die Kontaktperson bekommt genau eine Aufgabe. Name und Kontaktdaten der Leitung sind ohne Freigabe nirgends sichtbar.
+5. Das Büro gibt eine Gottesdienstserie frei und verlegt einen Termin. Öffentliche Seite, eingebettete Ansicht und Foyer-Bildschirm zeigen die neue Zeit ohne zweite Bearbeitung. Ein nicht freigegebener Termin taucht nirgends auf.
+
+**Kritischer Pfad und Reihenfolge:** M7-01 → M7-02 zuerst, weil sich der Personenstatus früherer Monate nicht verlässlich nachträglich ermitteln lässt: Jeder Monat ohne M7-02 fehlt in der Mitgliederentwicklung. Danach laufen zwei Stränge unabhängig voneinander: Kennzahlen M7-03 bis M7-09 und Öffentlichkeit M7-11 → M7-12 → M7-13 → M7-14 → M7-18/M7-19. M7-10 ist jederzeit möglich. **Summe:** etwa 35 PT, mit den optionalen Paketen etwa 38 PT.
+
+**Bewusst nicht enthalten:** Anwesenheit und Check-in (E5-8), personenbezogene Spenden und Buchhaltung (F), Website-Baukasten, Suchmaschinenoptimierung mit serverseitig erzeugten Seiten, Zählung der Website-Besucher.
 
 ### M8 – Ökosystem (optional)
 SSO (OIDC/SAML/LDAP), OAuth-Provider, Webhooks, Erweiterungssystem, Sync (Optigem, DaviP, Instanz ↔ Instanz), Gemeindeverzeichnis, Online-Zahlung für Anmeldungen.
@@ -483,11 +582,11 @@ SSO (OIDC/SAML/LDAP), OAuth-Provider, Webhooks, Erweiterungssystem, Sync (Optige
 | Person ≠ Zugang | M1-02, M1-04 |
 | Teamzugehörigkeit ≠ Diensteinsatz | M2-08, Abnahme M2-14 |
 | Termin ≠ Treffen | M5-10, M5-11 |
-| Anmeldung ≠ Zusage ≠ Anwesenheit | M2 (Zusage), M5-05 bis M5-08 (Anmeldung), M5-11 bis M5-16 (Anwesenheit), M7 (getrennte Auswertung) |
+| Anmeldung ≠ Zusage ≠ Anwesenheit | M2 (Zusage), M5-05 bis M5-08 (Anmeldung), M5-11 bis M5-16 (Anwesenheit), M7-03, M7-04, M7-07 (getrennte Auswertung), Abnahme M7-24 |
 | Änderungen haben Folgen | M2-12 (Basis), M4-18 bis M4-20 |
-| Zuständigkeit und öffentliche Freigabe | M1-12, M1-15, M7 |
+| Zuständigkeit und öffentliche Freigabe | M1-12, M1-15, M7-12 bis M7-17 |
 | Rechte gelten überall (Suche, Export, API) | M1-12, M1-13, M1-16, M1-21 |
-| Jede Kennzahl hat eine Zählregel | M7 |
+| Jede Kennzahl hat eine Zählregel | M7-01, M7-09, M7-23 |
 
 ### Fallstricke aus PLAN2 §8.2
 
