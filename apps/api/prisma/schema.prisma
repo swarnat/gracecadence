@@ -81,6 +81,8 @@ model PersonStatus {
   name       String    @unique
   archivedAt DateTime?
   people     Person[]
+  routinesFrom Routine[] @relation("RoutineFrom")
+  routinesTo Routine[] @relation("RoutineTo")
 }
 
 model Person {
@@ -131,6 +133,8 @@ model Person {
   followUps     FollowUp[]     @relation("FollowUpPerson")
   ownFollowUps  FollowUp[]     @relation("FollowUpResponsible")
   contactRoutes ContactRoute[]
+  routines Routine[]
+  routineRuns RoutineRun[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -256,6 +260,7 @@ model Group {
   images             Image[]
   imageFolders       ImageFolder[]
   wikiAreas          WikiArea[]
+  routines Routine[]
 
   @@index([campusId])
 }
@@ -869,6 +874,7 @@ model MailTemplate {
   subject    String
   text       String
   archivedAt DateTime?
+  routines Routine[]
 }
 
 enum DocumentFileKind {
@@ -1371,6 +1377,7 @@ model RegistrationOutbox {
 enum FollowUpSource {
   MANUAL
   CONTACT
+  ROUTINE
 }
 
 /// A task to take care of a person.
@@ -1429,4 +1436,61 @@ model ContactRoute {
   responsible   Person           @relation(fields: [responsibleId], references: [id], onDelete: Restrict)
 
   @@index([responsibleId])
+}
+
+/// What happens by itself when a state changes.
+model Routine {
+  id            String           @id @default(uuid())
+  name          String
+  /// Set for memberships; routines without a group are about the status of people.
+  groupId       String?
+  /// Null stands for any other state.
+  fromState     MembershipState?
+  toState       MembershipState?
+  fromStatusId  String?
+  toStatusId    String?
+  /// The mail to the person; null sends none.
+  templateId    String?
+  /// Null creates no follow-up.
+  taskTitle     String?
+  taskNote      String           @default("")
+  taskDays      Int              @default(0)
+  responsibleId String?
+  createdAt     DateTime         @default(now())
+  archivedAt    DateTime?
+  revision      Int              @default(1)
+  group         Group?           @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  fromStatus    PersonStatus?    @relation("RoutineFrom", fields: [fromStatusId], references: [id], onDelete: Restrict)
+  toStatus      PersonStatus?    @relation("RoutineTo", fields: [toStatusId], references: [id], onDelete: Restrict)
+  template      MailTemplate?    @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  responsible   Person?          @relation(fields: [responsibleId], references: [id], onDelete: Restrict)
+  runs          RoutineRun[]
+
+  @@index([groupId])
+  @@index([responsibleId])
+}
+
+enum RoutineOutcome {
+  WAITING
+  DONE
+  SKIPPED
+}
+
+/// One change of state that started a routine.
+model RoutineRun {
+  id         String         @id @default(uuid())
+  routineId  String
+  eventId    String
+  personId   String
+  /// The day from which the new state holds.
+  dueOn      DateTime       @db.Date
+  outcome    RoutineOutcome @default(WAITING)
+  createdAt  DateTime       @default(now())
+  finishedAt DateTime?
+  routine    Routine        @relation(fields: [routineId], references: [id], onDelete: Restrict)
+  person     Person         @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@unique([routineId, eventId])
+  @@index([outcome, dueOn])
+  @@index([personId])
 }

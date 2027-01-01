@@ -45,6 +45,7 @@ export type PersonState = {
   firstName: string;
   lastName: string;
   campusId: string | null;
+  statusId: string | null;
   groupIds: string[];
   email: string | null;
   archivedAt: Date | null;
@@ -67,6 +68,12 @@ export interface PersonTransaction<View> extends IdentityLookup {
   create(data: PersonInput): Promise<View>;
   update(id: string, data: PersonPatch): Promise<View>;
   setArchivedAt(id: string, date: Date | null): Promise<void>;
+  /** Tells other modules that the status of a person changes. */
+  announceStatus(
+    id: string,
+    change: { from: string | null; to: string | null },
+    now: Date,
+  ): Promise<void>;
   revokeInvitations(id: string): Promise<void>;
   revokeAccess(id: string, date: Date): Promise<void>;
   releasePositions(
@@ -243,7 +250,15 @@ export async function changePerson<View>(
       await tx.releasePositions(personId, "requested");
     }
     await verifyReferences(tx, input);
-    return tx.update(personId, input);
+    const view = await tx.update(personId, input);
+    const { statusId } = input;
+    if (statusId !== undefined && statusId !== previous.statusId)
+      await tx.announceStatus(
+        personId,
+        { from: previous.statusId, to: statusId },
+        port.now(),
+      );
+    return view;
   });
 }
 

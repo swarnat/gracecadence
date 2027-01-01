@@ -1,0 +1,60 @@
+import { followUps } from "./followups";
+
+export const routines = {
+  title: "Routinen",
+  summary:
+    "Eine Routine schickt eine E-Mail oder legt eine Aufgabe an, sobald sich ein Status ändert.",
+  empty: "Es gibt noch keine Routine.",
+  new: "Routine anlegen",
+  edit: "Routine bearbeiten",
+  kind: "Auslöser",
+  kinds: {
+    MEMBERSHIP: "Status einer Mitgliedschaft ändert sich",
+    PERSON_STATUS: "Status einer Person ändert sich",
+  },
+  group: "Gruppe",
+  from: "Bisher",
+  to: "Danach",
+  any: "Beliebig",
+  states: {
+    PENDING: "Ausstehend",
+    ACTIVE: "Aktiv",
+    LEFT: "Kein Mitglied",
+  },
+  change: "{from} → {to}",
+  template: "E-Mail an die Person",
+  noTemplate: "Keine E-Mail",
+  templateHint:
+    "Die Vorlagen stehen unter Nachrichten. Möglich sind die Platzhalter {first}, {last}, {email} und {group}.",
+  createsTask: "Aufgabe anlegen",
+  taskTitle: followUps.name,
+  dueInDays: "Fällig nach Tagen",
+  responsible: followUps.responsible,
+  responsibleHint:
+    "Mit „Niemand“ sehen die Aufgabe alle, die Begleitungsaufgaben für die Person verwalten.",
+  note: followUps.note,
+  sendsMail: "E-Mail: {template}",
+  addsTask: "Aufgabe: {title}",
+  paused: "Angehalten",
+  pause: "Anhalten",
+  resume: "Fortsetzen",
+  editLabel: "{name} bearbeiten",
+  runs: "Letzte Ausführungen",
+  noRuns: "Diese Routine lief noch nicht.",
+  hiddenPerson: "Nicht sichtbare Person",
+  outcomes: {
+    WAITING: "Wartet",
+    DONE: "Ausgeführt",
+    SKIPPED: "Übersprungen",
+  },
+  preview: "Vorschau",
+  previewHint: "Die Vorschau zeigt nur, was geschehen würde.",
+  previewFor: "Für wen?",
+  previewMail: "E-Mail an {name}",
+  previewNoAddress: "{name} hat keine E-Mail-Adresse und bekommt keine E-Mail.",
+  previewMissing:
+    "Diese Platzhalter bleiben leer, weil die Angabe fehlt oder du sie nicht sehen darfst: {fields}",
+  hiddenResponsible: "Nicht sichtbare Person",
+  previewTask: "Aufgabe, fällig am {day}",
+  previewResponsible: "Zuständig: {name}",
+};

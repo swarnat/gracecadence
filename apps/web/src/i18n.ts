@@ -29,6 +29,7 @@ import { images } from "./messages/images";
 import { richText } from "./messages/rich-text";
 import { notifications } from "./messages/notifications";
 import { posts } from "./messages/posts";
+import { routines } from "./messages/routines";
 import { contact, followUps } from "./messages/followups";
 import { wiki } from "./messages/wiki";
 import { offers } from "./messages/offers";
@@ -72,6 +73,7 @@ const de = {
   posts,
   wiki,
   followUps,
+  routines,
   contact,
   richText,
   offers,

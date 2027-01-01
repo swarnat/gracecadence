@@ -140,6 +140,9 @@ export const auditPolicy = {
   ContactForm: {},
   ContactOccasion: {},
   ContactRoute: {},
+  // Who is responsible must not outlive the deletion of the person.
+  Routine: { redact: ["responsibleId"] },
+  RoutineRun: {},
   WikiArea: {},
   WikiCategory: {},
   WikiPage: { redact: ["title", "text", "plain"] },

@@ -18,6 +18,7 @@ import * as meetings from "@gemeinde/contracts/meetings";
 import * as notifications from "@gemeinde/contracts/notifications";
 import * as posts from "@gemeinde/contracts/posts";
 import * as followUps from "@gemeinde/contracts/followups";
+import * as routines from "@gemeinde/contracts/routines";
 import * as wiki from "@gemeinde/contracts/wiki";
 import * as registrations from "@gemeinde/contracts/registrations";
 import * as resources from "@gemeinde/contracts/resources";
@@ -45,6 +46,7 @@ const contracts = [
   posts,
   wiki,
   followUps,
+  routines,
   registrations,
   meetings,
   resources,

@@ -6,6 +6,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Routinen:** Ändert sich der Status einer Mitgliedschaft oder einer Person, verschickt eine Routine eine E-Mail nach Vorlage oder legt eine Aufgabe an, zum Beispiel zur Begrüßung nach der Aufnahme. Eine Vorschau zeigt vorher, was geschehen würde. Mehr dazu unter [Routinen](./routinen.md).
 - **Begleitung:** Unter **Meine Aufgaben** steht, um wen du dich kümmerst. Aufgaben zu einer Person haben einen Termin, eine zuständige Person und ein Ergebnis, und am Tag des Termins kommt eine Erinnerung. Der Verlauf steht im Profil der Person. Mehr dazu unter [Begleitung und Kontaktanfragen](./begleitung.md).
 - **Kontaktformular:** Gäste bitten ohne Konto um Kontakt. Daraus entsteht eine Aufgabe für die Person, die für Anlass und Standort zuständig ist. Das Formular ist ausgeschaltet, bis ihr es unter **Verwaltung → Kontaktformular** einrichtet.
 - **Wiki:** Anleitungen und Wissen sammelst du in Bereichen für eine Gruppe oder für alle, mit Kategorien, Suche und demselben Editor wie bei Beiträgen. Frühere Fassungen bleiben erhalten und lassen sich vergleichen und wiederherstellen. Dienste verknüpfst du mit ihrer Anleitung, die Eingeteilte dann unter **Meine Dienste** finden. Mehr dazu unter [Wiki](./wiki.md).

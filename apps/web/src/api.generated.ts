@@ -1147,6 +1147,126 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/routines": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Routinen auflisten, die das eigene Recht umfasst */
+    get: operations["RoutinesController_list"];
+    put?: never;
+    /** Eine Routine anlegen */
+    post: operations["RoutinesController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/routines/options": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gruppen, Status und Vorlagen für Routinen */
+    get: operations["RoutinesController_options"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/routines/preview-people": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Personen, für die sich eine Vorschau zeigen lässt */
+    get: operations["RoutinesController_previewPeople"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/routines/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Zeigen, was eine Routine für eine Person tut, ohne es zu tun */
+    post: operations["RoutinesController_preview"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/routines/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Eine Routine ändern */
+    patch: operations["RoutinesController_update"];
+    trace?: never;
+  };
+  "/api/routines/{id}/archive": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Eine Routine anhalten oder fortsetzen */
+    patch: operations["RoutinesController_archive"];
+    trace?: never;
+  };
+  "/api/routines/{id}/runs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Die letzten Ausführungen einer Routine */
+    get: operations["RoutinesController_runs"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/images": {
     parameters: {
       query?: never;
@@ -7744,7 +7864,7 @@ export interface operations {
               dueOn: string;
               revision: number;
               /** @enum {string} */
-              source: "MANUAL" | "CONTACT";
+              source: "MANUAL" | "CONTACT" | "ROUTINE";
               /** Format: date-time */
               createdAt: string;
               completedAt: string | null;
@@ -8179,6 +8299,376 @@ export interface operations {
             /** @constant */
             ok: true;
           };
+        };
+      };
+    };
+  };
+  RoutinesController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            name: string;
+            trigger:
+              | {
+                  /** @constant */
+                  kind: "MEMBERSHIP";
+                  /** Format: uuid */
+                  groupId: string;
+                  from: ("ACTIVE" | "PENDING" | "LEFT") | null;
+                  /** @enum {string} */
+                  to: "ACTIVE" | "PENDING" | "LEFT";
+                }
+              | {
+                  /** @constant */
+                  kind: "PERSON_STATUS";
+                  from: string | null;
+                  /** Format: uuid */
+                  to: string;
+                };
+            templateId: string | null;
+            followUp: {
+              title: string;
+              note: string;
+              dueInDays: number;
+              responsibleId: string | null;
+            } | null;
+            /** Format: uuid */
+            id: string;
+            revision: number;
+            archivedAt: string | null;
+            groupName: string | null;
+            fromStatus: string | null;
+            toStatus: string | null;
+            templateName: string | null;
+            responsible: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            } | null;
+          }[];
+        };
+      };
+    };
+  };
+  RoutinesController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+          trigger:
+            | {
+                /** @constant */
+                kind: "MEMBERSHIP";
+                /** Format: uuid */
+                groupId: string;
+                from: ("ACTIVE" | "PENDING" | "LEFT") | null;
+                /** @enum {string} */
+                to: "ACTIVE" | "PENDING" | "LEFT";
+              }
+            | {
+                /** @constant */
+                kind: "PERSON_STATUS";
+                from: string | null;
+                /** Format: uuid */
+                to: string;
+              };
+          templateId: string | null;
+          followUp: {
+            title: string;
+            note: string;
+            dueInDays: number;
+            responsibleId: string | null;
+          } | null;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+          };
+        };
+      };
+    };
+  };
+  RoutinesController_options: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            groups: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            personStatus: boolean;
+            statuses: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+            templates: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            }[];
+          };
+        };
+      };
+    };
+  };
+  RoutinesController_previewPeople: {
+    parameters: {
+      query?: {
+        groupId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+          }[];
+        };
+      };
+    };
+  };
+  RoutinesController_preview: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          routine: {
+            name: string;
+            trigger:
+              | {
+                  /** @constant */
+                  kind: "MEMBERSHIP";
+                  /** Format: uuid */
+                  groupId: string;
+                  from: ("ACTIVE" | "PENDING" | "LEFT") | null;
+                  /** @enum {string} */
+                  to: "ACTIVE" | "PENDING" | "LEFT";
+                }
+              | {
+                  /** @constant */
+                  kind: "PERSON_STATUS";
+                  from: string | null;
+                  /** Format: uuid */
+                  to: string;
+                };
+            templateId: string | null;
+            followUp: {
+              title: string;
+              note: string;
+              dueInDays: number;
+              responsibleId: string | null;
+            } | null;
+          };
+          /** Format: uuid */
+          personId: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            mail: {
+              recipient: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              hasAddress: boolean | null;
+              subject: string;
+              text: string;
+              missing: string[];
+            } | null;
+            followUp: {
+              title: string;
+              note: string;
+              /** Format: date */
+              dueOn: string;
+              responsible: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              } | null;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  RoutinesController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+          trigger:
+            | {
+                /** @constant */
+                kind: "MEMBERSHIP";
+                /** Format: uuid */
+                groupId: string;
+                from: ("ACTIVE" | "PENDING" | "LEFT") | null;
+                /** @enum {string} */
+                to: "ACTIVE" | "PENDING" | "LEFT";
+              }
+            | {
+                /** @constant */
+                kind: "PERSON_STATUS";
+                from: string | null;
+                /** Format: uuid */
+                to: string;
+              };
+          templateId: string | null;
+          followUp: {
+            title: string;
+            note: string;
+            dueInDays: number;
+            responsibleId: string | null;
+          } | null;
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  RoutinesController_archive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          archived: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  RoutinesController_runs: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            person: {
+              /** Format: uuid */
+              id: string;
+              firstName: string;
+              lastName: string;
+            } | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            outcome: "WAITING" | "DONE" | "SKIPPED";
+          }[];
         };
       };
     };
@@ -10458,6 +10948,13 @@ export interface operations {
                 note: string | null;
                 result: string | null;
                 consent: string | null;
+              }[];
+              routines: {
+                /** @enum {string} */
+                taskPart: "ABOUT" | "RESPONSIBLE";
+                name: string;
+                createdAt: string | null;
+                outcome: ("WAITING" | "DONE" | "SKIPPED") | null;
               }[];
               followUpRules: {
                 campus: string | null;

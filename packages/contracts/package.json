@@ -95,6 +95,10 @@
       "types": "./dist/followups.d.ts",
       "default": "./dist/followups.js"
     },
+    "./routines": {
+      "types": "./dist/routines.d.ts",
+      "default": "./dist/routines.js"
+    },
     "./images": {
       "types": "./dist/images.d.ts",
       "default": "./dist/images.js"

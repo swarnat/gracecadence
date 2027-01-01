@@ -50,6 +50,9 @@ export const adminAreaViews: Record<
   kontakt: {
     component: defineAsyncComponent(() => import("./AdminContact.vue")),
   },
+  routinen: {
+    component: defineAsyncComponent(() => import("./AdminRoutines.vue")),
+  },
   audit: { component: defineAsyncComponent(() => import("./AdminAudit.vue")) },
 };
 
@@ -113,6 +116,29 @@ function useWarnings() {
   };
 }
 
+/** Areas without a count or a warning. */
+function usePlainAreas() {
+  const { t } = useI18n();
+  const session = useSession();
+  return (): AdminArea[] => [
+    {
+      key: "kontakt",
+      label: t("contact.admin"),
+      show: session.has(manage.settings),
+    },
+    {
+      key: "routinen",
+      label: t("routines.title"),
+      show: session.has("routine.manage"),
+    },
+    {
+      key: "audit",
+      label: t("admin.audit"),
+      show: session.has("audit.read") && session.can("person.read", {}, 5),
+    },
+  ];
+}
+
 /** Areas of the administration with visibility, counts and warnings. */
 export function useAdminAreas() {
   const { t } = useI18n();
@@ -120,6 +146,7 @@ export function useAdminAreas() {
   const store = useAdminStore();
   const warn = useWarnings();
   const settings = computed(() => session.has(manage.settings));
+  const plainAreas = usePlainAreas();
   const areas = computed<AdminArea[]>(() => [
     {
       key: "allgemein",
@@ -181,16 +208,7 @@ export function useAdminAreas() {
       show: settings.value,
       count: active(store.names["person-statuses"]).length,
     },
-    {
-      key: "kontakt",
-      label: t("contact.admin"),
-      show: settings.value,
-    },
-    {
-      key: "audit",
-      label: t("admin.audit"),
-      show: session.has("audit.read") && session.can("person.read", {}, 5),
-    },
+    ...plainAreas(),
   ]);
   return computed(() => areas.value.filter((area) => area.show));
 }

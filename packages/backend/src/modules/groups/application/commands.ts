@@ -22,6 +22,11 @@ import {
   type MemberPeriod,
 } from "../domain/membership.js";
 
+import {
+  announcingState,
+  type MembershipStateChange,
+} from "./state-changes.js";
+
 type Target = { campusId?: string | null; groupIds?: string[] };
 type Permission =
   | "group.read"
@@ -73,6 +78,8 @@ export interface MembershipPeriods<Member> {
   periods(groupId: string, personId: string): Promise<MemberPeriod[]>;
   archivePeriod(id: string, now: Date): Promise<void>;
   endPeriod(id: string, at: Date): Promise<void>;
+  /** Tells other modules that the state of a membership changes. */
+  announceState(change: MembershipStateChange): Promise<void>;
   create(
     groupId: string,
     input: Pick<MemberInput, "personId" | "roleId" | "state"> & {
@@ -272,27 +279,34 @@ export async function recordMembership<Member>(
       validFrom,
       requestedEnd,
     );
-    if (current)
-      await replaceCurrentPeriod(tx, current, {
-        groupId,
-        personId,
-        validFrom,
-        validTo,
-        archiveAt: replace ? port.now() : null,
-      });
+    const now = port.now();
     if (
       group.purpose === "USER" &&
       state !== "LEFT" &&
       (!validTo || validTo > port.today())
     )
       await prepareAccessMembership(tx, personId);
-    const member = await tx.create(groupId, {
-      personId,
-      roleId,
-      state,
-      validFrom,
-      validTo,
-    });
+    const member = await announcingState(
+      tx,
+      { groupId, personId, now },
+      async () => {
+        if (current)
+          await replaceCurrentPeriod(tx, current, {
+            groupId,
+            personId,
+            validFrom,
+            validTo,
+            archiveAt: replace ? now : null,
+          });
+        return tx.create(groupId, {
+          personId,
+          roleId,
+          state,
+          validFrom,
+          validTo,
+        });
+      },
+    );
     await tx.assignPlaces(groupId);
     return member;
   });

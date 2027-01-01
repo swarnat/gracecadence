@@ -21,6 +21,7 @@ import type { AuditReads } from "../../audit-reads";
 import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import type { FollowUpTransfers } from "../../followups-use-cases";
+import type { RoutineEvents, RoutineTransfers } from "../../routines-use-cases";
 import type { GroupMembershipTransfers } from "../../groups-use-cases";
 import { peopleActor } from "../../people-store";
 import type {
@@ -66,10 +67,13 @@ type PeopleCommandProviders = [
   disclosures: PersonDisclosures,
   audit: AuditReads,
   transferFollowUps: FollowUpTransfers,
+  transferRoutines: RoutineTransfers,
+  startRoutines: RoutineEvents,
 ];
 interface PeopleDeps extends WriteDeps {
   readonly assignments: PersonAssignmentChanges;
   readonly assignPlaces: PlaceAssignment;
+  readonly startRoutines: RoutineEvents;
   readonly merge: MergeDeps;
   readonly erasure: ErasureDeps;
   readonly disclosure: DisclosureDeps;
@@ -210,6 +214,8 @@ function peopleDeps(
     disclosures,
     audit,
     transferFollowUps,
+    transferRoutines,
+    startRoutines,
   ]: PeopleCommandProviders
 ): PeopleDeps {
   return {
@@ -218,11 +224,13 @@ function peopleDeps(
     access,
     assignments,
     assignPlaces,
+    startRoutines,
     merge: {
       reassignAgendaPerson,
       memberships,
       transferRegistrations,
       transferFollowUps,
+      transferRoutines,
       assignments,
       changeIdentity: (command) => auth.changeIdentityInTransaction(command),
       accountReference: (personId) => accounts.accountReference(personId),

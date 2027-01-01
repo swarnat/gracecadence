@@ -166,6 +166,23 @@ export function serviceTraces({
     await env.db.followUp.create({
       data: { ...followUp, personId: other, responsibleId: owner },
     });
+    const routine = await env.db.routine.create({
+      data: {
+        name: `${label}routine`,
+        groupId: team.id,
+        toState: "ACTIVE",
+        taskTitle: `${label}anruf`,
+        responsibleId: owner,
+      },
+    });
+    await env.db.routineRun.create({
+      data: {
+        routineId: routine.id,
+        eventId: randomUUID(),
+        personId: owner,
+        dueOn: new Date(futureStart),
+      },
+    });
     await env.db.contactRoute.create({
       data: { responsibleId: owner, campusId, position: 0 },
     });

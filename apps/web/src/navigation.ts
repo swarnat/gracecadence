@@ -30,6 +30,7 @@ const adminPermissions: readonly Permission[] = [
   "eventGroup.manage",
   "venue.manage",
   "service.manage",
+  "routine.manage",
   "audit.read",
   "access.manage",
 ];

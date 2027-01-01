@@ -31,6 +31,7 @@ export function createQueries(modules: ModuleOperations) {
       ...modules.posts.queries,
       ...modules.wiki.queries,
       ...modules.followUps.queries,
+      ...modules.routines.queries,
       ...modules.images.queries,
       ...modules.notifications.queries,
       ...available("resources", modules.resources.queries),

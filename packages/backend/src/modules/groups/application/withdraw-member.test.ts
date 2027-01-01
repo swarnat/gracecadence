@@ -45,6 +45,8 @@ async function withdraw(
         ended.push(id);
         return Promise.resolve();
       },
+      // The periods of this port never change, so there is nothing to announce.
+      announceState: () => Promise.reject(new Error("Nothing changes")),
       create: () => Promise.reject(new Error("Nothing starts")),
     },
     date("2027-05-01"),

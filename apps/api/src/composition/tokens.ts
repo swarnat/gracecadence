@@ -36,6 +36,7 @@ export const PERSON_DISCLOSURE = {
   servicePlanning: Symbol("service disclosure"),
   wiki: Symbol("wiki disclosure"),
   followUps: Symbol("follow-up disclosure"),
+  routines: Symbol("routine disclosure"),
 };
 
 /** One provider per module that stores something about people. */
@@ -50,4 +51,5 @@ export const PERSON_ERASURE = {
   servicePlanning: Symbol("service erasure"),
   wiki: Symbol("wiki erasure"),
   followUps: Symbol("follow-up erasure"),
+  routines: Symbol("routine erasure"),
 };

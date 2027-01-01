@@ -100,6 +100,9 @@ const transitions = {
     "database",
     "groups-use-cases",
     "primitives",
+    // Port type for what a changed membership starts. Remove it with
+    // "groups-use-cases", once ports between modules leave the API root.
+    "routines-use-cases",
     // Port type for giving away places after a leave. Remove it together with
     // "groups-use-cases", once ports between modules leave the API root.
     "registrations-use-cases",
@@ -115,6 +118,7 @@ const transitions = {
     // Port types for what moves when people are merged. Remove it with
     // "groups-use-cases", once ports between modules leave the API root.
     "followups-use-cases",
+    "routines-use-cases",
     "groups-use-cases",
     "service-planning-command",
     "people-query",
@@ -209,6 +213,7 @@ export default {
       notifications: [],
       posts: [],
       resources: [],
+      routines: [],
       wiki: [],
     }).flatMap(([name, dependencies]) => {
       const adapter = "^apps/api/src/infrastructure/" + name + "/";

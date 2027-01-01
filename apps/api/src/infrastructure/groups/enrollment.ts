@@ -1,9 +1,13 @@
 import { enrollMember, withdrawMember } from "@gemeinde/backend/groups";
 import type { Database } from "../../database";
 import type { GroupEnrollment } from "../../groups-use-cases";
+import type { RoutineEvents } from "../../routines-use-cases";
 import { canAddPerson, membershipPeriods } from "./transactions";
 
-export function createGroupEnrollment(db: Database): GroupEnrollment {
+export function createGroupEnrollment(
+  db: Database,
+  startRoutines: RoutineEvents,
+): GroupEnrollment {
   return {
     mayEnroll: (actor, personId, groupId) =>
       db.joinOwnedWrite("groups", (tx) =>
@@ -11,11 +15,15 @@ export function createGroupEnrollment(db: Database): GroupEnrollment {
       ),
     enroll: (command) =>
       db.joinOwnedWrite("groups", (tx) =>
-        enrollMember(command, membershipPeriods(tx), new Date()),
+        enrollMember(command, membershipPeriods(tx, startRoutines), new Date()),
       ),
     withdraw: (command) =>
       db.joinOwnedWrite("groups", (tx) =>
-        withdrawMember(command, membershipPeriods(tx), new Date()),
+        withdrawMember(
+          command,
+          membershipPeriods(tx, startRoutines),
+          new Date(),
+        ),
       ),
   };
 }

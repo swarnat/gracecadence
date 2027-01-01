@@ -15,6 +15,7 @@ import type { Auth } from "../../auth";
 import type { Database } from "../../database";
 import { dateObject, dayOf } from "../../primitives";
 import type { PlaceAssignment } from "../../registrations-use-cases";
+import type { RoutineEvents } from "../../routines-use-cases";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
 import { member, membershipReader } from "./members";
@@ -33,6 +34,7 @@ interface GroupsDeps extends WriteDeps {
   readonly audit: AuditReads;
   readonly assignPlaces: PlaceAssignment;
   readonly bookings: MeetingResourceBookings;
+  readonly startRoutines: RoutineEvents;
 }
 
 /**
@@ -111,10 +113,11 @@ export function createGroupsUseCases(
   db: Database,
   auth: Auth,
   access: Access,
-  ...[audit, assignPlaces, bookings]: [
+  ...[audit, assignPlaces, bookings, startRoutines]: [
     audit: AuditReads,
     assignPlaces: PlaceAssignment,
     bookings: MeetingResourceBookings,
+    startRoutines: RoutineEvents,
   ]
 ) {
   const deps: GroupsDeps = {
@@ -124,6 +127,7 @@ export function createGroupsUseCases(
     audit,
     assignPlaces,
     bookings,
+    startRoutines,
   };
   return {
     saveType: (actor: Actor, command: UseCaseInput<typeof saveGroupType>) =>

@@ -28,6 +28,7 @@ function setup({
               firstName: "Kim",
               lastName: "Test",
               campusId: null,
+              statusId: null,
               groupIds: [],
               email: null,
               archivedAt: new Date("2027-01-01"),

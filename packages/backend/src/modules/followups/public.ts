@@ -17,6 +17,7 @@ export {
 export {
   completeFollowUp,
   createFollowUp,
+  createRoutineFollowUp,
   deleteFollowUp,
   postponeFollowUp,
   remindOfFollowUps,
