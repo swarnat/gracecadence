@@ -196,9 +196,18 @@ export const createLetterWriter =
         const date = letterDate.format(systemClock.now());
         return printLetters(letters, { parish: name, date });
       },
-      store: (id, content) =>
-        db.writeOwned("messaging", null, async ({ letterFile }) => {
-          await letterFile.create({ data: { messageId: id, content } });
+      store: (messageId, content, recipientIds) =>
+        db.writeOwned("messaging", null, async (tx) => {
+          const left = await tx.sentMessageRecipient.count({
+            where: { messageId, personId: { in: recipientIds } },
+          });
+          const message = await tx.sentMessage.findUnique({
+            where: { id: messageId },
+            select: { id: true },
+          });
+          if (!message || left < recipientIds.length) return false;
+          await tx.letterFile.create({ data: { messageId, content } });
+          return true;
         }),
     });
 
