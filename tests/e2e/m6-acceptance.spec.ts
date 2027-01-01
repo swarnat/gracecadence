@@ -61,7 +61,7 @@ test("meldet eine geplante Probe genau einmal und nur der Musikgruppe", async ({
       data: { revision: 0, publishAt: seconds(3) },
     });
     await expect(response).toBeOK();
-    return id;
+    return { id, title };
   };
   const told = (title: string) =>
     expect
@@ -70,24 +70,25 @@ test("meldet eine geplante Probe genau einmal und nur der Musikgruppe", async ({
       })
       .toBe(1);
   const rehearsal = await plan("Zusätzliches Singen");
-  await told("Zusätzliches Singen");
+  await told(rehearsal.title);
   // Once the next one arrived, a second notice for the first is overdue.
-  await plan("Noten für die Probe");
-  await told("Noten für die Probe");
-  await told("Zusätzliches Singen");
-  await singerPage.goto(url() + "/beitraege/" + rehearsal);
+  const notes = await plan("Noten für die Probe");
+  await told(notes.title);
+  await told(rehearsal.title);
+  await singerPage.goto(url() + "/beitraege/" + rehearsal.id);
   await expect(
-    singerPage.getByRole("article", { name: "Zusätzliches Singen" }),
+    singerPage.getByRole("article", { name: rehearsal.title }),
   ).toContainText("Freitag um sieben");
 
   const hidden = await teenagerPage.request.get(
-    `${url()}/api/posts/${rehearsal}`,
+    `${url()}/api/posts/${rehearsal.id}`,
   );
   expect(hidden.status()).toBe(404);
   const feed = await teenagerPage.request.get(url() + "/api/posts");
   await expect(feed).toBeOK();
-  expect(await feed.text()).not.toContain("Sonderprobe");
-  expect(await notices(teenagerPage.request)).not.toContain("Sonderprobe");
+  const shown = (await feed.text()) + (await notices(teenagerPage.request));
+  for (const title of [rehearsal.title, notes.title])
+    expect(shown).not.toContain(title);
   await singerPage.close();
   await teenagerPage.close();
 });
