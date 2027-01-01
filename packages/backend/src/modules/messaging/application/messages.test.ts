@@ -115,9 +115,11 @@ describe("writing letters", () => {
     senderId: uuid(9),
     recipientIds: [anna.id, uuid(5)],
   };
-  async function write(message: typeof pending | null) {
+  async function write(
+    message: typeof pending | null,
+    store = vi.fn(() => Promise.resolve(true)),
+  ) {
     const print = vi.fn(() => Promise.resolve(new Uint8Array([1])));
-    const store = vi.fn(() => Promise.resolve());
     await writeLetters("message", {
       pending: () => Promise.resolve(message),
       eligibleRecipients: () => Promise.resolve([anna, ben]),
@@ -135,7 +137,17 @@ describe("writing letters", () => {
         text: "Hallo Anna ",
       },
     ]);
-    expect(store).toHaveBeenCalledWith("message", new Uint8Array([1]));
+    expect(store).toHaveBeenCalledWith("message", new Uint8Array([1]), [
+      anna.id,
+    ]);
+  });
+  it("prints anew if a recipient went away meanwhile", async () => {
+    const store = vi
+      .fn(() => Promise.resolve(true))
+      .mockResolvedValueOnce(false);
+    const { print } = await write(pending, store);
+    expect(print).toHaveBeenCalledTimes(2);
+    expect(store).toHaveBeenCalledTimes(2);
   });
   it("does nothing for a file that exists", async () => {
     expect((await write(null)).print).not.toHaveBeenCalled();

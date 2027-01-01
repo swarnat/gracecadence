@@ -158,7 +158,8 @@ export type Letter = { address: string[]; subject: string; text: string };
 /**
  * Prints the letters of a message into one file. Repeating it changes
  * nothing. The sender's rights apply as of now, so somebody whom the sender
- * may not address any more gets none.
+ * may not address any more gets none. A file never outlives the erasure of
+ * somebody in it: it is printed anew if a recipient went away meanwhile.
  */
 export async function writeLetters(
   messageId: string,
@@ -171,21 +172,31 @@ export async function writeLetters(
     >;
     eligibleRecipients(senderId: string): Promise<Recipient[]>;
     print(letters: Letter[]): Promise<Uint8Array<ArrayBuffer>>;
-    store(messageId: string, file: Uint8Array<ArrayBuffer>): Promise<void>;
+    /**
+     * Checks in the transaction of the write that the message still has all
+     * these recipients. Stores nothing and returns false if it does not.
+     */
+    store(
+      messageId: string,
+      file: Uint8Array<ArrayBuffer>,
+      recipientIds: string[],
+    ): Promise<boolean>;
   },
 ) {
   const message = await port.pending(messageId);
   if (!message) return;
   const ids = new Set(message.recipientIds);
-  const recipients = await port.eligibleRecipients(message.senderId);
-  const letters = recipients
-    .filter(({ id }) => ids.has(id))
-    .map((person): Letter => ({
-      address: [
-        `${person.firstName} ${person.lastName}`,
-        ...addressLines(person.fields.address),
-      ],
-      ...filled(message, person),
-    }));
-  await port.store(messageId, await port.print(letters));
+  const eligible = await port.eligibleRecipients(message.senderId);
+  const recipients = eligible.filter(({ id }) => ids.has(id));
+  const letters = recipients.map((person): Letter => ({
+    address: [
+      `${person.firstName} ${person.lastName}`,
+      ...addressLines(person.fields.address),
+    ],
+    ...filled(message, person),
+  }));
+  const file = await port.print(letters);
+  const printed = recipients.map(({ id }) => id);
+  if (!(await port.store(messageId, file, printed)))
+    await writeLetters(messageId, port);
 }

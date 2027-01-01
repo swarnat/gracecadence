@@ -172,4 +172,39 @@ describe("Rundmails und Serienbriefe", () => {
       letters: "DELETED",
     });
   });
+
+  it("nimmt niemanden in die Briefe auf, der währenddessen gelöscht wird", async () => {
+    const choir = await group("Briefloeschung");
+    const leader = await sender("Briefloeschung", choir);
+    const erased = await person("Briefgeloescht");
+    await member(choir.id, erased.id, leading(choir).id);
+    const id = await env.db.$transaction(
+      async (tx) => {
+        // Printing needs the name of the parish and waits here, after the
+        // worker has read the recipients.
+        await tx.$executeRaw`LOCK TABLE "Settings" IN ACCESS EXCLUSIVE MODE`;
+        const message = await leader.client.add(base + "/letters", {
+          personIds: [erased.id, leader.id],
+          subject: "Gelöscht",
+          text: "Hallo {{Vorname}}",
+        });
+        await waitFor(async () => {
+          const waiting = await env.db.$queryRaw<unknown[]>`
+            SELECT 1 FROM pg_locks WHERE NOT granted
+            AND relation = '"Settings"'::regclass`;
+          return !!waiting.length;
+        }, "Der Druck hat nicht begonnen");
+        await env.db.sentMessageRecipient.deleteMany({
+          where: { messageId: message.id, personId: erased.id },
+        });
+        return message.id;
+      },
+      { timeout: 30_000 },
+    );
+    const { content } = await waitFor(
+      () => env.db.letterFile.findUnique({ where: { messageId: id } }),
+      "Die Briefe fehlen",
+    );
+    expect((await PDFDocument.load(content)).getPageCount()).toBe(1);
+  });
 });
