@@ -69,15 +69,15 @@ test("meldet eine geplante Probe genau einmal und nur der Musikgruppe", async ({
         timeout: 60_000,
       })
       .toBe(1);
-  const rehearsal = await plan("Sonderprobe am Freitag");
-  await told("Sonderprobe am Freitag");
+  const rehearsal = await plan("Zusätzliches Singen");
+  await told("Zusätzliches Singen");
   // Once the next one arrived, a second notice for the first is overdue.
   await plan("Noten für die Probe");
   await told("Noten für die Probe");
-  await told("Sonderprobe am Freitag");
+  await told("Zusätzliches Singen");
   await singerPage.goto(url() + "/beitraege/" + rehearsal);
   await expect(
-    singerPage.getByRole("article", { name: "Sonderprobe am Freitag" }),
+    singerPage.getByRole("article", { name: "Zusätzliches Singen" }),
   ).toContainText("Freitag um sieben");
 
   const hidden = await teenagerPage.request.get(
