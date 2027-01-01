@@ -278,6 +278,12 @@ export type PersonLabel = z.infer<typeof personLabel>;
 export type Position = z.infer<typeof position>;
 export type PreferenceView = z.infer<typeof preferenceView>;
 export type Recipient = z.infer<typeof recipient>;
+export type {
+  MessageChannel,
+  MessagePreview,
+  SentMessage,
+  SentMessageDetails,
+} from "@gemeinde/contracts/messaging";
 export type RecurrenceInput = z.infer<typeof recurrenceInput>;
 export type RelationshipInput = z.infer<typeof relationshipInput>;
 export type ResourceInput = z.infer<typeof resourceInput>;

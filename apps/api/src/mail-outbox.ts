@@ -1,6 +1,7 @@
 import { features } from "./config";
 import { randomUUID } from "node:crypto";
 import { Logger } from "@nestjs/common";
+import type { DeliveryState } from "@gemeinde/contracts/messaging";
 import type { OutboundMail } from "@prisma/client";
 import { z } from "zod";
 import type { Database } from "./database";
@@ -41,6 +42,14 @@ export type CurrentMessage = (
   queued: Message,
   now: Date,
 ) => Promise<Message | null>;
+
+function deliveryStateOf(
+  mail: Pick<OutboundMail, "sentAt" | "failedAt" | "canceledAt">,
+): DeliveryState {
+  if (mail.sentAt) return "SENT";
+  if (mail.failedAt) return "FAILED";
+  return mail.canceledAt ? "CANCELED" : "WAITING";
+}
 
 /** Stores queued mails, delivers them and records their outcome. */
 export class MailOutbox {
@@ -119,6 +128,18 @@ export class MailOutbox {
     return this.db
       .readClient("mail")
       .outboundMail.count({ where: { failedAt: { gte: since } } });
+  }
+
+  /** What became of the mails whose keys start with one of the prefixes. */
+  async deliveries(prefixes: string[]) {
+    if (!prefixes.length) return new Map<string, DeliveryState>();
+    const mails = await this.db.readClient("mail").outboundMail.findMany({
+      where: {
+        OR: prefixes.map((prefix) => ({ key: { startsWith: prefix } })),
+      },
+      select: { key: true, sentAt: true, failedAt: true, canceledAt: true },
+    });
+    return new Map(mails.map((mail) => [mail.key, deliveryStateOf(mail)]));
   }
 
   async failed(key: string) {

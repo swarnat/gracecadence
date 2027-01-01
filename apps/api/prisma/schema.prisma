@@ -77,12 +77,12 @@ model Campus {
 }
 
 model PersonStatus {
-  id         String    @id @default(uuid())
-  name       String    @unique
-  archivedAt DateTime?
-  people     Person[]
+  id           String    @id @default(uuid())
+  name         String    @unique
+  archivedAt   DateTime?
+  people       Person[]
   routinesFrom Routine[] @relation("RoutineFrom")
-  routinesTo Routine[] @relation("RoutineTo")
+  routinesTo   Routine[] @relation("RoutineTo")
 }
 
 model Person {
@@ -130,11 +130,13 @@ model Person {
   pushSubscriptions       PushSubscription[]
   wikiVersions            WikiVersion[]
 
-  followUps     FollowUp[]     @relation("FollowUpPerson")
-  ownFollowUps  FollowUp[]     @relation("FollowUpResponsible")
-  contactRoutes ContactRoute[]
-  routines Routine[]
-  routineRuns RoutineRun[]
+  followUps        FollowUp[]             @relation("FollowUpPerson")
+  ownFollowUps     FollowUp[]             @relation("FollowUpResponsible")
+  contactRoutes    ContactRoute[]
+  routines         Routine[]
+  routineRuns      RoutineRun[]
+  sentMessages     SentMessage[]
+  receivedMessages SentMessageRecipient[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -260,7 +262,7 @@ model Group {
   images             Image[]
   imageFolders       ImageFolder[]
   wikiAreas          WikiArea[]
-  routines Routine[]
+  routines           Routine[]
 
   @@index([campusId])
 }
@@ -868,13 +870,57 @@ model OutboundMail {
   @@index([queuedAt, sentAt])
 }
 
+enum MessageChannel {
+  EMAIL
+  LETTER
+}
+
+/// What somebody sent to people, as a log for the sender.
+model SentMessage {
+  id         String                 @id @default(uuid())
+  channel    MessageChannel
+  senderId   String
+  subject    String
+  /// With its placeholders.
+  text       String
+  createdAt  DateTime               @default(now())
+  sender     Person                 @relation(fields: [senderId], references: [id], onDelete: Restrict)
+  recipients SentMessageRecipient[]
+  letterFile LetterFile?
+
+  @@index([senderId, createdAt])
+  @@index([createdAt])
+}
+
+model SentMessageRecipient {
+  id        String      @id @default(uuid())
+  messageId String
+  personId  String
+  message   SentMessage @relation(fields: [messageId], references: [id], onDelete: Restrict)
+  person    Person      @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@unique([messageId, personId])
+  @@index([personId])
+}
+
+/// The printed letters of a message; deleted after a few days.
+model LetterFile {
+  id        String      @id @default(uuid())
+  messageId String      @unique
+  content   Bytes
+  createdAt DateTime    @default(now())
+  message   SentMessage @relation(fields: [messageId], references: [id], onDelete: Restrict)
+
+  @@index([createdAt])
+}
+
 model MailTemplate {
   id         String    @id @default(uuid())
   name       String    @unique
   subject    String
   text       String
   archivedAt DateTime?
-  routines Routine[]
+  routines   Routine[]
 }
 
 enum DocumentFileKind {

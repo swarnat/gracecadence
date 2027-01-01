@@ -28,6 +28,8 @@ function mailKind<const Field extends string>(
   };
 }
 
+/** A message that somebody wrote to a person. */
+export const messageMail = mailKind("message", ["messageId", "personId"]);
 export const accountLinkMail = mailKind("account", ["tokenId"]);
 export const scheduleMail = mailKind("schedule", [
   "eventId",

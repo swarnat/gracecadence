@@ -166,6 +166,18 @@ export function serviceTraces({
     await env.db.followUp.create({
       data: { ...followUp, personId: other, responsibleId: owner },
     });
+    // Once as the sender, once as a recipient among others.
+    for (const senderId of [owner, other])
+      await env.db.sentMessage.create({
+        data: {
+          channel: "LETTER",
+          senderId,
+          subject: `${label}brief`,
+          text: "Hallo {{Vorname}}",
+          recipients: { create: [{ personId: owner }] },
+          letterFile: { create: { content: Buffer.from(`${label}pdf`) } },
+        },
+      });
     const routine = await env.db.routine.create({
       data: {
         name: `${label}routine`,

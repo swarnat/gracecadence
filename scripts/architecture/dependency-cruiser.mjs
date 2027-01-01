@@ -59,7 +59,17 @@ const transitions = {
   // Same helpers as for registrations; `mail` runs the daily job. Remove the
   // entry once the composition root passes them in as ports.
   meetings: ["access", "auth", "database", "mail", "primitives"],
-  messaging: ["access", "auth", "database", "mail", "people-query", "security"],
+  // `mail-kinds` finds the mails of a message in the outbox. Remove it together
+  // with `mail`, once the composition root passes in a mail port.
+  messaging: [
+    "access",
+    "auth",
+    "database",
+    "mail",
+    "mail-kinds",
+    "people-query",
+    "security",
+  ],
   administration: [
     "audit-reads",
     "access",

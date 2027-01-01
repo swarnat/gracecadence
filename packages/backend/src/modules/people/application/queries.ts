@@ -258,19 +258,38 @@ export async function exportPeopleCsv<
   ]);
 }
 
+/** Contact data belongs to this level. */
+const contactLevel = { minimum: personFields.email };
+
 export async function listMailRecipients<
   Person extends VisibleRow,
   View extends VisiblePerson,
 >(
   query: Query<"people.list-mail-recipients.v1">,
   actor: Actor,
-  port: SearchPort<Person, View>,
+  port: SearchPort<Person, View> & {
+    /** The filter of a view that the actor saved. */
+    loadView(id: string): Promise<PeopleFilter | null>;
+  },
 ) {
-  const { groupId, q } = query;
-  const people = await search(actor, { groupId, q }, port, { minimum: 3 });
+  const { filter, viewId, letters } = query;
+  let people = await search(actor, filter, port, contactLevel);
+  if (viewId) {
+    const view = await port.loadView(viewId);
+    if (!view) throw UseCaseError.notFound();
+    // Nobody writes to archived people, whatever the view shows.
+    const viewed = { ...view, archived: undefined };
+    const matches = await search(actor, viewed, port, contactLevel);
+    const ids = new Set(matches.map(({ id }) => id));
+    people = people.filter(({ id }) => ids.has(id));
+  }
   return people.flatMap((person) => {
     const visible = level(actor, person);
-    if (!person.email || visible < 3 || !actor.allows("mail.send", person))
+    if (
+      (!person.email && !letters) ||
+      visible < contactLevel.minimum ||
+      !actor.allows("mail.send", person)
+    )
       return [];
     const { id, firstName, lastName, email } = person;
     return [

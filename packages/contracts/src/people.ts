@@ -226,6 +226,8 @@ export const peopleQuery = z.object({
   campusId: id.optional(),
   statusId: id.optional(),
   groupId: id.optional(),
+  /** Name of a role in the group or in any visible one, as of today. */
+  role: z.string().trim().max(150).optional(),
   archived: boolQuery,
 });
 
@@ -289,8 +291,11 @@ export const peopleExportCsvQuery = z.object({
 });
 export const peopleListMailRecipientsQuery = z.object({
   name: z.literal("people.list-mail-recipients.v1"),
-  groupId: id.optional(),
-  q: z.string().max(200).optional(),
+  filter: peopleQuery.omit({ archived: true }),
+  /** An own saved view that people must also match. */
+  viewId: id.optional(),
+  /** Letters also reach people without a mail address. */
+  letters: z.boolean(),
 });
 export const peopleListViewsQuery = z.object({
   name: z.literal("people.list-views.v1"),

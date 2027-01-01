@@ -74,6 +74,10 @@ export const auditPolicy = {
   SwapOffer: accountDigest,
   OutboundMail: { redact: ["encrypted"] },
   MailTemplate: {},
+  SentMessage: { redact: ["subject", "text"] },
+  // The message itself is the log of its recipients.
+  SentMessageRecipient: { audited: false },
+  LetterFile: { select: { id: true, messageId: true, createdAt: true } },
   DocumentSeries: {},
   Document: {},
   DocumentFile: {

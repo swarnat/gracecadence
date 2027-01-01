@@ -19,6 +19,7 @@ export const person = {
   statusId: "Personenstatus",
   fields: "Spalten",
   search: "Name oder freigegebene Kontaktdaten",
+  role: "Rolle",
   view: "Gespeicherte Ansicht",
   viewName: "Name der Ansicht",
   saveView: "Ansicht speichern",

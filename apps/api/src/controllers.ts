@@ -23,6 +23,7 @@ import { RoutinesController } from "./routines.controller";
 import { ContactController, FollowUpsController } from "./followups.controller";
 import { WikiController } from "./wiki.controller";
 import { PeopleController } from "./people.controller";
+import { MessagesController } from "./messages.controller";
 import { ResourcesController } from "./resources.controller";
 import { ServicePlanController } from "./service-plan.controller";
 import { SongsController } from "./songs.controller";
@@ -34,6 +35,7 @@ export const apiControllers = [
   AuthController,
   AccountController,
   AdminController,
+  MessagesController,
   ExtensionsController,
   GroupsController,
   MeetingsController,

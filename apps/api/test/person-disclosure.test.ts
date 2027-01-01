@@ -44,6 +44,8 @@ const sectionOf: Partial<Record<Prisma.ModelName, keyof PersonData>> = {
   FollowUp: "followUps",
   Routine: "routines",
   RoutineRun: "routines",
+  SentMessage: "messages",
+  SentMessageRecipient: "messages",
   ContactRoute: "followUpRules",
   Notification: "notifications",
   NotificationPreference: "notificationSettings",
