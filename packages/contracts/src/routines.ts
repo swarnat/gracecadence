@@ -54,6 +54,7 @@ export const routineUpdateInput = definition
   .extend({ revision })
   .refine(...acts);
 export const routineArchiveInput = z.object({ archived: z.boolean() });
+export const routinePreviewPeopleFilter = z.object({ groupId: id.optional() });
 export const routinePreviewInput = z.object({
   routine: routineInput,
   personId: id,
@@ -176,6 +177,16 @@ export const routinesListRunsQuery = z.object({
   routineId: id,
 });
 /**
+ * Lists the people for a preview: with a group those who belong or belonged to
+ * it, otherwise everybody, each time only whom the actor may see. Needs the
+ * right to create such a routine and no right to read groups. Errors:
+ * `not_found` for an unknown group, `invalid` for user groups.
+ */
+export const routinesListPreviewPeopleQuery = z.object({
+  name: z.literal("routines.list-preview-people.v1"),
+  groupId: id.nullable(),
+});
+/**
  * Shows the mail and the follow-up for one person without causing anything.
  * Needs the right to create the routine. Errors: `not_found` for people whom
  * the actor may not see or who never belonged to the group.
@@ -207,5 +218,8 @@ export type RoutinesCreateCommand = z.infer<typeof routinesCreateCommand>;
 export type RoutinesUpdateCommand = z.infer<typeof routinesUpdateCommand>;
 export type RoutinesArchiveCommand = z.infer<typeof routinesArchiveCommand>;
 export type RoutinesListRunsQuery = z.infer<typeof routinesListRunsQuery>;
+export type RoutinesListPreviewPeopleQuery = z.infer<
+  typeof routinesListPreviewPeopleQuery
+>;
 export type RoutinesPreviewQuery = z.infer<typeof routinesPreviewQuery>;
 export type TransferRoutinesCommand = z.infer<typeof transferRoutinesCommand>;

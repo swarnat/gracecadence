@@ -1182,6 +1182,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/routines/preview-people": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Personen, für die sich eine Vorschau zeigen lässt */
+    get: operations["RoutinesController_previewPeople"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/routines/preview": {
     parameters: {
       query?: never;
@@ -8429,6 +8446,32 @@ export interface operations {
               name: string;
             }[];
           };
+        };
+      };
+    };
+  };
+  RoutinesController_previewPeople: {
+    parameters: {
+      query?: {
+        groupId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+          }[];
         };
       };
     };

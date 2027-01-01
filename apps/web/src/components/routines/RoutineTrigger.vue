@@ -2,11 +2,11 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { RoutineDraft } from "../../routine-draft";
-import type { RoutineOptions } from "../../types";
+import type { Routine, RoutineOptions } from "../../types";
 import SearchSelect from "../SearchSelect.vue";
 
 /** What starts a routine. */
-defineProps<{ options: RoutineOptions }>();
+const props = defineProps<{ options: RoutineOptions; routine?: Routine }>();
 const draft = defineModel<RoutineDraft>({ required: true });
 const { t } = useI18n();
 const states = computed(() =>
@@ -15,6 +15,19 @@ const states = computed(() =>
     name: t("routines.states." + id),
   })),
 );
+/** What the routine had before may be archived by now but stays chosen. */
+const statusChoices = (id?: string | null, name?: string | null) => {
+  const { statuses } = props.options;
+  const isMissing = id && name && !statuses.some((status) => status.id === id);
+  return isMissing ? [{ id, name }, ...statuses] : statuses;
+};
+const statuses = computed(() => {
+  const { trigger, fromStatus, toStatus } = props.routine ?? {};
+  return {
+    from: statusChoices(trigger?.from, fromStatus),
+    to: statusChoices(trigger?.to, toStatus),
+  };
+});
 </script>
 
 <template>
@@ -58,7 +71,7 @@ const states = computed(() =>
       >{{ $t("routines.from") }}
       <select v-model="draft.fromStatus">
         <option :value="null">{{ $t("routines.any") }}</option>
-        <option v-for="{ id, name } in options.statuses" :key="id" :value="id">
+        <option v-for="{ id, name } in statuses.from" :key="id" :value="id">
           {{ name }}
         </option>
       </select>
@@ -66,7 +79,7 @@ const states = computed(() =>
     <label class="field"
       >{{ $t("routines.to") }}
       <select v-model="draft.toStatus" required>
-        <option v-for="{ id, name } in options.statuses" :key="id" :value="id">
+        <option v-for="{ id, name } in statuses.to" :key="id" :value="id">
           {{ name }}
         </option>
       </select>

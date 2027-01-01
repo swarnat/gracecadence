@@ -3,6 +3,7 @@ import {
   routinesArchiveCommand,
   routinesCreateCommand,
   routinesGetOptionsQuery,
+  routinesListPreviewPeopleQuery,
   routinesListQuery,
   routinesListRunsQuery,
   routinesPreviewQuery,
@@ -54,6 +55,7 @@ function routineOperations({ routines }: { routines: RoutineUseCases }) {
       operation(routinesListQuery, routines.list),
       operation(routinesGetOptionsQuery, routines.options),
       operation(routinesListRunsQuery, routines.listRuns),
+      operation(routinesListPreviewPeopleQuery, routines.previewPeople),
       operation(routinesPreviewQuery, routines.preview),
     ],
   };
