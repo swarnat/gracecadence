@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { FollowUpList } from "@gemeinde/contracts/followups";
 import type {
   Routine,
@@ -152,6 +153,70 @@ describe("Routinen", () => {
     await runDailyJob(env.databaseUrl, "gemeinde-routine-sweep");
     await outcome(routine.id, "SKIPPED");
     expect(await followUpsOf(guest.id)).toHaveLength(1);
+  });
+
+  it("begrüßt einmal, wenn eine verschobene Aufnahme verspätet geprüft wird", async () => {
+    const choir = await group("Routineverschoben");
+    const routine = await office.add(base, welcome(choir, null));
+    const guest = await person("Routineverschoben");
+    // No worker ran between the former day and today, the new one.
+    for (const dueOn of [dayAfter(-2), today])
+      await env.db.routineRun.create({
+        data: {
+          routineId: routine.id,
+          eventId: randomUUID(),
+          personId: guest.id,
+          dueOn: new Date(dueOn),
+          createdAt: new Date(dayAfter(-4)),
+        },
+      });
+    const membership = { groupId: choir.id, personId: guest.id };
+    await env.db.membership.create({
+      data: {
+        ...membership,
+        roleId: roleOf(choir),
+        state: "PENDING",
+        validFrom: new Date(dayAfter(-4)),
+        validTo: new Date(today),
+      },
+    });
+    await env.db.membership.create({
+      data: {
+        ...membership,
+        roleId: roleOf(choir),
+        state: "ACTIVE",
+        validFrom: new Date(today),
+      },
+    });
+    await runDailyJob(env.databaseUrl, "gemeinde-routine-sweep");
+    await outcome(routine.id, "DONE");
+    await outcome(routine.id, "SKIPPED");
+    expect(
+      await env.db.routineRun.findMany({
+        where: { routineId: routine.id, outcome: "DONE" },
+      }),
+    ).toMatchObject([{ dueOn: new Date(today) }]);
+    expect(await followUpsOf(guest.id)).toHaveLength(1);
+  });
+
+  it("begrüßt eine Person nach dem Zusammenführen nur einmal", async () => {
+    const choir = await group("Routinezwilling");
+    const routine = await office.add(base, welcome(choir, null));
+    const [kept, twin] = [
+      await person("Routinebleibt"),
+      await person("Routinezwilling"),
+    ];
+    for (const { id } of [kept, twin]) {
+      await join(choir, id, "PENDING");
+      await join(choir, id, "ACTIVE", dayAfter(5));
+    }
+    await outcome(routine.id, "WAITING", 2);
+    await office.json(`/api/people/${kept.id}/merge`, "POST", {
+      sourceId: twin.id,
+      takeFromSource: [],
+    });
+    await outcome(routine.id, "WAITING");
+    await outcome(routine.id, "SKIPPED");
   });
 
   it("erfasst auch das Ende einer befristeten Mitgliedschaft", async () => {

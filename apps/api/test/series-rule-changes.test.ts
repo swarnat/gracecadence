@@ -78,7 +78,11 @@ it("lässt einen entfernten Monat beim Verlegen einer monatlichen Serie weg", as
   await change(3, 1);
   const moved = await dates();
   expect(months(moved).filter((month) => month === removed)).toEqual([]);
-  expect(new Set(months(moved))).toEqual(new Set(kept));
+  // Near the end of the planned year the move may cross its limit.
+  const limit = dayAfter(365).slice(0, 7);
+  const inside = (list: string[]) =>
+    new Set(list.filter((month) => month < limit));
+  expect(inside(months(moved))).toEqual(inside(kept));
   await runDailyJob(env.databaseUrl, "gemeinde-calendar-series");
   expect(await dates()).toEqual(moved);
 });

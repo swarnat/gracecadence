@@ -184,7 +184,10 @@ export const routinesPreviewQuery = z.object({
   name: z.literal("routines.preview.v1"),
   input: routinePreviewInput,
 });
-/** Moves the runs of a merged person; part of the merge. */
+/**
+ * Moves the runs of a merged person; part of the merge. Where both have a run
+ * of a routine for the same day, only one acts.
+ */
 export const transferRoutinesCommand = z.object({
   name: z.literal("routines.transfer-person.v1"),
   fromPersonId: id,
