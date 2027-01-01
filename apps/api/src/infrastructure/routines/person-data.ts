@@ -1,6 +1,7 @@
 import { transferRoutines } from "@gemeinde/backend/routines";
 import type { DisclosureOf } from "@gemeinde/contracts/disclosure";
 import type { TransferRoutinesCommand } from "@gemeinde/contracts/routines";
+import { systemClock } from "@gemeinde/foundation";
 import type { RoutineDatabase } from "./ports";
 
 /** Removes the runs of the people; their routines go on without them. */
@@ -27,6 +28,24 @@ export const createRoutineTransfers =
           await routine.updateMany({
             where: { responsibleId: personId },
             data: { responsibleId: toPersonId },
+          });
+        },
+        async runs(personId) {
+          const rows = await routineRun.findMany({
+            where: { personId, outcome: { not: "SKIPPED" } },
+            orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+          });
+          return rows.map(({ id, routineId, dueOn, outcome }) => ({
+            id,
+            routineId,
+            dueOn: dueOn.toISOString(),
+            waiting: outcome === "WAITING",
+          }));
+        },
+        async finish(id, outcome) {
+          await routineRun.update({
+            where: { id },
+            data: { outcome, finishedAt: systemClock.now() },
           });
         },
       }),

@@ -107,6 +107,8 @@ const runTransaction = (tx: Tx, ports: RoutinePorts): RunTransaction => ({
         where: { id: templateId },
         select: { subject: true, text: true },
       }));
+    const stateOn = (day: string) =>
+      stateOf(tx, ports, { personId, groupId }, day);
     return {
       id,
       dueOn,
@@ -114,15 +116,13 @@ const runTransaction = (tx: Tx, ports: RoutinePorts): RunTransaction => ({
       group: group
         ? { name: group.name, archived: group.state === "ARCHIVED" }
         : null,
-      state: await stateOf(
-        tx,
-        ports,
-        { personId, groupId },
-        ports.days.today(),
-      ),
-      previous:
+      state: await stateOn(ports.days.today()),
+      transition:
         groupId && parishDay(run.createdAt) < dueOn
-          ? await stateOf(tx, ports, { personId, groupId }, shiftDay(dueOn, -1))
+          ? {
+              from: await stateOn(shiftDay(dueOn, -1)),
+              to: await stateOn(dueOn),
+            }
           : undefined,
       routine: { ...definitionOf(routine), archived: !!routine.archivedAt },
       template: template || null,
