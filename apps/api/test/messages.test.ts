@@ -207,4 +207,43 @@ describe("Rundmails und Serienbriefe", () => {
     );
     expect((await PDFDocument.load(content)).getPageCount()).toBe(1);
   });
+
+  it("druckt Briefe neu, wenn jemand daraus gelöscht wird", async () => {
+    const choir = await group("Briefneudruck");
+    const leader = await sender("Briefneudruck", choir);
+    const [first, second] = [
+      await person("Briefneueins"),
+      await person("Briefneuzwei"),
+    ];
+    for (const { id } of [first, second])
+      await member(choir.id, id, leading(choir).id);
+    const { id: messageId } = await leader.client.add(base + "/letters", {
+      personIds: [first.id, second.id],
+      subject: "Neudruck",
+      text: "Hallo {{Vorname}}",
+    });
+    const printed = (pages: number) =>
+      waitFor(async () => {
+        const file = await env.db.letterFile.findUnique({
+          where: { messageId },
+        });
+        if (!file) return false;
+        const pdf = await PDFDocument.load(file.content);
+        return pdf.getPageCount() === pages;
+      }, `Es gibt keine ${pages} Briefe`);
+    const erase = async (id: string) => {
+      await office.json(`/api/people/${id}/archive`, "PATCH", {
+        archived: true,
+      });
+      await office.json("/api/people/" + id, "DELETE");
+    };
+    await printed(2);
+    await erase(first.id);
+    await printed(1);
+    await erase(second.id);
+    expect(await messageOf(leader.client, "Neudruck")).toMatchObject({
+      letters: "DELETED",
+      recipients: 0,
+    });
+  });
 });

@@ -5,6 +5,7 @@ export {
 export {
   archiveRoutine,
   createRoutine,
+  listPreviewPeople,
   previewRoutine,
   updateRoutine,
   type RenderTemplate,

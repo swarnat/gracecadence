@@ -81,7 +81,7 @@ export const messagingProviders: Provider[] = [
   },
   {
     provide: PERSON_ERASURE.messages,
-    inject: [Database],
+    inject: [Database, Mail],
     useFactory: createMessageErasure,
   },
   {

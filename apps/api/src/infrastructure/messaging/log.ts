@@ -58,9 +58,18 @@ async function deliveriesOf(mail: Mail, messageIds: string[]) {
     states.get(messageMail.key({ messageId, personId })) ?? "WAITING";
 }
 
-function letterState(createdAt: Date, file: object | null) {
-  if (file) return "READY" as const;
-  return createdAt < since(letterDays)
+function letterState({
+  createdAt,
+  letterFile,
+  recipients,
+}: {
+  createdAt: Date;
+  letterFile: object | null;
+  recipients: object[];
+}) {
+  if (letterFile) return "READY" as const;
+  // Nothing is printed once every recipient was erased.
+  return !recipients.length || createdAt < since(letterDays)
     ? ("DELETED" as const)
     : ("WAITING" as const);
 }
@@ -106,7 +115,7 @@ async function listMessages(
       createdAt: createdAt.toISOString(),
       recipients: recipients.length,
       deliveries,
-      letters: letters ? letterState(createdAt, item.letterFile) : null,
+      letters: letters ? letterState(item) : null,
     };
   });
   return { messages, hasMore };
@@ -188,22 +197,40 @@ async function removeMessages(tx: Tx, where: Prisma.SentMessageWhereInput) {
 export const createMessageCleanup = (db: Database) => () =>
   db.writeOwned("messaging", null, async (tx) => {
     await tx.letterFile.deleteMany({
-      where: { createdAt: { lt: since(letterDays) } },
+      where: { message: { createdAt: { lt: since(letterDays) } } },
     });
     await removeMessages(tx, { createdAt: { lt: since(messageLogDays) } });
   });
 
-/** Removes what the people sent, and them from the messages of others. */
-export const createMessageErasure = (db: Database) => (personIds: string[]) =>
-  db.joinOwnedWrite("messaging", async (tx) => {
-    const theirs = { in: personIds };
-    await removeMessages(tx, { senderId: theirs });
-    // The file has their letter among those of others.
-    await tx.letterFile.deleteMany({
-      where: { message: { recipients: { some: { personId: theirs } } } },
+/**
+ * Removes what the people sent, and them from the messages of others. Letters
+ * that can still be downloaded are printed anew for the others.
+ */
+export const createMessageErasure =
+  (db: Database, mail: Mail) => (personIds: string[]) =>
+    db.joinOwnedWrite("messaging", async (tx) => {
+      const theirs = { in: personIds };
+      await removeMessages(tx, { senderId: theirs });
+      // The file has their letter among those of others.
+      const printed = await tx.letterFile.findMany({
+        where: { message: { recipients: { some: { personId: theirs } } } },
+        select: { messageId: true },
+      });
+      const messageIds = printed.map(({ messageId }) => messageId);
+      await tx.letterFile.deleteMany({
+        where: { messageId: { in: messageIds } },
+      });
+      await tx.sentMessageRecipient.deleteMany({ where: { personId: theirs } });
+      const others = await tx.sentMessage.findMany({
+        where: {
+          id: { in: messageIds },
+          recipients: { some: {} },
+          createdAt: { gte: since(letterDays) },
+        },
+        select: { id: true },
+      });
+      for (const { id } of others) await mail.queueLetters(id);
     });
-    await tx.sentMessageRecipient.deleteMany({ where: { personId: theirs } });
-  });
 
 export const createMessageDisclosure =
   (db: Database): DisclosureOf<"messages"> =>

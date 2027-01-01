@@ -1,6 +1,7 @@
 import {
   archiveRoutine,
   createRoutine,
+  listPreviewPeople,
   manageRoutines,
   previewRoutine,
   updateRoutine,
@@ -14,6 +15,7 @@ import type {
   Routine,
   RoutineOptions,
   RoutineRun,
+  RoutinesListPreviewPeopleQuery,
   RoutinesListRunsQuery,
   RoutinesPreviewQuery,
 } from "@gemeinde/contracts/routines";
@@ -190,6 +192,17 @@ async function listRuns(
   }));
 }
 
+/** Visible people; with a group only those who were in it. */
+const previewable = (
+  ports: RoutinePorts,
+  actor: AccountActor,
+  groupId: string | null,
+): Prisma.PersonWhereInput => ({
+  archivedAt: null,
+  AND: [ports.peopleWith(actor, personRead)],
+  ...(groupId && { memberships: { some: { groupId } } }),
+});
+
 const preview = (
   tx: Tx,
   ports: RoutinePorts,
@@ -202,12 +215,7 @@ const preview = (
     render: ports.render,
     findPerson: (id, groupId) =>
       tx.person.findFirst({
-        where: {
-          id,
-          archivedAt: null,
-          AND: [ports.peopleWith(actor, personRead)],
-          ...(groupId && { memberships: { some: { groupId } } }),
-        },
+        where: { id, ...previewable(ports, actor, groupId) },
         select: { ...personName, email: true },
       }),
     seesAddress: async (id) =>
@@ -261,6 +269,25 @@ export function createRoutineUseCases(
     options: (actor: AccountActor) => read((tx) => options(tx, ports, actor)),
     listRuns: (actor: AccountActor, { routineId }: RoutinesListRunsQuery) =>
       read((tx) => listRuns(tx, ports, actor, routineId)),
+    previewPeople: (
+      actor: AccountActor,
+      query: RoutinesListPreviewPeopleQuery,
+    ) =>
+      read((tx) =>
+        listPreviewPeople(ports.principal(actor), query, {
+          loadGroup: (id) => reads(tx).loadGroup(id),
+          people: (groupId) =>
+            tx.person.findMany({
+              where: previewable(ports, actor, groupId),
+              select: personName,
+              orderBy: [
+                { lastName: "asc" },
+                { firstName: "asc" },
+                { id: "asc" },
+              ],
+            }),
+        }),
+      ),
     preview: (actor: AccountActor, query: RoutinesPreviewQuery) =>
       read((tx) => preview(tx, ports, actor, query)),
   };

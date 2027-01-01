@@ -1,12 +1,14 @@
 import {
   routinesArchiveCommand,
   routinesCreateCommand,
+  routinesListPreviewPeopleQuery,
   routinesPreviewQuery,
   routinesUpdateCommand,
   type RoutineInput,
   type RoutinePreview,
   type RoutinesArchiveCommand,
   type RoutinesCreateCommand,
+  type RoutinesListPreviewPeopleQuery,
   type RoutinesPreviewQuery,
   type RoutinesUpdateCommand,
 } from "@gemeinde/contracts/routines";
@@ -27,6 +29,7 @@ import {
 } from "../domain/plan.js";
 import {
   assertManages,
+  assertManagesIn,
   type RoutineActor,
   type RoutineGroup,
 } from "./capabilities.js";
@@ -150,6 +153,20 @@ export type RenderTemplate = (
   template: RoutineTemplate,
   fields: Record<string, string | null>,
 ) => RoutineTemplate & { missing: string[] };
+
+/** The people for whom the actor can preview a routine. */
+export async function listPreviewPeople(
+  actor: RoutineActor,
+  query: RoutinesListPreviewPeopleQuery,
+  port: Pick<RoutineReads, "loadGroup"> & {
+    /** Visible people; with a group only those who were in it. */
+    people(groupId: string | null): Promise<PersonLabel[]>;
+  },
+) {
+  const { groupId } = parseInput(routinesListPreviewPeopleQuery, query);
+  await assertManagesIn(actor, groupId, port);
+  return port.people(groupId);
+}
 
 /** Shows with the rules of a real run what a routine does for a person. */
 export async function previewRoutine(

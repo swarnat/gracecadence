@@ -211,7 +211,7 @@ Unter **Mailvorlagen** pflegst du mit der entsprechenden Berechtigung wiederkehr
 
 Für Personen ohne E-Mail-Adresse wählst du unter **Versand** den Eintrag **Brief als PDF**. Personen ohne Anschrift sind gekennzeichnet. Ihr Brief entsteht ohne Anschrift.
 
-Nach **Briefe erstellen** dauert es einen Moment, bis unter **Gesendet** der Link **Briefe herunterladen** erscheint. Die PDF-Datei enthält für jede Person einen Brief, der auf einer neuen Seite beginnt. Nur du kannst sie herunterladen. Nach sieben Tagen wird sie gelöscht.
+Nach **Briefe erstellen** dauert es einen Moment, bis unter **Gesendet** der Link **Briefe herunterladen** erscheint. Die PDF-Datei enthält für jede Person einen Brief, der auf einer neuen Seite beginnt. Nur du kannst sie herunterladen. Nach sieben Tagen wird sie gelöscht. Wird vorher jemand daraus endgültig gelöscht, entsteht die Datei ohne diesen Brief neu.
 
 ### Gesendete Nachrichten
 
