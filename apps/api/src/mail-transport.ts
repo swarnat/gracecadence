@@ -8,12 +8,17 @@ type Environment = AppConfig["env"];
 const localRelays = ["localhost", "127.0.0.1", "::1"];
 const smtpTimeouts = { connection: 8 * second, socket: 15 * second } as const;
 
-type OutgoingMail = {
-  id: string;
-  to: string;
+/** What a mail says when it goes out. */
+export type MailContents = {
   subject: string;
   text: string;
+  html?: string;
+  /** Shown in the HTML as "cid:" and the id. */
+  images?: { id: string; content: Uint8Array }[];
+  /** Ends a subscription with a single request (RFC 8058). */
+  unsubscribeUrl?: string;
 };
+type OutgoingMail = MailContents & { id: string; to: string };
 
 /** Technical SMTP fields only: SMTP responses may contain addresses. */
 function smtpErrorDetails(error: unknown) {
@@ -65,6 +70,19 @@ export class MailTransport {
         to: mail.to,
         subject: mail.subject,
         text: mail.text,
+        html: mail.html,
+        attachments: mail.images?.map(({ id, content }) => ({
+          cid: id,
+          filename: id + ".jpg",
+          contentType: "image/jpeg",
+          content: Buffer.from(content),
+        })),
+        headers: mail.unsubscribeUrl
+          ? {
+              "List-Unsubscribe": `<${mail.unsubscribeUrl}>`,
+              "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+            }
+          : undefined,
         from: env.MAIL_FROM,
         messageId: "<" + mail.id + "@" + new URL(env.APP_URL).hostname + ">",
       });

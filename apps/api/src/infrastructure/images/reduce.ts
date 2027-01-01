@@ -40,6 +40,15 @@ async function reduce(content: Uint8Array) {
   return { small: small.data, large: large.data, width, height };
 }
 
+/** The same image for mail programs, some of which do not know WebP. */
+export const asJpeg = async (content: Uint8Array) =>
+  new Uint8Array(
+    await sharp(content, { limitInputPixels: maxPixels })
+      .flatten({ background: "white" })
+      .jpeg({ quality })
+      .toBuffer(),
+  );
+
 /**
  * Reduces one image at a time, because an unpacked photo takes hundreds of
  * megabytes. Files that cannot be read as an image give null.

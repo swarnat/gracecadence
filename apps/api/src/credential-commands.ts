@@ -20,6 +20,7 @@ export function createCredentialCommands(modules: ModuleOperations) {
       ...modules.accounts.credentials,
       ...modules.registrations.credentials,
       ...modules.followUps.credentials,
+      ...modules.newsletters.credentials,
       ...modules.servicePlanning.credentials,
     ],
     { unknownMessage: "Unbekannter Command." },

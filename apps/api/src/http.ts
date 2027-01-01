@@ -47,6 +47,11 @@ import {
 type Contract = {
   body?: z.ZodType;
   formFiles?: Record<string, boolean>;
+  /**
+   * Accepts a plain form instead of JSON, as mail programs send it. The check
+   * for requests from other sites stays.
+   */
+  plainForm?: true;
   query?: z.ZodObject;
   params?: z.ZodObject;
   response?:

@@ -46,6 +46,19 @@ export const notificationMail = mailKind("notification", [
   "personId",
   "mailId",
 ]);
+export const newsletterMail = mailKind("newsletter", [
+  "issueId",
+  "subscriptionId",
+]);
+export const newsletterTestMail = mailKind("newsletter-test", [
+  "issueId",
+  "mailId",
+]);
+/** Asks somebody without an account to confirm a subscription. */
+export const newsletterConfirmMail = mailKind("newsletter-confirm", [
+  "subscriptionId",
+  "mailId",
+]);
 /** `registrationId` is one of the promoted submission. */
 export const registrationPromotedMail = mailKind("registration-promoted", [
   "registrationId",

@@ -29,6 +29,7 @@ export interface PersonDisclosures {
   readonly followUps: DisclosureOf<"followUps" | "followUpRules">;
   readonly routines: DisclosureOf<"routines">;
   readonly messages: DisclosureOf<"messages">;
+  readonly newsletters: DisclosureOf<"newsletters">;
   readonly notifications: DisclosureOf<
     "notifications" | "notificationSettings" | "pushDevices"
   >;
@@ -194,6 +195,7 @@ export function disclosureTransaction(
       ...(await disclosures.followUps(personIds)),
       ...(await disclosures.routines(personIds)),
       ...(await disclosures.messages(personIds)),
+      ...(await disclosures.newsletters(personIds)),
       ...(await disclosures.notifications(personIds)),
       ...(await disclosures.registrations(personIds)),
       ...(await disclosures.resources(personIds)),

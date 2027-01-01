@@ -21,7 +21,11 @@ import { systemClock } from "@gemeinde/foundation";
 import { Prisma } from "@prisma/client";
 import { randomUUID } from "node:crypto";
 import { principal, type Actor } from "../../access";
-import type { Database, DatabaseReadClient } from "../../database";
+import {
+  sameText,
+  type Database,
+  type DatabaseReadClient,
+} from "../../database";
 import type { Mail } from "../../mail";
 import { guestRegistrationMail } from "../../mail-kinds";
 import type { GuestCreation } from "../../people-use-cases";
@@ -104,7 +108,7 @@ async function loadRequest(tx: Tx, id: string) {
 
 async function loadByEmail(tx: Tx, offerId: string, email: string) {
   const sameAddress = {
-    email: { equals: email, mode: "insensitive" },
+    email: sameText(email),
   } as const;
   const registrations = await tx.registration.findMany({
     where: {

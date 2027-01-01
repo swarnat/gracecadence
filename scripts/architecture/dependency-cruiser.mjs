@@ -128,6 +128,7 @@ const transitions = {
     // Port types for what moves when people are merged. Remove it with
     // "groups-use-cases", once ports between modules leave the API root.
     "followups-use-cases",
+    "newsletters-use-cases",
     "routines-use-cases",
     "groups-use-cases",
     "service-planning-command",
@@ -220,6 +221,7 @@ export default {
       ...transitions,
       followups: [],
       images: [],
+      newsletters: [],
       notifications: [],
       posts: [],
       resources: [],

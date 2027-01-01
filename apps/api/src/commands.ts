@@ -31,6 +31,7 @@ export function createCommands(modules: ModuleOperations) {
       ...modules.wiki.commands,
       ...modules.followUps.commands,
       ...modules.routines.commands,
+      ...modules.newsletters.commands,
       ...modules.images.commands,
       ...modules.notifications.commands,
       ...available("resources", modules.resources.commands),

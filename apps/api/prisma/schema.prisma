@@ -137,6 +137,7 @@ model Person {
   routineRuns      RoutineRun[]
   sentMessages     SentMessage[]
   receivedMessages SentMessageRecipient[]
+  newsletterSubscriptions NewsletterSubscription[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -262,6 +263,7 @@ model Group {
   images             Image[]
   imageFolders       ImageFolder[]
   wikiAreas          WikiArea[]
+  newsletters        Newsletter[]
   routines           Routine[]
 
   @@index([campusId])
@@ -744,6 +746,7 @@ model Image {
   folder    ImageFolder?    @relation(fields: [folderId], references: [id], onDelete: Restrict)
   posts     PostImage[]
   wikiPages WikiPageImage[]
+  newsletterIssues NewsletterIssueImage[]
 
   @@index([groupId, folderId, createdAt])
   @@index([folderId])
@@ -912,6 +915,82 @@ model LetterFile {
   message   SentMessage @relation(fields: [messageId], references: [id], onDelete: Restrict)
 
   @@index([createdAt])
+}
+
+model Newsletter {
+  id            String                   @id @default(uuid())
+  name          String
+  description   String
+  /// Its image folder serves the issues; empty for the whole parish.
+  groupId       String?
+  /// Whether people without an account may subscribe.
+  isPublic      Boolean                  @default(false)
+  archivedAt    DateTime?
+  revision      Int                      @default(0)
+  createdAt     DateTime                 @default(now())
+  group         Group?                   @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  subscriptions NewsletterSubscription[]
+  issues        NewsletterIssue[]
+
+  @@index([groupId])
+}
+
+/// Names either a person or the address of a guest. Ending it deletes it.
+model NewsletterSubscription {
+  id           String     @id @default(uuid())
+  newsletterId String
+  personId     String?
+  email        String?
+  /// Part of the links in the mails; it opens nothing but this subscription.
+  token        String     @unique
+  /// Empty until a guest confirms the address.
+  confirmedAt  DateTime?
+  createdAt    DateTime   @default(now())
+  newsletter   Newsletter @relation(fields: [newsletterId], references: [id], onDelete: Restrict)
+  person       Person?    @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@unique([newsletterId, personId])
+  @@unique([newsletterId, email])
+  @@index([personId])
+  @@index([confirmedAt, createdAt])
+}
+
+enum NewsletterIssueState {
+  DRAFT
+  SENDING
+  SENT
+}
+
+model NewsletterIssue {
+  id           String                 @id @default(uuid())
+  newsletterId String
+  subject      String
+  text         Json
+  state        NewsletterIssueState   @default(DRAFT)
+  revision     Int                    @default(0)
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @default(now())
+  /// Everybody who was subscribed at this moment gets it.
+  sentAt       DateTime?
+  /// The subscription that the jobs reached last.
+  reachedId    String?
+  recipients   Int                    @default(0)
+  newsletter   Newsletter             @relation(fields: [newsletterId], references: [id], onDelete: Restrict)
+  images       NewsletterIssueImage[]
+
+  @@index([newsletterId, createdAt])
+  @@index([state])
+}
+
+model NewsletterIssueImage {
+  id      String          @id @default(uuid())
+  issueId String
+  imageId String
+  issue   NewsletterIssue @relation(fields: [issueId], references: [id], onDelete: Restrict)
+  image   Image           @relation(fields: [imageId], references: [id], onDelete: Cascade)
+
+  @@unique([issueId, imageId])
+  @@index([imageId])
 }
 
 model MailTemplate {

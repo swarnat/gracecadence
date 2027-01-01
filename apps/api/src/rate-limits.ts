@@ -32,6 +32,10 @@ export const rateLimits = {
   guestRequest: { bucket: "guest-request", ...guestRequests },
   /** Counts per mail address instead of the client address. */
   guestMail: { bucket: "guest-mail", ...guestMails },
+  newsletterLink: { bucket: "newsletter-link", ...linkAttempts },
+  newsletterRequest: { bucket: "newsletter-request", ...guestRequests },
+  newsletterList: { bucket: "newsletter-list", ...publicDownloads },
+  newsletterImage: { bucket: "newsletter-image", ...publicDownloads },
   contactForm: { bucket: "contact-form", ...publicDownloads },
   contactRequest: { bucket: "contact-request", ...contactRequests },
   /** Counts all clients together. */

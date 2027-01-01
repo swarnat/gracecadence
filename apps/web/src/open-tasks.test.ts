@@ -11,7 +11,7 @@ describe("open tasks", () => {
     answers.length = 0;
     vi.spyOn(api, "GET").mockImplementation(
       () =>
-        new Promise((resolve) => {
+        new Promise<unknown>((resolve) => {
           answers.push((services) => {
             resolve({
               data: { services, bookings: 1 },
@@ -20,7 +20,7 @@ describe("open tasks", () => {
               }),
             });
           });
-        }),
+        }) as never,
     );
   });
   afterEach(() => {

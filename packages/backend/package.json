@@ -83,6 +83,10 @@
       "types": "./dist/modules/routines/public.d.ts",
       "default": "./dist/modules/routines/public.js"
     },
+    "./newsletters": {
+      "types": "./dist/modules/newsletters/public.d.ts",
+      "default": "./dist/modules/newsletters/public.js"
+    },
     "./images": {
       "types": "./dist/modules/images/public.d.ts",
       "default": "./dist/modules/images/public.js"

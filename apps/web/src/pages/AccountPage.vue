@@ -5,6 +5,7 @@ import { toDataURL } from "qrcode";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import NotificationSettings from "../components/notifications/NotificationSettings.vue";
+import OwnNewsletters from "../components/newsletters/OwnNewsletters.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { useI18n } from "vue-i18n";
 import { useConfirm } from "../confirm";
@@ -199,4 +200,5 @@ function disable() {
   <NotificationSettings
     v-if="!session.readOnly && !session.actor?.secondFactorMissing"
   />
+  <OwnNewsletters v-if="!session.actor?.secondFactorMissing" />
 </template>

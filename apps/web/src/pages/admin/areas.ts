@@ -53,6 +53,9 @@ export const adminAreaViews: Record<
   routinen: {
     component: defineAsyncComponent(() => import("./AdminRoutines.vue")),
   },
+  newsletter: {
+    component: defineAsyncComponent(() => import("./AdminNewsletters.vue")),
+  },
   audit: { component: defineAsyncComponent(() => import("./AdminAudit.vue")) },
 };
 
@@ -130,6 +133,11 @@ function usePlainAreas() {
       key: "routinen",
       label: t("routines.title"),
       show: session.has("routine.manage"),
+    },
+    {
+      key: "newsletter",
+      label: t("newsletters.title"),
+      show: session.has("newsletter.manage"),
     },
     {
       key: "audit",

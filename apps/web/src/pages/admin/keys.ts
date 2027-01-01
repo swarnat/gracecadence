@@ -11,6 +11,7 @@ export const adminAreaKeys = [
   "personenstatus",
   "kontakt",
   "routinen",
+  "newsletter",
   "audit",
 ] as const;
 export type AdminAreaKey = (typeof adminAreaKeys)[number];

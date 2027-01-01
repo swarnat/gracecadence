@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { Database } from "./database";
 import { MAIL_RETRY_LIMIT, queueNames, type JobQueue } from "./job-queue";
 import type { MailKind } from "./mail-kinds";
-import type { MailTransport } from "./mail-transport";
+import type { MailContents, MailTransport } from "./mail-transport";
 import { seal, unseal } from "./primitives";
 
 /** A queued message as it is sealed in OutboundMail.encrypted. */
@@ -22,10 +22,12 @@ export const queuedMessage = z.object({
 export type Message = z.infer<typeof queuedMessage>;
 export type MailRecipient = Pick<Message, "to" | "recipientId" | "about">;
 /** Whether a mail may go out, or what it has to say by now. */
-type Verdict = boolean | Pick<Message, "subject" | "text">;
+export type Verdict = boolean | MailContents;
 
 /** Mails of older versions carry the recipient in this key prefix. */
 const legacyMessagePrefix = "message:";
+
+const undelivered = { sentAt: null, failedAt: null, canceledAt: null };
 
 type DeliveryCheck = (
   key: string,
@@ -130,6 +132,16 @@ export class MailOutbox {
       .outboundMail.count({ where: { failedAt: { gte: since } } });
   }
 
+  /** Mails whose keys start with the prefix never go out if they still wait. */
+  async cancelWaiting(prefix: string) {
+    await this.db.joinOwnedWrite("mail", ({ outboundMail }) =>
+      outboundMail.updateMany({
+        where: { key: { startsWith: prefix }, ...undelivered },
+        data: { canceledAt: new Date(), encrypted: "" },
+      }),
+    );
+  }
+
   /** What became of the mails whose keys start with one of the prefixes. */
   async deliveries(prefixes: string[]) {
     if (!prefixes.length) return new Map<string, DeliveryState>();
@@ -140,6 +152,18 @@ export class MailOutbox {
       select: { key: true, sentAt: true, failedAt: true, canceledAt: true },
     });
     return new Map(mails.map((mail) => [mail.key, deliveryStateOf(mail)]));
+  }
+
+  /** Whether mails whose keys start with the prefix still wait. */
+  async areWaiting(prefix: string) {
+    const mail = await this.db.readClient("mail").outboundMail.findFirst({
+      where: {
+        key: { startsWith: prefix },
+        ...undelivered,
+      },
+      select: { id: true },
+    });
+    return !!mail;
   }
 
   async failed(key: string) {
@@ -153,7 +177,7 @@ export class MailOutbox {
   private async markFailed(id: string) {
     const changed = await this.db.writeOwned("mail", null, ({ outboundMail }) =>
       outboundMail.updateMany({
-        where: { id, sentAt: null, canceledAt: null, failedAt: null },
+        where: { id, ...undelivered },
         data: { failedAt: new Date(), encrypted: "" },
       }),
     );
@@ -189,7 +213,10 @@ export class MailOutbox {
     await this.settle(id, "sentAt");
   }
 
-  private async currentVersion(mail: OutboundMail, queued: Message) {
+  private async currentVersion(
+    mail: OutboundMail,
+    queued: Message,
+  ): Promise<(Message & MailContents) | null> {
     const now = new Date();
     if (mail.attemptId && this.currentMessage)
       return this.currentMessage(

@@ -12,6 +12,7 @@ export const READABLE_WIKI_AREAS = Symbol("readable wiki areas");
 export const IMAGE_USAGE = {
   posts: Symbol("images in posts"),
   wiki: Symbol("images in the wiki"),
+  newsletters: Symbol("images in newsletters"),
 };
 
 /** Tells people about records of other modules. */
@@ -38,6 +39,7 @@ export const PERSON_DISCLOSURE = {
   followUps: Symbol("follow-up disclosure"),
   routines: Symbol("routine disclosure"),
   messages: Symbol("message disclosure"),
+  newsletters: Symbol("newsletter disclosure"),
 };
 
 /** One provider per module that stores something about people. */
@@ -54,4 +56,5 @@ export const PERSON_ERASURE = {
   followUps: Symbol("follow-up erasure"),
   routines: Symbol("routine erasure"),
   messages: Symbol("message erasure"),
+  newsletters: Symbol("newsletter erasure"),
 };

@@ -19,6 +19,9 @@ import { RegistrationsController } from "./registrations.controller";
 import { PublicOffersController } from "./public-offers.controller";
 import { GuestRegistrationsController } from "./guest-registrations.controller";
 import { PostsController } from "./posts.controller";
+import { NewsletterIssuesController } from "./newsletter-issues.controller";
+import { NewslettersController } from "./newsletters.controller";
+import { PublicNewslettersController } from "./public-newsletters.controller";
 import { RoutinesController } from "./routines.controller";
 import { ContactController, FollowUpsController } from "./followups.controller";
 import { WikiController } from "./wiki.controller";
@@ -44,6 +47,9 @@ export const apiControllers = [
   FollowUpsController,
   ContactController,
   RoutinesController,
+  NewslettersController,
+  NewsletterIssuesController,
+  PublicNewslettersController,
   ImagesController,
   OffersController,
   PublicOffersController,

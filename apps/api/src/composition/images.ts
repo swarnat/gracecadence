@@ -32,7 +32,7 @@ import { verifyWriteActor } from "../security";
 import { recordProvider } from "./record-provider";
 import { IMAGE_USAGE } from "./tokens";
 
-const IMAGE_FILES = Symbol("image files");
+export const IMAGE_FILES = Symbol("image files");
 const IMAGE_CLEANUP = Symbol("image cleanup");
 const IMAGE_PORTS = Symbol("image ports");
 const IMAGE_USES = Symbol("image uses");
