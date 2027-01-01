@@ -19,19 +19,33 @@ export type RoutineGroup = {
   isParishGroup: boolean;
 };
 
+type Groups = { loadGroup(id: string): Promise<RoutineGroup | null> };
+
 /** Requires the right for the group, or globally for the status of people. */
-export async function assertManages(
+export const assertManages = (
   actor: RoutineActor,
   trigger: RoutineTrigger,
-  tx: { loadGroup(id: string): Promise<RoutineGroup | null> },
+  tx: Groups,
+) =>
+  assertManagesIn(
+    actor,
+    trigger.kind === "MEMBERSHIP" ? trigger.groupId : null,
+    tx,
+  );
+
+/** The same for a group, or for the status of people without one. */
+export async function assertManagesIn(
+  actor: RoutineActor,
+  groupId: string | null,
+  tx: Groups,
 ) {
-  if (trigger.kind === "PERSON_STATUS") {
+  if (!groupId) {
     requirePermission(actor, manageRoutines);
     return null;
   }
-  const group = requireFound(await tx.loadGroup(trigger.groupId));
+  const group = requireFound(await tx.loadGroup(groupId));
   requirePermission(actor, manageRoutines, {
-    groupIds: [trigger.groupId],
+    groupIds: [groupId],
     campusId: group.campusId,
   });
   if (!group.isParishGroup)

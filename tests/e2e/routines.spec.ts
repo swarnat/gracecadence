@@ -1,5 +1,5 @@
 import { expect, test, url } from "./fixtures";
-import { fixtures } from "./support/api";
+import { fixtures, post } from "./support/api";
 import { choose } from "./support/select";
 
 test("legt eine Routine mit Vorschau an und zeigt ihre Ausführung", async ({
@@ -81,4 +81,37 @@ test("verwirft eine Vorschau, wenn sich die Routine inzwischen ändert", async (
   await dialog.getByRole("button", { name: "Vorschau" }).click();
   await expect(dialog.getByRole("status")).toContainText("Neue Aufgabe");
   await expect(dialog).not.toContainText("Alte Aufgabe");
+});
+
+test("behält einen archivierten Status beim Bearbeiten", async ({
+  adminPage: page,
+  api,
+}) => {
+  const statuses = "/api/admin/directory/person-statuses";
+  const name = "Früherer Status";
+  const { id } = await post(api, statuses, { name });
+  await post(api, "/api/routines", {
+    name: "Gruß beim Wechsel",
+    trigger: { kind: "PERSON_STATUS", from: null, to: id },
+    templateId: null,
+    followUp: { title: "Melden", note: "", dueInDays: 0, responsibleId: null },
+  });
+  const archived = await api.patch(`${url()}${statuses}/${id}`, {
+    data: { archived: true },
+  });
+  await expect(archived).toBeOK();
+
+  await page.goto(url() + "/verwaltung/routinen");
+  await page
+    .getByRole("article", { name: "Gruß beim Wechsel" })
+    .getByRole("button", { name: "Bearbeiten" })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Danach")).toHaveValue(id);
+  await dialog.getByLabel("Name").fill("Neuer Gruß");
+  await dialog.getByRole("button", { name: "Speichern" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("article", { name: "Neuer Gruß" })).toContainText(
+    name,
+  );
 });

@@ -1,3 +1,4 @@
+import { personLabel } from "@gemeinde/contracts/people";
 import {
   routine,
   routineArchiveInput,
@@ -5,6 +6,7 @@ import {
   routineOptions,
   routinePreview,
   routinePreviewInput,
+  routinePreviewPeopleFilter,
   routineRun,
   routineUpdateInput,
 } from "@gemeinde/contracts/routines";
@@ -55,6 +57,23 @@ export class RoutinesController {
     @Input("body") input: Input<typeof routineInput>,
   ) {
     return this.commands.execute(actor, { name: "routines.create.v1", input });
+  }
+
+  @Get("preview-people")
+  @Contract({
+    query: routinePreviewPeopleFilter,
+    response: personLabel.array(),
+    summary: "Personen, für die sich eine Vorschau zeigen lässt",
+  })
+  previewPeople(
+    @Current() actor: Actor,
+    @Input("query")
+    { groupId }: Input<typeof routinePreviewPeopleFilter>,
+  ) {
+    return this.queries.execute(actor, {
+      name: "routines.list-preview-people.v1",
+      groupId: groupId ?? null,
+    });
   }
 
   @Post("preview")

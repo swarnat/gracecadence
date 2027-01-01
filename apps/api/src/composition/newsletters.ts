@@ -153,14 +153,15 @@ export type NewsletterOperations = ReturnType<typeof newsletterOperations>;
 /** The mails carry no contents; the delivery checks write them. */
 const newsletterMails = (mail: Mail): NewsletterPorts["mails"] => {
   const empty = { subject: "", text: "" };
+  const ofIssue = (issueId: string) => `${newsletterMail.prefix}:${issueId}:`;
   return {
     issue: (issueId, { subscriptionId, ...recipient }) =>
       mail.enqueue(newsletterMail.key({ issueId, subscriptionId }), {
         ...empty,
         ...recipient,
       }),
-    areWaiting: (issueId) =>
-      mail.areWaiting(newsletterMail.prefix + ":" + issueId + ":"),
+    areWaiting: (issueId) => mail.areWaiting(ofIssue(issueId)),
+    cancel: (issueId) => mail.cancelWaiting(ofIssue(issueId)),
     test: (issueId, recipient) =>
       mail.enqueue(newsletterTestMail.key({ issueId, mailId: randomUUID() }), {
         ...empty,

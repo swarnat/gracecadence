@@ -27,6 +27,8 @@ export type Verdict = boolean | MailContents;
 /** Mails of older versions carry the recipient in this key prefix. */
 const legacyMessagePrefix = "message:";
 
+const undelivered = { sentAt: null, failedAt: null, canceledAt: null };
+
 type DeliveryCheck = (
   key: string,
   message: MailRecipient,
@@ -130,6 +132,16 @@ export class MailOutbox {
       .outboundMail.count({ where: { failedAt: { gte: since } } });
   }
 
+  /** Mails whose keys start with the prefix never go out if they still wait. */
+  async cancelWaiting(prefix: string) {
+    await this.db.joinOwnedWrite("mail", ({ outboundMail }) =>
+      outboundMail.updateMany({
+        where: { key: { startsWith: prefix }, ...undelivered },
+        data: { canceledAt: new Date(), encrypted: "" },
+      }),
+    );
+  }
+
   /** What became of the mails whose keys start with one of the prefixes. */
   async deliveries(prefixes: string[]) {
     if (!prefixes.length) return new Map<string, DeliveryState>();
@@ -147,9 +159,7 @@ export class MailOutbox {
     const mail = await this.db.readClient("mail").outboundMail.findFirst({
       where: {
         key: { startsWith: prefix },
-        sentAt: null,
-        failedAt: null,
-        canceledAt: null,
+        ...undelivered,
       },
       select: { id: true },
     });
@@ -167,7 +177,7 @@ export class MailOutbox {
   private async markFailed(id: string) {
     const changed = await this.db.writeOwned("mail", null, ({ outboundMail }) =>
       outboundMail.updateMany({
-        where: { id, sentAt: null, canceledAt: null, failedAt: null },
+        where: { id, ...undelivered },
         data: { failedAt: new Date(), encrypted: "" },
       }),
     );

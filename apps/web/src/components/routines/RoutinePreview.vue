@@ -23,16 +23,12 @@ const groupId = computed(() =>
 );
 const choices = useLatest(async (signal): Promise<PersonLabel[]> => {
   if (groupId.value === "") return [];
-  if (!groupId.value) return result(api.GET("/api/people/names", { signal }));
-  const members = await result(
-    api.GET("/api/groups/{id}/member-history", {
-      params: { path: { id: groupId.value } },
+  return result(
+    api.GET("/api/routines/preview-people", {
+      params: { query: { groupId: groupId.value } },
       signal,
     }),
   );
-  return [
-    ...new Map(members.map(({ person }) => [person.id, person])).values(),
-  ];
 });
 async function loadPeople() {
   personId.value = "";

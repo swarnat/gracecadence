@@ -39,6 +39,8 @@ export type NewsletterPorts = {
     ): Promise<void>;
     /** Whether mails of the issue still wait for their delivery. */
     areWaiting(issueId: string): Promise<boolean>;
+    /** Those that still wait never go out. */
+    cancel(issueId: string): Promise<void>;
     test(issueId: string, mail: EmptyMail): Promise<void>;
     confirmation(subscriptionId: string, mail: EmptyMail): Promise<void>;
   };

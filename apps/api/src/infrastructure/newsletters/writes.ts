@@ -39,12 +39,17 @@ export const newsletterWrites = (
         revision: { increment: 1 },
       },
     });
+    if (!archived) return;
     // An issue on its way ends here and does not come back much later.
-    if (archived)
-      await tx.newsletterIssue.updateMany({
-        where: { newsletterId: id, state: "SENDING" },
-        data: { state: "SENT" },
-      });
+    await tx.newsletterIssue.updateMany({
+      where: { newsletterId: id, state: "SENDING" },
+      data: { state: "SENT" },
+    });
+    const issues = await tx.newsletterIssue.findMany({
+      where: { newsletterId: id, state: "SENT" },
+      select: { id: true },
+    });
+    for (const issue of issues) await ports.mails.cancel(issue.id);
   },
   async removeAddress(newsletterId, email) {
     await tx.newsletterSubscription.deleteMany({

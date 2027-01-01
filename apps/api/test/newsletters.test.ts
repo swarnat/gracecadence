@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type {
   Newsletter,
   NewsletterIssue,
@@ -253,6 +254,29 @@ describe("Newsletter", () => {
     expect(await mine()).toMatchObject({ subscribed: true });
     await reader.client.json(`${base}/${id}/subscription`, "DELETE");
     expect(await mine()).toBeUndefined();
+  });
+
+  it("verschickt nach dem Fortsetzen keine alten Mails", async () => {
+    const { id } = await newsletter("Rundbrief Pause");
+    await subscribed(id, "Rundbrief Pause", "rundpause@example.test");
+    const issue = await draft(id, "Abgebrochen");
+    await send(issue.id);
+    await sent(issue.id);
+    const waiting = await env.db.outboundMail.create({
+      data: {
+        key: `newsletter:${issue.id}:${randomUUID()}`,
+        encrypted: "sealed",
+      },
+    });
+    const archive = (archived: boolean, revision: number) =>
+      office.json(`${base}/${id}/archive`, "PATCH", { archived, revision });
+    await archive(true, 0);
+    await archive(false, 1);
+    const mail = await env.db.outboundMail.findUniqueOrThrow({
+      where: { id: waiting.id },
+    });
+    expect(mail).toMatchObject({ sentAt: null, encrypted: "" });
+    expect(mail.canceledAt).not.toBeNull();
   });
 
   it("beendet mit einem Klick nur dieses Abo", async () => {

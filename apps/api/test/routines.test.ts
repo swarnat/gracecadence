@@ -364,6 +364,14 @@ describe("Routinen", () => {
     await grant(team.id, "person.read", "GROUP", own.id, 2);
     const listed = await leader.json<Routine[]>(base);
     expect(listed).toMatchObject([{ id: routineId, responsible: null }]);
+    // Choosing somebody for the preview needs no right to read groups.
+    const people = (query: string) =>
+      leader.call(base + "/preview-people" + query);
+    expect(await (await people("?groupId=" + own.id)).json()).toMatchObject([
+      { id: guest.id },
+    ]);
+    expect((await people("")).status).toBe(403);
+    expect((await people("?groupId=" + team.id)).status).toBe(403);
     const shown = () =>
       leader.json<RoutinePreview>(base + "/preview", "POST", {
         routine,
