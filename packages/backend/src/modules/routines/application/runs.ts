@@ -65,10 +65,10 @@ export type LoadedRun = {
   /** The state that the person has today. */
   state: string | null;
   /**
-   * The state on the day before the change, if the change was entered ahead.
-   * It may have been moved since, which starts a run of its own.
+   * What changes on the due day, if the change was entered ahead. It may have
+   * been moved since, which starts a run of its own.
    */
-  previous?: string | null;
+  transition?: { from: string | null; to: string | null };
   routine: RoutineInput & { archived: boolean };
   /** Used even if it was archived since. */
   template: RoutineTemplate | null;
@@ -93,12 +93,11 @@ export interface RunTransaction {
 }
 
 /** Whether the change that started the run still holds. */
-const applies = ({ routine, group, state, previous }: LoadedRun) =>
+const applies = ({ routine, group, state, transition }: LoadedRun) =>
   !routine.archived &&
   !group?.archived &&
   state === routine.trigger.to &&
-  (previous === undefined ||
-    startsWith(routine.trigger, { from: previous, to: state }));
+  (!transition || startsWith(routine.trigger, transition));
 
 /**
  * Carries out a run in one transaction: either everything happens or the job
