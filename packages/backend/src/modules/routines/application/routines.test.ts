@@ -5,6 +5,7 @@ import type { RoutineActor, RoutineTarget } from "./capabilities.js";
 import {
   archiveRoutine,
   createRoutine,
+  listPreviewPeople,
   previewRoutine,
   updateRoutine,
   type StoredRoutine,
@@ -172,6 +173,23 @@ describe("configuring routines", () => {
     const paused = memory({ archivedAt: new Date(0) });
     await archive(paused, false);
     expect(paused.setArchivedAt).toHaveBeenCalledWith(routineId, null);
+  });
+
+  it("lists people for a preview only with the right", async () => {
+    const people = vi.fn(() => Promise.resolve([]));
+    const list = (scope: "GROUP" | "GLOBAL", groupId: string | null) =>
+      listPreviewPeople(
+        actor(scope),
+        { name: "routines.list-preview-people.v1", groupId },
+        { loadGroup: memory().tx.loadGroup, people },
+      );
+    await expect(list("GROUP", null)).rejects.toMatchObject({
+      code: "forbidden",
+    });
+    expect(people).not.toHaveBeenCalled();
+    await list("GROUP", group);
+    await list("GLOBAL", null);
+    expect(people.mock.calls).toEqual([[group], [null]]);
   });
 
   it("previews mail and task for one person", async () => {

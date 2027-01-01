@@ -90,7 +90,7 @@ const save = () =>
           >{{ $t("common.name") }}
           <input v-model="draft.name" maxlength="150" required />
         </label>
-        <RoutineTrigger v-model="draft" :options="options" />
+        <RoutineTrigger v-model="draft" :options="options" :routine="routine" />
         <div>
           <SearchSelect
             v-model="draft.templateId"
