@@ -9,7 +9,12 @@ import {
   updateRoutine,
   type StoredRoutine,
 } from "./routines.js";
-import { recordRoutineEvent, runRoutine, type LoadedRun } from "./runs.js";
+import {
+  recordRoutineEvent,
+  runRoutine,
+  transferRoutines,
+  type LoadedRun,
+} from "./runs.js";
 
 const uuid = (number: number) => `00000000-0000-4000-8000-00000000000${number}`;
 const [group, person, leader, template, status, routineId] = [
@@ -302,5 +307,42 @@ describe("running routines", () => {
   });
   it("leaves a run alone until its day", async () => {
     expect(await run({ dueOn: "2027-06-01" })).toEqual([]);
+  });
+});
+
+describe("merging people", () => {
+  it("leaves one run for each change", async () => {
+    const run = (id: string, dueOn: string, waiting = true) => ({
+      id,
+      routineId: "welcome",
+      dueOn,
+      waiting,
+    });
+    const finish = vi.fn(() => Promise.resolve());
+    const move = vi.fn(() => Promise.resolve());
+    await transferRoutines(
+      {
+        name: "routines.transfer-person.v1",
+        fromPersonId: person,
+        toPersonId: uuid(9),
+      },
+      {
+        move,
+        finish,
+        runs: () =>
+          Promise.resolve([
+            run("first", "2027-06-01"),
+            run("second", "2027-06-01"),
+            run("late", "2027-05-10"),
+            run("acted", "2027-05-10", false),
+            { ...run("other", "2027-06-01"), routineId: "goodbye" },
+          ]),
+      },
+    );
+    expect(move).toHaveBeenCalledWith(person, uuid(9));
+    expect(finish.mock.calls).toEqual([
+      ["second", "SKIPPED"],
+      ["late", "SKIPPED"],
+    ]);
   });
 });

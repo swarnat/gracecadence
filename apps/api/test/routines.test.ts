@@ -199,6 +199,26 @@ describe("Routinen", () => {
     expect(await followUpsOf(guest.id)).toHaveLength(1);
   });
 
+  it("begrüßt eine Person nach dem Zusammenführen nur einmal", async () => {
+    const choir = await group("Routinezwilling");
+    const routine = await office.add(base, welcome(choir, null));
+    const [kept, twin] = [
+      await person("Routinebleibt"),
+      await person("Routinezwilling"),
+    ];
+    for (const { id } of [kept, twin]) {
+      await join(choir, id, "PENDING");
+      await join(choir, id, "ACTIVE", dayAfter(5));
+    }
+    await outcome(routine.id, "WAITING", 2);
+    await office.json(`/api/people/${kept.id}/merge`, "POST", {
+      sourceId: twin.id,
+      takeFromSource: [],
+    });
+    await outcome(routine.id, "WAITING");
+    await outcome(routine.id, "SKIPPED");
+  });
+
   it("erfasst auch das Ende einer befristeten Mitgliedschaft", async () => {
     const choir = await group("Routineende");
     const goodbye = welcome(choir, null, {
