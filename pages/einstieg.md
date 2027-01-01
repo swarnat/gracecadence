@@ -37,6 +37,13 @@ Zum Ausschalten öffnest du **Mein Konto**, gibst dein aktuelles Passwort und ei
 
 Scanne bei der Einrichtung den **QR-Code** mit deiner Authenticator-App oder übertrage den Einrichtungsschlüssel. Beim Bestätigen akzeptiert der Bestätigungscode auch eine Schreibweise mit Leerzeichen. Mit **Abbrechen** schließt du die Einrichtung. Nach dem Aktivieren kannst du die einmalig angezeigten Wiederherstellungscodes über **Codes herunterladen** sichern. Verlässt du **Mein Konto**, solange die Codes angezeigt werden, fragt die Anwendung nach: Mit **Abbrechen** bleibst du auf der Seite, mit **Seite verlassen** gehst du weiter. Die Codes lassen sich danach nicht erneut anzeigen.
 
+## Benachrichtigungen und Newsletter einstellen
+
+Unter **Mein Konto** legst du fest, was dich erreicht:
+
+- **Benachrichtigungen:** Du bestimmst, wann E-Mails zu neuen Beiträgen und zu deinen Aufgaben kommen, und schaltest auf Wunsch Hinweise auf dem Handy oder Rechner ein. Mehr dazu unter [Benachrichtigungen](./benachrichtigungen.md).
+- **Meine Newsletter:** Hier abonnierst du die Newsletter deiner Gemeinde oder bestellst sie ab. Der Abschnitt fehlt, solange es keinen gibt. Mehr dazu unter [Newsletter](./newsletter.md).
+
 ## In Auswahlfeldern suchen
 
 Felder für Personen, Gruppen, Events, Ressourcen und Rechte haben eine Suche. Klicke in das Feld und tippe einen Teil des Namens. Groß- und Kleinschreibung, Akzente und Umlautpunkte spielen keine Rolle: „muller“ findet auch „Müller“. Mehrere Wörter dürfen in beliebiger Reihenfolge stehen. Mit den Pfeiltasten und der Eingabetaste wählst du ohne Maus aus.
