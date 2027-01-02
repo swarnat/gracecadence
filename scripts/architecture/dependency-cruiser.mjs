@@ -249,7 +249,7 @@ export default {
               adapter,
               "^apps/api/src/(" + dependencies.join("|") + ")\\.ts$",
               // Shared helpers for all adapters, not module transitions.
-              "^apps/api/src/infrastructure/(write-transaction|use-case-input|stored-secrets)\\.ts$",
+              "^apps/api/src/infrastructure/(write-transaction|use-case-input|stored-secrets|pdf)\\.ts$",
             ],
           },
         ),

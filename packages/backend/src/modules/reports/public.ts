@@ -1,4 +1,5 @@
 export { closeMonths, type MonthCounts } from "./application/close-months.js";
+export { exportReportPdf, type PrintedReport } from "./application/print.js";
 export { exportReportCsv, getReport } from "./application/report.js";
 export {
   exportUsageCsv,

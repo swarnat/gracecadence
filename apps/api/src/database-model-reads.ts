@@ -138,8 +138,8 @@ export const crossModuleReads = {
     "Relationship",
     "Settings",
   ],
-  // Only the names of what the numbers are split by.
-  reports: ["Campus", "EventGroup", "GroupType", "PersonStatus"],
+  // Only the names of what the numbers are split by, and of the parish.
+  reports: ["Campus", "EventGroup", "GroupType", "PersonStatus", "Settings"],
   screens: ["Campus"],
   resources: [
     "Campus",

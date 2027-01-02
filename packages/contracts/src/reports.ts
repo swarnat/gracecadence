@@ -24,6 +24,23 @@ export const reportSections = [
   "MEMBERS",
   "PEOPLE",
 ] as const;
+/** Headings of the groups, on the page and in the printed report. */
+export const reportSectionLabels = {
+  EVENTS: "Veranstaltungen",
+  SERVICES: "Dienste",
+  REGISTRATIONS: "Anmeldungen",
+  MEMBERS: "Mitglieder der Gruppen",
+  PEOPLE: "Personen",
+} as const satisfies Record<(typeof reportSections)[number], string>;
+/** What readers must know about all numbers. */
+export const reportHints = {
+  provisionalHint:
+    "Vorläufige Zahlen ändern sich noch, zum Beispiel durch Nachträge. Ein Monat ist abgeschlossen, wenn auch der folgende vorbei ist. Danach bleiben die Zahlen gleich, auch wenn jemand gelöscht wird.",
+  unknownHint:
+    "Ein Strich bedeutet, dass die Zahl nicht bekannt ist. Personen und Mitglieder werden erst seit Einführung der Auswertungen am Monatsende gezählt.",
+  noAttendance:
+    "Wer an Treffen tatsächlich teilnimmt, wird nicht erfasst und steht deshalb nicht in der Auswertung.",
+} as const;
 export const sectionOfSource = {
   services: "SERVICES",
   registrations: "REGISTRATIONS",
@@ -255,6 +272,14 @@ export const reportsExportCsvQuery = z.object({
   name: z.literal("reports.export-csv.v1"),
   ...filter,
 });
+/**
+ * The same numbers with the lists of songs and resources as a PDF for
+ * printing. Rights and errors as above.
+ */
+export const reportsExportPdfQuery = z.object({
+  name: z.literal("reports.export-pdf.v1"),
+  ...filter,
+});
 
 /**
  * What was used in some months, the most used first. Rights and errors as for
@@ -281,4 +306,5 @@ export type ReportFilter = z.infer<typeof reportFilter>;
 export type ReportMetric = z.infer<typeof reportMetric>;
 export type Report = z.infer<typeof report>;
 export type ReportsGetQuery = z.infer<typeof reportsGetQuery>;
+export type ReportsExportPdfQuery = z.infer<typeof reportsExportPdfQuery>;
 export type ReportsExportCsvQuery = z.infer<typeof reportsExportCsvQuery>;

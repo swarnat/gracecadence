@@ -4,13 +4,20 @@ import {
   usageListKey,
   usageReport,
 } from "@gemeinde/contracts/reports";
-import { Controller, Get, Header, Inject } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  Header,
+  Inject,
+  StreamableFile,
+} from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { z } from "zod";
 import type { Actor } from "./access";
 import { ApiSession, Contract, Current, Input } from "./http";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 
+const disposition = "Content-Disposition";
 const listParam = z.object({ list: usageListKey });
 
 @ApiTags("Auswertungen")
@@ -36,7 +43,7 @@ export class ReportsController {
 
   @Get("export.csv")
   @Header("Content-Type", "text/csv; charset=utf-8")
-  @Header("Content-Disposition", 'attachment; filename="auswertung.csv"')
+  @Header(disposition, 'attachment; filename="auswertung.csv"')
   @Contract({
     query: reportFilter,
     response: "csv",
@@ -50,6 +57,25 @@ export class ReportsController {
       name: "reports.export-csv.v1",
       filter,
     });
+  }
+
+  @Get("export.pdf")
+  @Header(disposition, 'inline; filename="auswertung.pdf"')
+  @Header("Cache-Control", "no-store")
+  @Contract({
+    query: reportFilter,
+    response: "pdf-file",
+    summary: "Kennzahlen, Lieder und Ressourcen als PDF zum Drucken",
+  })
+  async exportPdf(
+    @Current() actor: Actor,
+    @Input("query") filter: Input<typeof reportFilter>,
+  ) {
+    const content = await this.queries.execute(actor, {
+      name: "reports.export-pdf.v1",
+      filter,
+    });
+    return new StreamableFile(content, { type: "application/pdf" });
   }
 
   @Get("usage")
@@ -70,7 +96,7 @@ export class ReportsController {
 
   @Get("usage/:list/export.csv")
   @Header("Content-Type", "text/csv; charset=utf-8")
-  @Header("Content-Disposition", 'attachment; filename="nutzung.csv"')
+  @Header(disposition, 'attachment; filename="nutzung.csv"')
   @Contract({
     params: listParam,
     query: reportFilter,

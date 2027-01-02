@@ -1,6 +1,7 @@
 import {
   closeMonths,
   exportReportCsv,
+  exportReportPdf,
   exportUsageCsv,
   getReport,
   getUsageReport,
@@ -8,6 +9,7 @@ import {
   type FactSource,
   type MetricSources,
   type MonthCounts,
+  type PrintedReport,
   type ReportActor,
   type UsageSources,
 } from "@gemeinde/backend/reports";
@@ -19,12 +21,14 @@ import {
   type MetricSourceKey,
   type MetricSplit,
   type ReportsExportCsvQuery,
+  type ReportsExportPdfQuery,
   type ReportsExportUsageCsvQuery,
   type ReportsGetQuery,
   type ReportsGetUsageQuery,
 } from "@gemeinde/contracts/reports";
-import { keysOf } from "@gemeinde/foundation";
+import { keysOf, parishTimeZone, systemClock } from "@gemeinde/foundation";
 import type { MetricValue, Prisma } from "@prisma/client";
+import { printReport } from "./report-pdf";
 
 type Tx = Prisma.TransactionClient;
 type ReportDatabase = {
@@ -48,6 +52,11 @@ type ReportPorts = {
     write(day: string): Date;
   };
 };
+
+const printDate = new Intl.DateTimeFormat("de-DE", {
+  dateStyle: "long",
+  timeZone: parishTimeZone,
+});
 
 const partColumns = {
   EVENT_GROUP: "eventGroupId",
@@ -99,6 +108,16 @@ const partRecords = {
   STATUS: (tx: Tx) => tx.personStatus.findMany(named),
 } satisfies Record<MetricSplit, unknown>;
 
+const printer = (db: ReportDatabase) => async (printed: PrintedReport) => {
+  const { name } = await db.readOwned("reports", (tx) =>
+    tx.settings.findFirstOrThrow({ select: { name: true } }),
+  );
+  return printReport(printed, {
+    parish: name,
+    date: printDate.format(systemClock.now()),
+  });
+};
+
 export function createReportUseCases(db: ReportDatabase, ports: ReportPorts) {
   const firstDay = (month: string) => ports.days.write(month + "-01");
   const monthName = (day: Date) => ports.days.read(day).slice(0, 7);
@@ -145,6 +164,7 @@ export function createReportUseCases(db: ReportDatabase, ports: ReportPorts) {
           : [];
       });
     },
+    print: printer(db),
     async closedMonths(source: MetricSourceKey) {
       const rows = await db.readOwned("reports", (tx) =>
         tx.metricClosing.findMany({
@@ -169,6 +189,8 @@ export function createReportUseCases(db: ReportDatabase, ports: ReportPorts) {
       getReport(query, ports.principal(actor), port),
     exportCsv: (actor: AccountActor, query: ReportsExportCsvQuery) =>
       exportReportCsv(query, ports.principal(actor), port),
+    exportPdf: (actor: AccountActor, query: ReportsExportPdfQuery) =>
+      exportReportPdf(query, ports.principal(actor), port),
     getUsage: (actor: AccountActor, query: ReportsGetUsageQuery) =>
       getUsageReport(query, ports.principal(actor), port),
     exportUsageCsv: (actor: AccountActor, query: ReportsExportUsageCsvQuery) =>

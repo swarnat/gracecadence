@@ -1,16 +1,13 @@
 import type { Letter } from "@gemeinde/backend/messaging";
-import fontkit from "@pdf-lib/fontkit";
-import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
 import { setImmediate as breathe } from "node:timers/promises";
-import { PageSizes, PDFDocument, type PDFFont, type PDFPage } from "pdf-lib";
+import {
+  PageSizes,
+  type PDFDocument,
+  type PDFFont,
+  type PDFPage,
+} from "pdf-lib";
+import { createPdf, mm, printable, wrapLines, type Fonts } from "../pdf";
 
-const resolve = createRequire(__filename).resolve;
-/** The standard fonts of PDF lack letters of Polish or Turkish names. */
-const loadFont = (name: string) =>
-  readFile(resolve(`dejavu-fonts-ttf/ttf/${name}.ttf`));
-
-const mm = (millimetres: number) => (millimetres * 72) / 25.4;
 /** Places on the page after DIN 5008 B, for envelopes with a window. */
 const layout = {
   left: mm(25),
@@ -27,36 +24,6 @@ const senderSize = 7;
 const [pageWidth, pageHeight] = PageSizes.A4;
 const textWidth = pageWidth - layout.left - layout.right;
 
-/** Breaks a paragraph at spaces, and words that are too long anywhere. */
-export function wrapLines(
-  paragraph: string,
-  fits: (line: string) => boolean,
-): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of paragraph.split(/\s+/u).filter(Boolean)) {
-    const longer = line ? line + " " + word : word;
-    if (fits(longer)) {
-      line = longer;
-      continue;
-    }
-    if (line) lines.push(line);
-    line = "";
-    for (const letter of word) {
-      if (line && !fits(line + letter)) {
-        lines.push(line);
-        line = "";
-      }
-      line += letter;
-    }
-  }
-  return [...lines, line];
-}
-
-/** Control characters have no glyph and would show as boxes. */
-const printable = (text: string) => text.replaceAll(/[^\P{C}\n]/gu, "");
-
-type Fonts = { regular: PDFFont; bold: PDFFont };
 type Heading = { parish: string; date: string };
 
 function drawHead(
@@ -119,14 +86,7 @@ function drawLetter(
 
 /** Prints every letter on pages of its own. */
 export async function printLetters(letters: Letter[], heading: Heading) {
-  const pdf = await PDFDocument.create();
-  pdf.registerFontkit(fontkit);
-  // Ligatures would make names hard to search and copy.
-  const options = { subset: true, features: { liga: false } };
-  const fonts = {
-    regular: await pdf.embedFont(await loadFont("DejaVuSans"), options),
-    bold: await pdf.embedFont(await loadFont("DejaVuSans-Bold"), options),
-  };
+  const { pdf, fonts } = await createPdf();
   for (const letter of letters) {
     drawLetter(pdf, letter, heading, fonts);
     // Hundreds of letters must not hold up other requests.

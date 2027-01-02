@@ -1749,6 +1749,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/reports/export.pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kennzahlen, Lieder und Ressourcen als PDF zum Drucken */
+    get: operations["ReportsController_exportPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/reports/usage": {
     parameters: {
       query?: never;
@@ -10636,6 +10653,29 @@ export interface operations {
         };
         content: {
           "text/csv": string;
+        };
+      };
+    };
+  };
+  ReportsController_exportPdf: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        campusId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": string;
         };
       };
     };

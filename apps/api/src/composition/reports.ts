@@ -5,6 +5,7 @@ import type {
 } from "@gemeinde/backend/reports";
 import {
   reportsExportCsvQuery,
+  reportsExportPdfQuery,
   reportsExportUsageCsvQuery,
   reportsGetQuery,
   reportsGetUsageQuery,
@@ -32,6 +33,7 @@ const reportOperations = ({ reports }: { reports: ReportUseCases }) => ({
   queries: [
     operation(reportsGetQuery, reports.get),
     operation(reportsExportCsvQuery, reports.exportCsv),
+    operation(reportsExportPdfQuery, reports.exportPdf),
     operation(reportsGetUsageQuery, reports.getUsage),
     operation(reportsExportUsageCsvQuery, reports.exportUsageCsv),
   ],

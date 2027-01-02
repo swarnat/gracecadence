@@ -41,6 +41,14 @@ test("zeigt Kennzahlen mit Zählregel, Verlauf und Export", async ({
   await page.getByRole("button", { name: "CSV exportieren" }).click();
   expect((await download).suggestedFilename()).toBe("auswertung.csv");
 
+  const print = page.getByRole("link", { name: "PDF zum Drucken" });
+  await expect(print).toHaveAttribute("target", "_blank");
+  const pdf = await page.request.get(
+    url() + ((await print.getAttribute("href")) ?? ""),
+  );
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+  expect(new URL(pdf.url()).searchParams.get("campusId")).toBeTruthy();
+
   await page.setViewportSize({ width: 375, height: 740 });
   const fits = await page.evaluate(
     () => document.documentElement.scrollWidth <= window.innerWidth,
