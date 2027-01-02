@@ -140,7 +140,7 @@ describe("public pages", () => {
   it("lets somebody who only publishes find and open the events", async () => {
     const { eventGroupId, event } = await place("Freigabeort");
     const { id } = await event("Lesung");
-    const { id: foreign } = await (await place("Fremdort")).event("Vortrag");
+    const { id: foreign } = await (await place("Vortragsort")).event("Vortrag");
     const { id: personId } = await person("Pia", "pia@example.test");
     const publishers = await group("Nur Freigabe", "USER");
     await member(

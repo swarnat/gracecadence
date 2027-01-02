@@ -185,13 +185,13 @@ export function createEventPublication(
   });
   return {
     publish: (actor: Actor, command: EventsPublishCommand) =>
-      publishEvent(command, publisher(actor), port(actor)),
+      publishEvent(publisher(actor), command, port(actor)),
     withdraw: (actor: Actor, command: EventsWithdrawCommand) =>
-      withdrawEvent(command, publisher(actor), port(actor)),
+      withdrawEvent(publisher(actor), command, port(actor)),
     get: (actor: Actor, query: EventsGetPublicationQuery) =>
       getEventPublication(
-        query,
         publisher(actor),
+        query,
         publicationReads(db.readClient("events")),
       ),
   };
