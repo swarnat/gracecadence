@@ -21,6 +21,7 @@ export type ModelAuditPolicy = {
   visible?: readonly string[];
 };
 
+/** The digest of a secret link or sign-in. */
 const accountDigest = { redact: ["digest"] } as const;
 
 export const auditPolicy = {
@@ -167,6 +168,8 @@ export const auditPolicy = {
   PushSubscription: { audited: false },
   Image: { redact: ["name"] },
   ImageFolder: { redact: ["name"] },
+  EmbedOrigin: {},
+  Screen: accountDigest,
   // Derived from other records; the closing itself says when.
   MetricClosing: { audited: false },
   MetricValue: { audited: false },

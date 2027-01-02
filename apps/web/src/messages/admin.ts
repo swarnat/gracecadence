@@ -103,6 +103,9 @@ export const admin = {
       "Zahlen, die zu Veranstaltungen eingetragen und in den Auswertungen zusammengezählt werden.",
     kontakt:
       "Formular für Gäste ohne Konto und wer sich um welches Anliegen kümmert.",
+    einbettung:
+      "Zeigt veröffentlichte Termine, Angebote und Gruppen auf deiner eigenen Website.",
+    bildschirme: "Zeigen im Foyer, was in der Gemeinde ansteht.",
     routinen:
       "E-Mails und Aufgaben, die bei einem Statuswechsel von selbst entstehen.",
     newsletter: "Neuigkeiten für alle, die sie abonniert haben.",

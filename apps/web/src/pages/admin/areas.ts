@@ -1,5 +1,6 @@
 import { computed, defineAsyncComponent, type Component } from "vue";
 import { useI18n } from "vue-i18n";
+import { mayManageScreens } from "../../navigation";
 import { useSession } from "../../session";
 import type { AdminAreaKey } from "./keys";
 import { active, manage, useAdminStore, type AdminResource } from "./store";
@@ -52,6 +53,12 @@ export const adminAreaViews: Record<
   },
   kontakt: {
     component: defineAsyncComponent(() => import("./AdminContact.vue")),
+  },
+  einbettung: {
+    component: defineAsyncComponent(() => import("./AdminEmbedding.vue")),
+  },
+  bildschirme: {
+    component: defineAsyncComponent(() => import("./AdminScreens.vue")),
   },
   routinen: {
     component: defineAsyncComponent(() => import("./AdminRoutines.vue")),
@@ -136,6 +143,16 @@ function usePlainAreas() {
       key: "kontakt",
       label: t("contact.admin"),
       show: session.has(manage.settings),
+    },
+    {
+      key: "einbettung",
+      label: t("embedding.title"),
+      show: session.has(manage.settings),
+    },
+    {
+      key: "bildschirme",
+      label: t("screens.title"),
+      show: mayManageScreens(session),
     },
     {
       key: "routinen",

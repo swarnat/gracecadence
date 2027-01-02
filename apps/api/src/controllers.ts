@@ -28,6 +28,11 @@ import {
   GroupPublicationController,
   PublicGroupsController,
 } from "./group-publication.controller";
+import { EmbeddingController } from "./embedding.controller";
+import {
+  PublicScreensController,
+  ScreensController,
+} from "./screens.controller";
 import { PublicPagesController } from "./public-pages.controller";
 import { ReportsController } from "./reports.controller";
 import { RoutinesController } from "./routines.controller";
@@ -60,6 +65,9 @@ export const apiControllers = [
   GroupPublicationController,
   PublicGroupsController,
   PublicPagesController,
+  EmbeddingController,
+  ScreensController,
+  PublicScreensController,
   ReportsController,
   NewslettersController,
   NewsletterIssuesController,

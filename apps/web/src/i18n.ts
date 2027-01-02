@@ -39,6 +39,7 @@ import { registrations } from "./messages/registrations";
 import { facts } from "./messages/facts";
 import { reports } from "./messages/reports";
 import { publicPages } from "./messages/public-pages";
+import { embedding, screens } from "./messages/public-screens";
 import { documents } from "./messages/documents";
 import { shell } from "./messages/shell";
 import { account } from "./messages/account";
@@ -87,6 +88,8 @@ const de = {
   facts,
   reports,
   publicPages,
+  embedding,
+  screens,
   documents,
   shell,
   account,

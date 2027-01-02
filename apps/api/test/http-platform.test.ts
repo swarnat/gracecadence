@@ -65,6 +65,8 @@ describe("HTTP-Grundlagen", () => {
       "/api/newsletter-link/confirm",
       "/api/newsletter-link/end",
       "/api/public/frame",
+      "/api/public/screens/view",
+      "/api/public/screens/image",
       "/api/public/groups",
       "/api/public/groups/{id}",
       "/api/public/images/{id}",

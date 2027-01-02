@@ -1,4 +1,5 @@
 export {
+  announcementSlides,
   deleteAnnouncement,
   deleteExpiredAnnouncements,
   listAnnouncements,

@@ -130,6 +130,14 @@
     "./public-pages": {
       "types": "./dist/public-pages.d.ts",
       "default": "./dist/public-pages.js"
+    },
+    "./embedding": {
+      "types": "./dist/embedding.d.ts",
+      "default": "./dist/embedding.js"
+    },
+    "./screens": {
+      "types": "./dist/screens.d.ts",
+      "default": "./dist/screens.js"
     }
   },
   "scripts": {

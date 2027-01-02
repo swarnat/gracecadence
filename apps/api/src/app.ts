@@ -27,6 +27,7 @@ import { wikiProviders } from "./composition/wiki";
 import { registrationProviders } from "./composition/registrations";
 import { reportProviders } from "./composition/reports";
 import { resourceProviders } from "./composition/resources";
+import { screenProviders } from "./composition/screens";
 import { servicePlanningProviders } from "./composition/service-planning";
 import { songProviders } from "./composition/songs";
 import { AppConfig } from "./config";
@@ -82,6 +83,7 @@ class HealthController {
     ...imageProviders,
     ...reportProviders,
     ...resourceProviders,
+    ...screenProviders,
     ...servicePlanningProviders,
     ...songProviders,
     commandRegistryProvider,

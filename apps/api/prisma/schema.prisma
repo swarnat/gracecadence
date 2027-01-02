@@ -66,6 +66,28 @@ model Settings {
   privacyUrl          String?
 }
 
+/// A website that may embed the public lists, for example https://example.org.
+model EmbedOrigin {
+  id     String @id @default(uuid())
+  origin String @unique
+}
+
+/// A screen in the foyer. Whoever has its link sees what it shows.
+model Screen {
+  id            String    @id @default(uuid())
+  name          String
+  /// Without a campus it shows the events of all of them.
+  campusId      String?
+  days          Int
+  announcements Boolean   @default(false)
+  digest        String    @unique
+  createdAt     DateTime  @default(now())
+  revokedAt     DateTime?
+  campus        Campus?   @relation(fields: [campusId], references: [id], onDelete: Restrict)
+
+  @@index([campusId])
+}
+
 model Campus {
   id          String       @id @default(uuid())
   name        String       @unique
@@ -78,6 +100,7 @@ model Campus {
 
   contactRoutes ContactRoute[]
   metricValues  MetricValue[]
+  screens       Screen[]
 }
 
 model PersonStatus {

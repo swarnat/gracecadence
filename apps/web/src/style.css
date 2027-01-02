@@ -565,6 +565,10 @@ tbody tr:last-child > * {
   width: min(100%, 500px);
   margin: 0 auto;
 }
+/* A public list inside another website. */
+.embedded {
+  padding: var(--space-4);
+}
 .public-brand {
   display: flex;
   gap: var(--space-2);

@@ -99,6 +99,8 @@ export const modelWriteOwners = {
   PushSubscription: "notifications",
   Image: "images",
   ImageFolder: "images",
+  EmbedOrigin: "administration",
+  Screen: "screens",
   MetricClosing: "reports",
   MetricValue: "reports",
   Resource: "resources",
@@ -156,10 +158,11 @@ const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
 /**
  * Models whose records are deleted while the audit log keeps them.
  * Announcements carry the day of their deletion, and a withdrawn publication
- * leaves its event behind. Models in neither list are archived instead.
+ * leaves its event behind. A website that may no longer embed pages is gone. Models in neither list are archived instead.
  */
 const deletableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "Announcement",
+  "EmbedOrigin",
   "EventPublication",
   "SeriesPublication",
 ]);

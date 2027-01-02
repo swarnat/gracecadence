@@ -27,6 +27,7 @@ export const rateLimits = {
   publicFile: { bucket: "public-documents", ...publicDownloads },
   publicOffers: { bucket: "public-offers", ...publicDownloads },
   publicPages: { bucket: "public-pages", ...publicDownloads },
+  screen: { bucket: "screen", ...publicDownloads },
   calendarFeed: { bucket: "calendar-feed", ...publicDownloads },
   serviceLink: { bucket: "service-link", ...linkAttempts },
   guestLink: { bucket: "guest-link", ...linkAttempts },

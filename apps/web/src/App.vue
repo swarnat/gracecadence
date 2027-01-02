@@ -136,7 +136,8 @@ function stop() {
 </script>
 
 <template>
-  <PublicShell v-if="publicPage" />
+  <RouterView v-if="route.meta.frameless" />
+  <PublicShell v-else-if="publicPage" />
   <div v-else class="shell">
     <aside :class="{ expanded: drawer }" class="sidebar">
       <RouterLink class="brand" to="/">

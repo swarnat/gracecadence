@@ -12,7 +12,12 @@ import { Database } from "./database";
 import { activate } from "./infrastructure/plugins/store";
 import { AppModule } from "./app";
 import { AppConfig, COOKIE, features } from "./config";
-import { securityHeaders, strictTransportSecurity } from "./http-hardening";
+import {
+  embeddingHeaders,
+  securityHeaders,
+  strictTransportSecurity,
+} from "./http-hardening";
+import { allowedEmbedOrigins } from "./composition/administration";
 import { applySecret } from "./composition/secret-rotation";
 import { namedSchemas } from "./http";
 import { serveSpa } from "./spa";
@@ -84,6 +89,7 @@ export async function start() {
       app,
       describeApi(app, config.sessionCookie),
     );
+  app.use(embeddingHeaders(() => allowedEmbedOrigins(app.get(Database))));
   serveSpa(
     app.getHttpAdapter().getInstance(),
     resolve(__dirname, "../../web/dist"),

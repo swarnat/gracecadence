@@ -25,6 +25,8 @@ import * as registrations from "@gemeinde/contracts/registrations";
 import * as eventPublication from "@gemeinde/contracts/event-publication";
 import * as groupPublication from "@gemeinde/contracts/group-publication";
 import * as publicPages from "@gemeinde/contracts/public-pages";
+import * as embedding from "@gemeinde/contracts/embedding";
+import * as screens from "@gemeinde/contracts/screens";
 import * as reports from "@gemeinde/contracts/reports";
 import * as resources from "@gemeinde/contracts/resources";
 import * as servicePlanning from "@gemeinde/contracts/service-planning";
@@ -58,6 +60,8 @@ const contracts = [
   eventPublication,
   groupPublication,
   publicPages,
+  embedding,
+  screens,
   reports,
   resources,
   servicePlanning,

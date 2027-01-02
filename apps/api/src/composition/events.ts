@@ -81,6 +81,7 @@ import {
   ASSIGNMENT_CHANGE_PREVIEW,
   EVENT_RESOURCE_BOOKINGS,
   PUBLIC_AREAS,
+  PUBLISHED_EVENTS,
 } from "./tokens";
 
 const EVENT_COMMANDS = Symbol("event commands");
@@ -228,6 +229,17 @@ export const eventProviders: Provider[] = [
     provide: PUBLIC_EVENTS,
     inject: [Database],
     useFactory: createPublicEvents,
+  },
+  {
+    provide: PUBLISHED_EVENTS,
+    inject: [PUBLIC_EVENTS],
+    useFactory:
+      ({ list }: PublicEvents) =>
+      (campusId: string | null) =>
+        list({
+          name: "events.list-public.v1",
+          filter: { campusId: campusId ?? undefined },
+        }),
   },
   {
     provide: PUBLIC_AREAS.events,

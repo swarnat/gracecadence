@@ -8,6 +8,13 @@ import type {
   imageGroupOption,
   imagePage,
 } from "@gemeinde/contracts/images";
+import type { embedOrigin } from "@gemeinde/contracts/embedding";
+import type {
+  screen,
+  screenInput,
+  screenIssued,
+  screenView,
+} from "@gemeinde/contracts/screens";
 import type {
   bundle,
   bundleInput,
@@ -384,3 +391,8 @@ export type Report = z.infer<typeof report>;
 export type ReportMetric = z.infer<typeof reportMetric>;
 export type OwnNewsletter = z.infer<typeof ownNewsletter>;
 export type PublicNewsletters = z.infer<typeof publicNewsletters>;
+export type EmbedOrigin = z.infer<typeof embedOrigin>;
+export type Screen = z.infer<typeof screen>;
+export type ScreenInput = z.infer<typeof screenInput>;
+export type ScreenIssued = z.infer<typeof screenIssued>;
+export type ScreenView = z.infer<typeof screenView>;

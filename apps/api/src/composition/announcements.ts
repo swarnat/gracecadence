@@ -12,10 +12,12 @@ import { operation } from "../command-registry";
 import { Database } from "../database";
 import {
   announcementCleanup,
+  createAnnouncementSlides,
   createAnnouncementUseCases,
   type AnnouncementUseCases,
 } from "../infrastructure/announcements/use-cases";
 import { Mail } from "../mail";
+import { ANNOUNCEMENT_SLIDES } from "./tokens";
 
 const ANNOUNCEMENT_USE_CASES = Symbol("announcement use cases");
 const ANNOUNCEMENT_CLEANUP = Symbol("announcement cleanup");
@@ -37,6 +39,11 @@ function announcementOperations(announcements: AnnouncementUseCases) {
 export type AnnouncementOperations = ReturnType<typeof announcementOperations>;
 
 export const announcementProviders: Provider[] = [
+  {
+    provide: ANNOUNCEMENT_SLIDES,
+    inject: [Database],
+    useFactory: createAnnouncementSlides,
+  },
   {
     provide: ANNOUNCEMENT_USE_CASES,
     inject: [Database, Auth, Access],

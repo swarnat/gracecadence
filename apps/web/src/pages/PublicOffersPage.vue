@@ -1,22 +1,34 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { api, result } from "../api";
+import { useRoute } from "vue-router";
 import Feedback from "../components/Feedback.vue";
 import OfferFacts from "../components/OfferFacts.vue";
 import PublicGroupFacts from "../components/public/PublicGroupFacts.vue";
 import PublicImage from "../components/public/PublicImage.vue";
 import SelectFilter from "../components/SelectFilter.vue";
-import { publicAreas, publicGroup } from "../public-areas";
+import {
+  loadPublicOffers,
+  publicAreas,
+  publicGroup,
+  queryValue,
+} from "../public-areas";
 import { useTask } from "../task";
 import type { PublicGroup, PublicOffer } from "../types";
 import { uniqueNamed } from "../unique";
 
+/** Embedded, another website shows the list and may fix the filters. */
+const props = defineProps<{ embedded?: boolean }>();
 const { run, error, busy } = useTask();
+const { query } = useRoute();
+const fixed = {
+  campus: props.embedded ? queryValue(query.standort) : "",
+  type: props.embedded ? queryValue(query.art) : "",
+};
 const offers = ref<PublicOffer[]>([]);
 const groups = ref<PublicGroup[]>([]);
 const loaded = ref(false);
-const campusId = ref("");
-const type = ref("");
+const campusId = ref(fixed.campus);
+const type = ref(fixed.type);
 /** Offers come first, because their registration ends. */
 const entries = computed(() => [
   ...offers.value.map((offer) => ({
@@ -38,6 +50,12 @@ const campuses = computed(() =>
 const types = computed(() =>
   uniqueNamed(entries.value.map(({ type }) => ({ id: type, name: type }))),
 );
+/** Whether there is anything to choose. */
+const filtered = computed(
+  () =>
+    (!fixed.campus && campuses.value.length > 1) ||
+    (!fixed.type && types.value.length > 1),
+);
 const shown = computed(() =>
   entries.value.filter(
     (entry) =>
@@ -46,26 +64,27 @@ const shown = computed(() =>
   ),
 );
 void run(async () => {
-  [offers.value, groups.value] = await Promise.all([
-    result(api.GET("/api/public/offers")),
-    result(api.GET("/api/public/groups")),
-  ]);
+  const entries = await loadPublicOffers();
+  offers.value = entries.offers;
+  groups.value = entries.groups;
   loaded.value = true;
 });
 </script>
 
 <template>
-  <div class="stack">
-    <h1>{{ $t("offers.public.title") }}</h1>
+  <div class="stack" :class="{ embedded }">
+    <h1 v-if="!embedded">{{ $t("offers.public.title") }}</h1>
     <Feedback :error="error" :busy="busy" />
-    <div v-if="campuses.length > 1 || types.length > 1" class="fields">
+    <div v-if="filtered" class="fields">
       <SelectFilter
+        v-if="!fixed.campus"
         v-model="campusId"
         :label="$t('publicPages.events.campus')"
         :all="$t('publicPages.events.allCampuses')"
         :choices="campuses"
       />
       <SelectFilter
+        v-if="!fixed.type"
         v-model="type"
         :label="$t('publicPages.groups.type')"
         :all="$t('publicPages.groups.allTypes')"
@@ -83,7 +102,11 @@ void run(async () => {
     >
       <div>
         <h2>
-          <RouterLink :to="entry.to">{{ entry.name }}</RouterLink>
+          <RouterLink
+            :to="entry.to"
+            :target="embedded ? '_blank' : undefined"
+            >{{ entry.name }}</RouterLink
+          >
         </h2>
         <p class="muted">{{ entry.type }}</p>
       </div>
