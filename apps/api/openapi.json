@@ -12192,7 +12192,7 @@
                             "type": ["string", "null"]
                           }
                         },
-                        "required": ["name", "room", "address"],
+                        "required": ["name"],
                         "additionalProperties": false
                       },
                       "campus": {
@@ -12204,7 +12204,9 @@
                             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                           },
                           "name": {
-                            "type": "string"
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
                           }
                         },
                         "required": ["id", "name"],
@@ -12233,6 +12235,44 @@
         },
         "security": [{}],
         "summary": "Veröffentlichte Termine auflisten",
+        "tags": ["Öffentliche Seiten"]
+      }
+    },
+    "/api/public/events/campuses": {
+      "get": {
+        "operationId": "PublicPagesController_campuses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      }
+                    },
+                    "required": ["id", "name"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{}],
+        "summary": "Standorte mit veröffentlichten Terminen",
         "tags": ["Öffentliche Seiten"]
       }
     },
@@ -12327,7 +12367,7 @@
                           "type": ["string", "null"]
                         }
                       },
-                      "required": ["name", "room", "address"],
+                      "required": ["name"],
                       "additionalProperties": false
                     },
                     "campus": {
@@ -12339,7 +12379,9 @@
                           "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         },
                         "name": {
-                          "type": "string"
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 150
                         }
                       },
                       "required": ["id", "name"],

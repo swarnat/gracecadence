@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
+import { publicEventLimit } from "@gemeinde/contracts/event-publication";
 import { describe, expect, it } from "vitest";
 import {
   getPublicEvent,
+  listPublicCampuses,
   listPublicEvents,
   publicCalendarEntries,
   type PublicEventPort,
@@ -30,14 +32,25 @@ const morning = {
 };
 function memory(...events: PublishedEvent[]) {
   const asked: Date[] = [];
+  type Period = Parameters<PublicEventPort["campuses"]>[0];
+  const within = ({ endsAfter, canceledEndsAfter }: Period) => {
+    asked.push(canceledEndsAfter);
+    return events.filter(
+      ({ endsAt, canceledAt }) =>
+        endsAt > (canceledAt ? canceledEndsAfter : endsAfter),
+    );
+  };
   const port: PublicEventPort = {
     now: () => now,
-    published: ({ endsFrom, eventId }) => {
-      asked.push(endsFrom);
-      return Promise.resolve(
-        events.filter(({ id }) => !eventId || id === eventId),
-      );
-    },
+    published: ({ eventId, campusId, take, ...period }) =>
+      Promise.resolve(
+        within(period)
+          .filter(({ id }) => !eventId || id === eventId)
+          .filter(({ campus }) => !campusId || campus.id === campusId)
+          .slice(0, take),
+      ),
+    campuses: (period) =>
+      Promise.resolve(within(period).map(({ campus }) => campus)),
   };
   return { port, asked };
 }
@@ -57,6 +70,30 @@ describe("public events", () => {
     ]);
     // The day begins at midnight in the parish, not in UTC.
     expect(asked[0]?.toISOString()).toBe("2027-01-02T23:00:00.000Z");
+  });
+
+  it("does not let past events use up the limit", async () => {
+    const past = Array.from({ length: publicEventLimit }, () =>
+      published(morning),
+    );
+    const { port } = memory(...past, published({ title: "Kommt" }));
+    const events = await listPublicEvents(list, port);
+    expect(events.map(({ title }) => title)).toEqual(["Kommt"]);
+  });
+
+  it("offers campuses beyond the limit of the list", async () => {
+    const next = Array.from({ length: publicEventLimit }, () => published());
+    const south = { id: randomUUID(), name: "Süd" };
+    const { port } = memory(...next, published({ campus: south }));
+    expect(
+      await listPublicCampuses(
+        { name: "events.list-public-campuses.v1" },
+        port,
+      ),
+    ).toContainEqual(south);
+    expect(
+      await listPublicEvents({ ...list, filter: { campusId: south.id } }, port),
+    ).toHaveLength(1);
   });
 
   it("prefers the title for the public", async () => {

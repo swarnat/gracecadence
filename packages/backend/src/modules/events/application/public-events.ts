@@ -1,9 +1,12 @@
 import {
   eventsGetPublicQuery,
+  eventsListPublicCampusesQuery,
   eventsListPublicQuery,
   publicEventLimit,
   type EventsGetPublicQuery,
+  type EventsListPublicCampusesQuery,
   type EventsListPublicQuery,
+  type PublicCampus,
   type PublicEvent,
 } from "@gemeinde/contracts/event-publication";
 import {
@@ -23,37 +26,40 @@ export type PublishedEvent = {
   startsAt: Date;
   endsAt: Date;
   venue: { name: string; room: string | null; address: string | null };
-  campus: { id: string; name: string };
+  campus: PublicCampus;
   canceledAt: Date | null;
   revision: number;
 };
 export interface PublicEventPort {
   now(): Date;
-  /** Published events that end at or after the time, the next ones first. */
-  published(filter: {
-    endsFrom: Date;
-    take: number;
-    campusId?: string;
-    eventId?: string;
-  }): Promise<PublishedEvent[]>;
+  /** Published events that end after the given times, the next ones first. */
+  published(
+    filter: PublicPeriod & {
+      take: number;
+      campusId?: string;
+      eventId?: string;
+    },
+  ): Promise<PublishedEvent[]>;
+  /** Campuses by name that have such an event. */
+  campuses(period: PublicPeriod): Promise<PublicCampus[]>;
 }
+type PublicPeriod = { endsAfter: Date; canceledEndsAfter: Date };
 
 /** A canceled event stays until the evening, a past one leaves the page. */
-const visible = (event: PublishedEvent, now: Date) =>
-  event.canceledAt !== null || event.endsAt > now;
+const publicPeriod = (now: Date): PublicPeriod => ({
+  endsAfter: now,
+  canceledEndsAfter: berlinInstant(parishDay(now), "00:00"),
+});
 
-async function visibleEvents(
+const visibleEvents = (
   port: PublicEventPort,
   filter: { campusId?: string; eventId?: string },
-) {
-  const now = port.now();
-  const events = await port.published({
+) =>
+  port.published({
     ...filter,
-    endsFrom: berlinInstant(parishDay(now), "00:00"),
+    ...publicPeriod(port.now()),
     take: publicEventLimit,
   });
-  return events.filter((event) => visible(event, now));
-}
 
 /** Names each field, so that nothing internal slips in. */
 const publicEvent = ({ venue, campus, ...event }: PublishedEvent) =>
@@ -74,6 +80,15 @@ export async function listPublicEvents(
 ): Promise<PublicEvent[]> {
   const { filter } = parseInput(eventsListPublicQuery, query);
   return (await visibleEvents(port, filter)).map(publicEvent);
+}
+
+/** What the list can be narrowed to, even beyond its limit. */
+export async function listPublicCampuses(
+  query: EventsListPublicCampusesQuery,
+  port: PublicEventPort,
+): Promise<PublicCampus[]> {
+  parseInput(eventsListPublicCampusesQuery, query);
+  return port.campuses(publicPeriod(port.now()));
 }
 
 export async function getPublicEvent(

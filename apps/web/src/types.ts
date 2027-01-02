@@ -206,6 +206,7 @@ import type { z } from "zod";
 export type {
   EventPublication,
   PublicationText,
+  PublicCampus,
   PublicEvent,
 } from "@gemeinde/contracts/event-publication";
 export type { EventRemoval } from "@gemeinde/contracts/events";

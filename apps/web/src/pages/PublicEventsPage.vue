@@ -1,30 +1,35 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { ref, watch } from "vue";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PublicEventList from "../components/public/PublicEventList.vue";
 import PublicLink from "../components/public/PublicLink.vue";
 import { publicCalendarUrl } from "../public-areas";
+import { useLatest } from "../latest";
 import { useTask } from "../task";
-import type { PublicEvent } from "../types";
+import type { PublicCampus, PublicEvent } from "../types";
 
 const { run, error, busy } = useTask();
 const events = ref<PublicEvent[]>();
 const campusId = ref("");
-const campuses = computed(() => [
-  ...new Map(
-    events.value?.map(({ campus }) => [campus.id, campus.name]),
-  ).entries(),
-]);
-const shown = computed(
-  () =>
-    events.value?.filter(
-      ({ campus }) => !campusId.value || campus.id === campusId.value,
-    ) ?? [],
+const campuses = ref<PublicCampus[]>([]);
+/** The list is limited, so each campus gets its own next events. */
+const latest = useLatest((signal, chosen: string) =>
+  result(
+    api.GET("/api/public/events", {
+      params: { query: { campusId: chosen || undefined } },
+      signal,
+    }),
+  ),
 );
+async function load() {
+  events.value = (await latest.run(campusId.value)) ?? events.value;
+}
 void run(async () => {
-  events.value = await result(api.GET("/api/public/events"));
+  campuses.value = await result(api.GET("/api/public/events/campuses"));
+  await load();
 });
+watch(campusId, () => void run(load));
 </script>
 
 <template>
@@ -35,7 +40,7 @@ void run(async () => {
       >{{ $t("publicPages.events.campus") }}
       <select v-model="campusId">
         <option value="">{{ $t("publicPages.events.allCampuses") }}</option>
-        <option v-for="[id, name] in campuses" :key="id" :value="id">
+        <option v-for="{ id, name } in campuses" :key="id" :value="id">
           {{ name }}
         </option>
       </select>
@@ -43,9 +48,9 @@ void run(async () => {
     <p v-if="events && !events.length" class="panel muted">
       {{ $t("publicPages.events.empty") }}
     </p>
-    <template v-if="shown.length">
+    <template v-if="events?.length">
       <section class="panel" :aria-label="$t('publicPages.events.title')">
-        <PublicEventList :events="shown" />
+        <PublicEventList :events="events" />
       </section>
       <section class="panel stack">
         <h2>{{ $t("publicPages.events.subscribe") }}</h2>

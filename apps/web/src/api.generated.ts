@@ -1457,6 +1457,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/public/events/campuses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Standorte mit veröffentlichten Terminen */
+    get: operations["PublicPagesController_campuses"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/public/events/calendar.ics": {
     parameters: {
       query?: never;
@@ -9696,8 +9713,8 @@ export interface operations {
             endsAt: string;
             venue: {
               name: string;
-              room: string | null;
-              address: string | null;
+              room?: string | null;
+              address?: string | null;
             };
             campus: {
               /** Format: uuid */
@@ -9705,6 +9722,29 @@ export interface operations {
               name: string;
             };
             canceled: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  PublicPagesController_campuses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
           }[];
         };
       };
@@ -9758,8 +9798,8 @@ export interface operations {
             endsAt: string;
             venue: {
               name: string;
-              room: string | null;
-              address: string | null;
+              room?: string | null;
+              address?: string | null;
             };
             campus: {
               /** Format: uuid */

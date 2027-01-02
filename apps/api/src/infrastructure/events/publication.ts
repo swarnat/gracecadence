@@ -3,6 +3,7 @@ import {
   eventPublisher,
   getEventPublication,
   getPublicEvent,
+  listPublicCampuses,
   listPublicEvents,
   publicCalendarEntries,
   publishEvent,
@@ -14,6 +15,7 @@ import type {
   EventsDownloadPublicQuery,
   EventsGetPublicationQuery,
   EventsGetPublicQuery,
+  EventsListPublicCampusesQuery,
   EventsListPublicQuery,
   EventsPublishCommand,
   EventsSubscribePublicQuery,
@@ -205,19 +207,33 @@ const publishedEvent = {
   eventGroup: { select: { campus: { select: { id: true, name: true } } } },
 } satisfies Prisma.EventSelect;
 
+const publicNow = ({
+  endsAfter,
+  canceledEndsAfter,
+}: Parameters<PublicEventPort["campuses"]>[0]) =>
+  ({
+    OR: [
+      {
+        archivedAt: null,
+        publication: { canceledAt: null },
+        appointment: { endsAt: { gt: endsAfter } },
+      },
+      {
+        publication: { canceledAt: { not: null } },
+        appointment: { endsAt: { gt: canceledEndsAfter } },
+      },
+    ],
+  }) satisfies Prisma.EventWhereInput;
+
 function publicEventPort(db: Database): PublicEventPort {
   return {
     now: () => new Date(),
-    async published({ endsFrom, take, campusId, eventId }) {
+    async published({ take, campusId, eventId, ...period }) {
       const events = await db.readClient("events").event.findMany({
         where: {
           id: eventId,
           eventGroup: { archivedAt: null, campusId },
-          appointment: { endsAt: { gt: endsFrom } },
-          OR: [
-            { archivedAt: null, publication: { canceledAt: null } },
-            { publication: { canceledAt: { not: null } } },
-          ],
+          ...publicNow(period),
         },
         select: publishedEvent,
         orderBy: [{ appointment: { startsAt: "asc" } }, { id: "asc" }],
@@ -243,6 +259,15 @@ function publicEventPort(db: Database): PublicEventPort {
           : [],
       );
     },
+    async campuses(period) {
+      const groups = await db.readClient("events").eventGroup.findMany({
+        where: { archivedAt: null, events: { some: publicNow(period) } },
+        select: publishedEvent.eventGroup.select,
+        distinct: ["campusId"],
+        orderBy: { campus: { name: "asc" } },
+      });
+      return groups.map(({ campus }) => campus);
+    },
   };
 }
 
@@ -253,6 +278,8 @@ export function createPublicEvents(db: Database) {
     renderCalendar(await publicCalendarEntries(filter, port), port.now());
   return {
     list: (query: EventsListPublicQuery) => listPublicEvents(query, port),
+    campuses: (query: EventsListPublicCampusesQuery) =>
+      listPublicCampuses(query, port),
     get: (query: EventsGetPublicQuery) => getPublicEvent(query, port),
     subscribe: ({ filter }: EventsSubscribePublicQuery) => calendar(filter),
     download: ({ eventId }: EventsDownloadPublicQuery) => calendar({ eventId }),
