@@ -1,4 +1,5 @@
 export {
+  describeSongText,
   describeStoredSong,
   downloadSongOriginal,
   getSongLyrics,

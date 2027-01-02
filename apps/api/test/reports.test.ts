@@ -246,7 +246,9 @@ describe("reports", () => {
     const upload = new FormData();
     upload.set(
       "file",
-      new Blob(["#Title=Zähllied\n#Author=Zählerin\n---\nSing mit"]),
+      new Blob([
+        "#Title=Zähllied\n#Author=Zählerin\n#CCLI=7138371\n---\nSing mit",
+      ]),
       "zaehl.sng",
     );
     const song = await office.add("/api/songs", upload);
@@ -299,7 +301,11 @@ describe("reports", () => {
         [
           {
             id: song.id,
-            texts: ["Zähllied", "Zählerin", ""],
+            texts: [
+              "Zähllied",
+              "Zählerin",
+              "https://songselect.ccli.com/songs/7138371/",
+            ],
             months: [2],
             total: 2,
           },

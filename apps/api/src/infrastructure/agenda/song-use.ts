@@ -1,11 +1,12 @@
 import type { UsageSource } from "@gemeinde/backend/reports";
 import { agendaItems } from "@gemeinde/contracts/agenda";
 import type { Database } from "../../database";
+import type { AgendaSongLookup } from "../../song-use-cases";
 import { activeEvents } from "../../event-view";
 
 /** Counts a song once for each event whose agenda holds it. */
 export const createSongUse =
-  (db: Database): UsageSource =>
+  (db: Database, lookup: Pick<AgendaSongLookup, "credits">): UsageSource =>
   async ({ from, until }, campusIds) => {
     const now = new Date();
     const agendas = await db.readClient("agenda").eventAgenda.findMany({
@@ -27,13 +28,10 @@ export const createSongUse =
       for (const id of new Set(songs.map((song) => song.id)))
         uses.set(id, (uses.get(id) ?? 0) + 1);
     }
-    const songs = await db.readClient("agenda").song.findMany({
-      where: { id: { in: [...uses.keys()] } },
-      select: { id: true, title: true, author: true, songSelectUrl: true },
-    });
-    return songs.map(({ id, title, author, songSelectUrl }) => ({
+    const songs = await lookup.credits([...uses.keys()]);
+    return songs.map(({ id, title, author, songSelectLink }) => ({
       id,
-      texts: [title, author, songSelectUrl ?? ""],
+      texts: [title, author, songSelectLink ?? ""],
       value: uses.get(id) ?? 0,
     }));
   };
