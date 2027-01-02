@@ -167,6 +167,14 @@ describe("reports", () => {
     expect(starting("registrationsReceived")).toBe(0);
     const received = await at(campusId, today.slice(0, 7));
     expect(received("registrationsReceived")).toBe(2);
+
+    // The registration stays confirmed, but the place is free again.
+    await env.db.membership.updateMany({
+      where: { groupId: offer.groupId },
+      data: { archivedAt: new Date() },
+    });
+    const left = await at(campusId, "2037-07");
+    expect(left("registrationsConfirmed")).toBe(0);
   });
 
   it("keeps the numbers of a finished month when somebody is deleted", async () => {
