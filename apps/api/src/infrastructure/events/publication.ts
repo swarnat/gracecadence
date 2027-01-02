@@ -287,7 +287,7 @@ export function createPublicEvents(db: Database) {
     available: async () =>
       (
         await listPublicEvents(
-          { name: "events.list-public.v1", filter: {} },
+          { name: "events.list-public.v1", filter: { limit: 1 } },
           port,
         )
       ).length > 0,

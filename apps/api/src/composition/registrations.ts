@@ -258,9 +258,15 @@ export const registrationProviders: Provider[] = [
     provide: PUBLIC_AREAS.offers,
     inject: [PUBLIC_OFFERS, PUBLIC_GROUPS],
     // Groups and offers share a page.
-    useFactory: (offers: PublicOffers, groups: PublicGroups) => async () =>
-      (await offers.list({ name: "offers.list-public.v1" })).length > 0 ||
-      (await groups.list({ name: "groups.list-public.v1" })).length > 0,
+    useFactory: (offers: PublicOffers, groups: PublicGroups) => async () => {
+      const filter = { limit: 1 };
+      return (
+        (await offers.list({ name: "offers.list-public.v1", filter })).length >
+          0 ||
+        (await groups.list({ name: "groups.list-public.v1", filter })).length >
+          0
+      );
+    },
   },
   recordProvider(
     GUEST_REGISTRATIONS,

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { eventRemoval } from "@gemeinde/contracts/events";
 import { ref } from "vue";
 import { api, result } from "../../api";
 import { useTask } from "../../task";
@@ -10,7 +11,6 @@ import FormActions from "../FormActions.vue";
 const props = defineProps<{ eventId: string; published: boolean }>();
 const emit = defineEmits<{ archived: []; cancel: [] }>();
 const { run, busy, error } = useTask();
-const removals: EventRemoval[] = ["CANCELED", "HIDDEN"];
 const publicly = ref<EventRemoval>("CANCELED");
 const archive = () =>
   run(async () => {
@@ -32,7 +32,11 @@ const archive = () =>
       <p>{{ $t("events.archiveMessage") }}</p>
       <fieldset v-if="published" class="stack">
         <legend>{{ $t("publicPages.removal.label") }}</legend>
-        <label v-for="removal in removals" :key="removal" class="check">
+        <label
+          v-for="removal in eventRemoval.options"
+          :key="removal"
+          class="check"
+        >
           <input v-model="publicly" type="radio" :value="removal" />
           {{ $t("publicPages.removal." + removal) }}
         </label>
