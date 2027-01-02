@@ -205,9 +205,16 @@ export function createPublicGroups(
 ) {
   const { group } = db.readClient("groups");
   const port = {
-    async published(groupId?: string): Promise<PublicGroup[]> {
+    async published({
+      id,
+      take,
+    }: {
+      id?: string;
+      take?: number;
+    }): Promise<PublicGroup[]> {
       const groups = await group.findMany({
-        where: { ...publishedGroup, id: groupId },
+        where: { ...publishedGroup, id },
+        take,
         include: withProfile,
         orderBy: [{ name: "asc" }, { id: "asc" }],
       });

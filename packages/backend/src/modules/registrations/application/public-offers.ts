@@ -64,11 +64,11 @@ export async function listPublicOffers(
   query: OffersListPublicQuery,
   port: Port & Pick<OwnRegistrationReads, "listOffers">,
 ): Promise<PublicOffer[]> {
-  parseInput(offersListPublicQuery, query);
+  const { filter } = parseInput(offersListPublicQuery, query);
   const today = port.today();
-  const offers = (await port.listOffers(today)).filter((offer) =>
-    isPublic(offer, today),
-  );
+  const offers = (await port.listOffers(today))
+    .filter((offer) => isPublic(offer, today))
+    .slice(0, filter.limit);
   const profiles = await port.profiles(offers.map(({ group }) => group.id));
   return Promise.all(offers.map((offer) => publicOffer(offer, port, profiles)));
 }

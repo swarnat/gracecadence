@@ -20,10 +20,22 @@ watch(
   areas,
   (areas) =>
     run(async () => {
+      // One more tells whether there are others.
+      const params = { query: { limit: shown + 1 } };
       const [listed, offered, groups] = await Promise.all([
-        areas.has("events") ? result(api.GET("/api/public/events")) : [],
-        areas.has("offers") ? result(api.GET("/api/public/offers")) : [],
-        areas.has("offers") ? result(api.GET("/api/public/groups")) : [],
+        areas.has("events")
+          ? result(
+              api.GET("/api/public/events", {
+                params: { query: { limit: shown } },
+              }),
+            )
+          : [],
+        areas.has("offers")
+          ? result(api.GET("/api/public/offers", { params }))
+          : [],
+        areas.has("offers")
+          ? result(api.GET("/api/public/groups", { params }))
+          : [],
       ]);
       events.value = listed;
       offers.value = [
@@ -47,7 +59,7 @@ watch(
     </p>
     <section v-if="events.length" class="panel stack">
       <h2>{{ $t("publicPages.areas.events") }}</h2>
-      <PublicEventList :events="events.slice(0, shown)" />
+      <PublicEventList :events="events" />
       <RouterLink :to="publicAreas.events">{{
         $t("publicPages.events.all")
       }}</RouterLink>

@@ -203,6 +203,17 @@ describe("Öffentliche Gruppen", () => {
     expect((await ask(offer.groupId)).status).toBe(200);
   });
 
+  it("lädt für die Vorschau nur so viele Gruppen wie verlangt", async () => {
+    for (const name of ["Vorschaukreis", "Vorschauchor"])
+      expect(
+        (await save((await group(name, "TEAM")).id, { published: true }))
+          .status,
+      ).toBe(200);
+    const limited = await visitor.json("/api/public/groups?limit=1");
+    expect(limited).toHaveLength(1);
+    expect((await visitor.call("/api/public/groups?limit=0")).status).toBe(400);
+  });
+
   it("leitet eine Anfrage genau einmal an die Kontaktperson", async () => {
     const circle = await group("Kontaktkreis", "TEAM");
     const leader = await account("Kontaktperson");

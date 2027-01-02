@@ -53,12 +53,15 @@ const publicPeriod = (now: Date): PublicPeriod => ({
 
 const visibleEvents = (
   port: PublicEventPort,
-  filter: { campusId?: string; eventId?: string },
+  {
+    limit = publicEventLimit,
+    ...filter
+  }: { campusId?: string; eventId?: string; limit?: number },
 ) =>
   port.published({
     ...filter,
     ...publicPeriod(port.now()),
-    take: publicEventLimit,
+    take: limit,
   });
 
 /** Names each field, so that nothing internal slips in. */

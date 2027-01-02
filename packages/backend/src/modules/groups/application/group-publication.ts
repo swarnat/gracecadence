@@ -130,7 +130,7 @@ export async function getGroupPublication(
 
 interface PublicGroupPort {
   /** Published groups that are active, by name; one with an id. */
-  published(groupId?: string): Promise<PublicGroup[]>;
+  published(filter: { id?: string; take?: number }): Promise<PublicGroup[]>;
 }
 /** Names each field, so that nothing internal slips in. */
 const publicFields = (group: PublicGroup): PublicGroup => ({
@@ -148,8 +148,8 @@ export async function listPublicGroups(
   query: GroupsListPublicQuery,
   port: PublicGroupPort,
 ) {
-  parseInput(groupsListPublicQuery, query);
-  return (await port.published()).map(publicFields);
+  const { filter } = parseInput(groupsListPublicQuery, query);
+  return (await port.published({ take: filter.limit })).map(publicFields);
 }
 
 export async function getPublicGroup(
@@ -157,7 +157,7 @@ export async function getPublicGroup(
   port: PublicGroupPort,
 ) {
   const { groupId } = parseInput(groupsGetPublicQuery, query);
-  const [group] = await port.published(groupId);
+  const [group] = await port.published({ id: groupId });
   return publicFields(requireFound(group));
 }
 

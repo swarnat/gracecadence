@@ -16,6 +16,8 @@ const session = useSession();
 const store = useAdminStore();
 const { run, error, busy, notice } = useTask();
 const settings = ref<Settings>({ ...defaultSettings, name: "" });
+/** Loading would overwrite what somebody typed before. */
+const loaded = ref(false);
 /** Pages that the public pages link to. */
 const links = ["imprint", "privacy"] as const;
 function reset() {
@@ -34,6 +36,7 @@ function reset() {
 void run(async () => {
   await store.ensure("directory", "mailFailures");
   reset();
+  loaded.value = true;
 });
 
 function save() {
@@ -56,7 +59,7 @@ function save() {
 
 <template>
   <Feedback :error="error" :busy="busy" :notice="notice" />
-  <form class="stack" @submit.prevent="save">
+  <form v-if="loaded" class="stack" @submit.prevent="save">
     <p v-if="store.mailFailures !== undefined" class="muted">
       {{ $t("admin.mailFailures", { count: store.mailFailures }) }}
     </p>

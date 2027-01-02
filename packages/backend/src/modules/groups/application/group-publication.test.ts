@@ -155,13 +155,16 @@ describe("public groups", () => {
       contact: null,
     };
     const port = {
-      published: (id?: string) =>
+      published: ({ id }: { id?: string }) =>
         Promise.resolve(
           !id || id === groupId ? [{ ...group, members: 12 }] : [],
         ),
     };
     expect(
-      await listPublicGroups({ name: "groups.list-public.v1" }, port),
+      await listPublicGroups(
+        { name: "groups.list-public.v1", filter: {} },
+        port,
+      ),
     ).toEqual([group]);
     await expect(
       getPublicGroup({ name: "groups.get-public.v1", groupId: image }, port),
