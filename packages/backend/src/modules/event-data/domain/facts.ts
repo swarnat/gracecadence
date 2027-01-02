@@ -61,16 +61,15 @@ export function assertFactFields(
   }
 }
 
-/** Fields that did not feed this number before. */
+/** Fields that did not feed this number, or not in this unit, before. */
 export const newFactFields = <Field extends FactField>(
   fields: Field[],
   previous: Field[] = [],
 ) =>
-  fields.filter(
-    ({ id, fact }) =>
-      fact &&
-      previous.find((field) => field.id === id)?.fact?.kindId !== fact.kindId,
-  );
+  fields.filter(({ id, fact }) => {
+    const known = previous.find((field) => field.id === id)?.fact;
+    return fact && (known?.kindId !== fact.kindId || known.unit !== fact.unit);
+  });
 
 /**
  * What an event tells about each number; null where the entry is missing. A

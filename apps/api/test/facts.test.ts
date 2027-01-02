@@ -130,6 +130,16 @@ describe("numbers of events", () => {
     expect(listed).toContain(forgotten.id);
     expect(listed).not.toContain(second.id);
 
+    const withdrawn = await place("Aufgegeben");
+    const gone = await withdrawn.held("Aufgegeben", service);
+    await env.db.eventGroup.update({
+      where: { id: withdrawn.eventGroup.id },
+      data: { archivedAt: new Date() },
+    });
+    expect((await missing()).entries.map(({ id }) => id)).not.toContain(
+      gone.id,
+    );
+
     await forgotten.save({ [guests.id]: 0 });
     expect((await missing()).entries.map(({ id }) => id)).not.toContain(
       forgotten.id,
@@ -178,6 +188,18 @@ describe("numbers of events", () => {
     await bad.save({ [field.id]: 2 });
     expect((await link()).status).toBe(200);
     expect((await report(kind)).total).toBe(9);
+
+    // The unit of a linked number belongs to its kind.
+    const otherUnit = await office.call(
+      `/api/event-types/${type.id}`,
+      "PATCH",
+      {
+        name: type.name,
+        revision: type.revision + 1,
+        eventFields: [{ ...field, fact: { kindId: kind.id, unit: "EURO" } }],
+      },
+    );
+    expect(otherUnit.status).toBe(400);
   });
 
   it("links only active kinds, once per type and not for entries", async () => {
