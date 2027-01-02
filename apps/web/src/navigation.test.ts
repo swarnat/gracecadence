@@ -25,6 +25,11 @@ describe("menu", () => {
     expect(menu("settings.manage")).toContain("/verwaltung");
   });
 
+  it("shows the reports only with their right", () => {
+    expect(menu("settings.manage")).not.toContain("/auswertungen");
+    expect(menu("report.read")).toContain("/auswertungen");
+  });
+
   it("counts what waits next to its entry", () => {
     const tasks = useOpenTasks();
     tasks.followUps = 3;

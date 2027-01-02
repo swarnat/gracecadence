@@ -30,6 +30,7 @@ export {
 } from "./time.js";
 
 export {
+  berlinInstant,
   berlinWallTime,
   Recurrence,
   type RecurrenceFields,

@@ -1,3 +1,5 @@
+import type { MetricSourceKey } from "@gemeinde/contracts/reports";
+
 /** Ports that one module offers another; the provider lives with its module. */
 export const AGENDA_CHANGE_TASKS = Symbol("agenda change tasks");
 export const ASSIGNMENT_CHANGE_PREVIEW = Symbol("assignment change preview");
@@ -7,6 +9,15 @@ export const PEOPLE_QUERIES = Symbol("people queries");
 
 /** The areas of the wiki that the actor may read, by id. */
 export const READABLE_WIKI_AREAS = Symbol("readable wiki areas");
+
+/** Counts the numbers of the reports from the records of each module. */
+export const METRIC_SOURCES = {
+  services: Symbol("service metrics"),
+  registrations: Symbol("registration metrics"),
+  membershipChanges: Symbol("membership change metrics"),
+  members: Symbol("member metrics"),
+  people: Symbol("people metrics"),
+} as const satisfies Record<MetricSourceKey, symbol>;
 
 /** Areas whose texts show images from the image folders. */
 export const IMAGE_USAGE = {

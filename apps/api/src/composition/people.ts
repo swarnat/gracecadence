@@ -58,8 +58,14 @@ import {
   REGISTRATION_TRANSFERS,
 } from "../registrations-use-cases";
 import { PERSON_ASSIGNMENT_CHANGES } from "../service-planning-command";
+import { createPeopleMetrics } from "../infrastructure/people/metrics";
 import { recordProvider } from "./record-provider";
-import { PEOPLE_QUERIES, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import {
+  METRIC_SOURCES,
+  PEOPLE_QUERIES,
+  PERSON_DISCLOSURE,
+  PERSON_ERASURE,
+} from "./tokens";
 
 const PERSON_ERASURES = Symbol("person erasures");
 const PERSON_DISCLOSURES = Symbol("person disclosures");
@@ -105,6 +111,11 @@ function peopleOperations({
 export type PeopleOperations = ReturnType<typeof peopleOperations>;
 
 export const peopleProviders: Provider[] = [
+  {
+    provide: METRIC_SOURCES.people,
+    inject: [Database],
+    useFactory: createPeopleMetrics,
+  },
   {
     provide: PEOPLE_QUERIES,
     inject: [Database, AUDIT_READS],

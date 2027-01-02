@@ -187,11 +187,11 @@ export class Mail
   }
 
   dailyNotificationDigest(send: () => Promise<void>) {
-    return this.jobs.daily(queueNames.notificationDigest, send);
+    return this.jobs.scheduled(queueNames.notificationDigest, send);
   }
 
   dailyFollowUpReminders(remind: () => Promise<void>) {
-    return this.jobs.daily(queueNames.followUpReminders, remind);
+    return this.jobs.scheduled(queueNames.followUpReminders, remind);
   }
 
   /** Carries out runs of routines; `sweep` queues what is due every day. */
@@ -200,7 +200,7 @@ export class Mail
     sweep: () => Promise<void>,
   ) {
     await this.jobs.forEachRecord(queueNames.routineRuns, run);
-    await this.jobs.daily(queueNames.routineSweep, sweep);
+    await this.jobs.scheduled(queueNames.routineSweep, sweep);
   }
 
   queueRoutineRun(id: string) {
@@ -216,7 +216,7 @@ export class Mail
   }
 
   dailyMessageCleanup(clean: () => Promise<void>) {
-    return this.jobs.daily(queueNames.messageCleanup, clean);
+    return this.jobs.scheduled(queueNames.messageCleanup, clean);
   }
 
   newsletterIssues(deliver: (issueId: string) => Promise<void>) {
@@ -232,27 +232,31 @@ export class Mail
   }
 
   dailyNewsletterUpkeep(work: () => Promise<void>) {
-    return this.jobs.daily(queueNames.newsletterUpkeep, work);
+    return this.jobs.scheduled(queueNames.newsletterUpkeep, work);
+  }
+
+  metricClosing(close: () => Promise<void>) {
+    return this.jobs.scheduled(queueNames.metricClosing, close);
   }
 
   dailySeries(extend: () => Promise<void>) {
-    return this.jobs.daily(queueNames.calendarSeries, extend);
+    return this.jobs.scheduled(queueNames.calendarSeries, extend);
   }
 
   dailyMeetingSeries(extend: () => Promise<void>) {
-    return this.jobs.daily(queueNames.meetingSeries, extend);
+    return this.jobs.scheduled(queueNames.meetingSeries, extend);
   }
 
   dailyAnnouncementCleanup(clean: () => Promise<void>) {
-    return this.jobs.daily(queueNames.announcementCleanup, clean);
+    return this.jobs.scheduled(queueNames.announcementCleanup, clean);
   }
 
   dailyImageCleanup(clean: () => Promise<void>) {
-    return this.jobs.daily(queueNames.imageCleanup, clean);
+    return this.jobs.scheduled(queueNames.imageCleanup, clean);
   }
 
   dailyRegistrationCleanup(clean: () => Promise<void>) {
-    return this.jobs.daily(queueNames.registrationCleanup, clean);
+    return this.jobs.scheduled(queueNames.registrationCleanup, clean);
   }
 
   /** Address of a page of the web app. */

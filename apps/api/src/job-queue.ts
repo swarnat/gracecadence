@@ -26,6 +26,7 @@ export const queueNames = {
   messageCleanup: "gemeinde-message-cleanup",
   newsletterIssues: "gemeinde-newsletter-issue",
   newsletterUpkeep: "gemeinde-newsletter-upkeep",
+  metricClosing: "gemeinde-metric-closing",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -41,10 +42,13 @@ const workerOptions = {
   perJobResults: true,
 } as const;
 const shutdownTimeout = 10 * second;
-/** Daily jobs as cron expressions in the parish time zone. */
-const dailySchedules = {
+/** Recurring jobs as cron expressions in the parish time zone. */
+const schedules = {
   // One minute late, so that the new day has certainly begun.
   [queueNames.announcementCleanup]: "1 0 * * *",
+  // Right after midnight, before anybody changes what the last day of a month
+  // looked like. Later runs only matter if the server was down.
+  [queueNames.metricClosing]: "5 * * * *",
   [queueNames.calendarSeries]: "15 2 * * *",
   [queueNames.registrationCleanup]: "45 2 * * *",
   [queueNames.meetingSeries]: "30 2 * * *",
@@ -186,10 +190,10 @@ export class JobQueue {
     await this.workEach<{ id: string }>(name, ({ data }) => work(data.id));
   }
 
-  /** Runs `work` once a day at the time of its queue. */
-  async daily(name: keyof typeof dailySchedules, work: () => Promise<void>) {
+  /** Runs the work at the times of `schedules`. */
+  async scheduled(name: keyof typeof schedules, work: () => Promise<void>) {
     await this.queue.createQueue(name, retried);
-    await this.queue.schedule(name, dailySchedules[name], undefined, {
+    await this.queue.schedule(name, schedules[name], undefined, {
       tz: parishTimeZone,
     });
     await this.workEach(name, work);

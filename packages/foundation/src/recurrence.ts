@@ -46,7 +46,8 @@ const lastWeek = (date: Date) =>
 
 export const berlinWallTime = (date: Date) => timeInBerlin.format(date);
 
-function berlinInstant(day: string, time: string) {
+/** The instant of a wall-clock time `HH:MM` in the parish time zone. */
+export function berlinInstant(day: string, time: string) {
   const wall = Date.parse(day + "T" + time + ":00Z");
   const winter = new Date(wall - hours(1));
   const summer = new Date(wall - hours(2));

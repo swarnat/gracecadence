@@ -28,9 +28,14 @@ import {
 import { PLACE_ASSIGNMENT } from "../registrations-use-cases";
 import { ROUTINE_EVENTS } from "../routines-use-cases";
 import { createMembershipErasure } from "../infrastructure/groups/erasure";
+import {
+  createMemberMetrics,
+  createMembershipChangeMetrics,
+} from "../infrastructure/groups/metrics";
 import { recordProvider } from "./record-provider";
 import {
   MEETING_RESOURCE_BOOKINGS,
+  METRIC_SOURCES,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
 } from "./tokens";
@@ -59,6 +64,16 @@ function groupOperations({ groups }: { groups: GroupsUseCases }) {
 export type GroupOperations = ReturnType<typeof groupOperations>;
 
 export const groupProviders: Provider[] = [
+  {
+    provide: METRIC_SOURCES.members,
+    inject: [Database],
+    useFactory: createMemberMetrics,
+  },
+  {
+    provide: METRIC_SOURCES.membershipChanges,
+    inject: [Database],
+    useFactory: createMembershipChangeMetrics,
+  },
   {
     provide: GROUPS_USE_CASES,
     inject: [

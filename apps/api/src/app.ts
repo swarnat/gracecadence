@@ -25,6 +25,7 @@ import { routineProviders } from "./composition/routines";
 import { followUpProviders } from "./composition/followups";
 import { wikiProviders } from "./composition/wiki";
 import { registrationProviders } from "./composition/registrations";
+import { reportProviders } from "./composition/reports";
 import { resourceProviders } from "./composition/resources";
 import { servicePlanningProviders } from "./composition/service-planning";
 import { songProviders } from "./composition/songs";
@@ -79,6 +80,7 @@ class HealthController {
     ...routineProviders,
     ...newsletterProviders,
     ...imageProviders,
+    ...reportProviders,
     ...resourceProviders,
     ...servicePlanningProviders,
     ...songProviders,

@@ -162,6 +162,9 @@ export const auditPolicy = {
   PushSubscription: { audited: false },
   Image: { redact: ["name"] },
   ImageFolder: { redact: ["name"] },
+  // Derived from other records; the closing itself says when.
+  MetricClosing: { audited: false },
+  MetricValue: { audited: false },
   Resource: {},
   Booking: { redact: ["purpose"] },
 } as const satisfies Record<Prisma.ModelName, ModelAuditPolicy>;

@@ -224,6 +224,7 @@ export default {
       newsletters: [],
       notifications: [],
       posts: [],
+      reports: [],
       resources: [],
       routines: [],
       wiki: [],
