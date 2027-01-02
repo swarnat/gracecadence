@@ -149,59 +149,42 @@ td button:not(.assigned) {
   color: var(--text);
   white-space: nowrap;
 }
-.modules > div {
-  display: flex;
-  flex-direction: column;
+
+.topics {
+  gap: 20px;
 }
-.modules h3 {
-  font-size: 18px;
-  color: var(--green);
-  padding-bottom: 14px;
-  border-bottom: 3px solid;
-}
-.modules > div > a {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 17px;
-  line-height: 1.4;
-  color: var(--text);
-  text-decoration: none;
-}
-.modules strong {
-  font-size: 23px;
-  line-height: 1.25;
-  color: var(--ink);
-  letter-spacing: -0.01em;
-}
-.modules a:hover strong {
-  text-decoration: underline;
-  color: var(--green);
-}
-.idea {
-  flex: 1;
-  margin-top: 16px;
+.topics a {
+  position: relative;
   padding: 28px;
-  border: 2px dashed var(--green);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  display: flex;
-  flex-direction: column;
-  justify-content: end;
-  gap: 8px;
+  text-decoration: none;
+  background: #f4faf7;
 }
-.idea strong {
-  font-size: 26px;
-  font-weight: 800;
-  color: var(--green);
+.topics a::after {
+  content: "→";
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  font-size: 30px;
 }
-.idea p {
-  font-size: 17px;
+.topics a:hover,
+.topics a:focus-visible {
+  background: var(--pale);
+}
+.topics svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.topics h3 {
+  margin: 14px 0 8px;
+  color: var(--ink);
+}
+.topics p {
   color: var(--text);
-}
-.idea a {
-  margin-top: 0;
 }
 @media (max-width: 380px) {
   tr {
