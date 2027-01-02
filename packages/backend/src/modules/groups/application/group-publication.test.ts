@@ -142,6 +142,24 @@ describe("publishing a group", () => {
   });
 });
 
+it("drops the text of a group that became an offer", async () => {
+  const { store } = setup({
+    purpose: "OFFER",
+    publication: {
+      ...input,
+      description: "Alt",
+      image: null,
+      contact: null,
+    },
+  });
+  const shown = await getGroupPublication(
+    actor("registration.publish"),
+    { name: "groups.get-publication.v1", groupId },
+    store,
+  );
+  expect(shown).toMatchObject({ published: false, description: "" });
+});
+
 describe("public groups", () => {
   it("names the released fields only", async () => {
     const group: PublicGroup = {
