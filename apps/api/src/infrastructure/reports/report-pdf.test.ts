@@ -1,7 +1,12 @@
 import type { PrintedReport } from "@gemeinde/backend/reports";
-import { metrics, usageLists } from "@gemeinde/contracts/reports";
-import { PDFDocument } from "pdf-lib";
-import { expect, it } from "vitest";
+import {
+  metrics,
+  reportSections,
+  usageLists,
+} from "@gemeinde/contracts/reports";
+import { PageSizes, PDFDocument, PDFPage } from "pdf-lib";
+import { expect, it, vi } from "vitest";
+import { mm } from "../pdf";
 import { printReport } from "./report-pdf";
 
 const heading = { parish: "Łódź am Fluss", date: "2. Januar 2027" };
@@ -79,4 +84,44 @@ it("continues long lists and many columns on further pages", async () => {
   const few = await load(5, 1, 0);
   const many = await load(40, 1, 0);
   expect(many.getPageCount()).toBeGreaterThan(few.getPageCount());
+});
+
+// Printing measures every line, which takes long on a busy computer.
+const printingTime = { timeout: 30_000 };
+
+it("keeps long column titles above the footer", printingTime, async () => {
+  const draw = vi.spyOn(PDFPage.prototype, "drawText");
+  const example = printed(5, 1, 0);
+  const { report } = example;
+  const campuses = report.campuses.map(({ id }) => ({
+    id,
+    name: "Gemeindezentrum ".repeat(7).trim(),
+  }));
+  const parts = (count: number) =>
+    Array.from({ length: count }, () => ({ name: "Chor", value: 1 }));
+  // Tables of different length, so the next one starts at any height.
+  for (const shortest of [0, 5, 10])
+    await printReport(
+      {
+        ...example,
+        report: {
+          ...report,
+          campuses,
+          metrics: reportSections.flatMap((section, index) =>
+            report.metrics.map((metric) => ({
+              ...metric,
+              section,
+              parts: parts(shortest + index),
+            })),
+          ),
+        },
+      },
+      heading,
+    );
+  const heights = draw.mock.calls.map(([, options]) => options?.y ?? 0);
+  draw.mockRestore();
+  const footer = mm(10);
+  const lowest = Math.min(...heights.filter((y) => y !== footer));
+  expect(lowest).toBeGreaterThan(mm(20));
+  expect(Math.max(...heights)).toBeLessThan(PageSizes.A4[0]);
 });
