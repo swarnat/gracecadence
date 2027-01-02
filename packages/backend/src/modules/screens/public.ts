@@ -8,5 +8,4 @@ export {
   viewScreen,
   type ScreenContent,
   type ScreenStore,
-  type StoredScreen,
 } from "./application/screens.js";
