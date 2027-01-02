@@ -47,6 +47,9 @@ describe("Öffentliche Angebote", () => {
     expect(shown.status).toBe(200);
     expect(shown.headers.get("cache-control")).toContain("max-age=60");
     expect(await shown.json()).toEqual({
+      campus: null,
+      image: null,
+      contact: null,
       id: offer.id,
       name: "Seefreizeit",
       type: "Typ Seefreizeit",

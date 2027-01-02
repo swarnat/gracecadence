@@ -10,6 +10,12 @@ import {
 import type { Principal } from "@gemeinde/foundation";
 
 const [editPosts, publishPosts] = postEditorPermissions;
+/** They choose images for what they make public. */
+const publishers: readonly Permission[] = [
+  publishPosts,
+  "public.publish",
+  "registration.publish",
+];
 
 export type ImageActor = Principal<
   Permission,
@@ -28,8 +34,8 @@ export function imageRights(actor: ImageActor, group: ImageGroup) {
   const edit =
     isParishGroup(group) &&
     (actor.allows(editPosts, target) || actor.allows("wiki.edit", target));
-  return {
-    edit,
-    view: edit || (isParishGroup(group) && actor.allows(publishPosts, target)),
-  };
+  const publishes = publishers.some((permission) =>
+    actor.allows(permission, target),
+  );
+  return { edit, view: edit || (isParishGroup(group) && publishes) };
 }

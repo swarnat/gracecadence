@@ -123,9 +123,9 @@ export const offers = {
       "Der öffentliche Link zu {name} funktioniert dann nicht mehr. Vorhandene Anmeldungen bleiben bestehen.",
   },
   public: {
-    title: "Unsere Angebote",
-    all: "Alle Angebote",
-    empty: "Zurzeit gibt es keine Angebote.",
+    title: "Angebote und Gruppen",
+    all: "Alle Angebote und Gruppen",
+    empty: "Zurzeit gibt es hier keine Angebote und Gruppen.",
     register: "Mit Konto anmelden",
   },
   description: "Beschreibung",

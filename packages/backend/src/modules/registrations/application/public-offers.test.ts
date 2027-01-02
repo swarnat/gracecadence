@@ -43,10 +43,16 @@ const camp: RegistrableOffer = {
     },
   ],
 };
+const profile = {
+  campus: { id: "00000000-0000-4000-8000-0000000000c1", name: "Nord" },
+  image: null,
+  contact: null,
+};
 const port = (change: Partial<RegistrableOffer> = {}, today = "2027-05-31") => {
   const offer = { ...camp, ...change };
   return {
     today: () => today,
+    profiles: () => Promise.resolve(new Map([["camp", profile]])),
     loadMembers: () =>
       Promise.resolve([
         { personId: "ada", roleId: guest, state: "ACTIVE" as const },
@@ -77,6 +83,7 @@ describe("public offers", () => {
       maxAge: 12,
       open: true,
       freePlaces: 1,
+      ...profile,
     };
     await expect(get(port())).resolves.toEqual({
       ...expected,

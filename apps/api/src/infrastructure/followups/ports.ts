@@ -4,6 +4,7 @@ import type {
 } from "@gemeinde/backend/followups";
 import type { Permission } from "@gemeinde/contracts/access";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
+import type { GroupContactOf } from "@gemeinde/contracts/followups";
 import type { Notifier } from "@gemeinde/contracts/notifications";
 import type {
   CreateGuestsCommand,
@@ -47,6 +48,7 @@ export type FollowUpPorts = {
     actor: AccountActor,
     personIds: string[],
   ): Promise<Map<string, PersonLabel[]>>;
+  contactOf: GroupContactOf;
   notifier: Notifier;
   /** Stored days; the database keeps them as midnight in UTC. */
   days: {

@@ -14,6 +14,7 @@ import {
   followUpsUpdateCommand,
   followUpsUpdateSettingsCommand,
 } from "@gemeinde/contracts/followups";
+import type { GroupContactOf } from "@gemeinde/contracts/followups";
 import type { Notifier } from "@gemeinde/contracts/notifications";
 import type { Provider } from "@nestjs/common";
 import { Access, personWhere, principal } from "../access";
@@ -54,6 +55,7 @@ import {
 import { verifyWriteActor } from "../security";
 import { recordProvider } from "./record-provider";
 import {
+  GROUP_CONTACT,
   NOTIFICATION_SOURCES,
   NOTIFIER,
   PERSON_DISCLOSURE,
@@ -85,7 +87,14 @@ function followUpOperations({
     publicQueries: [
       operation(
         followUpsGetPublicFormQuery,
-        limited(auth.rateLimit, rateLimits.contactForm, contact.publicForm),
+        limited(
+          auth.rateLimit,
+          rateLimits.contactForm,
+          (
+            _: PublicContext,
+            query: Parameters<ContactUseCases["publicForm"]>[0],
+          ) => contact.publicForm(query),
+        ),
       ),
     ],
     credentials: [
@@ -124,6 +133,30 @@ function followUpOperations({
 }
 export type FollowUpOperations = ReturnType<typeof followUpOperations>;
 
+function followUpPorts({
+  auth,
+  access,
+  ...ports
+}: {
+  auth: Auth;
+  access: Access;
+  notifier: Notifier;
+  createGuests: GuestCreation;
+  contactOf: GroupContactOf;
+}): FollowUpPorts {
+  return {
+    ...ports,
+    verify: (actor) => verifyWriteActor(auth, access, actor),
+    principal: (actor) => ({ ...principal(actor), personId: actor.personId }),
+    peopleWith: personWhere,
+    rightsOf: (personId) => access.resolve(personId),
+    holders: (permission, target) => access.holders(permission, target),
+    activeMemberships: () => activeMemberships(),
+    possibleDuplicates: possibleGuestDuplicates,
+    days,
+  };
+}
+
 export const followUpProviders: Provider[] = [
   {
     provide: PERSON_DISCLOSURE.followUps,
@@ -140,30 +173,17 @@ export const followUpProviders: Provider[] = [
     inject: [Database],
     useFactory: createFollowUpTransfers,
   },
-  {
-    provide: FOLLOW_UP_PORTS,
-    inject: [Auth, Access, NOTIFIER, GUEST_CREATION],
-    useFactory: (
+  recordProvider(
+    FOLLOW_UP_PORTS,
+    {
       auth: Auth,
       access: Access,
-      notifier: Notifier,
-      createGuests: GuestCreation,
-    ): FollowUpPorts => ({
-      verify: (actor) => verifyWriteActor(auth, access, actor),
-      principal: (actor) => ({
-        ...principal(actor),
-        personId: actor.personId,
-      }),
-      peopleWith: personWhere,
-      rightsOf: (personId) => access.resolve(personId),
-      holders: (permission, target) => access.holders(permission, target),
-      activeMemberships: () => activeMemberships(),
-      createGuests,
-      possibleDuplicates: possibleGuestDuplicates,
-      notifier,
-      days,
-    }),
-  },
+      notifier: NOTIFIER,
+      createGuests: GUEST_CREATION,
+      contactOf: GROUP_CONTACT,
+    },
+    followUpPorts,
+  ),
   {
     provide: ROUTINE_FOLLOW_UPS,
     inject: [Database, FOLLOW_UP_PORTS],
@@ -196,7 +216,8 @@ export const followUpProviders: Provider[] = [
     provide: PUBLIC_AREAS.contact,
     inject: [CONTACT_USE_CASES],
     useFactory: (contact: ContactUseCases) => async () =>
-      (await contact.publicForm()).enabled,
+      (await contact.publicForm({ name: "followups.get-public-form.v1" }))
+        .enabled,
   },
   recordProvider(
     FOLLOW_UP_OPERATIONS,

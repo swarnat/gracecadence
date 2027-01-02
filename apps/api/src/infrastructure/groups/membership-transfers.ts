@@ -20,8 +20,12 @@ export function createGroupMembershipTransfers(
           })),
       ),
     transfer: (command) =>
-      db.joinOwnedWrite("groups", ({ membership }) =>
-        transferMemberships(command, {
+      db.joinOwnedWrite("groups", async ({ membership, groupContact }) => {
+        await groupContact.updateMany({
+          where: { personId: command.fromPersonId },
+          data: { personId: command.toPersonId },
+        });
+        await transferMemberships(command, {
           loadMemberships: (personId, groupId) =>
             membership.findMany({
               where: { personId, groupId, archivedAt: null },
@@ -36,7 +40,7 @@ export function createGroupMembershipTransfers(
           async addMembership(personId, data) {
             await membership.create({ data: { personId, ...data } });
           },
-        }),
-      ),
+        });
+      }),
   };
 }

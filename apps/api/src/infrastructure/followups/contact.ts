@@ -10,6 +10,7 @@ import {
 } from "@gemeinde/backend/followups";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import type {
+  FollowUpsGetPublicFormQuery,
   FollowUpsRecordContactCommand,
   FollowUpsRequestContactCommand,
   FollowUpsUpdateSettingsCommand,
@@ -71,6 +72,7 @@ async function saveSettings(
 const transaction = (tx: Tx, ports: FollowUpPorts): ContactTransaction => ({
   ...reads(tx),
   ...announcements(ports),
+  contactOf: ports.contactOf,
   exists: async (id) =>
     !!(await tx.followUp.findUnique({ where: { id }, select: { id: true } })),
   hasAccount: (id) => hasAccount(tx, id),
@@ -125,13 +127,14 @@ export function createContactUseCases(
       actor: AccountActor,
       command: FollowUpsUpdateSettingsCommand,
     ) => updateContactSettings(ports.principal(actor), command, writes(actor)),
-    publicForm: () =>
+    publicForm: (query: FollowUpsGetPublicFormQuery) =>
       db.readOwned("followups", (tx) =>
-        getPublicForm({
+        getPublicForm(query, {
           ...reads(tx),
           parish: async () =>
             (await tx.settings.findFirst({ select: { name: true } }))?.name ??
             "",
+          contactOf: ports.contactOf,
         }),
       ),
     form: (actor: AccountActor) =>

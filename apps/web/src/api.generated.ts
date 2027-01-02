@@ -1423,6 +1423,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/groups/{id}/publication": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Öffentliche Angaben einer Gruppe anzeigen */
+    get: operations["GroupPublicationController_get"];
+    /** Gruppe veröffentlichen oder ihre öffentlichen Angaben ändern */
+    put: operations["GroupPublicationController_update"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/groups": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Veröffentlichte Gruppen auflisten */
+    get: operations["PublicGroupsController_list"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/groups/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Eine veröffentlichte Gruppe anzeigen */
+    get: operations["PublicGroupsController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/images/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Titelbild einer veröffentlichten Gruppe ansehen */
+    get: operations["PublicGroupsController_image"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/public/frame": {
     parameters: {
       query?: never;
@@ -8854,7 +8923,9 @@ export interface operations {
   };
   ContactController_publicForm: {
     parameters: {
-      query?: never;
+      query?: {
+        groupId?: string;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -8881,6 +8952,7 @@ export interface operations {
             enabled: boolean;
             intro: string;
             consent: string;
+            group: string | null;
           };
         };
       };
@@ -8905,6 +8977,8 @@ export interface operations {
           message: string;
           campusId: string | null;
           occasionId: string | null;
+          /** Format: uuid */
+          groupId?: string;
           /** @constant */
           consent: true;
           website: string;
@@ -9658,6 +9732,207 @@ export interface operations {
             /** @constant */
             ok: true;
           };
+        };
+      };
+    };
+  };
+  GroupPublicationController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            revision: number;
+            published: boolean;
+            description: string;
+            meetingTimes: string;
+            image: {
+              /** Format: uuid */
+              id: string;
+              alt: string;
+              width: number;
+              height: number;
+            } | null;
+            contact: {
+              person: {
+                /** Format: uuid */
+                id: string;
+                firstName: string;
+                lastName: string;
+              };
+              nameVisible: boolean;
+              reachable: boolean;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  GroupPublicationController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          revision: number;
+          published: boolean;
+          description: string;
+          meetingTimes: string;
+          image: {
+            /** Format: uuid */
+            id: string;
+            alt: string;
+          } | null;
+          contact: {
+            /** Format: uuid */
+            personId: string;
+            nameVisible: boolean;
+          } | null;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  PublicGroupsController_list: {
+    parameters: {
+      query?: {
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            campus: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            image: {
+              /** Format: uuid */
+              id: string;
+              alt: string;
+              width: number;
+              height: number;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              groupId: string;
+              name: string | null;
+            } | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            type: string;
+            description: string;
+            meetingTimes: string;
+          }[];
+        };
+      };
+    };
+  };
+  PublicGroupsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            campus: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            image: {
+              /** Format: uuid */
+              id: string;
+              alt: string;
+              width: number;
+              height: number;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              groupId: string;
+              name: string | null;
+            } | null;
+            /** Format: uuid */
+            id: string;
+            name: string;
+            type: string;
+            description: string;
+            meetingTimes: string;
+          };
+        };
+      };
+    };
+  };
+  PublicGroupsController_image: {
+    parameters: {
+      query?: {
+        size?: "small" | "large";
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": string;
+          "image/png": string;
+          "image/webp": string;
         };
       };
     };
@@ -10790,7 +11065,7 @@ export interface operations {
         content: {
           "application/json": {
             /** @enum {string} */
-            kind: "post" | "wiki" | "newsletter";
+            kind: "post" | "wiki" | "newsletter" | "group";
             /** Format: uuid */
             id: string;
             title: string;
@@ -11577,6 +11852,23 @@ export interface operations {
             open: boolean;
             freePlaces: number;
             description: string;
+            campus: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            image: {
+              /** Format: uuid */
+              id: string;
+              alt: string;
+              width: number;
+              height: number;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              groupId: string;
+              name: string | null;
+            } | null;
           }[];
         };
       };
@@ -11616,6 +11908,23 @@ export interface operations {
             open: boolean;
             freePlaces: number;
             description: string;
+            campus: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            } | null;
+            image: {
+              /** Format: uuid */
+              id: string;
+              alt: string;
+              width: number;
+              height: number;
+            } | null;
+            contact: {
+              /** Format: uuid */
+              groupId: string;
+              name: string | null;
+            } | null;
             roles: {
               /** Format: uuid */
               id: string;
@@ -12945,6 +13254,10 @@ export interface operations {
                 name: string;
                 /** Format: date-time */
                 createdAt: string;
+              }[];
+              groupContacts: {
+                group: string;
+                nameVisible: boolean;
               }[];
               followUpRules: {
                 campus: string | null;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useRoute } from "vue-router";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import ContactFields from "../components/followups/ContactFields.vue";
@@ -12,11 +13,16 @@ import type { PublicContactForm } from "../types";
 const { run, busy, error } = useTask();
 const form = ref<PublicContactForm>();
 const draft = ref(blankContact());
+/** The request is about this group or offer, if there is one. */
+const { gruppe } = useRoute().query;
+const groupId = typeof gruppe === "string" ? gruppe : undefined;
 const agreed = ref(false);
 const website = ref("");
 const sent = ref(false);
 void run(async () => {
-  form.value = await result(api.GET("/api/public/contact"));
+  form.value = await result(
+    api.GET("/api/public/contact", { params: { query: { groupId } } }),
+  );
 });
 const send = () =>
   run(async () => {
@@ -26,6 +32,7 @@ const send = () =>
           ...contactInput(draft.value),
           consent: true,
           website: website.value,
+          groupId,
         },
       }),
     );
@@ -52,6 +59,9 @@ const send = () =>
         {{ $t("contact.closed") }}
       </p>
       <form v-else-if="form" class="panel stack" @submit.prevent="send">
+        <p v-if="form.group">
+          {{ $t("contact.about", { group: form.group }) }}
+        </p>
         <p v-if="form.intro" class="intro">{{ form.intro }}</p>
         <ContactFields v-model="draft" :form="form" />
         <HoneypotField v-model="website" />

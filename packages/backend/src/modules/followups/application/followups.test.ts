@@ -349,6 +349,9 @@ const settings: ContactSettingsInput = {
   routes: [{ campusId: null, occasionId, responsibleId: otherId }],
 };
 
+const groupId = "00000000-0000-4000-8000-0000000000e1";
+const leaderId = "00000000-0000-4000-8000-0000000000e2";
+
 function contactPort(
   saved: ContactSettingsInput | null = settings,
   { exists = false, account = true } = {},
@@ -359,6 +362,10 @@ function contactPort(
     loadSettings: () => Promise.resolve(saved),
     campuses: () => Promise.resolve([{ id: campusId, name: "Mitte" }]),
     hasAccount: () => Promise.resolve(account),
+    contactOf: (id) =>
+      Promise.resolve(
+        id === groupId ? { name: "Chor", campusId, personId: leaderId } : null,
+      ),
     createContact: ({ title, dueOn, responsibleId, consent }) => {
       log.push({ title, dueOn, responsibleId, consent });
       return Promise.resolve({ notices: 1 });
@@ -415,6 +422,19 @@ describe("contact requests", () => {
     expect(lost).toEqual(["announce", null]);
   });
 
+  it("goes to the contact of the group that it is about", async () => {
+    const about = { groupId, campusId: null };
+    const [created, announced] = await request(contactPort(), about);
+    expect(created).toMatchObject({
+      title: "Kontaktanfrage: Chor",
+      responsibleId: leaderId,
+    });
+    expect(announced).toEqual(["announce", leaderId]);
+    await expect(
+      request(contactPort(), { groupId: unknownId }),
+    ).rejects.toMatchObject({ code: "invalid" });
+  });
+
   it("drops what programs send and stays closed until it is on", async () => {
     expect(await request(contactPort(), { website: "spam" })).toEqual([]);
     await expect(request(contactPort(null))).rejects.toMatchObject({
@@ -456,11 +476,14 @@ describe("contact requests", () => {
 
 describe("the contact form", () => {
   it("shows nothing but the parish while it is off", async () => {
-    const show = (saved: ContactSettingsInput | null) =>
-      getPublicForm({
-        ...contactPort(saved).tx,
-        parish: () => Promise.resolve("Gemeinde"),
-      });
+    const show = (saved: ContactSettingsInput | null, groupId?: string) =>
+      getPublicForm(
+        { name: "followups.get-public-form.v1", groupId },
+        {
+          ...contactPort(saved).tx,
+          parish: () => Promise.resolve("Gemeinde"),
+        },
+      );
     expect(await show(null)).toEqual({
       parish: "Gemeinde",
       enabled: false,
@@ -468,6 +491,15 @@ describe("the contact form", () => {
       consent: "",
       occasions: [],
       campuses: [],
+      group: null,
+    });
+    expect(await show(settings, groupId)).toMatchObject({
+      group: "Chor",
+      occasions: [],
+      campuses: [],
+    });
+    await expect(show(settings, unknownId)).rejects.toMatchObject({
+      code: "not_found",
     });
     expect(await show(settings)).toMatchObject({
       consent: "Ich stimme zu.",

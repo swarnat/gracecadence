@@ -39,7 +39,12 @@ export const IMAGE_USAGE = {
   posts: Symbol("images in posts"),
   wiki: Symbol("images in the wiki"),
   newsletters: Symbol("images in newsletters"),
+  groups: Symbol("title images of groups"),
 };
+
+/** What the public sees of groups, for the modules that refer to them. */
+export const GROUP_PROFILES = Symbol("public group profiles");
+export const GROUP_CONTACT = Symbol("public group contact");
 
 /** Tells people about records of other modules. */
 export const NOTIFIER = Symbol("notifier");

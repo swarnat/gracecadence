@@ -91,6 +91,8 @@ const reachable = [
 export const staffContactInput = contact.refine(...reachable);
 export const publicContactInput = contact
   .extend({
+    /** Group or offer that the request is about, instead of campus and occasion. */
+    groupId: id.optional(),
     consent: z.literal(true, "Bitte stimme der Verarbeitung zu."),
     /** Hidden from people. A request that fills it in is dropped. */
     website: z.string().max(1000),
@@ -166,7 +168,10 @@ export const publicContactForm = contactForm.extend({
   enabled: z.boolean(),
   intro: z.string(),
   consent: z.string(),
+  /** Name of the group or offer that the form is about. */
+  group: name.nullable(),
 });
+export const publicContactFilter = z.object({ groupId: id.optional() });
 
 /** What the form says until somebody changes it. */
 export const contactDefaults = {
@@ -248,7 +253,9 @@ export const followUpsCountDueQuery = z.object({
  * people who manage follow-ups, and tells them. Sends nothing to the guest.
  *
  * Limited per client address and in total. Errors: `not_found` while the form
- * is off, `invalid` for an unknown campus or occasion. Repeating an `id`
+ * is off, `invalid` for an unknown campus or occasion and for a group without
+ * a public contact. A request about a group goes to that contact, if they still
+ * have an account. Repeating an `id`
  * changes nothing. The answer does not tell whether people are known. One
  * transaction.
  */
@@ -265,9 +272,14 @@ export const followUpsRecordContactCommand = z.object({
   name: z.literal("followups.record-contact.v1"),
   input: staffContactInput,
 });
-/** The public form; empty while it is off. Without sign-in, limited. */
+/**
+ * The public form; empty while it is off. With a group it is about that group,
+ * which fails with `not_found` unless the group is public and has a contact.
+ * Without sign-in, limited.
+ */
 export const followUpsGetPublicFormQuery = z.object({
   name: z.literal("followups.get-public-form.v1"),
+  ...publicContactFilter.shape,
 });
 /** Campuses and occasions for entering a request. Needs `followup.manage`. */
 export const followUpsGetContactFormQuery = z.object({
@@ -301,6 +313,15 @@ export const transferFollowUpsCommand = z.object({
   toPersonId: id,
 });
 
+/** Whom the public may ask about a group; null without such a contact. */
+export type GroupContactOf = (groupId: string) => Promise<{
+  name: string;
+  campusId: string | null;
+  personId: string;
+} | null>;
+export type FollowUpsGetPublicFormQuery = z.infer<
+  typeof followUpsGetPublicFormQuery
+>;
 export type ContactForm = z.infer<typeof contactForm>;
 export type ContactSettings = z.infer<typeof contactSettings>;
 export type ContactSettingsInput = z.infer<typeof contactSettingsInput>;

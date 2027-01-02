@@ -48,6 +48,7 @@ const sectionOf: Partial<Record<Prisma.ModelName, keyof PersonData>> = {
   SentMessage: "messages",
   SentMessageRecipient: "messages",
   ContactRoute: "followUpRules",
+  GroupContact: "groupContacts",
   Notification: "notifications",
   NotificationPreference: "notificationSettings",
   PushSubscription: "pushDevices",
@@ -129,6 +130,9 @@ describe("Datenauskunft", () => {
     await office.add(`/api/offers/${offer.id}/registrations`, {
       ...body(offer, [vera.id, kid.id], { [question]: "Haselnuss" }),
       contactId: vera.id,
+    });
+    await env.db.groupContact.create({
+      data: { groupId: team.id, personId: vera.id, nameVisible: true },
     });
     const helper = await person("Auskunftshilfe");
     const { swapId } = await services(vera.id, helper.id, "Auskunfts");

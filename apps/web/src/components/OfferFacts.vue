@@ -2,9 +2,11 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatDay, formatDayRange } from "../date";
-import type { PublicOffer } from "../types";
+import type { PublicOffer, PublicProfile } from "../types";
 
-const props = defineProps<{ offer: Omit<PublicOffer, "description"> }>();
+const props = defineProps<{
+  offer: Omit<PublicOffer, "description" | keyof PublicProfile>;
+}>();
 const { t } = useI18n();
 
 const ages = computed(() => {

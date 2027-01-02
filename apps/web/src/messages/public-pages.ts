@@ -8,7 +8,7 @@ export const publicPages = {
   privacy: "Datenschutz",
   areas: {
     events: "Termine",
-    offers: "Angebote",
+    offers: "Angebote und Gruppen",
     newsletters: "Newsletter",
     contact: "Kontakt",
   },
@@ -35,6 +35,42 @@ export const publicPages = {
     subscribe: "Kalender abonnieren",
     subscribeHint:
       "Mit diesem Link zeigt Ihr Kalenderprogramm alle veröffentlichten Termine und übernimmt spätere Änderungen.",
+  },
+  groups: {
+    type: "Art",
+    allTypes: "Alle Arten",
+    meetingTimes: "Treffzeiten",
+    meetingTimesHint:
+      "Zum Beispiel „dienstags um 19 Uhr“. Ort und Termine einzelner Treffen bleiben intern.",
+    contact: "Kontakt aufnehmen",
+    contactPerson: "Ansprechperson: {name}",
+    profile: "Titelbild und Kontakt",
+    publishTitle: "Gruppe veröffentlichen",
+    published: "Alle können diese Gruppe ohne Konto sehen.",
+    unpublished: "Nur Personen mit Zugang zur Gruppe sehen sie.",
+    needsActive: "Öffentlich sichtbar sind nur aktive Gruppen.",
+    image: "Titelbild",
+    imageSet: "Ein Titelbild ist ausgewählt.",
+    chooseImage: "Bild auswählen",
+    removeImage: "Bild entfernen",
+    alt: "Bildbeschreibung",
+    altHint:
+      "Sagt Menschen, die das Bild nicht sehen können, was darauf zu sehen ist.",
+    person: "Kontaktperson",
+    noPerson: "Keine",
+    nameVisible: "Name der Kontaktperson öffentlich anzeigen",
+    personHint:
+      "Anfragen kommen über das Kontaktformular als Aufgabe an. E-Mail-Adresse und Telefonnummer erscheinen nie.",
+    noContact: "Es ist keine Kontaktperson festgelegt.",
+    contactSet: "Anfragen gehen an {name}.",
+    contactUnreachable:
+      "{name} hat kein Konto mehr. Anfragen gehen an die Zuständigen aus Verwaltung → Kontaktformular.",
+    contactClosed:
+      "„Kontakt aufnehmen“ erscheint nicht, weil das Kontaktformular unter Verwaltung → Kontaktformular ausgeschaltet ist.",
+    previewHint: "Mitglieder, ihre Zahl und einzelne Treffen erscheinen nie.",
+    confirmWithdraw: "„{name}“ zurückziehen?",
+    withdrawConsequence:
+      "Die öffentliche Seite der Gruppe funktioniert danach nicht mehr. Deine Angaben bleiben gespeichert.",
   },
   publication: {
     title: "Öffentlichkeit",

@@ -13,6 +13,14 @@ export {
   listMemberships,
   listVisibleGroups,
 } from "./application/queries.js";
+export {
+  getGroupPublication,
+  getPublicGroup,
+  listPublicGroups,
+  titleImageUses,
+  updateGroupPublication,
+  type GroupPublicationStore,
+} from "./application/group-publication.js";
 export { enrollMember } from "./application/enroll-member.js";
 export { rightsGainedThroughGroup } from "./application/membership-rights.js";
 export { withdrawMember } from "./application/withdraw-member.js";

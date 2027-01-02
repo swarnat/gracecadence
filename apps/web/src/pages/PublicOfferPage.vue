@@ -5,6 +5,8 @@ import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import GuestRegistrationForm from "../components/GuestRegistrationForm.vue";
 import OfferFacts from "../components/OfferFacts.vue";
+import PublicContactLink from "../components/public/PublicContactLink.vue";
+import PublicImage from "../components/public/PublicImage.vue";
 import { useTask } from "../task";
 import type { PublicOfferDetails, StaffGuestInput } from "../types";
 
@@ -51,6 +53,7 @@ async function send(
         <p class="muted">{{ offer.type }}</p>
       </div>
       <section class="panel stack" :aria-label="$t('offers.overview')">
+        <PublicImage v-if="offer.image" :image="offer.image" />
         <p v-if="offer.description" class="description">
           {{ offer.description }}
         </p>
@@ -70,6 +73,7 @@ async function send(
             @click="registering = true"
           />
         </div>
+        <PublicContactLink :contact="offer.contact" />
       </section>
       <GuestRegistrationForm
         v-if="registering"

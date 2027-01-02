@@ -143,6 +143,7 @@ model Person {
   sentMessages            SentMessage[]
   receivedMessages        SentMessageRecipient[]
   newsletterSubscriptions NewsletterSubscription[]
+  groupContacts GroupContact[]
 
   @@index([lastName, firstName])
   @@index([email])
@@ -271,8 +272,39 @@ model Group {
   wikiAreas          WikiArea[]
   newsletters        Newsletter[]
   routines           Routine[]
+  publication        GroupPublication?
+  contact            GroupContact?
 
   @@index([campusId])
+}
+
+/// What the public sees of a group. An offer only uses the title image.
+model GroupPublication {
+  id           String    @id @default(uuid())
+  groupId      String    @unique
+  /// Null while the group is internal.
+  publishedAt  DateTime?
+  description  String    @default("")
+  meetingTimes String    @default("")
+  imageId      String?
+  imageAlt     String    @default("")
+  revision     Int       @default(0)
+  group        Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  image        Image?    @relation(fields: [imageId], references: [id], onDelete: SetNull)
+
+  @@index([imageId])
+}
+
+/// Who answers questions of the public about a group or an offer.
+model GroupContact {
+  id          String  @id @default(uuid())
+  groupId     String  @unique
+  personId    String
+  nameVisible Boolean
+  group       Group   @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  person      Person  @relation(fields: [personId], references: [id], onDelete: Restrict)
+
+  @@index([personId])
 }
 
 model GroupStateChange {
@@ -777,6 +809,7 @@ model Image {
   posts            PostImage[]
   wikiPages        WikiPageImage[]
   newsletterIssues NewsletterIssueImage[]
+  publications     GroupPublication[]
 
   @@index([groupId, folderId, createdAt])
   @@index([folderId])

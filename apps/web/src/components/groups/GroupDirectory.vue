@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isOfferGroup } from "@gemeinde/contracts/group-publication";
 import SearchSelect from "../SearchSelect.vue";
 import { computed, ref, watch } from "vue";
 import { api, result } from "../../api";
@@ -9,6 +10,7 @@ import { useTask } from "../../task";
 import { useTypeFilter } from "../../type-filter";
 import Feedback from "../Feedback.vue";
 import GroupFormDialog from "./GroupFormDialog.vue";
+import GroupPublication from "./GroupPublication.vue";
 import GroupMeetings from "./GroupMeetings.vue";
 import PostList from "../posts/PostList.vue";
 import GroupHistory from "./GroupHistory.vue";
@@ -230,6 +232,18 @@ function print() {
         </div>
       </section>
       <GroupMeetings v-if="!userGroups" :group="group" />
+      <GroupPublication
+        v-if="
+          !isOfferGroup(group.type) &&
+          !userGroups &&
+          session.can('public.publish', {
+            groupIds: [group.id],
+            campusId: group.campusId,
+          })
+        "
+        :key="group.id + group.state"
+        :group="group"
+      />
       <PostList v-if="!userGroups" :key="group.id" :group="group" />
       <GroupHistory
         :group-id="group.id"

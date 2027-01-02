@@ -2,6 +2,7 @@
 import { ref, watch } from "vue";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
+import SelectFilter from "../components/SelectFilter.vue";
 import PublicEventList from "../components/public/PublicEventList.vue";
 import PublicLink from "../components/public/PublicLink.vue";
 import { publicCalendarUrl } from "../public-areas";
@@ -36,15 +37,12 @@ watch(campusId, () => void run(load));
   <div class="stack">
     <h1>{{ $t("publicPages.events.title") }}</h1>
     <Feedback :error="error" :busy="busy" />
-    <label v-if="campuses.length > 1" class="field"
-      >{{ $t("publicPages.events.campus") }}
-      <select v-model="campusId">
-        <option value="">{{ $t("publicPages.events.allCampuses") }}</option>
-        <option v-for="{ id, name } in campuses" :key="id" :value="id">
-          {{ name }}
-        </option>
-      </select>
-    </label>
+    <SelectFilter
+      v-model="campusId"
+      :label="$t('publicPages.events.campus')"
+      :all="$t('publicPages.events.allCampuses')"
+      :choices="campuses"
+    />
     <p v-if="events && !events.length" class="panel muted">
       {{ $t("publicPages.events.empty") }}
     </p>

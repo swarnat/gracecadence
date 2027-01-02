@@ -8,6 +8,7 @@ import {
   followUpPostponeInput,
   followUpsFilter,
   followUpUpdateInput,
+  publicContactFilter,
   publicContactForm,
   publicContactInput,
   staffContactInput,
@@ -184,13 +185,17 @@ export class ContactController {
   @Public()
   @Get("public/contact")
   @Contract({
+    query: publicContactFilter,
     response: publicContactForm,
     summary: "Öffentliches Kontaktformular anzeigen",
   })
-  publicForm(@Req() request: AppRequest) {
+  publicForm(
+    @Req() request: AppRequest,
+    @Input("query") filter: Input<typeof publicContactFilter>,
+  ) {
     return this.publicQueries.execute(
       { ip: clientAddress(request) },
-      { name: "followups.get-public-form.v1" },
+      { name: "followups.get-public-form.v1", ...filter },
     );
   }
 

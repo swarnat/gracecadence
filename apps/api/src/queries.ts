@@ -54,6 +54,7 @@ export function createPublicQueries(modules: ModuleOperations) {
       ...modules.accounts.publicQueries,
       ...modules.administration.publicQueries,
       ...modules.events.publicQueries,
+      ...modules.groups.publicQueries,
       ...available("documents", modules.documents.publicQueries),
       ...modules.registrations.publicQueries,
       ...modules.followUps.publicQueries,

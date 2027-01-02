@@ -43,6 +43,8 @@ export const auditPolicy = {
   GroupRole: {},
   Group: {},
   GroupStateChange: {},
+  GroupPublication: {},
+  GroupContact: {},
   Membership: {},
   EventGroup: {},
   Venue: {},
