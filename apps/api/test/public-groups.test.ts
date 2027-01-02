@@ -52,7 +52,7 @@ async function upload(groupId: string) {
   return office.json<{ id: string }>("/api/images", "POST", body);
 }
 async function account(name: string) {
-  const email = name.toLowerCase() + "@example.test";
+  const email = name.toLowerCase() + "-gruppen@example.test";
   const { id } = await person(name, email);
   await invite(id, email);
   const users = await group("Rechte " + name, "USER");
