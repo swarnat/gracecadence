@@ -8,6 +8,8 @@ import type { Permission } from "./permission-catalog.js";
 const eventAccess = [
   "event.read",
   "event.edit",
+  // Whoever decides what the public sees has to find and open it.
+  "public.publish",
 ] as const satisfies readonly Permission[];
 const serviceAccess = [
   "service.read",
