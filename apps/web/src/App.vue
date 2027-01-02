@@ -8,6 +8,7 @@ import { useLatest } from "./latest";
 import { enabled, navGroups, navLinks } from "./navigation";
 import { openTasksInterval, useOpenTasks } from "./open-tasks";
 import ConfirmDialog from "./components/ConfirmDialog.vue";
+import PublicShell from "./components/public/PublicShell.vue";
 import WaitingCount from "./components/WaitingCount.vue";
 import { unsubscribeDevice } from "./push";
 import { useSession } from "./session";
@@ -135,17 +136,7 @@ function stop() {
 </script>
 
 <template>
-  <div v-if="publicPage" class="public-shell">
-    <div class="public-brand">
-      <img src="/icon-192.png" width="34" height="34" alt="" /><span>{{
-        $t("app")
-      }}</span>
-    </div>
-    <main><RouterView :key="route.fullPath" /></main>
-    <footer>
-      {{ $t(session.health ? "health.ok" : "health.unavailable") }}
-    </footer>
-  </div>
+  <PublicShell v-if="publicPage" />
   <div v-else class="shell">
     <aside :class="{ expanded: drawer }" class="sidebar">
       <RouterLink class="brand" to="/">

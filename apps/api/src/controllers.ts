@@ -23,6 +23,8 @@ import { NewsletterIssuesController } from "./newsletter-issues.controller";
 import { NewslettersController } from "./newsletters.controller";
 import { PublicNewslettersController } from "./public-newsletters.controller";
 import { FactKindsController } from "./fact-kinds.controller";
+import { EventPublicationController } from "./event-publication.controller";
+import { PublicPagesController } from "./public-pages.controller";
 import { ReportsController } from "./reports.controller";
 import { RoutinesController } from "./routines.controller";
 import { ContactController, FollowUpsController } from "./followups.controller";
@@ -50,6 +52,8 @@ export const apiControllers = [
   ContactController,
   RoutinesController,
   FactKindsController,
+  EventPublicationController,
+  PublicPagesController,
   ReportsController,
   NewslettersController,
   NewsletterIssuesController,

@@ -52,6 +52,8 @@ export const auditPolicy = {
   ChangeNotice: { visible: ["previous", "next"] },
   EventOutbox: { visible: ["payload"] },
   SeriesSkip: {},
+  EventPublication: {},
+  SeriesPublication: {},
   Meeting: {},
   MeetingSeries: { visible: ["rule"] },
   MeetingSeriesResource: {},

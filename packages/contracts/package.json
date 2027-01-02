@@ -118,6 +118,14 @@
     "./reports": {
       "types": "./dist/reports.d.ts",
       "default": "./dist/reports.js"
+    },
+    "./event-publication": {
+      "types": "./dist/event-publication.d.ts",
+      "default": "./dist/event-publication.js"
+    },
+    "./public-pages": {
+      "types": "./dist/public-pages.d.ts",
+      "default": "./dist/public-pages.js"
     }
   },
   "scripts": {

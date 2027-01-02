@@ -67,6 +67,8 @@ describe("Dienstanfragen und Erinnerungen", () => {
       name: "Gemeinde Integration",
       reminderHours: 12,
       answerRetentionDays: 30,
+      imprintUrl: null,
+      privacyUrl: null,
     });
     expect(await office.json("/api/directory")).toMatchObject({
       settings: { reminderHours: 12, name: "Gemeinde Integration" },
@@ -603,7 +605,7 @@ describe("Dienstanfragen und Erinnerungen", () => {
       await office.add("/api/positions/" + first + "/request", {
         personId: kept.id,
       });
-    await office.json("/api/events/" + event.id + "/archive", "PATCH");
+    await office.json("/api/events/" + event.id + "/archive", "PATCH", {});
     expect(
       await env.db.assignmentAttempt.count({
         where: {

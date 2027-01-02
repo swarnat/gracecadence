@@ -62,6 +62,18 @@ export const dateTime = (value: string) =>
   formatter("dateTime").format(new Date(value));
 /** Noon UTC lies on the same calendar day in Europe/Berlin all year. */
 export const noon = (day: string) => new Date(day + "T12:00:00Z");
+/**
+ * From start to end such as "Sonntag, 14. Februar 2027, 10:00 – 11:30"; the
+ * end names its day only if it is another one.
+ */
+export function formatPeriod(startsAt: string, endsAt: string) {
+  const start = formatToday(new Date(startsAt)) + ", " + berlinTime(startsAt);
+  const end =
+    berlinDay(startsAt) === berlinDay(endsAt)
+      ? berlinTime(endsAt)
+      : formatToday(new Date(endsAt)) + ", " + berlinTime(endsAt);
+  return start + " – " + end;
+}
 /** Calendar day such as "14.02.2027" for a date-only value. */
 export const formatDay = (day: string) => formatter("date").format(noon(day));
 /** Month heading such as "Februar 2027". */

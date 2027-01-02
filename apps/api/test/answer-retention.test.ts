@@ -87,6 +87,8 @@ it("löscht Antworten nach der eingestellten Frist", async () => {
       name: "Gemeinde",
       reminderHours: 48,
       answerRetentionDays,
+      imprintUrl: null,
+      privacyUrl: null,
     });
   for (const days of [0, 366]) expect((await change(days)).status).toBe(400);
   expect((await change(29)).status).toBe(200);

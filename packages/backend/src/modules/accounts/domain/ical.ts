@@ -6,6 +6,8 @@ type CalendarEntry = {
   startsAt: Date;
   endsAt: Date;
   revision: number;
+  /** Programs cross the appointment out instead of losing it. */
+  canceled?: boolean;
 };
 const date = (value: Date) =>
   value.toISOString().replaceAll(/[-:]|\.\d{3}/g, "");
@@ -44,6 +46,7 @@ export function renderCalendar(entries: CalendarEntry[], generated: Date) {
       `DTSTART:${date(entry.startsAt)}`,
       `DTEND:${date(entry.endsAt)}`,
       `SUMMARY:${escape(entry.title)}`,
+      ...(entry.canceled ? ["STATUS:CANCELLED"] : []),
       `LOCATION:${escape(entry.location)}`,
       ...(entry.description
         ? [`DESCRIPTION:${escape(entry.description)}`]

@@ -10,6 +10,7 @@ import {
   type EventRow,
 } from "../../event-view";
 import type { EventAssignmentReconciliation } from "../../service-planning-command";
+import { endPublication } from "./publication";
 import type { QueueScheduleNotice } from "./schedule-notice";
 
 type Tx = Pick<
@@ -20,6 +21,7 @@ type Tx = Pick<
   | "venue"
   | "changeNotice"
   | "eventOutbox"
+  | "eventPublication"
 >;
 type Schedule = Parameters<EventTransaction<EventRow>["recordChange"]>[2];
 
@@ -152,7 +154,16 @@ function eventRecords(tx: Tx, context: EventTransactionContext) {
       await context.bookings.create(event.id, schedule, context.requestedById);
       return event;
     },
-    async archive(event: EventRow, archivedAt: Date) {
+    async archive(
+      ...[event, archivedAt, publicly]: Parameters<
+        EventTransaction<EventRow>["archive"]
+      >
+    ) {
+      await endPublication(
+        tx,
+        event.id,
+        publicly === "CANCELED" ? archivedAt : null,
+      );
       await context.bookings.cancel(event.id);
       await tx.event.update({ where: { id: event.id }, data: { archivedAt } });
       await tx.appointment.update({

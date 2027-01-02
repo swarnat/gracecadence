@@ -232,7 +232,7 @@ Ein Warnsymbol (Dreieck mit Ausrufezeichen) neben einem Bereich zeigt, dass dort
 
 Sobald der fehlende Eintrag angelegt ist, verschwinden Symbol und Hinweis.
 
-Unter **Verwaltung → Allgemein** änderst du den Gemeindenamen, die Zeit bis zur Erinnerung an eine Dienstanfrage und die [Löschfrist für Antworten aus Anmeldungen](./angebote.md#antworten-automatisch-loschen). Unter **Standorte** und **Personenstatus** kannst du Einträge anlegen, umbenennen, archivieren und reaktivieren. Archivierte Einträge verschwinden aus Auswahllisten. Ein Standort lässt sich archivieren, sobald seine aktiven Eventgruppen archiviert sind.
+Unter **Verwaltung → Allgemein** änderst du den Gemeindenamen, die Zeit bis zur Erinnerung an eine Dienstanfrage, die [Löschfrist für Antworten aus Anmeldungen](./angebote.md#antworten-automatisch-loschen) und die [Links zu Impressum und Datenschutz](./oeffentlichkeit.md#impressum-und-datenschutz-verlinken). Unter **Standorte** und **Personenstatus** kannst du Einträge anlegen, umbenennen, archivieren und reaktivieren. Archivierte Einträge verschwinden aus Auswahllisten. Ein Standort lässt sich archivieren, sobald seine aktiven Eventgruppen archiviert sind.
 
 Unter **Allgemein** siehst du die Zahl der E-Mails mit endgültigem Versandfehler in den letzten 24 Stunden.
 

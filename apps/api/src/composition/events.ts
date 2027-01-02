@@ -26,6 +26,15 @@ import {
   venuesUpdateCommand,
   type EventTemplateEffects,
 } from "@gemeinde/contracts/events";
+import {
+  eventsDownloadPublicQuery,
+  eventsGetPublicationQuery,
+  eventsGetPublicQuery,
+  eventsListPublicQuery,
+  eventsPublishCommand,
+  eventsSubscribePublicQuery,
+  eventsWithdrawCommand,
+} from "@gemeinde/contracts/event-publication";
 import type { Provider } from "@nestjs/common";
 import { Access } from "../access";
 import { Auth } from "../auth";
@@ -49,6 +58,12 @@ import {
   createPlanningCatalogCommands,
   type PlanningCatalogCommands,
 } from "../infrastructure/events/planning-catalog-commands";
+import {
+  createEventPublication,
+  createPublicEvents,
+  type EventPublicationUseCases,
+  type PublicEvents,
+} from "../infrastructure/events/publication";
 import { registerScheduleMailChecks } from "../infrastructure/events/schedule-mail";
 import { createSeriesWorker } from "../infrastructure/events/series";
 import {
@@ -58,18 +73,22 @@ import {
 import { createTemplateDemand } from "../infrastructure/service-planning/template-demand";
 import { Mail } from "../mail";
 import { PersonalServiceUpdates } from "../personal-service-updates";
+import { limited, rateLimits, type PublicContext } from "../rate-limits";
 import { EVENT_ASSIGNMENT_RECONCILIATION } from "../service-planning-command";
 import { recordProvider } from "./record-provider";
 import {
   AGENDA_CHANGE_TASKS,
   ASSIGNMENT_CHANGE_PREVIEW,
   EVENT_RESOURCE_BOOKINGS,
+  PUBLIC_AREAS,
 } from "./tokens";
 
 const EVENT_COMMANDS = Symbol("event commands");
 const EVENT_QUERIES = Symbol("event queries");
 const APPOINTMENT_COMMANDS = Symbol("standalone appointment commands");
 const PLANNING_CATALOG_COMMANDS = Symbol("planning catalog commands");
+const EVENT_PUBLICATION = Symbol("event publication");
+const PUBLIC_EVENTS = Symbol("public events");
 const TEMPLATE_USE_CASES = Symbol("event template use cases");
 const TEMPLATE_EFFECTS = Symbol("event template effects");
 export const EVENT_OPERATIONS = Symbol("event operations");
@@ -80,6 +99,9 @@ type EventModule = {
   appointments: AppointmentCommands;
   catalog: PlanningCatalogCommands;
   templates: EventTemplateUseCases;
+  publication: EventPublicationUseCases;
+  publicEvents: PublicEvents;
+  auth: Auth;
 };
 
 function eventCommands({
@@ -87,8 +109,11 @@ function eventCommands({
   appointments,
   catalog,
   templates,
+  publication,
 }: EventModule) {
   return [
+    operation(eventsPublishCommand, publication.publish),
+    operation(eventsWithdrawCommand, publication.withdraw),
     operation(createEventCommand, events.create),
     operation(updateEventScheduleCommand, events.updateSchedule),
     operation(rescheduleEventCommand, events.reschedule),
@@ -110,8 +135,14 @@ function eventCommands({
   ];
 }
 
-function eventQueries({ events, queries, templates }: EventModule) {
+function eventQueries({
+  events,
+  queries,
+  templates,
+  publication,
+}: EventModule) {
   return [
+    operation(eventsGetPublicationQuery, publication.get),
     operation(previewEventChangeQuery, events.preview),
     operation(eventsListCalendarQuery, queries.listCalendar),
     operation(eventsGetDetailsQuery, queries.getDetails),
@@ -124,8 +155,28 @@ function eventQueries({ events, queries, templates }: EventModule) {
   ];
 }
 
+/** Queries without sign-in, limited per client address. */
+function publicQueries({ auth, publicEvents }: EventModule) {
+  const open = <Query, Result>(read: (query: Query) => Promise<Result>) =>
+    limited(
+      auth.rateLimit,
+      rateLimits.publicPages,
+      (_: PublicContext, query: Query) => read(query),
+    );
+  return [
+    operation(eventsListPublicQuery, open(publicEvents.list)),
+    operation(eventsGetPublicQuery, open(publicEvents.get)),
+    operation(eventsSubscribePublicQuery, open(publicEvents.subscribe)),
+    operation(eventsDownloadPublicQuery, open(publicEvents.download)),
+  ];
+}
+
 function eventOperations(module: EventModule) {
-  return { commands: eventCommands(module), queries: eventQueries(module) };
+  return {
+    commands: eventCommands(module),
+    queries: eventQueries(module),
+    publicQueries: publicQueries(module),
+  };
 }
 export type EventOperations = ReturnType<typeof eventOperations>;
 
@@ -169,6 +220,21 @@ export const eventProviders: Provider[] = [
     useFactory: createPlanningCatalogCommands,
   },
   {
+    provide: EVENT_PUBLICATION,
+    inject: [Database, Auth, Access],
+    useFactory: createEventPublication,
+  },
+  {
+    provide: PUBLIC_EVENTS,
+    inject: [Database],
+    useFactory: createPublicEvents,
+  },
+  {
+    provide: PUBLIC_AREAS.events,
+    inject: [PUBLIC_EVENTS],
+    useFactory: ({ available }: PublicEvents) => available,
+  },
+  {
     provide: EVENT_COMMANDS,
     inject: [
       Database,
@@ -207,6 +273,9 @@ export const eventProviders: Provider[] = [
       appointments: APPOINTMENT_COMMANDS,
       catalog: PLANNING_CATALOG_COMMANDS,
       templates: TEMPLATE_USE_CASES,
+      publication: EVENT_PUBLICATION,
+      publicEvents: PUBLIC_EVENTS,
+      auth: Auth,
     },
     eventOperations,
   ),

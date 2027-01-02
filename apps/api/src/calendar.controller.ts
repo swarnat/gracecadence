@@ -1,9 +1,10 @@
 import { idParam, ok } from "@gemeinde/contracts/scalars";
-import { eventDetail } from "@gemeinde/contracts/service-planning-views";
+import { eventPage } from "@gemeinde/contracts/service-planning-views";
 import { QUERY_REGISTRY, type QueryRegistry } from "./queries";
 import { Controller, Get, Inject, Patch, Post } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import {
+  archiveEventInput,
   seriesChangeInput,
   seriesInput,
   seriesResult,
@@ -171,7 +172,7 @@ export class CalendarController {
   @Get("events/:id")
   @Contract({
     params: idParam,
-    response: eventDetail,
+    response: eventPage,
     summary: "Event mit sichtbaren Dienstpositionen",
   })
   detail(
@@ -206,16 +207,19 @@ export class CalendarController {
   @Patch("events/:id/archive")
   @Contract({
     params: idParam,
+    body: archiveEventInput,
     response: ok,
     summary: "Event und Termin archivieren",
   })
   archive(
     @Current() actor: Actor,
     @Input("params") params: Input<typeof idParam>,
+    @Input("body") input: z.infer<typeof archiveEventInput>,
   ) {
     return this.commands.execute(actor, {
       name: "events.archive.v1",
       eventId: params.id,
+      input,
     });
   }
 

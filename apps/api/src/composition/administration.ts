@@ -16,6 +16,17 @@ import {
 import type { Provider } from "@nestjs/common";
 import { pluginHandler, settingsGuard } from "../infrastructure/plugins/store";
 import { Access } from "../access";
+import {
+  createPublicFrame,
+  type PublicAreas,
+} from "../infrastructure/administration/public-frame";
+import { limited, rateLimits, type PublicContext } from "../rate-limits";
+import {
+  publicPagesGetFrameQuery,
+  type PublicFrame,
+  type PublicPagesGetFrameQuery,
+} from "@gemeinde/contracts/public-pages";
+import { PUBLIC_AREAS } from "./tokens";
 import { AUDIT_READS, type AuditReads } from "../audit-reads";
 import { Auth } from "../auth";
 import { operation } from "../command-registry";
@@ -29,6 +40,8 @@ import { createAuditReads } from "../infrastructure/audit/reads";
 import { GUEST_STATUS } from "../people-use-cases";
 import { recordProvider } from "./record-provider";
 
+const PUBLIC_AREA_STATE = Symbol("public areas");
+const PUBLIC_FRAME = Symbol("public frame");
 const ADMINISTRATION_USE_CASES = Symbol("administration use cases");
 export const ADMINISTRATION_OPERATIONS = Symbol("administration operations");
 
@@ -37,14 +50,26 @@ function administrationOperations({
   db,
   auth,
   access,
+  frame,
 }: {
   administration: AdministrationUseCases;
+  frame: () => Promise<PublicFrame>;
   db: Database;
   auth: Auth;
   access: Access;
 }) {
   const { changeEntry } = administration;
   return {
+    publicQueries: [
+      operation(
+        publicPagesGetFrameQuery,
+        limited<PublicContext, PublicPagesGetFrameQuery, PublicFrame>(
+          auth.rateLimit,
+          rateLimits.publicPages,
+          frame,
+        ),
+      ),
+    ],
     commands: [
       operation(pluginCommand, pluginHandler({ db, auth, access })),
       operation(campusesCreateCommand, changeEntry),
@@ -79,6 +104,16 @@ export const administrationProviders: Provider[] = [
         check: settingsGuard(db),
       }),
   },
+  recordProvider(
+    PUBLIC_AREA_STATE,
+    PUBLIC_AREAS,
+    (areas: PublicAreas) => areas,
+  ),
+  {
+    provide: PUBLIC_FRAME,
+    inject: [Database, PUBLIC_AREA_STATE],
+    useFactory: createPublicFrame,
+  },
   {
     provide: GUEST_STATUS,
     inject: [Database],
@@ -88,6 +123,7 @@ export const administrationProviders: Provider[] = [
     ADMINISTRATION_OPERATIONS,
     {
       administration: ADMINISTRATION_USE_CASES,
+      frame: PUBLIC_FRAME,
       db: Database,
       auth: Auth,
       access: Access,

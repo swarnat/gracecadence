@@ -129,6 +129,8 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
           name: "Termin",
           reminderHours: 24,
           answerRetentionDays: 30,
+          imprintUrl: null,
+          privacyUrl: null,
         })
       ).ok,
     ).toBe(true);
@@ -160,6 +162,8 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
           name: "Termin",
           reminderHours: 24,
           answerRetentionDays: 30,
+          imprintUrl: null,
+          privacyUrl: null,
         })
       ).status,
     ).toBe(400);
@@ -169,6 +173,8 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
           name: "AB",
           reminderHours: 24,
           answerRetentionDays: 30,
+          imprintUrl: null,
+          privacyUrl: null,
         })
       ).status,
     ).toBe(400);
@@ -178,6 +184,8 @@ it("sperrt Module und führt nur autorisierte Plugin-Aktionen aus", async () => 
           name: "Gemeinde",
           reminderHours: 24,
           answerRetentionDays: 30,
+          imprintUrl: null,
+          privacyUrl: null,
         })
       ).ok,
     ).toBe(true);

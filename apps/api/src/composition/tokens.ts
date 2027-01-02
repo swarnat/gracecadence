@@ -1,3 +1,4 @@
+import type { PublicAreaKey } from "@gemeinde/contracts/public-pages";
 import type { MetricSourceKey } from "@gemeinde/contracts/reports";
 
 /** Ports that one module offers another; the provider lives with its module. */
@@ -24,6 +25,14 @@ export const FACT_SOURCES = {
   events: Symbol("event facts"),
   offers: Symbol("offer attendance"),
 } as const;
+
+/** Tells for each public page whether it has something to show. */
+export const PUBLIC_AREAS = {
+  events: Symbol("public events available"),
+  offers: Symbol("public offers available"),
+  newsletters: Symbol("public newsletters available"),
+  contact: Symbol("contact form available"),
+} as const satisfies Record<PublicAreaKey, symbol>;
 
 /** Areas whose texts show images from the image folders. */
 export const IMAGE_USAGE = {

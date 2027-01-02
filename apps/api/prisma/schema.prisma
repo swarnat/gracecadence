@@ -61,6 +61,9 @@ model Settings {
   reminderHours       Int    @default(48)
   /// Days after the end of an offer until the answers of its form are deleted.
   answerRetentionDays Int    @default(30)
+  /// Pages of the parish website that the public pages link to.
+  imprintUrl          String?
+  privacyUrl          String?
 }
 
 model Campus {
@@ -410,6 +413,7 @@ model AppointmentSeries {
   venue        Venue         @relation(fields: [venueId], references: [id])
   appointments Appointment[]
   skips        SeriesSkip[]
+  publication  SeriesPublication?
 
   templateId String?
   template   EventTemplate? @relation(fields: [templateId], references: [id])
@@ -463,8 +467,30 @@ model Event {
   changeNotices ChangeNotice[]
   outboxEvents  EventOutbox[]
   meetings      Meeting[]
+  publication   EventPublication?
 
   @@index([eventGroupId, archivedAt])
+}
+
+/// Makes an event visible to everybody. Time and place stay with the event.
+model EventPublication {
+  id          String    @id @default(uuid())
+  eventId     String    @unique
+  /// Replaces the title of the event.
+  title       String?
+  description String    @default("")
+  /// Set when the event was removed but shows up as canceled.
+  canceledAt  DateTime?
+  event       Event     @relation(fields: [eventId], references: [id], onDelete: Restrict)
+}
+
+/// What new events of the series take over as their publication.
+model SeriesPublication {
+  id          String            @id @default(uuid())
+  seriesId    String            @unique
+  title       String?
+  description String            @default("")
+  series      AppointmentSeries @relation(fields: [seriesId], references: [id], onDelete: Restrict)
 }
 
 /// Regular meetings of a group. A daily job adds those of the next year.

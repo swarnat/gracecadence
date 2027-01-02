@@ -31,6 +31,8 @@ export const modelWriteOwners = {
   ChangeNotice: "events",
   EventOutbox: "events",
   SeriesSkip: "events",
+  EventPublication: "events",
+  SeriesPublication: "events",
   Event: "events",
   Bundle: "access",
   BundleRevision: "access",
@@ -150,11 +152,13 @@ const erasableModels: ReadonlySet<Prisma.ModelName> = new Set([
 ]);
 /**
  * Models whose records are deleted while the audit log keeps them.
- * Announcements carry the day of their deletion. Models in neither list are
- * archived instead.
+ * Announcements carry the day of their deletion, and a withdrawn publication
+ * leaves its event behind. Models in neither list are archived instead.
  */
 const deletableModels: ReadonlySet<Prisma.ModelName> = new Set([
   "Announcement",
+  "EventPublication",
+  "SeriesPublication",
 ]);
 
 export const isErasable = (model: Prisma.ModelName) =>

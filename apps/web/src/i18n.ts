@@ -38,6 +38,7 @@ import { guest } from "./messages/guest";
 import { registrations } from "./messages/registrations";
 import { facts } from "./messages/facts";
 import { reports } from "./messages/reports";
+import { publicPages } from "./messages/public-pages";
 import { documents } from "./messages/documents";
 import { shell } from "./messages/shell";
 import { account } from "./messages/account";
@@ -85,6 +86,7 @@ const de = {
   registrations,
   facts,
   reports,
+  publicPages,
   documents,
   shell,
   account,

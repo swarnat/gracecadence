@@ -91,6 +91,8 @@ Wenn du für ein Lied ein **Arrangement** auswählst, übernimmt der gespeichert
 
 Bevorstehende persönliche Aufgaben findest du unter **Meine Dienste** im Abschnitt **Aufgaben im Ablaufplan**. Wenn du Zugriff auf den zugehörigen Ablaufplan hast, öffnest du ihn dort über den Veranstaltungstitel. Beim Zusammenführen zweier Personen übernimmt die beibehaltene Person auch die zugewiesenen Ablaufaufgaben.
 
+Wie du Termine für alle sichtbar machst, steht unter [Termin veröffentlichen](./oeffentlichkeit.md#termin-veroffentlichen).
+
 ## Serientermine anlegen und bearbeiten
 
 Wähle im **Kalender** **Event anlegen** und aktiviere **Wiederholen**. Stelle die **Häufigkeit**, das **Intervall** und bei Bedarf abweichende Wochentage ein. Bei der monatlichen Wiederholung kannst du zum Beispiel den ersten und dritten oder den letzten Sonntag wählen. Lege unter **Serienende** das Ende nach einer Anzahl, einem Datum oder ohne Enddatum fest. Termine werden zwölf Monate im Voraus eingetragen. Die Uhrzeit gilt in **Europe/Berlin** und bleibt bei jedem Wechsel der Sommerzeit auf der gewählten Ortszeit. Liegt eine Uhrzeit in der übersprungenen Stunde im Frühjahr, verschiebt sich der Termin um eine Stunde. Bei der doppelten Stunde im Herbst gilt die spätere Uhrzeit.

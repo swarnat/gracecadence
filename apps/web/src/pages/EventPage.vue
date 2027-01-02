@@ -2,12 +2,13 @@
 import { agendaPermissions } from "@gemeinde/contracts/access";
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { berlinDay, berlinTime, dateTime } from "../date";
 import BookingPill from "../components/BookingPill.vue";
 import Feedback from "../components/Feedback.vue";
 import FormDialog from "../components/FormDialog.vue";
+import ArchiveEventDialog from "../components/events/ArchiveEventDialog.vue";
+import EventPublication from "../components/events/EventPublication.vue";
 import EventDataPanel from "../components/EventDataPanel.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PositionCard from "../components/PositionCard.vue";
@@ -15,13 +16,12 @@ import RequestDialog from "../components/RequestDialog.vue";
 import ScheduleForm from "../components/ScheduleForm.vue";
 import EventChangePreview from "../components/EventChangePreview.vue";
 import ServiceDemandForm from "../components/ServiceDemandForm.vue";
-import { useConfirm } from "../confirm";
 import { useWithdrawPosition } from "../position-actions";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type {
   BookingView,
-  EventDetail,
+  EventPageData,
   Position,
   RecurrenceInput,
   ScheduleInput,
@@ -34,9 +34,10 @@ const id = String(useRoute().params.id);
 const router = useRouter();
 const session = useSession();
 const params = { path: { id } };
-const event = ref<EventDetail>();
+const event = ref<EventPageData>();
 const catalog = ref<Service[]>([]);
 const editing = ref(false);
+const archiving = ref(false);
 const change = ref<{
   schedule: ScheduleInput;
   scope?: SeriesScope;
@@ -53,30 +54,25 @@ const asking = computed({
 });
 const { run, error, busy, notice } = useTask();
 const savedNotice = "common.saved";
-const { t } = useI18n();
-const confirm = useConfirm();
 const { confirmWithdraw, withdrawPosition } = useWithdrawPosition();
 const writable = computed(() => !session.readOnly);
-const canReadCalendar = computed(
-  () =>
-    event.value &&
-    session.can("calendar.read", {
-      campusId: event.value.eventGroup.campusId,
-      eventGroupId: event.value.eventGroupId,
-    }),
-);
-const canOpenAgenda = computed(() => {
+const target = computed(() => {
   const group = event.value?.eventGroup;
-  return (
-    session.modules?.agenda &&
-    group &&
-    (session.can("settings.manage") ||
-      session.canAny(agendaPermissions, {
-        eventGroupId: group.id,
-        campusId: group.campusId,
-      }))
-  );
+  return group && { eventGroupId: group.id, campusId: group.campusId };
 });
+const canReadCalendar = computed(
+  () => target.value && session.can("calendar.read", target.value),
+);
+const canPublish = computed(
+  () => target.value && session.can("public.publish", target.value),
+);
+const canOpenAgenda = computed(
+  () =>
+    session.modules?.agenda &&
+    target.value &&
+    (session.can("settings.manage") ||
+      session.canAny(agendaPermissions, target.value)),
+);
 const groups = computed(() => {
   const result = new Map<
     string,
@@ -203,19 +199,6 @@ function approveSwap(id: string, approve: boolean) {
     await load();
   }, savedNotice);
 }
-async function archive() {
-  const confirmed = await confirm({
-    title: t("events.archiveTitle"),
-    message: t("events.archiveMessage"),
-    action: t("common.archive"),
-    danger: true,
-  });
-  if (!confirmed) return;
-  return run(async () => {
-    await result(api.PATCH("/api/events/{id}/archive", { params }));
-    await router.push("/kalender");
-  });
-}
 function requested() {
   ask.value = undefined;
   return run(load, "service.requestSent");
@@ -317,6 +300,7 @@ async function withdraw(positionId: string) {
           </div>
         </div>
       </section>
+      <EventPublication v-if="canPublish" :event="event" @saved="run(load)" />
       <EventDataPanel v-if="event.canReadData" :event-id="id" />
       <ServiceDemandForm
         v-if="writable && event.canAssign && catalog.length"
@@ -389,10 +373,18 @@ async function withdraw(positionId: string) {
         no-caps
         color="negative"
         :label="$t('common.archive')"
-        @click="archive"
+        @click="archiving = true"
       />
     </q-card>
   </FormDialog>
+  <FormDialog v-model="archiving"
+    ><ArchiveEventDialog
+      v-if="event"
+      :event-id="id"
+      :published="event.published"
+      @archived="router.push('/kalender')"
+      @cancel="archiving = false"
+  /></FormDialog>
   <FormDialog v-model="asking"
     ><RequestDialog
       v-if="ask"

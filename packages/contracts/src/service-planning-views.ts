@@ -65,6 +65,11 @@ export const position = z.object({
     .array(),
 });
 export const eventDetail = eventItem.extend({ positions: z.array(position) });
+/** What the page of one event shows. */
+export const eventPage = eventDetail.extend({
+  /** Whether the public pages show the event. */
+  published: z.boolean(),
+});
 
 export const personalService = z.object({
   id,

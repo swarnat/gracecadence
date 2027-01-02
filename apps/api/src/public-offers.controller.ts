@@ -13,14 +13,8 @@ import {
   Public,
   type AppRequest,
 } from "./http";
+import { cached } from "./public-answer";
 import { PUBLIC_QUERY_REGISTRY, type PublicQueryRegistry } from "./queries";
-
-/** Only answers are cached, no errors: a limit concerns a single client. */
-async function cached<Result>(response: Response, answer: Promise<Result>) {
-  const result = await answer;
-  response.setHeader("Cache-Control", "public, max-age=60, must-revalidate");
-  return result;
-}
 
 @ApiTags("Öffentliche Angebote")
 @Controller("api/public/offers")

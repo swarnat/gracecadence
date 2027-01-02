@@ -16,11 +16,20 @@ const session = useSession();
 const store = useAdminStore();
 const { run, error, busy, notice } = useTask();
 const settings = ref<Settings>({ ...defaultSettings, name: "" });
+/** Pages that the public pages link to. */
+const links = ["imprint", "privacy"] as const;
 function reset() {
   const saved = store.directory?.settings;
   if (!saved) return;
   const { name, reminderHours, answerRetentionDays } = saved;
-  settings.value = { name, reminderHours, answerRetentionDays };
+  const { imprintUrl, privacyUrl } = saved;
+  settings.value = {
+    name,
+    reminderHours,
+    answerRetentionDays,
+    imprintUrl,
+    privacyUrl,
+  };
 }
 void run(async () => {
   await store.ensure("directory", "mailFailures");
@@ -30,7 +39,13 @@ void run(async () => {
 function save() {
   return run(async () => {
     const saved = await result(
-      api.PATCH("/api/admin/settings", { body: settings.value }),
+      api.PATCH("/api/admin/settings", {
+        body: {
+          ...settings.value,
+          imprintUrl: settings.value.imprintUrl || null,
+          privacyUrl: settings.value.privacyUrl || null,
+        },
+      }),
     );
     session.parishName = saved.name;
     await store.reload("directory");
@@ -76,6 +91,17 @@ function save() {
       /></label>
     </div>
     <p class="muted">{{ $t("admin.answerRetentionHint") }}</p>
+    <div class="fields">
+      <label v-for="key in links" :key="key" class="field"
+        >{{ $t("admin." + key) }}
+        <input
+          v-model.trim="settings[`${key}Url`]"
+          type="url"
+          maxlength="500"
+          :readonly="session.readOnly"
+      /></label>
+    </div>
+    <p class="muted">{{ $t("admin.publicLinksHint") }}</p>
     <FormActions
       v-if="!session.readOnly"
       :label="$t('common.save')"

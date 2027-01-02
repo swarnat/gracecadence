@@ -87,10 +87,9 @@ export function eventPeriod(query: { from: string; to: string }) {
 }
 
 const serviceInclude = { category: true };
-export async function withPositions(
-  db: DatabaseReadClient,
-  info: ReturnType<typeof serializeEvent>,
-) {
+export async function withPositions<
+  Info extends ReturnType<typeof serializeEvent>,
+>(db: DatabaseReadClient, info: Info) {
   const positions = info.canReadServices
     ? await db.position.findMany({
         where: { eventId: info.id, archivedAt: null },

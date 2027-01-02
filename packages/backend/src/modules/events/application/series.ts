@@ -73,6 +73,8 @@ export interface SeriesStore {
     nextId: string,
     nextDate: string,
   ): Promise<void>;
+  /** Passes the publication of a series on to the part split off from it. */
+  copyPublication(id: string, nextId: string): Promise<void>;
 }
 
 const seriesMissing = "Serie, Termin oder Ort wurde nicht gefunden.";
@@ -321,6 +323,7 @@ async function applyUpdate(
   if (split)
     await store.save({ ...previous, endsBefore: occurrence.date }, previous.id);
   const next = await store.save(nextData, split ? undefined : previous.id);
+  if (split) await store.copyPublication(previous.id, next.id);
   const eventIds: string[] = [];
   for (const item of update.affected) {
     if (item.detached || item.archived) continue;

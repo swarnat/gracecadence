@@ -52,6 +52,8 @@ Kanonische Bausteine:
 | Mitgliedschaften einer Person heute             | `ownMemberships` aus `apps/api/src/primitives.ts`                                                   |
 | Gruppen des Gemeindelebens erkennen             | `isParishGroup`, `isRunningParishGroup` aus `@gemeinde/contracts/groups`                            |
 | Personen über Neues benachrichtigen             | `NOTIFIER` und je Bereich ein Eintrag in `NOTIFICATION_SOURCES` (`composition/tokens.ts`)           |
+| Öffentlichen Link zeigen und kopieren           | `PublicLink.vue`, Hinweis auf fehlendes Impressum mit `PublicLinksHint.vue`                         |
+| Bereich der öffentlichen Seiten                 | `publicAreaKeys` aus `@gemeinde/contracts/public-pages`, Anbieter unter `PUBLIC_AREAS`              |
 | Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                   |
 | Verstecktes Feld gegen Programme (Honeypot)     | `HoneypotField.vue`                                                                                 |
 | Gäste mit bekannten Personen vergleichen        | `guestsKnownAlready`, `possibleGuestDuplicates` aus `apps/api/src/known-people.ts`                  |

@@ -12,6 +12,11 @@ import type { AppointmentSeries, Prisma } from "@prisma/client";
 import type { Database } from "../../database";
 import { eventInclude } from "../../event-view";
 import type { Mail } from "../../mail";
+import {
+  copySeriesPublication,
+  endPublication,
+  inheritPublication,
+} from "./publication";
 import { templateRow } from "./templates";
 
 const dateString = (date: Date) => date.toISOString().slice(0, 10);
@@ -112,6 +117,7 @@ async function addOccurrence(
     context.requestedById,
     template ? template.resourceIds : [],
   );
+  await inheritPublication(tx, seriesId, event.id);
   return event.id;
 }
 
@@ -166,6 +172,7 @@ async function archiveOccurrence(
       ...noSlot,
     },
   });
+  await endPublication(tx, previous.id, null);
   await effects?.archived(previous.id);
 }
 
@@ -249,6 +256,7 @@ export function seriesStore(tx: Tx, context: SeriesContext): SeriesStore {
         occurrenceDate: asDate(date),
         detached: occurrence.detached,
       }),
+    copyPublication: (id, nextId) => copySeriesPublication(tx, id, nextId),
     async moveSkip(seriesId, date, nextId, nextDate) {
       await tx.seriesSkip.update({
         where: { seriesId_date: { seriesId, date: asDate(date) } },
