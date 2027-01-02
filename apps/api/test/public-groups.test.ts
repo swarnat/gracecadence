@@ -124,6 +124,16 @@ describe("Öffentliche Gruppen", () => {
     expect((await publish(team.id)).status).toBe(403);
     await grant(editor.usersId, "public.publish", "GROUP", team.id);
     expect((await publish(team.id)).status).toBe(200);
+    // Without `person.read` one may still name oneself, but nobody else.
+    const contact = (personId: string) =>
+      save(
+        team.id,
+        { contact: { personId, nameVisible: false } },
+        editor.client,
+      );
+    const { id: strangerId } = await account("Unbekannte");
+    expect((await contact(strangerId)).status).toBe(400);
+    expect((await contact(editor.id)).status).toBe(200);
     expect((await publish(other.id)).status).toBe(403);
     expect(
       (

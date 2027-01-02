@@ -72,6 +72,7 @@ describe("HTTP-Grundlagen", () => {
       "/api/public/images/{id}",
       "/api/public/events",
       "/api/public/events/calendar.ics",
+      "/api/public/events/campuses",
       "/api/public/events/{id}",
       "/api/public/events/{id}/calendar.ics",
       "/api/public/offers",

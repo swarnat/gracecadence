@@ -1,7 +1,3 @@
--- AlterTable
-
--- AlterTable
-
 -- CreateTable
 CREATE TABLE "EmbedOrigin" (
     "id" TEXT NOT NULL,

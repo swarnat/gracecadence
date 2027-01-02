@@ -57,6 +57,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- Unter **Verwaltung → Allgemein** gehen Eingaben nicht mehr verloren, die du machst, während die Seite noch lädt.
 - **Sicherheit:** Ändert das Büro die E-Mail-Adresse einer Person, gehen keine Passwort-Links mehr an die frühere Adresse. Mit **Zugang neu einrichten** stellt die Rechteverwaltung das Konto auf die neue Adresse um. Das hilft auch, wenn der zweite Faktor verloren ist. Mehr dazu unter [Zugang neu einrichten](./verwaltung.md#zugang-neu-einrichten).
 - **Sicherheit:** Wer Anmeldungen verwaltet, kann niemanden mehr anmelden, um dadurch mehr Personendaten zu sehen, und erfährt aus Altersgrenzen kein verborgenes Geburtsdatum.
 - **Datenschutz:** Der Hinweis **Vielleicht schon erfasst** bei Anmeldungen ohne Konto erscheint nur noch, wenn du die andere Person sehen darfst.

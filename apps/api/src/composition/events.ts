@@ -30,6 +30,7 @@ import {
   eventsDownloadPublicQuery,
   eventsGetPublicationQuery,
   eventsGetPublicQuery,
+  eventsListPublicCampusesQuery,
   eventsListPublicQuery,
   eventsPublishCommand,
   eventsSubscribePublicQuery,
@@ -166,6 +167,7 @@ function publicQueries({ auth, publicEvents }: EventModule) {
     );
   return [
     operation(eventsListPublicQuery, open(publicEvents.list)),
+    operation(eventsListPublicCampusesQuery, open(publicEvents.campuses)),
     operation(eventsGetPublicQuery, open(publicEvents.get)),
     operation(eventsSubscribePublicQuery, open(publicEvents.subscribe)),
     operation(eventsDownloadPublicQuery, open(publicEvents.download)),

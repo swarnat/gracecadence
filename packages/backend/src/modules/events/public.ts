@@ -49,6 +49,7 @@ export {
 } from "./application/event-publication.js";
 export {
   getPublicEvent,
+  listPublicCampuses,
   listPublicEvents,
   publicCalendarEntries,
   type PublicEventPort,

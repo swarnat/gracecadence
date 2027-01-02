@@ -47,6 +47,7 @@ export const eventPublication = z.object({
   series: publicationText.nullable(),
 });
 
+export const publicCampus = z.object({ id, name });
 /** The only fields of an event that anybody can see. */
 export const publicEvent = z.object({
   id,
@@ -59,7 +60,7 @@ export const publicEvent = z.object({
     room: z.string().nullish(),
     address: z.string().nullish(),
   }),
-  campus: z.object({ id, name: z.string() }),
+  campus: publicCampus,
   canceled: z.boolean(),
 });
 /** Filter of the public pages. */
@@ -71,6 +72,10 @@ export const publicEventLimit = 300;
 export const eventsListPublicQuery = z.object({
   name: z.literal("events.list-public.v1"),
   filter: publicEventFilter,
+});
+/** Campuses that have published events, to narrow the list. */
+export const eventsListPublicCampusesQuery = z.object({
+  name: z.literal("events.list-public-campuses.v1"),
 });
 /** One of them; unknown and internal events both answer `not_found`. */
 export const eventsGetPublicQuery = z.object({
@@ -97,6 +102,10 @@ export type EventsGetPublicationQuery = z.infer<
   typeof eventsGetPublicationQuery
 >;
 export type EventsListPublicQuery = z.infer<typeof eventsListPublicQuery>;
+export type EventsListPublicCampusesQuery = z.infer<
+  typeof eventsListPublicCampusesQuery
+>;
+export type PublicCampus = z.infer<typeof publicCampus>;
 export type EventsGetPublicQuery = z.infer<typeof eventsGetPublicQuery>;
 export type EventsSubscribePublicQuery = z.infer<
   typeof eventsSubscribePublicQuery
