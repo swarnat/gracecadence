@@ -203,6 +203,14 @@ describe("Öffentliche Gruppen", () => {
     expect((await ask(offer.groupId)).status).toBe(200);
   });
 
+  it("zählt Bilder getrennt von den Seiten", async () => {
+    await env.db.rateBucket.deleteMany();
+    await status("images/" + randomUUID());
+    await status("groups");
+    const buckets = await env.db.rateBucket.findMany();
+    expect(buckets.map(({ count }) => count)).toEqual([1, 1]);
+  });
+
   it("lädt für die Vorschau nur so viele Gruppen wie verlangt", async () => {
     for (const name of ["Vorschaukreis", "Vorschauchor"])
       expect(
