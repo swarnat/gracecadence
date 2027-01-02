@@ -81,17 +81,21 @@ function groupOperations({
   publicGroups,
   auth,
 }: GroupModule) {
-  const open = <Query, Result>(run: (query: Query) => Promise<Result>) =>
-    limited(
-      auth.rateLimit,
-      rateLimits.publicPages,
-      (_: PublicContext, query: Query) => run(query),
+  const open = <Query, Result>(
+    run: (query: Query) => Promise<Result>,
+    limit: (typeof rateLimits)[keyof typeof rateLimits] = rateLimits.publicPages,
+  ) =>
+    limited(auth.rateLimit, limit, (_: PublicContext, query: Query) =>
+      run(query),
     );
   return {
     publicQueries: [
       operation(groupsListPublicQuery, open(publicGroups.list)),
       operation(groupsGetPublicQuery, open(publicGroups.get)),
-      operation(groupsReadPublicImageQuery, open(publicGroups.readImage)),
+      operation(
+        groupsReadPublicImageQuery,
+        open(publicGroups.readImage, rateLimits.publicImages),
+      ),
     ],
     commands: [
       operation(groupTypesCreateCommand, groups.saveType),

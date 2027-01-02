@@ -28,6 +28,8 @@ export const rateLimits = {
   publicOffers: { bucket: "public-offers", ...publicDownloads },
   publicPages: { bucket: "public-pages", ...publicDownloads },
   screen: { bucket: "screen", ...publicDownloads },
+  /** Apart from the pages, which stay reachable whatever they show. */
+  publicImages: { bucket: "public-images", ...publicDownloads },
   calendarFeed: { bucket: "calendar-feed", ...publicDownloads },
   serviceLink: { bucket: "service-link", ...linkAttempts },
   guestLink: { bucket: "guest-link", ...linkAttempts },
