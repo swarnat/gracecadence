@@ -57,7 +57,7 @@ Gruppen und Angebote stehen zusammen auf der Seite **Angebote und Gruppen**. Gä
 
 Mitglieder, ihre Zahl sowie Ort und Zeit einzelner Treffen erscheinen nie. Endet die Gruppe oder archivierst du sie, verschwindet sie von der Seite. Mit **Zurückziehen** nimmst du sie selbst herunter, deine Angaben bleiben gespeichert.
 
-Du brauchst dafür das Recht **Öffentliche Inhalte freigeben** für die Gruppe, ihren Standort oder global. Benutzergruppen lassen sich nicht veröffentlichen. Gruppen der Kategorie **Angebot** veröffentlichst du über [ihr Angebot](./angebote.md#angebot-veroffentlichen).
+Du brauchst dafür das Recht **Öffentliche Inhalte freigeben** für die Gruppe, ihren Standort oder global. Weil du die Freigabe auf der Seite der Gruppe bearbeitest, brauchst du dort auch **Gruppen und Mitglieder sehen**. Benutzergruppen lassen sich nicht veröffentlichen. Gruppen der Kategorie **Angebot** veröffentlichst du über [ihr Angebot](./angebote.md#angebot-veroffentlichen).
 
 ## Titelbild
 
