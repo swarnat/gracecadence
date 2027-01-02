@@ -134,10 +134,16 @@ describe("reports", () => {
         validFrom: change,
       },
     });
+    // Somebody who joins later is not a member yet.
+    const late = await person("Lina", "lina-zaehlt@example.test");
+    await member(choir.id, late.id, roleId, dayAfter(1));
     const now = await at(campusId, today.slice(0, 7));
     expect(now("members")).toBe(1);
     expect(now("people")).toBe(1);
-    expect(now("membersJoined")).toBe(0);
+    // Tomorrow may already belong to the next month.
+    expect(now("membersJoined")).toBe(
+      dayAfter(1).slice(0, 7) === today.slice(0, 7) ? 1 : 0,
+    );
     expect(now("membersLeft")).toBe(0);
     const joined = await at(campusId, dayAfter(-70).slice(0, 7));
     expect(joined("membersJoined")).toBe(2);
@@ -180,6 +186,13 @@ describe("reports", () => {
     const closed = await at(campusId, monthOf(past));
     expect(closed("servicesFilled")).toBe(1);
     expect(closed("servicesOpen")).toBe(1);
+
+    await env.db.campus.update({
+      where: { id: campusId },
+      data: { archivedAt: new Date() },
+    });
+    const archived = await at(campusId, monthOf(past));
+    expect(archived("servicesFilled")).toBe(1);
   });
 
   it("shows only the campuses of the right, also in the export", async () => {

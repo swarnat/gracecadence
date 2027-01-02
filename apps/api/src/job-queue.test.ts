@@ -69,7 +69,7 @@ describe("JobQueue", () => {
     await queue.start();
     const work = vi.fn().mockResolvedValue(undefined);
     const name = queueNames.announcementCleanup;
-    await queue.daily(name, work);
+    await queue.scheduled(name, work);
     expect(boss.schedule).toHaveBeenCalledWith(name, "1 0 * * *", undefined, {
       tz: "Europe/Berlin",
     });

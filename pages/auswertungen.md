@@ -50,4 +50,4 @@ Dienste, Anmeldungen, Eintritte und Austritte bleiben noch einen ganzen Monat la
 
 Personen und Mitglieder werden in der Nacht nach dem letzten Tag eines Monats gezählt. Für den laufenden Monat siehst du den Stand von heute. Umfasst dein Zeitraum mehrere Monate, steht unter **Gesamt** der Stand des letzten Monats und keine Summe.
 
-Ein Strich (—) heißt, dass die Zahl nicht bekannt ist. Das betrifft Personen und Mitglieder in Monaten vor der Einführung der Auswertungen und in Monaten, in denen der Server am Monatswechsel länger als eine Woche nicht lief. Solche Zahlen werden nicht geschätzt.
+Ein Strich (—) heißt, dass die Zahl nicht bekannt ist. Das betrifft Personen und Mitglieder in Monaten vor der Einführung der Auswertungen und in Monaten, bei denen der Server den ganzen ersten Tag des Folgemonats nicht lief. Solche Zahlen werden nicht geschätzt.

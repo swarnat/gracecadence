@@ -2,7 +2,7 @@ import { turnover } from "@gemeinde/backend/groups";
 import { tally, type MetricSource } from "@gemeinde/backend/reports";
 import type { Prisma } from "@prisma/client";
 import type { Database } from "../../database";
-import { activeMemberships, dateObject } from "../../primitives";
+import { activeMemberships, dateObject, dayOf } from "../../primitives";
 
 const parishGroup = { type: { purpose: { not: "USER" } } } as const;
 const ofGroup = { select: { campusId: true, typeId: true } } as const;
@@ -15,9 +15,11 @@ const placeOf = ({
 export const createMemberMetrics =
   (db: Database): MetricSource<"members"> =>
   async ({ lastDay, until }) => {
+    const today = dayOf();
     const rows = await db.readClient("groups").membership.findMany({
       where: {
-        ...activeMemberships(lastDay),
+        // The current month shows today instead of a forecast.
+        ...activeMemberships(today < lastDay ? today : lastDay),
         person: {
           OR: [{ archivedAt: null }, { archivedAt: { gte: until } }],
         },

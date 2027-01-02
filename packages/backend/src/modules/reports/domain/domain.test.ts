@@ -32,10 +32,9 @@ describe("closing", () => {
     expect(monthsToClose("FLOW", "2027-03-01").at(-1)).toBe("2027-01");
   });
 
-  it("counts what exists only shortly after the month", () => {
+  it("counts what exists only on the day after the month", () => {
     expect(monthsToClose("STOCK", "2027-02-01")).toEqual(["2027-01"]);
-    expect(monthsToClose("STOCK", "2027-02-07")).toEqual(["2027-01"]);
-    expect(monthsToClose("STOCK", "2027-02-08")).toEqual([]);
+    expect(monthsToClose("STOCK", "2027-02-02")).toEqual([]);
   });
 
   it("tells an open month only while that is possible", () => {

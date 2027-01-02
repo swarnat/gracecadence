@@ -65,8 +65,8 @@ function memory(
     facts,
     campuses: () =>
       Promise.resolve([
-        { id: north, name: "Nord" },
-        { id: south, name: "Süd" },
+        { id: north, name: "Nord", archived: false },
+        { id: south, name: "Süd", archived: true },
       ]),
     partNames: (split: string) =>
       Promise.resolve(
@@ -147,6 +147,15 @@ describe("getReport", () => {
       });
   });
 
+  it("keeps the column of an archived campus while it has numbers", async () => {
+    const names = async (numbers: Numbers) =>
+      (
+        await getReport(query("2027-02"), everywhere, memory(numbers).port)
+      ).campuses.map(({ name }) => name);
+    expect(await names(open)).toEqual(["Nord", "Süd", "Ohne Standort"]);
+    expect(await names(() => ({}))).toEqual(["Nord", "Ohne Standort"]);
+  });
+
   it("takes the last month of what exists and never guesses", async () => {
     const { port } = memory(() => ({
       people: [{ campusId: north, value: 7 }],
@@ -156,7 +165,7 @@ describe("getReport", () => {
     ).toMatchObject({ total: 7, months: [null, 7], previous: null });
     expect(
       await numbersOf("people", query("2027-01"), everywhere, port),
-    ).toMatchObject({ total: null, campuses: [null, null, null], parts: [] });
+    ).toMatchObject({ total: null, campuses: [null, null], parts: [] });
   });
 
   it("rejects a period that runs backwards or is too long", async () => {
@@ -187,7 +196,7 @@ describe("numbers entered by hand", () => {
             ? [
                 { campusId: north, partId: choir, value: 0.1 },
                 { campusId: north, partId: choir, value: 0.2 },
-                { campusId: south, partId: null, value: 0 },
+                { campusId: south, partId: null, value: 0.6 },
                 { campusId: south, partId: null, value: null },
               ]
             : [],
@@ -202,13 +211,13 @@ describe("numbers entered by hand", () => {
   it("divides by the recorded ones and tells how many are missing", async () => {
     expect(await read("2027-01", "2027-01")).toMatchObject({
       unit: "EURO",
-      total: 0.3,
-      average: 0.1,
+      total: 0.9,
+      average: 0.3,
       recorded: { count: 3, expected: 4 },
-      campuses: [0.3, 0, null],
+      campuses: [0.3, 0.6, null],
       parts: [
         { name: "Chor", value: 0.3 },
-        { name: "Ohne Angabe", value: 0 },
+        { name: "Ohne Angabe", value: 0.6 },
       ],
       provisional: true,
     });
@@ -216,8 +225,8 @@ describe("numbers entered by hand", () => {
 
   it("adds up the known months and shows nothing instead of 0", async () => {
     expect(await read("2026-12", "2027-01")).toMatchObject({
-      total: 0.3,
-      months: [null, 0.3],
+      total: 0.9,
+      months: [null, 0.9],
       previous: null,
     });
     expect(await read("2026-11", "2026-12")).toMatchObject({

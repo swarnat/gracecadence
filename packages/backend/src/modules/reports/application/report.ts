@@ -20,14 +20,15 @@ import { countedMetrics, type CountingPort } from "./counted-metrics.js";
 import { factMetrics } from "./fact-metrics.js";
 import type { ReportFrame } from "./parts.js";
 import type { FactSource } from "./sources.js";
+import { withoutUnusedCampuses } from "./used-campuses.js";
 
 export type ReportActor = Principal<Permission, { campusId: string | null }>;
 type Campus = ReportFrame["campuses"][number];
 
 type ReportPort = CountingPort & {
   facts: FactSource[];
-  /** The campuses in use, by name. */
-  campuses(): Promise<{ id: string; name: string }[]>;
+  /** All campuses by name; archived ones keep their numbers. */
+  campuses(): Promise<{ id: string; name: string; archived: boolean }[]>;
   partNames(split: MetricSplit): Promise<ReadonlyMap<string, string>>;
 };
 
@@ -39,15 +40,15 @@ const units = { COUNT: "Anzahl", EURO: "Euro" } satisfies Record<
 >;
 
 /** The columns somebody may see, or the one they chose. */
-async function visibleCampuses(
+function visibleCampuses(
   actor: ReportActor,
-  port: ReportPort,
+  all: Campus[],
   campusId?: string,
-): Promise<Campus[]> {
+): Campus[] {
   const mayRead = ({ id }: Campus) =>
     actor.allows(readReports, { campusId: id });
   if (campusId) requireAllowed(actor.allows(readReports, { campusId }));
-  const campuses = [...(await port.campuses()), noCampus].filter(mayRead);
+  const campuses = [...all, noCampus].filter(mayRead);
   requireAllowed(campuses.length > 0);
   return campusId ? campuses.filter(({ id }) => id === campusId) : campuses;
 }
@@ -57,7 +58,12 @@ async function buildReport(
   actor: ReportActor,
   port: ReportPort,
 ): Promise<Report> {
-  const campuses = await visibleCampuses(actor, port, filter.campusId);
+  const all = await port.campuses();
+  const campuses = visibleCampuses(
+    actor,
+    all.map(({ id, name }) => ({ id, name })),
+    filter.campusId,
+  );
   const months = monthsBetween(filter.from, filter.to);
   const frame: ReportFrame = {
     months,
@@ -69,7 +75,7 @@ async function buildReport(
       STATUS: await port.partNames("STATUS"),
     },
   };
-  return {
+  const report: Report = {
     months,
     campuses,
     metrics: [
@@ -77,6 +83,10 @@ async function buildReport(
       ...(await countedMetrics(frame, port)),
     ],
   };
+  return withoutUnusedCampuses(
+    report,
+    new Set(all.flatMap(({ id, archived }) => (archived ? [id] : []))),
+  );
 }
 
 export async function getReport(

@@ -55,7 +55,7 @@ export const reportProviders: Provider[] = [
     provide: Symbol("report jobs"),
     inject: [REPORT_USE_CASES, Mail],
     useFactory: (reports: ReportUseCases, mail: Mail) => ({
-      onApplicationBootstrap: () => mail.dailyMetricClosing(reports.close),
+      onApplicationBootstrap: () => mail.metricClosing(reports.close),
     }),
   },
   recordProvider(

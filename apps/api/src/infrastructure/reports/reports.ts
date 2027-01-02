@@ -100,10 +100,18 @@ export function createReportUseCases(db: ReportDatabase, ports: ReportPorts) {
     today: () => ports.days.today(),
     sources: ports.sources,
     facts: ports.facts,
-    campuses: () =>
-      db.readOwned("reports", (tx) =>
-        tx.campus.findMany({ where: { archivedAt: null }, ...named }),
-      ),
+    campuses: async () => {
+      const rows = await db.readOwned("reports", (tx) =>
+        tx.campus.findMany({
+          select: { ...named.select, archivedAt: true },
+          ...byName,
+        }),
+      );
+      return rows.map(({ archivedAt, ...campus }) => ({
+        ...campus,
+        archived: archivedAt !== null,
+      }));
+    },
     partNames: async (split: MetricSplit) =>
       new Map(
         (await db.readOwned("reports", partRecords[split])).map(
