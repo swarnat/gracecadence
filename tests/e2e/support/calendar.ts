@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 import { addDays, dayIndex } from "../../../apps/web/src/date";
+import { requireFixture } from "../../fixture";
 import { today } from "../../../apps/api/test/support/dates";
 
 /** The first Sunday after today, never today itself. */
@@ -25,16 +26,25 @@ export async function showWeekOf(page: Page, day: string) {
 }
 
 /**
- * Drags a calendar tile onto the heading of another day.
+ * Drags a calendar tile to another day of the same week.
  *
  * The loading bar above the grid disappears after the tiles render and shifts
  * the grid upwards. Dragging before that grabs whatever sits at the old
  * position, often another test's event on the same day. So the drag waits for
- * the tile and for the end of loading. Tiles stack below the heading, so the
- * drop never lands on another event either.
+ * the tile and for the end of loading. The whole day takes the drop, also
+ * where another event lies.
  */
 export async function dragTileToDay(tile: Locator, page: Page, day: string) {
   await expect(tile).toBeVisible();
   await expect(page.getByRole("progressbar")).toHaveCount(0);
-  await tile.dragTo(page.locator(`[data-date="${day}"] .day-heading`));
+  await tile.scrollIntoViewIfNeeded();
+  const target = page.locator(`[data-date="${day}"]`);
+  const [from, to] = [await tile.boundingBox(), await target.boundingBox()];
+  // At the height of the tile; scrolling to the heading would end the drag.
+  await tile.dragTo(target, {
+    targetPosition: {
+      x: 10,
+      y: requireFixture(from).y - requireFixture(to).y + 10,
+    },
+  });
 }
