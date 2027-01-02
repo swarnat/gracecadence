@@ -63,6 +63,7 @@ export const contact = {
   submit: "Absenden",
   sentTitle: "Danke für deine Nachricht",
   sent: "Deine Anfrage ist angekommen. Wir melden uns bei dir.",
+  about: "Ihre Anfrage betrifft: {group}",
   admin: "Kontaktformular",
   enabled: "Öffentliches Kontaktformular einschalten",
   address: "Adresse des Formulars:",

@@ -3,6 +3,7 @@ import {
   offersGetPublicQuery,
   offersListPublicQuery,
   takenPlaces,
+  type OfferProfiles,
   type OffersGetPublicQuery,
   type OffersListPublicQuery,
   type PublicOffer,
@@ -23,13 +24,15 @@ import {
   type RegistrableOffer,
 } from "./registrations.js";
 
-type Port = MemberReads & { today(): string };
+type Port = MemberReads & { today(): string; profiles: OfferProfiles };
 
 /** Names each field, so that nothing about people or the staff slips in. */
 async function publicOffer(
   offer: RegistrableOffer,
   port: Port,
+  profiles: Awaited<ReturnType<OfferProfiles>>,
 ): Promise<PublicOffer> {
+  const profile = profiles.get(offer.group.id);
   const today = port.today();
   const members = await port.loadMembers(
     offer.group.id,
@@ -51,6 +54,9 @@ async function publicOffer(
       offer.capacity,
       takenPlaces(activeMembers(members), offer),
     ),
+    campus: profile?.campus ?? null,
+    image: profile?.image ?? null,
+    contact: profile?.contact ?? null,
   };
 }
 
@@ -60,12 +66,11 @@ export async function listPublicOffers(
 ): Promise<PublicOffer[]> {
   parseInput(offersListPublicQuery, query);
   const today = port.today();
-  const offers = await port.listOffers(today);
-  return Promise.all(
-    offers
-      .filter((offer) => isPublic(offer, today))
-      .map((offer) => publicOffer(offer, port)),
+  const offers = (await port.listOffers(today)).filter((offer) =>
+    isPublic(offer, today),
   );
+  const profiles = await port.profiles(offers.map(({ group }) => group.id));
+  return Promise.all(offers.map((offer) => publicOffer(offer, port, profiles)));
 }
 
 export async function getPublicOffer(
@@ -79,7 +84,7 @@ export async function getPublicOffer(
     offer && isPublic(offer, port.today()) ? offer : null,
   );
   return {
-    ...(await publicOffer(found, port)),
+    ...(await publicOffer(found, port, await port.profiles([found.group.id]))),
     roles: bookableRoles(found),
     fields: formFields(found),
   };

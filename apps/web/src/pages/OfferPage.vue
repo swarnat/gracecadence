@@ -6,6 +6,7 @@ import { useRoute } from "vue-router";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import GroupMemberDialog from "../components/groups/GroupMemberDialog.vue";
+import GroupPublication from "../components/groups/GroupPublication.vue";
 import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
 import OfferPublication from "../components/OfferPublication.vue";
 import OfferRegistrationsPanel from "../components/OfferRegistrationsPanel.vue";
@@ -173,6 +174,12 @@ watch(
         :group="offerGroup"
         :offer="offer"
         @saved="run(load)"
+      />
+      <GroupPublication
+        v-if="offer && offerGroup.canPublish"
+        :key="offerGroup.id"
+        offer
+        :group="offerGroup"
       />
       <OfferRegistrationsPanel
         v-if="offer && offerGroup.canRead"

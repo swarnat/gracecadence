@@ -3,7 +3,7 @@ import type {
   ListedFollowUp,
 } from "@gemeinde/backend/followups";
 import type { Prisma } from "@prisma/client";
-import type { FollowUpPorts, Tx } from "./ports";
+import type { FollowUpDatabase, FollowUpPorts, Tx } from "./ports";
 
 export const personName = {
   id: true,
@@ -30,6 +30,11 @@ export const hasAccount = async (tx: Tx, id: string) =>
     where: { id, ...withAccount },
     select: { id: true },
   }));
+
+/** The same answer for modules that send requests to somebody. */
+export const createAccountCheck =
+  (db: Pick<FollowUpDatabase, "readOwned">) => (personId: string) =>
+    db.readOwned("followups", (tx) => hasAccount(tx, personId));
 
 export const personTarget = (ports: Pick<FollowUpPorts, "activeMemberships">) =>
   ({

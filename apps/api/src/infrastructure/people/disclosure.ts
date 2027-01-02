@@ -23,7 +23,7 @@ export interface PersonDisclosures {
     "accounts" | "sessions" | "accountLinks" | "calendarFeeds"
   >;
   readonly agenda: DisclosureOf<"agendaTasks">;
-  readonly groups: DisclosureOf<"memberships">;
+  readonly groups: DisclosureOf<"memberships" | "groupContacts">;
   readonly posts: DisclosureOf<"posts">;
   readonly wiki: DisclosureOf<"wikiVersions">;
   readonly followUps: DisclosureOf<"followUps" | "followUpRules">;

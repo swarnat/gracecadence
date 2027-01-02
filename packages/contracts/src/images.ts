@@ -35,7 +35,7 @@ export const imagesFilter = z.object({
 });
 /** Where an image appears. */
 export const imageUse = z.object({
-  kind: z.enum(["post", "wiki", "newsletter"]),
+  kind: z.enum(["post", "wiki", "newsletter", "group"]),
   id,
   title: name,
   /** Whether readers see it there and the asking person may not change that. */
@@ -116,14 +116,14 @@ export const imageFoldersDeleteCommand = z.object({
 });
 /**
  * The groups whose images the person may see, by name. Needs `post.edit`,
- * `post.publish` or `wiki.edit` for each of them. Ended groups appear while they have images.
+ * `post.publish`, `wiki.edit`, `public.publish` or `registration.publish` for each of them. Ended groups appear while they have images.
  */
 export const imagesListGroupsQuery = z.object({
   name: z.literal("images.list-groups.v1"),
 });
 /**
  * One folder of a group with the folders beside it, latest images first. Needs
- * `post.edit`, `post.publish` or `wiki.edit` for the group, otherwise `not_found`.
+ * the rights of `images.list-groups.v1` for the group, otherwise `not_found`.
  */
 export const imagesListQuery = z.object({
   name: z.literal("images.list.v1"),

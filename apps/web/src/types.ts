@@ -208,6 +208,11 @@ export type {
   PublicationText,
   PublicEvent,
 } from "@gemeinde/contracts/event-publication";
+export type {
+  GroupPublication,
+  PublicGroup,
+  PublicProfile,
+} from "@gemeinde/contracts/group-publication";
 export type { EventRemoval } from "@gemeinde/contracts/events";
 export type { PublicFrame } from "@gemeinde/contracts/public-pages";
 

@@ -106,7 +106,7 @@ export const permissions = {
   "routine.manage": entry("Routinen konfigurieren", people, 4),
   "chat.use": entry("Gruppenchat nutzen", people),
   "report.read": entry("Auswertungen sehen", campus, 4),
-  "public.publish": entry("Öffentliche Inhalte freigeben", events, 4),
+  "public.publish": entry("Öffentliche Inhalte freigeben", scopes, 4),
   "finance.read": entry("Finanzdaten sehen", global, 5),
   "finance.manage": entry("Finanzen verwalten", global, 5),
   "integration.manage": entry("Integrationen verwalten", global, 5),

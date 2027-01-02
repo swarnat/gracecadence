@@ -3,26 +3,36 @@ import { computed, ref, watch } from "vue";
 import { api, result } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PublicEventList from "../components/public/PublicEventList.vue";
-import { publicAreas } from "../public-areas";
+import { publicAreas, publicGroup } from "../public-areas";
 import { usePublicFrame } from "../public-frame";
 import { useTask } from "../task";
-import type { PublicEvent, PublicOffer } from "../types";
+import type { PublicEvent } from "../types";
 
 /** Entries per area; the page of the area shows all. */
 const shown = 5;
 const frame = usePublicFrame();
 const { run, busy, error } = useTask();
 const events = ref<PublicEvent[]>([]);
-const offers = ref<PublicOffer[]>([]);
+/** Offers first, then groups. */
+const offers = ref<{ name: string; to: string }[]>([]);
 const areas = computed(() => new Set(frame.value?.areas));
 watch(
   areas,
   (areas) =>
     run(async () => {
-      [events.value, offers.value] = await Promise.all([
+      const [listed, offered, groups] = await Promise.all([
         areas.has("events") ? result(api.GET("/api/public/events")) : [],
         areas.has("offers") ? result(api.GET("/api/public/offers")) : [],
+        areas.has("offers") ? result(api.GET("/api/public/groups")) : [],
       ]);
+      events.value = listed;
+      offers.value = [
+        ...offered.map(({ id, name }) => ({
+          name,
+          to: publicAreas.offers + "/" + id,
+        })),
+        ...groups.map(({ id, name }) => ({ name, to: publicGroup(id) })),
+      ];
     }),
   { immediate: true },
 );
@@ -46,8 +56,8 @@ watch(
       <h2>{{ $t("publicPages.areas.offers") }}</h2>
       <RouterLink
         v-for="offer in offers.slice(0, shown)"
-        :key="offer.id"
-        :to="publicAreas.offers + '/' + offer.id"
+        :key="offer.to"
+        :to="offer.to"
         >{{ offer.name }}</RouterLink
       >
       <RouterLink v-if="offers.length > shown" :to="publicAreas.offers">{{

@@ -1,6 +1,6 @@
 # Öffentliche Seiten
 
-Alles, was ihr freigebt, steht auf Seiten, die jeder ohne Konto öffnen kann. Die Übersicht hat die Adresse eurer Anwendung mit dem Zusatz `/oeffentlich`. Sie zeigt nur Bereiche, in denen es gerade etwas gibt: Termine, [Angebote](./angebote.md#angebot-veroffentlichen), [Newsletter](./newsletter.md) und das [Kontaktformular](./begleitung.md).
+Alles, was ihr freigebt, steht auf Seiten, die jeder ohne Konto öffnen kann. Die Übersicht hat die Adresse eurer Anwendung mit dem Zusatz `/oeffentlich`. Sie zeigt nur Bereiche, in denen es gerade etwas gibt: Termine, Gruppen und [Angebote](./angebote.md#angebot-veroffentlichen), [Newsletter](./newsletter.md) und das [Kontaktformular](./begleitung.md).
 
 Ohne Freigabe ist nichts öffentlich. Namen von Mitarbeitenden, Dienste, Ablaufpläne und Zusatzinfos erscheinen auf diesen Seiten nie.
 
@@ -44,3 +44,37 @@ Entfällt ein Termin, weil du die Wiederholung einer Serie änderst, verschwinde
 Unter **Termine** auf den öffentlichen Seiten steht ein Link zum Abonnieren. Kalenderprogramme zeigen damit alle veröffentlichten Termine und übernehmen Verlegungen und Absagen. Ist ein Standort ausgewählt, enthält der Link nur dessen Termine. Einen einzelnen Termin übernimmt man auf seiner Seite mit **In den Kalender übernehmen**.
 
 Die Seite und das Abonnement zeigen höchstens die nächsten 300 Termine.
+
+## Gruppe veröffentlichen
+
+Gruppen und Angebote stehen zusammen auf der Seite **Angebote und Gruppen**. Gäste filtern sie dort nach Standort und Art.
+
+1. Öffne unter **Gruppen** die Gruppe.
+2. Wähle unter **Öffentlichkeit** die Schaltfläche **Veröffentlichen**.
+3. Schreibe eine Beschreibung und trage die **Treffzeiten** ein, zum Beispiel „dienstags um 19 Uhr“.
+4. Wähle bei Bedarf ein [Titelbild](#titelbild) und eine [Kontaktperson](#kontakt-aufnehmen).
+5. Prüfe unter **Das wird öffentlich**, was alle sehen werden, und wähle **Veröffentlichen**.
+
+Mitglieder, ihre Zahl sowie Ort und Zeit einzelner Treffen erscheinen nie. Endet die Gruppe oder archivierst du sie, verschwindet sie von der Seite. Mit **Zurückziehen** nimmst du sie selbst herunter, deine Angaben bleiben gespeichert.
+
+Du brauchst dafür das Recht **Öffentliche Inhalte freigeben** für die Gruppe, ihren Standort oder global. Benutzergruppen lassen sich nicht veröffentlichen. Gruppen der Kategorie **Angebot** veröffentlichst du über [ihr Angebot](./angebote.md#angebot-veroffentlichen).
+
+## Titelbild
+
+Gruppen und Angebote können ein Titelbild haben. Du wählst es aus dem Bilderordner der Gruppe, bei Gruppen unter **Öffentlichkeit**, bei Angeboten auf der Seite des Angebots unter **Titelbild und Kontakt**. Die **Bildbeschreibung** ist Pflicht, damit auch Menschen, die das Bild nicht sehen können, wissen, was es zeigt.
+
+Öffentlich abrufbar ist nur das ausgewählte Bild und nur, solange die Gruppe oder das Angebot veröffentlicht ist. Die übrigen Bilder des Ordners bleiben intern. Hole vorher das Einverständnis der abgebildeten Personen ein.
+
+Neue Bilder legt im Ordner ab, wer Beiträge oder Wiki-Seiten der Gruppe bearbeiten darf.
+
+## Kontakt aufnehmen
+
+Lege für eine Gruppe oder ein Angebot eine **Kontaktperson** fest. Auf der öffentlichen Seite erscheint dann **Kontakt aufnehmen**. Das öffnet euer [Kontaktformular](./begleitung.md#kontaktformular-einrichten) mit festem Bezug zur Gruppe, und die Anfrage kommt als Aufgabe bei der Kontaktperson an.
+
+- Den Namen sehen Gäste nur, wenn du **Name der Kontaktperson öffentlich anzeigen** ankreuzt. E-Mail-Adresse und Telefonnummer erscheinen nie.
+- Kontaktperson kann nur sein, wer ein Konto hat und für dich sichtbar ist. Hat sie später kein Konto mehr, gelten die Zuständigkeiten des Kontaktformulars.
+- Ist das Kontaktformular ausgeschaltet, erscheint die Schaltfläche nicht. Ein Hinweis bei der Gruppe sagt dir das.
+
+Löschst du die Kontaktperson endgültig, hat die Gruppe keine mehr. Führst du Dubletten zusammen, übernimmt die verbleibende Person die Aufgabe.
+
+Bei Gruppen brauchst du dafür das Recht **Öffentliche Inhalte freigeben**, bei Angeboten **Anmeldeangebote veröffentlichen**.

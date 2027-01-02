@@ -24,6 +24,10 @@ import { NewslettersController } from "./newsletters.controller";
 import { PublicNewslettersController } from "./public-newsletters.controller";
 import { FactKindsController } from "./fact-kinds.controller";
 import { EventPublicationController } from "./event-publication.controller";
+import {
+  GroupPublicationController,
+  PublicGroupsController,
+} from "./group-publication.controller";
 import { PublicPagesController } from "./public-pages.controller";
 import { ReportsController } from "./reports.controller";
 import { RoutinesController } from "./routines.controller";
@@ -53,6 +57,8 @@ export const apiControllers = [
   RoutinesController,
   FactKindsController,
   EventPublicationController,
+  GroupPublicationController,
+  PublicGroupsController,
   PublicPagesController,
   ReportsController,
   NewslettersController,

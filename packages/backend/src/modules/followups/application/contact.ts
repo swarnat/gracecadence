@@ -1,15 +1,18 @@
 import {
   contactDefaults,
   contactDueDays,
+  followUpsGetPublicFormQuery,
   followUpsRecordContactCommand,
   followUpsRequestContactCommand,
   followUpsUpdateSettingsCommand,
   type ContactForm,
   type ContactSettings,
   type ContactSettingsInput,
+  type FollowUpsGetPublicFormQuery,
   type FollowUpsRecordContactCommand,
   type FollowUpsRequestContactCommand,
   type FollowUpsUpdateSettingsCommand,
+  type GroupContactOf,
   type PublicContactForm,
   type StaffContactInput,
 } from "@gemeinde/contracts/followups";
@@ -17,6 +20,7 @@ import {
   assertRevision,
   assertWritable,
   parseInput,
+  requireFound,
   requirePermission,
   shiftDay,
   UseCaseError,
@@ -46,6 +50,7 @@ export interface ContactTransaction extends Announcements {
   /** Creates the guest and the follow-up with the id of the request. */
   createContact(input: NewContact): Promise<{ notices: number }>;
   saveSettings(input: ContactSettingsInput): Promise<void>;
+  contactOf: GroupContactOf;
 }
 interface ContactWrites {
   today(): string;
@@ -66,6 +71,35 @@ const settingsOf = async (reads: Pick<ContactReads, "loadSettings">) =>
   (await reads.loadSettings()) ?? defaults;
 
 const requestTitle = "Kontaktanfrage";
+/** Longest title of a follow-up. */
+const titleLength = 150;
+
+/** Whoever lost the account could not open the follow-up. */
+async function firstWithAccount(
+  tx: Pick<ContactTransaction, "hasAccount">,
+  personIds: (string | undefined)[],
+) {
+  for (const personId of personIds)
+    if (personId && (await tx.hasAccount(personId))) return personId;
+  return null;
+}
+
+/** A request about a group belongs to the campus of the group. */
+async function aboutGroup(
+  tx: ContactTransaction,
+  groupId: string,
+): Promise<{
+  group: NonNullable<Awaited<ReturnType<GroupContactOf>>>;
+  campusId: string | null;
+}> {
+  const group = await tx.contactOf(groupId);
+  if (!group)
+    throw UseCaseError.invalid(
+      "Für diese Gruppe gibt es keinen öffentlichen Kontakt mehr. Nutze das allgemeine Kontaktformular.",
+    );
+  const campus = (await tx.campuses()).find(({ id }) => id === group.campusId);
+  return { group, campusId: campus?.id ?? null };
+}
 
 async function enter(
   { campusId, occasionId, ...input }: StaffContactInput,
@@ -75,11 +109,13 @@ async function enter(
     today,
     consent,
     actorId,
+    group,
   }: {
     settings: Settings;
     today: string;
     consent: string | null;
     actorId?: string;
+    group?: Awaited<ReturnType<GroupContactOf>>;
   },
 ) {
   const occasion = settings.occasions.find(({ id }) => id === occasionId);
@@ -91,18 +127,20 @@ async function enter(
     throw UseCaseError.invalid(
       "Dieser Standort oder Anlass steht nicht mehr zur Auswahl. Lade die Seite neu.",
     );
-  const route = routeFor(settings.routes, { campusId, occasionId });
-  // Whoever lost the account could not open the follow-up.
-  const responsibleId =
-    route && (await tx.hasAccount(route.responsibleId))
-      ? route.responsibleId
-      : null;
+  const responsibleId = await firstWithAccount(tx, [
+    group?.personId,
+    routeFor(settings.routes, { campusId, occasionId })?.responsibleId,
+  ]);
+  const subject = group?.name ?? occasion?.name;
   const { notices } = await tx.createContact({
     ...input,
     campusId,
     consent,
     responsibleId,
-    title: occasion ? `${requestTitle}: ${occasion.name}` : requestTitle,
+    title: (subject ? `${requestTitle}: ${subject}` : requestTitle).slice(
+      0,
+      titleLength,
+    ),
     dueOn: shiftDay(today, contactDueDays),
   });
   await tx.announce(
@@ -117,15 +155,24 @@ export async function requestContact(
   port: ContactWrites,
 ) {
   const {
-    input: { website, ...input },
+    input: { website, groupId, ...input },
   } = parseInput(followUpsRequestContactCommand, command);
   await port.inTransaction(async (tx) => {
     const settings = await settingsOf(tx);
     if (!settings.enabled) throw UseCaseError.notFound();
     // A program that filled in the trap learns nothing.
     if (website || (await tx.exists(input.id))) return;
-    const today = port.today();
-    await enter(input, tx, { settings, today, consent: settings.consent });
+    const details = {
+      settings,
+      today: port.today(),
+      consent: settings.consent,
+    };
+    if (!groupId) return enter(input, tx, details);
+    const { group, campusId } = await aboutGroup(tx, groupId);
+    await enter({ ...input, campusId, occasionId: null }, tx, {
+      ...details,
+      group,
+    });
   });
   return done;
 }
@@ -151,8 +198,10 @@ export function recordContact(
 }
 
 export async function getPublicForm(
-  port: ContactReads & { parish(): Promise<string> },
+  query: FollowUpsGetPublicFormQuery,
+  port: ContactReads & { parish(): Promise<string>; contactOf: GroupContactOf },
 ): Promise<PublicContactForm> {
+  const { groupId } = parseInput(followUpsGetPublicFormQuery, query);
   const { enabled, intro, consent, occasions } = await settingsOf(port);
   const parish = await port.parish();
   if (!enabled)
@@ -163,9 +212,15 @@ export async function getPublicForm(
       consent: "",
       occasions: [],
       campuses: [],
+      group: null,
     };
+  const shown = { parish, enabled, intro, consent };
+  if (groupId) {
+    const { name } = requireFound(await port.contactOf(groupId));
+    return { ...shown, occasions: [], campuses: [], group: name };
+  }
   const campuses = await port.campuses();
-  return { parish, enabled, intro, consent, occasions, campuses };
+  return { ...shown, occasions, campuses, group: null };
 }
 
 /** Offers the campuses for which the actor may enter requests. */

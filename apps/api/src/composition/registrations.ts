@@ -85,12 +85,16 @@ import {
 import { recordProvider } from "./record-provider";
 import {
   FACT_SOURCES,
+  GROUP_PROFILES,
   METRIC_SOURCES,
   PUBLIC_AREAS,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
 } from "./tokens";
 import { createRegistrationDisclosure } from "../infrastructure/registrations/disclosure";
+
+import type { PublicGroups } from "../infrastructure/groups/publication";
+import { PUBLIC_GROUPS } from "./groups";
 
 const OFFER_USE_CASES = Symbol("offer use cases");
 const OFFER_FIELD_USE_CASES = Symbol("offer field use cases");
@@ -247,14 +251,16 @@ export const registrationProviders: Provider[] = [
   },
   {
     provide: PUBLIC_OFFERS,
-    inject: [Database],
+    inject: [Database, GROUP_PROFILES],
     useFactory: createPublicOffers,
   },
   {
     provide: PUBLIC_AREAS.offers,
-    inject: [PUBLIC_OFFERS],
-    useFactory: (offers: PublicOffers) => async () =>
-      (await offers.list({ name: "offers.list-public.v1" })).length > 0,
+    inject: [PUBLIC_OFFERS, PUBLIC_GROUPS],
+    // Groups and offers share a page.
+    useFactory: (offers: PublicOffers, groups: PublicGroups) => async () =>
+      (await offers.list({ name: "offers.list-public.v1" })).length > 0 ||
+      (await groups.list({ name: "groups.list-public.v1" })).length > 0,
   },
   recordProvider(
     GUEST_REGISTRATIONS,

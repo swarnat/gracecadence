@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { customValues, formField } from "./event-data.js";
+import { publicProfile, type PublicProfile } from "./group-publication.js";
 import { groupState } from "./groups.js";
 import { personLabel } from "./people.js";
 import { permissions } from "./permission-catalog.js";
@@ -279,7 +280,10 @@ export const publicOffer = openOffer
     open: true,
     freePlaces: true,
   })
-  .extend({ description: offerInput.shape.description });
+  .extend({
+    description: offerInput.shape.description,
+    ...publicProfile.shape,
+  });
 /** The same offer with what the registration form needs. */
 export const publicOfferDetails = publicOffer.extend(
   openOffer.pick({ roles: true, fields: true }).shape,
@@ -549,6 +553,10 @@ export type OffersRecordAttendanceCommand = z.infer<
   typeof offersRecordAttendanceCommand
 >;
 export type OffersPublishCommand = z.infer<typeof offersPublishCommand>;
+/** The campus, title image and contact of groups with an offer, by group. */
+export type OfferProfiles = (
+  groupIds: string[],
+) => Promise<Map<string, PublicProfile>>;
 export type PublicOffer = z.infer<typeof publicOffer>;
 export type PublicOfferDetails = z.infer<typeof publicOfferDetails>;
 export type OffersListPublicQuery = z.infer<typeof offersListPublicQuery>;

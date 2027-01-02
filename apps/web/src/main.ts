@@ -87,6 +87,11 @@ const router = createRouter({
       meta: { public: true },
     },
     {
+      path: "/oeffentlich/gruppen/:id",
+      component: () => import("./pages/PublicGroupPage.vue"),
+      meta: { public: true },
+    },
+    {
       path: "/oeffentlich/newsletter",
       component: () => import("./pages/PublicNewslettersPage.vue"),
       meta: { public: true },
