@@ -9,6 +9,12 @@ const directory = (permission: Permission, campusId?: string) => {
   const right: EffectivePermission = {
     permission,
     level: 1,
+    grantId: "grant",
+    groupId: "group",
+    groupName: "Gruppe",
+    roleId: "role",
+    roleName: "Mitglied",
+    bundleName: null,
     scope: campusId ? { kind: "CAMPUS", id: campusId } : { kind: "GLOBAL" },
   };
   return listVisibleDirectory<string>(
