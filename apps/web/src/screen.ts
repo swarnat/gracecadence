@@ -50,8 +50,13 @@ export function screenTime(
   const today = berlinDay(now);
   const day = berlinDay(startsAt);
   const end = berlinDay(endsAt);
-  if (day < today && end > today)
-    return t("screens.until", { day: formatToday(new Date(endsAt)) });
+  if (day < today && end >= today)
+    return t("screens.until", {
+      day:
+        end === today
+          ? `${t("screens.today")}, ${berlinTime(endsAt)}`
+          : formatToday(new Date(endsAt)),
+    });
   const names: Record<string, string> = {
     [today]: t("screens.today"),
     [addDays(today, 1)]: t("screens.tomorrow"),

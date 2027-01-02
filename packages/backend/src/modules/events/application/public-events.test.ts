@@ -96,6 +96,12 @@ describe("public events", () => {
     ).toHaveLength(1);
   });
 
+  it("loads only as many as a preview shows", async () => {
+    const { port } = memory(published(), published(), published());
+    const preview = { ...list, filter: { limit: 2 } };
+    expect(await listPublicEvents(preview, port)).toHaveLength(2);
+  });
+
   it("prefers the title for the public", async () => {
     const event = published({ publicTitle: "Offener Abend" });
     const { port } = memory(event);

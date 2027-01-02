@@ -2,7 +2,7 @@ import { z } from "zod";
 import { groupPurpose } from "./groups.js";
 import { imageSize } from "./images.js";
 import { personLabel } from "./people.js";
-import { id, name, revision } from "./scalars.js";
+import { id, name, previewLimit, revision } from "./scalars.js";
 
 /** Describes the title image to people who cannot see it. */
 const alt = z.string().trim().min(1).max(300);
@@ -81,9 +81,11 @@ export const publicGroup = publicProfile.extend({
   meetingTimes: z.string(),
 });
 
+export const publicGroupFilter = z.object({ limit: previewLimit });
 /** Published groups by name. No rights needed, limited per client address. */
 export const groupsListPublicQuery = z.object({
   name: z.literal("groups.list-public.v1"),
+  filter: publicGroupFilter,
 });
 /** One of them; unknown and internal groups both answer `not_found`. */
 export const groupsGetPublicQuery = z.object({

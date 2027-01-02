@@ -2,6 +2,7 @@ import {
   groupPublication,
   groupPublicationInput,
   publicGroup,
+  publicGroupFilter,
 } from "@gemeinde/contracts/group-publication";
 import { imageVariant } from "@gemeinde/contracts/images";
 import { idParam, ok } from "@gemeinde/contracts/scalars";
@@ -90,18 +91,20 @@ export class PublicGroupsController {
   @Public()
   @Get("groups")
   @Contract({
+    query: publicGroupFilter,
     response: publicGroup.array(),
     summary: "Veröffentlichte Gruppen auflisten",
   })
   list(
     @Req() request: AppRequest,
     @Res({ passthrough: true }) response: Response,
+    @Input("query") filter: Input<typeof publicGroupFilter>,
   ) {
     return cached(
       response,
       this.queries.execute(
         { ip: clientAddress(request) },
-        { name: "groups.list-public.v1" },
+        { name: "groups.list-public.v1", filter },
       ),
     );
   }

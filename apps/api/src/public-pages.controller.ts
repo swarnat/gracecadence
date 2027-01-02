@@ -2,6 +2,7 @@ import {
   publicCampus,
   publicEvent,
   publicEventFilter,
+  publicEventListFilter,
 } from "@gemeinde/contracts/event-publication";
 import { publicFrame } from "@gemeinde/contracts/public-pages";
 import { idParam } from "@gemeinde/contracts/scalars";
@@ -49,14 +50,14 @@ export class PublicPagesController {
   @Public()
   @Get("events")
   @Contract({
-    query: publicEventFilter,
+    query: publicEventListFilter,
     response: publicEvent.array(),
     summary: "Veröffentlichte Termine auflisten",
   })
   events(
     @Req() request: AppRequest,
     @Res({ passthrough: true }) response: Response,
-    @Input("query") filter: Input<typeof publicEventFilter>,
+    @Input("query") filter: Input<typeof publicEventListFilter>,
   ) {
     return cached(
       response,

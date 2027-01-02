@@ -16,5 +16,7 @@ export const archiveDate = instant.nullable();
 export const ok = z.object({ ok: z.literal(true) });
 export const archived = z.object({ archived: z.boolean() });
 export const boolQuery = z.enum(["true", "false"]).optional();
+/** How many entries of a public list somebody wants, for a preview. */
+export const previewLimit = z.coerce.number().int().min(1).max(300).optional();
 export const idParam = z.object({ id });
 export const health = z.object({ status: z.literal("ok") });

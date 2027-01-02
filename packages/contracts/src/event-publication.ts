@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { seriesScope } from "./events.js";
-import { id, instant, name } from "./scalars.js";
+import { id, instant, name, previewLimit } from "./scalars.js";
 
 /** What the office adds for the public; time and place come from the event. */
 export const publicationText = z.object({
@@ -68,10 +68,14 @@ export const publicEventFilter = z.object({ campusId: id.optional() });
 /** Most events that one page or subscription shows, the next ones first. */
 export const publicEventLimit = 300;
 
+export const publicEventListFilter = publicEventFilter.extend({
+  limit: previewLimit,
+});
+
 /** Published events from today on. No rights needed. */
 export const eventsListPublicQuery = z.object({
   name: z.literal("events.list-public.v1"),
-  filter: publicEventFilter,
+  filter: publicEventListFilter,
 });
 /** Campuses that have published events, to narrow the list. */
 export const eventsListPublicCampusesQuery = z.object({
