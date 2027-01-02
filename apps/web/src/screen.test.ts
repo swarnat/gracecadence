@@ -71,5 +71,9 @@ describe("foyer screen", () => {
     expect(text(camp, new Date("2027-01-04T12:00:00Z"))).toBe(
       "screens.untilDienstag, 5. Januar 2027",
     );
+    // On the last day it still runs; the start would mislead.
+    expect(text(late, new Date("2027-01-02T23:10:00Z"))).toBe(
+      "screens.untilscreens.today, 00:30",
+    );
   });
 });

@@ -66,7 +66,7 @@ const port = (change: Partial<RegistrableOffer> = {}, today = "2027-05-31") => {
 const get = (source: ReturnType<typeof port>, offerId = id) =>
   getPublicOffer({ name: "offers.get-public.v1", offerId }, source);
 const list = (source: ReturnType<typeof port>) =>
-  listPublicOffers({ name: "offers.list-public.v1" }, source);
+  listPublicOffers({ name: "offers.list-public.v1", filter: {} }, source);
 
 describe("public offers", () => {
   it("shows the terms and the form, but no people or levels", async () => {
