@@ -199,3 +199,46 @@ test("zeigt Termine und Abkündigungen im Foyer", async ({
   await expect(screen.getByText("Foyerfest")).toHaveCount(0);
   await context.close();
 });
+
+test("passt vier Termine mit langen Namen auf den Bildschirm", async ({
+  browser,
+}) => {
+  const startsAt = fromBerlin(addDays(berlinDay(), 1) + "T18:00");
+  const events = [1, 2, 3, 4].map((number) => ({
+    id: `00000000-0000-4000-8000-00000000000${number}`,
+    title: `${number}. Gemeinsamer Familiengottesdienst mit Taufen, Kinderchor und anschließendem Mittagessen im Gemeindehaus`,
+    description: "",
+    startsAt,
+    endsAt: fromBerlin(addDays(berlinDay(), 1) + "T19:00"),
+    venue: { name: "Evangelisches Gemeindehaus", room: "Großer Saal" },
+    campus: { id: "00000000-0000-4000-8000-000000000009", name: "Mitte" },
+    canceled: false,
+  }));
+  for (const viewport of [
+    { width: 1920, height: 1080 },
+    { width: 1280, height: 720 },
+    { width: 1080, height: 1920 },
+  ]) {
+    const context = await browser.newContext({
+      viewport,
+      reducedMotion: "reduce",
+    });
+    const screen = await context.newPage();
+    await screen.route("**/api/public/screens/view", (route) =>
+      route.fulfill({ json: { events, announcements: [] } }),
+    );
+    await screen.goto(url() + "/bildschirm#token=" + "a".repeat(43));
+    const last = screen.getByRole("listitem").last();
+    await expect(last).toBeVisible();
+    await expect
+      .poll(async () => {
+        const box = await last.boundingBox();
+        return box ? box.y + box.height : Infinity;
+      })
+      .toBeLessThanOrEqual(viewport.height);
+    await screen.screenshot({
+      path: test.info().outputPath(`${viewport.width}.png`),
+    });
+    await context.close();
+  }
+});
