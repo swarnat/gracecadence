@@ -7,6 +7,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 ### Features
 
 - **Öffentliche Termine:** Termine und ganze Serien gibst du einzeln für alle frei, mit eigenem Titel und Beschreibung. Verlegungen und Absagen erscheinen von selbst. Gäste abonnieren die Termine in ihrem Kalenderprogramm. Mehr dazu unter [Termin veröffentlichen](./oeffentlichkeit.md#termin-veroffentlichen).
+- **Lieder und Räume auswerten:** Unter **Auswertungen** siehst du, wie oft Lieder in Ablaufplänen standen und wie viele Stunden Räume und andere Ressourcen gebucht waren. Beide Listen lassen sich als CSV herunterladen, zum Beispiel für die Meldung an CCLI. Mehr dazu unter [Lieder und Räume](./auswertungen.md#lieder-und-raume).
 - **Standort wählen:** Kalender und Dienstplan zeigen auf Wunsch nur einen Standort. Die Auswahl bleibt auf dem Gerät gespeichert. Mehr dazu unter [Planung](./planung.md).
 - **Bildschirm im Foyer:** Ein Fernseher zeigt die veröffentlichten Termine in großer Schrift, auf Wunsch im Wechsel mit den Abkündigungen. Er aktualisiert sich selbst und öffnet sich über einen geheimen Link, den ihr widerrufen könnt. Mehr dazu unter [Bildschirm im Foyer](./oeffentlichkeit.md#bildschirm-im-foyer).
 - **Einbettung:** Eure Website zeigt Termine, Angebote und Gruppen direkt an. Den Code dafür gibt es unter **Verwaltung → Einbettung**, und nur dort erlaubte Websites dürfen ihn verwenden. Mehr dazu unter [Auf der eigenen Website einbetten](./oeffentlichkeit.md#auf-der-eigenen-website-einbetten).

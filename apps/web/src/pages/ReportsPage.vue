@@ -8,6 +8,7 @@ import PageHeading from "../components/PageHeading.vue";
 import MissingFacts from "../components/reports/MissingFacts.vue";
 import ReportCourse from "../components/reports/ReportCourse.vue";
 import ReportTable from "../components/reports/ReportTable.vue";
+import UsageLists from "../components/reports/UsageLists.vue";
 import { berlinDay, formatMonth } from "../date";
 import { useLatest } from "../latest";
 import { fitPeriod, monthChoices } from "../report-months";
@@ -165,6 +166,7 @@ function print() {
           }}</RouterLink>
         </p>
       </section>
+      <UsageLists :filter="filter" />
       <section class="panel stack">
         <p class="hint">{{ $t("reports.provisionalHint") }}</p>
         <p class="hint">{{ $t("reports.unknownHint") }}</p>

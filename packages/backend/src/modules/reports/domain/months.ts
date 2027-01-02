@@ -1,4 +1,4 @@
-import { berlinInstant, shiftDay } from "@gemeinde/foundation";
+import { berlinInstant, hours, shiftDay } from "@gemeinde/foundation";
 
 /** A calendar month of the parish with its bounds as instants and days. */
 export type Month = {
@@ -36,3 +36,10 @@ export function monthOf(name: string): Month {
     lastDay: shiftDay(nextDay, -1),
   };
 }
+
+const hour = hours(1);
+/** How many hours of a period lie in the month. */
+export const hoursWithin = (
+  { from, until }: Month,
+  { startsAt, endsAt }: { startsAt: Date; endsAt: Date },
+) => Math.max(0, Math.min(+until, +endsAt) - Math.max(+from, +startsAt)) / hour;

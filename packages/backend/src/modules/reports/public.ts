@@ -1,9 +1,14 @@
 export { closeMonths, type MonthCounts } from "./application/close-months.js";
+export { exportReportCsv, getReport } from "./application/report.js";
 export {
-  exportReportCsv,
-  getReport,
-  type ReportActor,
-} from "./application/report.js";
+  exportUsageCsv,
+  getUsageReport,
+  type Use,
+  type UsageSource,
+  type UsageSources,
+} from "./application/usage.js";
+export type { ReportActor } from "./application/visible-campuses.js";
+export { hoursWithin } from "./domain/months.js";
 export {
   tally,
   type Count,

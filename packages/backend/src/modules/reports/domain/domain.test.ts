@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { countsNow, monthsToClose } from "./closing.js";
-import { monthOf, monthsBetween, shiftMonth } from "./months.js";
+import { hoursWithin, monthOf, monthsBetween, shiftMonth } from "./months.js";
 
 describe("months", () => {
   it("counts over the turn of the year", () => {
@@ -21,6 +21,22 @@ describe("months", () => {
       firstDay: "2027-03-01",
       lastDay: "2027-03-31",
     });
+  });
+});
+
+describe("hoursWithin", () => {
+  const january = monthOf("2027-01");
+  const hours = (startsAt: string, endsAt: string) =>
+    hoursWithin(january, {
+      startsAt: new Date(startsAt),
+      endsAt: new Date(endsAt),
+    });
+
+  it("takes only the part inside the month of the parish", () => {
+    expect(hours("2027-01-10T09:00:00Z", "2027-01-10T10:30:00Z")).toBe(1.5);
+    expect(hours("2027-01-31T21:00:00Z", "2027-02-01T01:00:00Z")).toBe(2);
+    expect(hours("2026-12-30T00:00:00Z", "2027-02-02T00:00:00Z")).toBe(31 * 24);
+    expect(hours("2027-02-10T09:00:00Z", "2027-02-10T10:00:00Z")).toBe(0);
   });
 });
 

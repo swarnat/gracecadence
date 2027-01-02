@@ -17,6 +17,7 @@ import {
   createResources,
   type ResourceUseCases,
 } from "../infrastructure/resources/resources";
+import { createResourceUse } from "../infrastructure/resources/usage";
 import { Mail } from "../mail";
 import { ownMemberships } from "../primitives";
 import { verifyWriteActor } from "../security";
@@ -27,6 +28,7 @@ import {
   MEETING_RESOURCE_BOOKINGS,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
+  USAGE_SOURCES,
 } from "./tokens";
 import { createBookingDisclosure } from "../infrastructure/resources/disclosure";
 
@@ -87,6 +89,12 @@ export const resourceProviders: Provider[] = [
     provide: PERSON_ERASURE.resources,
     inject: [Database],
     useFactory: createBookingErasure,
+  },
+  {
+    provide: USAGE_SOURCES.resources,
+    inject: [Database],
+    useFactory: (db: Database) =>
+      features.modules.resources ? createResourceUse(db) : null,
   },
   {
     provide: RESOURCES,

@@ -119,7 +119,12 @@ import type {
   registrationForm,
   registrationInput,
 } from "@gemeinde/contracts/registrations";
-import type { report, reportMetric } from "@gemeinde/contracts/reports";
+import type {
+  report,
+  reportMetric,
+  usageList,
+  usageReport,
+} from "@gemeinde/contracts/reports";
 import type {
   documentItem,
   documentSeries,
@@ -389,6 +394,8 @@ export type NewsletterIssueList = z.infer<typeof newsletterIssueList>;
 export type NewsletterList = z.infer<typeof newsletterList>;
 export type NewsletterSubscription = z.infer<typeof newsletterSubscription>;
 export type Report = z.infer<typeof report>;
+export type UsageList = z.infer<typeof usageList>;
+export type UsageReport = z.infer<typeof usageReport>;
 export type ReportMetric = z.infer<typeof reportMetric>;
 export type OwnNewsletter = z.infer<typeof ownNewsletter>;
 export type PublicNewsletters = z.infer<typeof publicNewsletters>;

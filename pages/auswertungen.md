@@ -21,6 +21,15 @@ Unter **Auswertungen → Fehlende Zahlen** siehst du, wo im letzten Jahr noch et
 
 In der Auswertung steht neben der Summe, für wie viele Veranstaltungen eine Zahl eingetragen ist, zum Beispiel „Erfasst für 3 von 4“, und der Durchschnitt. Solche Zahlen kannst du jederzeit berichtigen, auch für vergangene Monate.
 
+## Lieder und Räume
+
+Unter den Kennzahlen stehen zwei Listen, die häufigsten Einträge zuerst:
+
+- **Lieder** zeigt, wie oft ein Lied in den Ablaufplänen stand, mit Autor und dem Link zu SongSelect. Das hilft bei der Meldung an CCLI oder VG Musikedition.
+- **Räume und Ressourcen** zeigt, wie viele Stunden ein Raum, Fahrzeug oder Gerät gebucht war. Wofür und von wem gebucht wurde, steht dort nicht.
+
+**Lieder als CSV** und **Räume und Ressourcen als CSV** laden die jeweilige Liste mit einer Spalte je Monat herunter. Beide Listen werden immer neu gezählt und ändern sich, wenn du vergangene Ablaufpläne oder Buchungen änderst. Ist ein Bereich bei euch abgeschaltet, fehlt seine Liste.
+
 ## Was gezählt wird
 
 | Kennzahl                          | Zählregel                                                                                                                                                                       |
@@ -41,6 +50,10 @@ In der Auswertung steht neben der Summe, für wie viele Veranstaltungen eine Zah
 **Kennzahlen für Veranstaltungen:** Summe der Zahlen, die unter Zusatzinfos für Veranstaltungen eingetragen sind, die in diesem Monat begonnen haben. Fehlende Angaben zählen nicht als 0. Der Durchschnitt teilt nur durch Veranstaltungen mit Angabe.
 
 **Teilnehmende an Angeboten:** Summe der Zahl der Teilnehmenden, die auf den Seiten der Angebote eingetragen ist, die in diesem Monat begonnen haben. Fehlende Angaben zählen nicht als 0.
+
+**Lieder:** Wie oft ein Lied im Ablaufplan einer Veranstaltung stand, die in diesem Monat begonnen hat. Je Veranstaltung zählt es einmal.
+
+**Räume und Ressourcen:** Stunden der bestätigten Buchungen in diesem Monat, auch der noch kommenden. Eine Buchung über das Monatsende hinaus zählt in jedem Monat anteilig.
 
 Wie viele Menschen an einem Treffen tatsächlich teilnehmen, wird nicht erfasst. Eine Zusage zum Dienst und eine bestätigte Anmeldung sagen nur, wer zugesagt hat oder angemeldet ist.
 

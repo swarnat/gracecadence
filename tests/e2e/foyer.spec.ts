@@ -208,6 +208,12 @@ test("zeigt Termine und Abkündigungen im Foyer", async ({
     .getByRole("button", { name: "Link widerrufen" })
     .click();
   await expect(page.getByText("Der Link ist widerrufen.")).toBeVisible();
+
+  await page.getByLabel("Name").fill("Überall");
+  await page.getByRole("button", { name: "Anlegen" }).click();
+  await expect(page.getByText("nur dieses eine Mal")).toBeVisible();
+  await expect(page.getByText("Alle Standorte ·")).toBeVisible();
+
   await screen.clock.runFor("02:00");
   await expect(screen.getByText("Dieser Link gilt nicht mehr")).toBeVisible();
   await expect(screen.getByText("Foyerfest")).toHaveCount(0);

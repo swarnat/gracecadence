@@ -1,5 +1,9 @@
-import { describeStoredSong } from "@gemeinde/backend/songs";
-import type { SongQuery, SongTag } from "@gemeinde/contracts/songs";
+import { describeSongText, describeStoredSong } from "@gemeinde/backend/songs";
+import {
+  songSelectLink,
+  type SongQuery,
+  type SongTag,
+} from "@gemeinde/contracts/songs";
 import { pageWindow, slicePage } from "@gemeinde/foundation";
 import type { Database } from "../../database";
 import type { AgendaSongLookup } from "../../song-use-cases";
@@ -104,6 +108,30 @@ export async function loadSongDetail(db: Database, id: string) {
   return describeStoredSong({ ...song, tags: tags.get(id) ?? [] });
 }
 
+async function songCredits(db: Database, ids: string[]) {
+  const songs = await db.readClient("songs").song.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true,
+      title: true,
+      author: true,
+      songSelectUrl: true,
+      fileName: true,
+      content: true,
+      lyrics: true,
+    },
+  });
+  return songs.map((song) => ({
+    id: song.id,
+    title: song.title,
+    author: song.author,
+    songSelectLink: songSelectLink(
+      song.songSelectUrl,
+      describeSongText(song).ccli,
+    ),
+  }));
+}
+
 function songRows(db: Database, ids: string[]) {
   return db.readClient("songs").song.findMany({
     where: { id: { in: ids } },
@@ -153,6 +181,7 @@ export function createSongLookup(db: Database): AgendaSongLookup {
     detail: (id) => loadSongDetail(db, id),
     titles: async (ids) =>
       (await songRows(db, ids)).map(({ id, title }) => ({ id, title })),
+    credits: (ids) => songCredits(db, ids),
     files: (ids) => songRows(db, ids),
     count: (ids) =>
       db.readClient("songs").song.count({ where: { id: { in: ids } } }),

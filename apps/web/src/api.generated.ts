@@ -1749,6 +1749,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/reports/usage": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gespielte Lieder und gebuchte Stunden je Ressource anzeigen */
+    get: operations["ReportsController_usage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reports/usage/{list}/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gespielte Lieder oder gebuchte Stunden als CSV exportieren */
+    get: operations["ReportsController_exportUsage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/newsletters": {
     parameters: {
       query?: never;
@@ -10592,6 +10626,71 @@ export interface operations {
       };
       header?: never;
       path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
+        };
+      };
+    };
+  };
+  ReportsController_usage: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        campusId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            months: string[];
+            lists: {
+              /** @enum {string} */
+              key: "songs" | "resources";
+              label: string;
+              rule: string;
+              unit: string;
+              columns: string[];
+              rows: {
+                /** Format: uuid */
+                id: string;
+                texts: string[];
+                months: number[];
+                total: number;
+              }[];
+            }[];
+          };
+        };
+      };
+    };
+  };
+  ReportsController_exportUsage: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        campusId?: string;
+      };
+      header?: never;
+      path: {
+        list: "songs" | "resources";
+      };
       cookie?: never;
     };
     requestBody?: never;
