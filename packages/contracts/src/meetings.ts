@@ -62,6 +62,8 @@ export const meetingCalendarFilter = z.object({ from: instant, to: instant });
 export const meetingGroup = z.object({ id, name });
 export const calendarMeeting = meeting.extend({
   group: meetingGroup,
+  /** Campus of the group; null for groups of the whole parish. */
+  campusId: id.nullable(),
   /** Whether the reader belongs to the group today. */
   isMember: z.boolean(),
   canEdit: z.boolean(),

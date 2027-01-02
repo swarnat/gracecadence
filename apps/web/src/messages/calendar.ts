@@ -8,6 +8,8 @@ export const calendar = {
   next: "Nächster Zeitraum",
   filter: "Eventgruppe filtern",
   allGroups: "Alle Eventgruppen",
+  campus: "Standort",
+  allCampuses: "Alle Standorte",
   newEvent: "Event anlegen",
   newAppointment: "Einzeltermin anlegen",
   titleField: "Titel",

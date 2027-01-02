@@ -2,6 +2,8 @@
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import { api, result } from "../api";
+import { inCampus } from "../campus-filter";
+import CampusFilter from "../components/CampusFilter.vue";
 import PageHeading from "../components/PageHeading.vue";
 import PositionCard from "../components/PositionCard.vue";
 import RequestDialog from "../components/RequestDialog.vue";
@@ -20,7 +22,16 @@ const anchor = ref(berlinDay());
 const filter = ref("");
 const categoryId = ref("");
 const groups = ref<EventGroup[]>([]);
-const events = ref<EventDetail[]>([]);
+const campusId = ref("");
+const loaded = ref<EventDetail[]>([]);
+/** An event group belongs to one campus, so its filter goes first. */
+const events = computed(() =>
+  filter.value
+    ? loaded.value
+    : loaded.value.filter(({ eventGroup }) =>
+        inCampus(campusId.value, eventGroup.campusId),
+      ),
+);
 const ask = ref<Position>();
 const asking = computed({
   get: () => !!ask.value,
@@ -84,10 +95,12 @@ async function load() {
   if (!anchor.value) return;
   const visible = await plan.run(anchor.value, filter.value || undefined);
   if (!visible) return;
-  events.value = visible;
-  if (!categories.value.some((category) => category.id === categoryId.value))
-    categoryId.value = "";
+  loaded.value = visible;
 }
+watch(categories, (offered) => {
+  if (!offered.some((category) => category.id === categoryId.value))
+    categoryId.value = "";
+});
 void run(async () => {
   groups.value = await result(api.GET("/api/event-groups"));
   const selectedGroup = groups.value.find(
@@ -148,6 +161,7 @@ async function withdraw(positionId: string) {
         </select>
       </label>
     </div>
+    <CampusFilter v-show="!filter" v-model="campusId" :groups="groups" />
     <label v-if="categories.length" class="field">
       {{ $t("service.categoryFilter") }}
       <select v-model="categoryId">

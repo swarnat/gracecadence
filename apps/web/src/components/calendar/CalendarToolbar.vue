@@ -2,6 +2,7 @@
 import { eventGroupColors } from "../../event-group-colors";
 import { berlinDay } from "../../date";
 import type { EventGroup } from "../../types";
+import CampusFilter from "../CampusFilter.vue";
 import { shiftAnchor, type CalendarView } from "./calendar-tiles";
 
 defineProps<{
@@ -80,6 +81,11 @@ function navigate(direction: number) {
       </select>
     </div>
   </div>
+  <CampusFilter
+    v-show="!view.filter"
+    v-model="view.campusId"
+    :groups="groups"
+  />
   <details v-if="!view.filter || groups.length">
     <summary>{{ $t("calendar.selection") }}</summary>
     <div class="actions">

@@ -7807,6 +7807,7 @@ export interface operations {
               id: string;
               name: string;
             };
+            campusId: string | null;
             isMember: boolean;
             canEdit: boolean;
           }[];

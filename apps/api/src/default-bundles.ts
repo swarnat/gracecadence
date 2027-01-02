@@ -19,6 +19,7 @@ const absenceEdit = "absence.edit" satisfies Permission;
 const wikiEdit = "wiki.edit" satisfies Permission;
 const followUpManage = "followup.manage" satisfies Permission;
 const mailSend = "mail.send" satisfies Permission;
+const reportRead = "report.read" satisfies Permission;
 /** Leaders see people up to the contact details. */
 const leaderPersonLevel = 3;
 
@@ -74,6 +75,8 @@ const office = [
   "mail.template.manage",
   "newsletter.manage",
   ...announcementPermissions,
+  reportRead,
+  "public.publish",
   "settings.manage",
   "audit.read",
 ] as const satisfies readonly Permission[];
@@ -91,6 +94,7 @@ const leaders = [
   "service.assign",
   "service.swap",
   "resource.book",
+  reportRead,
   absenceEdit,
   mailSend,
 ] as const satisfies readonly Permission[];

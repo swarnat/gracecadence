@@ -102,6 +102,7 @@ export async function listCalendarMeetings(
     return {
       ...meetingView(actor, meeting),
       group: { id: group.id, name: group.name },
+      campusId: group.campusId,
       isMember: group.isMember,
       canEdit,
     };

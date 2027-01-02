@@ -8,6 +8,7 @@ import {
   tilePlace,
   tilesForDay,
   tileSeries,
+  type CalendarView,
   type Tile,
 } from "./calendar-tiles";
 
@@ -16,6 +17,7 @@ const appointment = (id: string, startsAt: string, endsAt: string) =>
     id,
     title: "Termin " + id,
     venueId: "v1",
+    venue: { campusId: "north" },
     startsAt,
     endsAt,
     canEdit: true,
@@ -25,6 +27,7 @@ const event = (id: string, eventGroupId: string, startsAt: string) =>
   ({
     id,
     eventGroupId,
+    eventGroup: { campusId: "north" },
     canEdit: true,
     canSeriesEdit: false,
     appointment: appointment(id, startsAt, startsAt),
@@ -32,6 +35,7 @@ const event = (id: string, eventGroupId: string, startsAt: string) =>
 
 const everything = {
   filter: "",
+  campusId: "",
   visibleGroups: [],
   showAppointments: true,
   showOwnMeetings: true,
@@ -97,6 +101,37 @@ describe("calendar tiles", () => {
         },
       ).map(({ id }) => id),
     ).toEqual(["e3"]);
+  });
+
+  it("narrows the calendar to one campus", () => {
+    const entries = {
+      events: [
+        event("e1", "g1", "2027-02-14T09:00:00Z"),
+        {
+          ...event("e2", "g1", "2027-02-14T10:00:00Z"),
+          eventGroup: { campusId: "south" },
+        } as unknown as EventItem,
+      ],
+      appointments: [
+        {
+          ...appointment("a1", "2027-02-14T11:00:00Z", "2027-02-14T12:00:00Z"),
+          venue: { campusId: "south" },
+        } as unknown as Appointment,
+      ],
+      meetings: [],
+    };
+    const ids = (chosen: Partial<CalendarView>) =>
+      buildTiles(entries, {
+        ...everything,
+        visibleGroups: ["g1"],
+        ...chosen,
+      }).map(({ id }) => id);
+    expect(ids({ campusId: "north" })).toEqual(["e1"]);
+    expect(ids({ campusId: "south" })).toEqual(["e2", "a1"]);
+    // Hidden entries stay hidden.
+    expect(ids({ campusId: "south", visibleGroups: [] })).toEqual(["a1"]);
+    // An event group belongs to one campus, so it is enough on its own.
+    expect(ids({ campusId: "north", filter: "g1" })).toHaveLength(3);
   });
 
   it("assigns tiles to every Berlin day they overlap", () => {
