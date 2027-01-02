@@ -87,9 +87,14 @@ function next() {
 
 /** One refresh at a time, and none after the link has ended. */
 let following: ReturnType<typeof setTimeout>;
+let left = false;
 async function follow() {
   if (gone.value) return;
   await refresh();
+  if (left) {
+    await loadImages([]);
+    return;
+  }
   following = setTimeout(() => void follow(), refreshInterval);
 }
 const clock = setInterval(() => {
@@ -98,9 +103,11 @@ const clock = setInterval(() => {
 void follow();
 next();
 onUnmounted(() => {
+  left = true;
   clearInterval(clock);
   clearTimeout(turn);
   clearTimeout(following);
+  void loadImages([]);
 });
 </script>
 
