@@ -70,7 +70,7 @@ it("lässt einen entfernten Monat beim Verlegen einer monatlichen Serie weg", as
   const removed = requireFixture(all[5]);
   for (const event of await active())
     if (event.appointment.startsAt.toISOString().startsWith(removed))
-      await office.json(`/api/events/${event.id}/archive`, "PATCH");
+      await office.json(`/api/events/${event.id}/archive`, "PATCH", {});
   const kept = all.filter((month) => month !== removed);
   expect(months(await dates())).toEqual(kept);
 

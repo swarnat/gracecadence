@@ -100,7 +100,7 @@ describe("Veranstaltungen und Einzeltermine", () => {
       403,
     );
     expect(
-      (await planner.call(unauthorized + "/archive", "PATCH")).status,
+      (await planner.call(unauthorized + "/archive", "PATCH", {})).status,
     ).toBe(403);
 
     const event = await planner.add("/api/events", {
@@ -171,7 +171,7 @@ describe("Veranstaltungen und Einzeltermine", () => {
     ).toMatchObject({
       appointment: { title: "Command-Event umbenannt", scheduleVersion: 0 },
     });
-    expect(await planner.json(route + "/archive", "PATCH")).toEqual({
+    expect(await planner.json(route + "/archive", "PATCH", {})).toEqual({
       ok: true,
     });
     expect((await planner.call(route)).status).toBe(404);
