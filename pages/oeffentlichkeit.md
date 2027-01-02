@@ -106,4 +106,4 @@ Der Bildschirm aktualisiert sich alle zwei Minuten und läuft über Mitternacht 
 
 Wer den Link hat, sieht den Bildschirm ohne Anmeldung. Ist er in falsche Hände geraten, wähle **Link widerrufen** und lege den Bildschirm neu an. Name, Standort, Tage und Abkündigungen kannst du jederzeit ändern, der Link bleibt dabei gleich.
 
-Du brauchst dafür das Recht **Öffentliche Inhalte freigeben** für den Standort oder global. Nur mit dem globalen Recht zeigst du alle Standorte zusammen. Um Abkündigungen einzuschalten, brauchst du zusätzlich **Abkündigungen verwalten**.
+Du brauchst dafür das Recht **Öffentliche Inhalte freigeben** für den Standort oder global. Nur mit dem globalen Recht zeigst du alle Standorte zusammen. Um Abkündigungen einzuschalten, brauchst du zusätzlich **Abkündigungen hochladen und löschen**.
