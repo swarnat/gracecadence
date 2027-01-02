@@ -51,7 +51,7 @@ export interface GroupPublicationStore {
 }
 
 /** Whether the actor decides what the public sees of the group. */
-export function mayPublish(
+function mayPublish(
   actor: PublisherActor,
   { id, campusId, purpose }: PublishableGroup,
 ) {
