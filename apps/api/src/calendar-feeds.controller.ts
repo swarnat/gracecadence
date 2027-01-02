@@ -1,13 +1,5 @@
 import { idParam, ok } from "@gemeinde/contracts/scalars";
-import {
-  Controller,
-  Delete,
-  Get,
-  Inject,
-  Post,
-  Req,
-  StreamableFile,
-} from "@nestjs/common";
+import { Controller, Delete, Get, Inject, Post, Req } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import {
   calendarFeedInput,
@@ -27,6 +19,7 @@ import {
   type AppRequest,
   ApiSession,
 } from "./http";
+import { calendarFile } from "./public-answer";
 import {
   PUBLIC_QUERY_REGISTRY,
   QUERY_REGISTRY,
@@ -34,12 +27,6 @@ import {
   type QueryRegistry,
 } from "./queries";
 
-function calendarFile(text: string, download = false) {
-  return new StreamableFile(Buffer.from(text), {
-    type: "text/calendar; charset=utf-8",
-    disposition: download ? 'attachment; filename="termin.ics"' : undefined,
-  });
-}
 const tokenParam = z.object({ token: calendarToken });
 
 @ApiTags("Kalenderabonnements")

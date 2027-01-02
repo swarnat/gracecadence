@@ -63,7 +63,12 @@ import {
 import { verifyWriteActor } from "../security";
 import { IMAGE_FILES } from "./images";
 import { recordProvider } from "./record-provider";
-import { IMAGE_USAGE, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import {
+  IMAGE_USAGE,
+  PERSON_DISCLOSURE,
+  PERSON_ERASURE,
+  PUBLIC_AREAS,
+} from "./tokens";
 
 const NEWSLETTER_PORTS = Symbol("newsletter ports");
 const NEWSLETTER_USE_CASES = Symbol("newsletter use cases");
@@ -219,6 +224,12 @@ export const newsletterProviders: Provider[] = [
     provide: SUBSCRIPTION_USE_CASES,
     inject: [Database, NEWSLETTER_PORTS],
     useFactory: createSubscriptionUseCases,
+  },
+  {
+    provide: PUBLIC_AREAS.newsletters,
+    inject: [SUBSCRIPTION_USE_CASES],
+    useFactory: (subscriptions: SubscriptionUseCases) => async () =>
+      (await subscriptions.listPublic()).newsletters.length > 0,
   },
   {
     provide: NEWSLETTER_TRANSFERS,

@@ -52,6 +52,8 @@ export function createPublicQueries(modules: ModuleOperations) {
   return createRegistry(
     [
       ...modules.accounts.publicQueries,
+      ...modules.administration.publicQueries,
+      ...modules.events.publicQueries,
       ...available("documents", modules.documents.publicQueries),
       ...modules.registrations.publicQueries,
       ...modules.followUps.publicQueries,

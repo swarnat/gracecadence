@@ -75,6 +75,7 @@ function memory() {
     },
     skipped: async () => [],
     moveSkip: async () => {},
+    copyPublication: async () => {},
   };
   return { store, series, occurrences };
 }

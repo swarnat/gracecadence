@@ -5,6 +5,7 @@ import {
   updateEventScheduleCommand,
   type ArchiveEventCommand,
   type CreateEventCommand,
+  type EventRemoval,
   type UpdateEventScheduleCommand,
 } from "@gemeinde/contracts/events";
 import {
@@ -35,7 +36,8 @@ export interface EventTransaction<Event> {
   venueAvailable(venueId: string, campusId: string): Promise<boolean>;
   create(eventGroupId: string, schedule: EventSchedule): Promise<Event>;
   update(event: Event, schedule: EventSchedule, moved: boolean): Promise<Event>;
-  archive(event: Event, at: Date): Promise<void>;
+  /** Its publication shows the cancellation or ends with it. */
+  archive(event: Event, at: Date, publicly: EventRemoval): Promise<void>;
   cancelServiceAssignments(eventId: string, now: Date): Promise<string[]>;
   reconcileServiceAssignments(
     eventId: string,
@@ -192,7 +194,11 @@ export async function archiveEvent<Event>(
     requireAllowed(actor.canEdit(previous.target));
     const now = port.now();
     const people = await tx.cancelServiceAssignments(request.eventId, now);
-    await tx.archive(previous.event, now);
+    await tx.archive(
+      previous.event,
+      now,
+      request.input?.publicly ?? "CANCELED",
+    );
     return people;
   });
 }

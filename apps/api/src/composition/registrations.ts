@@ -86,6 +86,7 @@ import { recordProvider } from "./record-provider";
 import {
   FACT_SOURCES,
   METRIC_SOURCES,
+  PUBLIC_AREAS,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
 } from "./tokens";
@@ -248,6 +249,17 @@ export const registrationProviders: Provider[] = [
     provide: PUBLIC_OFFERS,
     inject: [Database],
     useFactory: createPublicOffers,
+  },
+  {
+    provide: PUBLIC_AREAS.offers,
+    inject: [PUBLIC_OFFERS],
+    useFactory: (offers: PublicOffers) => async () =>
+      (
+        await offers.list({
+          name: "offers.list-public.v1",
+          filter: { limit: 1 },
+        })
+      ).length > 0,
   },
   recordProvider(
     GUEST_REGISTRATIONS,

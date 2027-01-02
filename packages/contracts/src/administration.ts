@@ -12,7 +12,19 @@ export const defaultSettings = {
   name: "Gemeinde",
   reminderHours: 48,
   answerRetentionDays: 30,
+  imprintUrl: null,
+  privacyUrl: null,
 } as const;
+
+/** Page of the parish website; the public pages link to it. */
+const webPage = z
+  .url({
+    protocol: /^https$/u,
+    hostname: z.regexes.domain,
+    error: "Gib eine vollständige Adresse an, die mit https:// beginnt.",
+  })
+  .max(500)
+  .nullable();
 
 export const settings = z.object({
   name,
@@ -23,6 +35,8 @@ export const settings = z.object({
     .int()
     .min(answerRetentionRange.min)
     .max(answerRetentionRange.max),
+  imprintUrl: webPage,
+  privacyUrl: webPage,
 });
 
 export const settingsResult = settings.extend({ id: z.string() });

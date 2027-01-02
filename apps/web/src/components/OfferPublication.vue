@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { api, result } from "../api";
 import { useConfirm } from "../confirm";
@@ -7,7 +7,10 @@ import { berlinDay } from "../date";
 import { useSession } from "../session";
 import { useTask } from "../task";
 import type { OfferGroup } from "../types";
+import { publicAreas } from "../public-areas";
 import Feedback from "./Feedback.vue";
+import PublicLink from "./public/PublicLink.vue";
+import PublicLinksHint from "./public/PublicLinksHint.vue";
 
 const props = defineProps<{
   group: OfferGroup;
@@ -19,8 +22,6 @@ const session = useSession();
 const confirm = useConfirm();
 const { run, busy, error, notice } = useTask();
 
-const path = computed(() => "/oeffentlich/angebote/" + props.offer.id);
-const link = computed(() => new URL(path.value, window.location.origin).href);
 const active = computed(() => props.group.state === "ACTIVE");
 const visible = computed(
   () => active.value && berlinDay() <= props.offer.endsOn,
@@ -36,9 +37,6 @@ const status = computed(() => {
     return active.value ? "unpublished" : "needsActive";
   return visible.value ? "published" : "hidden";
 });
-/** The link to copy by hand if the browser refuses the clipboard. */
-const manualLink = ref("");
-
 async function change() {
   const { published } = props.offer;
   const text = (key: string) =>
@@ -60,15 +58,6 @@ async function change() {
     emit("saved");
   }, "common.saved");
 }
-async function copy() {
-  manualLink.value = "";
-  try {
-    await navigator.clipboard.writeText(link.value);
-    notice.value = t("offers.publication.copied");
-  } catch {
-    manualLink.value = link.value;
-  }
-}
 </script>
 
 <template>
@@ -89,21 +78,11 @@ async function copy() {
     </div>
     <Feedback :busy="busy" :error="error" :notice="notice" />
     <p class="muted">{{ $t("offers.publication." + status) }}</p>
-    <div v-if="status === 'published'" class="actions">
-      <RouterLink :to="path" target="_blank">{{
-        $t("offers.publication.open")
-      }}</RouterLink>
-      <q-btn
-        flat
-        no-caps
-        color="primary"
-        :label="$t('offers.publication.copy')"
-        @click="copy"
-      />
-    </div>
-    <label v-if="manualLink" class="field"
-      >{{ $t("offers.publication.link") }}
-      <input :value="manualLink" readonly />
-    </label>
+    <PublicLink
+      v-if="status === 'published'"
+      page
+      :href="publicAreas.offers + '/' + offer.id"
+    />
+    <PublicLinksHint v-if="changeable" />
   </section>
 </template>

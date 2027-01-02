@@ -41,6 +41,19 @@ export {
   templateOptions,
   type TemplateStore,
 } from "./application/event-templates.js";
+export {
+  getEventPublication,
+  publishEvent,
+  withdrawEvent,
+  type PublicationStore,
+} from "./application/event-publication.js";
+export {
+  getPublicEvent,
+  listPublicCampuses,
+  listPublicEvents,
+  publicCalendarEntries,
+  type PublicEventPort,
+} from "./application/public-events.js";
 export { previewEventChange } from "./application/preview-change.js";
 export { scheduleMoved } from "./domain/schedule.js";
 export {
@@ -49,6 +62,7 @@ export {
   catalogManager,
   eventCapabilities,
   eventEditor,
+  eventPublisher,
   previewShowsPerson,
   templateEditor,
 } from "./application/capabilities.js";

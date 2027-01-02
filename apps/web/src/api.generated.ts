@@ -1388,6 +1388,143 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/events/{id}/publication": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Freigabe eines Events anzeigen */
+    get: operations["EventPublicationController_get"];
+    /** Event oder Serientermine veröffentlichen */
+    put: operations["EventPublicationController_publish"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/events/{id}/publication/withdraw": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Veröffentlichung zurückziehen */
+    post: operations["EventPublicationController_withdraw"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/frame": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Gemeindename, Pflichtlinks und gefüllte Bereiche */
+    get: operations["PublicPagesController_frame"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Veröffentlichte Termine auflisten */
+    get: operations["PublicPagesController_events"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/events/campuses": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Standorte mit veröffentlichten Terminen */
+    get: operations["PublicPagesController_campuses"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/events/calendar.ics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Veröffentlichte Termine abonnieren */
+    get: operations["PublicPagesController_subscribe"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/events/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Einen veröffentlichten Termin anzeigen */
+    get: operations["PublicPagesController_event"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/public/events/{id}/calendar.ics": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Veröffentlichten Termin als Kalenderdatei herunterladen */
+    get: operations["PublicPagesController_download"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/reports": {
     parameters: {
       query?: never;
@@ -4921,6 +5058,8 @@ export interface operations {
               name: string;
               reminderHours: number;
               answerRetentionDays: number;
+              imprintUrl: string | null;
+              privacyUrl: string | null;
               id: string;
             };
           };
@@ -4941,6 +5080,8 @@ export interface operations {
           name: string;
           reminderHours: number;
           answerRetentionDays: number;
+          imprintUrl: string | null;
+          privacyUrl: string | null;
         };
       };
     };
@@ -4954,6 +5095,8 @@ export interface operations {
             name: string;
             reminderHours: number;
             answerRetentionDays: number;
+            imprintUrl: string | null;
+            privacyUrl: string | null;
             id: string;
           };
         };
@@ -9425,6 +9568,272 @@ export interface operations {
       };
     };
   };
+  EventPublicationController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            published: {
+              title: string | null;
+              description: string;
+            } | null;
+            series: {
+              title: string | null;
+              description: string;
+            } | null;
+          };
+        };
+      };
+    };
+  };
+  EventPublicationController_publish: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          title: string | null;
+          description: string;
+          /** @enum {string} */
+          scope: "single" | "following" | "all";
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  EventPublicationController_withdraw: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          /** @enum {string} */
+          scope: "single" | "following" | "all";
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** @constant */
+            ok: true;
+          };
+        };
+      };
+    };
+  };
+  PublicPagesController_frame: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            parish: string;
+            imprintUrl: string | null;
+            privacyUrl: string | null;
+            areas: ("events" | "offers" | "newsletters" | "contact")[];
+          };
+        };
+      };
+    };
+  };
+  PublicPagesController_events: {
+    parameters: {
+      query?: {
+        campusId?: string;
+        limit?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            venue: {
+              name: string;
+              room?: string | null;
+              address?: string | null;
+            };
+            campus: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            canceled: boolean;
+          }[];
+        };
+      };
+    };
+  };
+  PublicPagesController_campuses: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+          }[];
+        };
+      };
+    };
+  };
+  PublicPagesController_subscribe: {
+    parameters: {
+      query?: {
+        campusId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/calendar": string;
+        };
+      };
+    };
+  };
+  PublicPagesController_event: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            description: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            venue: {
+              name: string;
+              room?: string | null;
+              address?: string | null;
+            };
+            campus: {
+              /** Format: uuid */
+              id: string;
+              name: string;
+            };
+            canceled: boolean;
+          };
+        };
+      };
+    };
+  };
+  PublicPagesController_download: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/calendar": string;
+        };
+      };
+    };
+  };
   ReportsController_get: {
     parameters: {
       query: {
@@ -11136,7 +11545,9 @@ export interface operations {
   };
   PublicOffersController_list: {
     parameters: {
-      query?: never;
+      query?: {
+        limit?: number;
+      };
       header?: never;
       path?: never;
       cookie?: never;
@@ -14118,6 +14529,7 @@ export interface operations {
                 decidedAt: string | null;
               }[];
             }[];
+            published: boolean;
           };
         };
       };
@@ -14239,7 +14651,17 @@ export interface operations {
       };
       cookie?: never;
     };
-    requestBody?: never;
+    requestBody: {
+      content: {
+        "application/json": {
+          /**
+           * @default CANCELED
+           * @enum {string}
+           */
+          publicly?: "CANCELED" | "HIDDEN";
+        };
+      };
+    };
     responses: {
       200: {
         headers: {

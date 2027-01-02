@@ -9,6 +9,10 @@ export const admin = {
   answerRetention: "Anmeldeantworten löschen nach (Tage)",
   answerRetentionHint:
     "So viele Tage nach dem Ende eines Angebots löscht die Anwendung nachts die Antworten auf seine Formularfelder. Eine kürzere Frist gilt auch für frühere Angebote. Das lässt sich nicht rückgängig machen.",
+  imprint: "Adresse des Impressums",
+  privacy: "Adresse der Datenschutzerklärung",
+  publicLinksHint:
+    "Beide Links stehen unter allen öffentlichen Seiten, auch beim Kontaktformular und bei Anmeldungen ohne Konto. Meist sind es Seiten auf der Website der Gemeinde.",
   campuses: "Standorte",
   statuses: "Personenstatus",
   rooms: "Orte und Räume",

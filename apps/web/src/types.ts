@@ -186,6 +186,7 @@ import type {
 import type {
   assignmentCandidate,
   eventDetail,
+  eventPage,
   personActivity,
   personalService,
   position,
@@ -201,6 +202,15 @@ import type {
   songTag,
 } from "@gemeinde/contracts/songs";
 import type { z } from "zod";
+
+export type {
+  EventPublication,
+  PublicationText,
+  PublicCampus,
+  PublicEvent,
+} from "@gemeinde/contracts/event-publication";
+export type { EventRemoval } from "@gemeinde/contracts/events";
+export type { PublicFrame } from "@gemeinde/contracts/public-pages";
 
 export type AbsenceInput = z.infer<typeof absenceInput>;
 export type AbsenceView = z.infer<typeof absenceView>;
@@ -235,6 +245,7 @@ export type EventChangePreview = z.infer<typeof eventChangePreview>;
 export type EventData = z.infer<typeof eventData>;
 export type EventDataOverview = z.infer<typeof eventDataOverview>;
 export type EventDetail = z.infer<typeof eventDetail>;
+export type EventPageData = z.infer<typeof eventPage>;
 export type EventEntry = z.infer<typeof eventEntry>;
 export type EventField = z.infer<typeof eventField>;
 export type EventGroup = z.infer<typeof eventGroup>;

@@ -78,9 +78,14 @@ function details(
     async load(id) {
       const event = await read.event.findFirst({
         where: { id, ...activeEvents },
-        include: eventInclude,
+        include: {
+          ...eventInclude,
+          publication: { select: { eventId: true } },
+        },
       });
-      return event && serializeEvent(actor, event);
+      if (!event) return null;
+      const { publication, ...row } = event;
+      return { ...serializeEvent(actor, row), published: publication !== null };
     },
     loadPositions: (event) => withPositions(read, event),
   });

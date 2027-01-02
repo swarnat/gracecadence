@@ -176,7 +176,7 @@ describe("numbers of events", () => {
     const canceled = await held("Ausgefallen", type);
     await canceled.save({ [field.id]: 1.5 });
     // Nobody could correct it any more, so it must not stand in the way.
-    await office.json(`/api/events/${canceled.id}/archive`, "PATCH");
+    await office.json(`/api/events/${canceled.id}/archive`, "PATCH", {});
     await good.save({ [field.id]: 7 });
     await bad.save({ [field.id]: 2.5 });
     const link = () =>

@@ -28,9 +28,17 @@ export const updateEventScheduleCommand = z.object({
   expectedRevision: revision.optional(),
   reconfirm: z.boolean().optional(),
 });
+/** What visitors of the public pages see when a published event is removed. */
+export const eventRemoval = z.enum(["CANCELED", "HIDDEN"]);
+export type EventRemoval = z.infer<typeof eventRemoval>;
+export const archiveEventInput = z.object({
+  /** Without an answer the event shows up as canceled until its day is over. */
+  publicly: eventRemoval.default("CANCELED"),
+});
 export const archiveEventCommand = z.object({
   name: z.literal("events.archive.v1"),
   eventId: id,
+  input: archiveEventInput.optional(),
 });
 
 export type CreateEventCommand = z.infer<typeof createEventCommand>;

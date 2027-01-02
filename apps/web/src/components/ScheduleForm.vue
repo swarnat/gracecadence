@@ -5,6 +5,7 @@ import { api, result } from "../api";
 import { berlinInput, fromBerlin } from "../date";
 import { useLatest } from "../latest";
 import Feedback from "./Feedback.vue";
+import SeriesScopeSelect from "./SeriesScopeSelect.vue";
 import FormActions from "./FormActions.vue";
 import RecurrenceFields from "./calendar/RecurrenceFields.vue";
 import VenueMissing from "./calendar/VenueMissing.vue";
@@ -237,14 +238,11 @@ function save() {
       :start-date="starts.slice(0, 10)"
       @template="applyTemplate"
     />
-    <label v-if="item?.seriesId && !item.detached" class="field"
-      >{{ $t("series.scope") }}
-      <select v-model="scope">
-        <option value="single">{{ $t("series.single") }}</option>
-        <option value="following">{{ $t("series.following") }}</option>
-        <option value="all">{{ $t("series.all") }}</option>
-      </select>
-    </label>
+    <SeriesScopeSelect
+      v-if="item?.seriesId && !item.detached"
+      v-model="scope"
+      :label="$t('series.scope')"
+    />
     <FormActions
       :label="$t('common.save')"
       :disabled="busy || saving || !venueId"

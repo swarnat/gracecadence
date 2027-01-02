@@ -58,6 +58,7 @@ import {
   NOTIFIER,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
+  PUBLIC_AREAS,
 } from "./tokens";
 
 const FOLLOW_UP_PORTS = Symbol("follow-up ports");
@@ -190,6 +191,12 @@ export const followUpProviders: Provider[] = [
     provide: CONTACT_USE_CASES,
     inject: [Database, FOLLOW_UP_PORTS],
     useFactory: createContactUseCases,
+  },
+  {
+    provide: PUBLIC_AREAS.contact,
+    inject: [CONTACT_USE_CASES],
+    useFactory: (contact: ContactUseCases) => async () =>
+      (await contact.publicForm()).enabled,
   },
   recordProvider(
     FOLLOW_UP_OPERATIONS,

@@ -1,6 +1,7 @@
 import {
   publicOffer,
   publicOfferDetails,
+  publicOfferFilter,
 } from "@gemeinde/contracts/registrations";
 import { idParam } from "@gemeinde/contracts/scalars";
 import { Controller, Get, Inject, Req, Res } from "@nestjs/common";
@@ -13,14 +14,8 @@ import {
   Public,
   type AppRequest,
 } from "./http";
+import { cached } from "./public-answer";
 import { PUBLIC_QUERY_REGISTRY, type PublicQueryRegistry } from "./queries";
-
-/** Only answers are cached, no errors: a limit concerns a single client. */
-async function cached<Result>(response: Response, answer: Promise<Result>) {
-  const result = await answer;
-  response.setHeader("Cache-Control", "public, max-age=60, must-revalidate");
-  return result;
-}
 
 @ApiTags("Öffentliche Angebote")
 @Controller("api/public/offers")
@@ -33,18 +28,20 @@ export class PublicOffersController {
   @Public()
   @Get()
   @Contract({
+    query: publicOfferFilter,
     response: publicOffer.array(),
     summary: "Veröffentlichte Angebote auflisten",
   })
   list(
     @Req() request: AppRequest,
     @Res({ passthrough: true }) response: Response,
+    @Input("query") filter: Input<typeof publicOfferFilter>,
   ) {
     return cached(
       response,
       this.queries.execute(
         { ip: clientAddress(request) },
-        { name: "offers.list-public.v1" },
+        { name: "offers.list-public.v1", filter },
       ),
     );
   }

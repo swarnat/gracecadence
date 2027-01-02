@@ -84,6 +84,7 @@ function memory() {
       skipped.get(id)?.delete(date);
       skipped.set(nextId, new Set([...(skipped.get(nextId) ?? []), nextDate]));
     },
+    copyPublication: async () => {},
   };
   return { store, series, occurrences, skipped };
 }

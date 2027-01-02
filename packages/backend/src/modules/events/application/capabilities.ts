@@ -12,6 +12,14 @@ export const eventEditor = (principal: EventPrincipal) => ({
   canEdit: (target: Target) => principal.allows(eventEdit, target),
 });
 
+/** May decide what the public sees of the events of a group. */
+export const eventPublisher = (
+  principal: Principal<"public.publish", Target>,
+) => ({
+  simulation: principal.simulation,
+  canPublish: (target: Target) => principal.allows("public.publish", target),
+});
+
 /** May change the calendar: series and standalone appointments. */
 export const calendarEditor = (principal: EventPrincipal) => ({
   simulation: principal.simulation,

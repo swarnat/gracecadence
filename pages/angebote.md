@@ -165,7 +165,7 @@ Ein veröffentlichtes Angebot hat eine öffentliche Seite. Alle können sie ohne
 2. Wähle unter **Öffentliche Seite** die Schaltfläche **Veröffentlichen** und bestätige die Rückfrage.
 3. Mit **Link kopieren** gibst du die Seite weiter. **Öffentliche Seite öffnen** zeigt sie dir.
 
-Die öffentliche Seite nennt Name, Gruppentyp, Beschreibung, Zeitraum, **Anmeldung bis**, Altersgrenzen und die Zahl der freien Plätze. Dazu kommen beim Anmelden die Fragen aus den Formularfeldern. Namen von Angemeldeten und Mitarbeitenden erscheinen dort nicht. Eine Übersicht aller veröffentlichten Angebote steht unter der Adresse eurer Anwendung mit dem Zusatz `/oeffentlich/angebote`.
+Die öffentliche Seite nennt Name, Gruppentyp, Beschreibung, Zeitraum, **Anmeldung bis**, Altersgrenzen und die Zahl der freien Plätze. Dazu kommen beim Anmelden die Fragen aus den Formularfeldern. Namen von Angemeldeten und Mitarbeitenden erscheinen dort nicht. Eine Übersicht aller veröffentlichten Angebote steht unter der Adresse eurer Anwendung mit dem Zusatz `/oeffentlich/angebote`. Sie gehört zu den [öffentlichen Seiten](./oeffentlichkeit.md) der Gemeinde.
 
 Für ein veröffentlichtes Angebot können sich alle mit Konto anmelden, auch ohne das Recht **Anmeldungen abgeben**. Gäste melden sich [ohne Konto](./anmeldung.md#ohne-konto-anmelden) an. Das Büro kann weiterhin [selbst jemanden anmelden](#jemanden-anmelden).
 

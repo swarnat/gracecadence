@@ -121,10 +121,6 @@ export const offers = {
     confirmWithdraw: "Angebot zurückziehen?",
     withdrawConsequence:
       "Der öffentliche Link zu {name} funktioniert dann nicht mehr. Vorhandene Anmeldungen bleiben bestehen.",
-    open: "Öffentliche Seite öffnen",
-    copy: "Link kopieren",
-    copied: "Der Link ist kopiert.",
-    link: "Link zum Kopieren",
   },
   public: {
     title: "Unsere Angebote",

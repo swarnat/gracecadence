@@ -240,7 +240,7 @@ describe("Ressourcen und Raumbuchungen", () => {
           }).toString(),
       ),
     ).toMatchObject([{ resourceId: room.id, status: "REQUESTED" }]);
-    await office.json("/api/events/" + event.id + "/archive", "PATCH");
+    await office.json("/api/events/" + event.id + "/archive", "PATCH", {});
     expect(
       await office.json("/api/resources/bookings?" + bookingQuery.toString()),
     ).toEqual([]);
