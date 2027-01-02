@@ -62,6 +62,14 @@ describe("defaultBundles", () => {
     expect(permissionsOf("Leitung")).not.toContain("registration.read");
   });
 
+  it("offers reports to office and leaders, publishing to the office", () => {
+    expect(permissionsOf("Büro")).toEqual(
+      expect.arrayContaining(["report.read", "public.publish"]),
+    );
+    expect(permissionsOf("Leitung")).toContain("report.read");
+    expect(permissionsOf("Leitung")).not.toContain("public.publish");
+  });
+
   it("limits leaders to contact details and gives the office full levels", () => {
     for (const name of ["Leitung", "Gruppenleitung"])
       expect(defaultBundles[name]?.[0]).toEqual({

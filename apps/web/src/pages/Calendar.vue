@@ -51,6 +51,7 @@ const month = ref(false);
 const listMode = ref(false);
 const view = ref<CalendarView>({
   filter: "",
+  campusId: "",
   visibleGroups: [],
   showAppointments: true,
   showOwnMeetings: true,

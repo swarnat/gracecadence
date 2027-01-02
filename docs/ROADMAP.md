@@ -447,9 +447,9 @@ Die Anwesenheit (M5-11 und M5-12) ist eine **Idee für später** und zunächst n
 
 **Ziel:** Die Leitung sieht je Monat und Standort verlässliche Zahlen, und zu jeder Zahl steht, was gezählt wird. Interessierte finden freigegebene Termine, Gruppen und Angebote auf der Gemeindewebsite und im Foyer und erreichen die Leitung, ohne dass jemand etwas doppelt pflegt.
 
-**Ausgangslage im Code:** Die Rechte `report.read` (global, Standort) und `public.publish` (global, Standort, Eventgruppe) stehen schon im Katalog, werden aber noch nirgends verwendet. Öffentliche Seiten gibt es für Angebote, Newsletter und das Kontaktformular. Zahlenfelder je Veranstaltung gibt es als Zusatzinfos. Es fehlen die Freigabe von Terminen und Gruppen, jede Auswertung und Links zu Impressum und Datenschutz auf den öffentlichen Seiten.
+**Ausgangslage im Code:** Die Rechte `report.read` (global, Standort) und `public.publish` (global, Standort, Eventgruppe) standen schon im Katalog, wurden aber noch nirgends verwendet. Öffentliche Seiten gibt es für Angebote, Newsletter und das Kontaktformular. Zahlenfelder je Veranstaltung gibt es als Zusatzinfos. Es fehlen die Freigabe von Terminen und Gruppen, jede Auswertung und Links zu Impressum und Datenschutz auf den öffentlichen Seiten.
 
-#### Vorentscheidungen (vor Beginn bestätigen)
+#### Vorentscheidungen (wie empfohlen umgesetzt)
 
 | Nr. | Frage | Empfehlung |
 |---|---|---|
@@ -513,7 +513,7 @@ Der Standort kommt bei Diensten und Events von der Eventgruppe, bei Anmeldungen 
 - **M7-07 Besucher, Teilnehmende und Kollekte** — Summe, Durchschnitt und Vollständigkeit. Treffen stehen als „wird nicht erfasst“ daneben (E7-1). *backend, api* · Abh.: M7-05, M7-06 · Größe: 1 PT · Akzeptanz: Bei drei von vier erfassten Gottesdiensten teilt der Durchschnitt durch drei, und die Auswertung zeigt „erfasst für 3 von 4“. · Status: umgesetzt.
 - **M7-08 Personen und Mitgliedschaften** — Bestand je Status und Gruppentyp, Eintritte und Austritte. *backend, api* · Abh.: M7-02 · Größe: 1,5 PT · Akzeptanz: Wer in zwei Teams ist, zählt beim Gruppentyp „Team“ einmal. Ein Rollenwechsel ist kein Austritt. · Status: umgesetzt.
 - **M7-09 Seite „Auswertungen“** — Monat oder Zeitraum aus ganzen Monaten, Vergleich mit dem Vorjahr, Standorte nebeneinander, Zählregel an jeder Zahl, CSV mit `csvText`, druckbare Ansicht. Darstellung als Tabelle mit einfachen Balken ohne neue Bibliothek. Offene Dienste verlinken auf den Dienstplan, sofern man ihn sehen darf. *api, web* · Abh.: M7-03, M7-04, M7-07, M7-08 · Größe: 2,5 PT · Akzeptanz: Die CSV enthält dieselben Zahlen und die Zählregeln. Bestände werden über mehrere Monate nicht addiert. Die Seite ist auf Smartphone-Breite und ohne Farbwahrnehmung lesbar. · Status: umgesetzt.
-- **M7-10 Standortfilter in Kalender und Dienstplan** — Auswahl des Standorts, wenn es mehrere sichtbare gibt. Die Auswahl bleibt auf dem Gerät erhalten. *web* · Abh.: – · Größe: 1 PT · Akzeptanz: Mit einem einzigen Standort erscheint kein Filter. Der Filter zeigt nie Termine, die ohne ihn verborgen wären.
+- **M7-10 Standortfilter in Kalender und Dienstplan** — Auswahl des Standorts, wenn es mehrere sichtbare gibt. Die Auswahl bleibt auf dem Gerät erhalten. *web* · Abh.: – · Größe: 1 PT · Akzeptanz: Mit einem einzigen Standort erscheint kein Filter. Der Filter zeigt nie Termine, die ohne ihn verborgen wären. · Status: umgesetzt.
 
 ##### Öffentliche Seiten
 
@@ -535,8 +535,8 @@ Der Standort kommt bei Diensten und Events von der Eventgruppe, bei Anmeldungen 
 
 - **M7-21 Liednutzung (optional)** — Wie oft ein Lied im Zeitraum in Ablaufplänen stand, als CSV für die Lizenzmeldung. *backend, api, web* · Abh.: M7-09 · Größe: 1,5 PT · Startet, wenn: die Gemeinde Lieder an CCLI oder VG Musikedition melden muss.
 - **M7-22 Auslastung von Räumen (optional)** — Bestätigte Stunden je Ressource und Monat. *backend, api, web* · Abh.: M7-09 · Größe: 1 PT · Startet, wenn: über Räume oder Anschaffungen entschieden wird. · Akzeptanz: Zweck und Namen von Buchungen erscheinen nicht.
-- **M7-23 Startprofile und Doku** — Büro erhält `report.read` und `public.publish`, Leitung `report.read`. Vorhandene Installationen ergänzen die Rechte selbst, die Doku sagt wo. Neue Seiten `pages/auswertungen.md` mit allen Zählregeln und `pages/oeffentlichkeit.md` mit Freigabe, Einbettung und Foyer. Ein Test vergleicht die Zählregeln der Doku mit dem Katalog. *shared, Doku* · Abh.: M7-01 bis M7-20 · Größe: 1 PT.
-- **M7-24 E2E-Abnahme M7** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle nicht optionalen M7-Aufgaben · Größe: 1,5 PT.
+- **M7-23 Startprofile und Doku** — Büro erhält `report.read` und `public.publish`, Leitung `report.read`. Vorhandene Installationen ergänzen die Rechte selbst, die Doku sagt wo. Neue Seiten `pages/auswertungen.md` mit allen Zählregeln und `pages/oeffentlichkeit.md` mit Freigabe, Einbettung und Foyer. Ein Test vergleicht die Zählregeln der Doku mit dem Katalog. *shared, Doku* · Abh.: M7-01 bis M7-20 · Größe: 1 PT. · Status: umgesetzt.
+- **M7-24 E2E-Abnahme M7** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle nicht optionalen M7-Aufgaben · Größe: 1,5 PT. · Status: umgesetzt.
 
 **Abnahme M7 (E2E):**
 1. Die Leitung öffnet die Auswertung eines Monats und sieht offene Dienste, Anmeldungen und gezählte Teilnahmen getrennt, jeweils mit Zählregel. Eine fehlende Besucherzahl erscheint als fehlend und nicht als 0.

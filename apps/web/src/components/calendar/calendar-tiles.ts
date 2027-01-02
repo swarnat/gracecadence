@@ -1,3 +1,4 @@
+import { inCampus } from "../../campus-filter";
 import {
   addDays,
   berlinDay,
@@ -27,6 +28,8 @@ export type Tile = ScheduleTile | MeetingTile;
 export type CalendarView = {
   /** Event group to show alone; empty for all. */
   filter: string;
+  /** Campus to show alone; an event group chosen above goes first. */
+  campusId: string;
   visibleGroups: string[];
   showAppointments: boolean;
   /** Meetings of the groups that the person belongs to. */
@@ -41,7 +44,8 @@ function eventTiles(events: EventItem[], view: CalendarView): Tile[] {
     .filter((event) =>
       view.filter
         ? event.eventGroupId === view.filter
-        : view.visibleGroups.includes(event.eventGroupId),
+        : view.visibleGroups.includes(event.eventGroupId) &&
+          inCampus(view.campusId, event.eventGroup.campusId),
     )
     .map((event) => ({
       id: event.id,
@@ -55,8 +59,10 @@ function eventTiles(events: EventItem[], view: CalendarView): Tile[] {
 function meetingTiles(meetings: CalendarMeeting[], view: CalendarView): Tile[] {
   if (view.filter) return [];
   return meetings
-    .filter(({ isMember }) =>
-      isMember ? view.showOwnMeetings : view.showOtherMeetings,
+    .filter(
+      ({ isMember, campusId }) =>
+        (isMember ? view.showOwnMeetings : view.showOtherMeetings) &&
+        inCampus(view.campusId, campusId),
     )
     .map((meeting) => ({
       id: meeting.id,
@@ -74,7 +80,12 @@ export function buildTiles(
   },
   view: CalendarView,
 ): Tile[] {
-  const singles = view.showAppointments ? entries.appointments : [];
+  const campusId = view.filter ? "" : view.campusId;
+  const singles = view.showAppointments
+    ? entries.appointments.filter(({ venue }) =>
+        inCampus(campusId, venue.campusId),
+      )
+    : [];
   return [
     ...eventTiles(entries.events, view),
     ...singles.map((appointment) => ({

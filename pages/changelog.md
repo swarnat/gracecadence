@@ -7,6 +7,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 ### Features
 
 - **Öffentliche Termine:** Termine und ganze Serien gibst du einzeln für alle frei, mit eigenem Titel und Beschreibung. Verlegungen und Absagen erscheinen von selbst. Gäste abonnieren die Termine in ihrem Kalenderprogramm. Mehr dazu unter [Termin veröffentlichen](./oeffentlichkeit.md#termin-veroffentlichen).
+- **Standort wählen:** Kalender und Dienstplan zeigen auf Wunsch nur einen Standort. Die Auswahl bleibt auf dem Gerät gespeichert. Mehr dazu unter [Planung](./planung.md).
 - **Bildschirm im Foyer:** Ein Fernseher zeigt die veröffentlichten Termine in großer Schrift, auf Wunsch im Wechsel mit den Abkündigungen. Er aktualisiert sich selbst und öffnet sich über einen geheimen Link, den ihr widerrufen könnt. Mehr dazu unter [Bildschirm im Foyer](./oeffentlichkeit.md#bildschirm-im-foyer).
 - **Einbettung:** Eure Website zeigt Termine, Angebote und Gruppen direkt an. Den Code dafür gibt es unter **Verwaltung → Einbettung**, und nur dort erlaubte Websites dürfen ihn verwenden. Mehr dazu unter [Auf der eigenen Website einbetten](./oeffentlichkeit.md#auf-der-eigenen-website-einbetten).
 - **Öffentliche Gruppen:** Gruppen veröffentlichst du mit Beschreibung und Treffzeiten. Sie stehen mit den Angeboten auf einer Seite, die Gäste nach Standort und Art filtern. Gruppen und Angebote können ein Titelbild haben. Mehr dazu unter [Gruppe veröffentlichen](./oeffentlichkeit.md#gruppe-veroffentlichen).
@@ -79,6 +80,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Andere Themen
 
+- Neue Installationen geben dem Rollenbündel **Büro** die Rechte **Auswertungen sehen** und **Öffentliche Inhalte freigeben** und der **Leitung** das Recht **Auswertungen sehen**. Bestehende Installationen ergänzen sie unter **Rollen und Rechte**.
 - **Zweiter Faktor als Pflicht:** Wer das Recht **Rollen und Rechte verwalten** auf Stufe 5 hat, braucht jetzt die Zwei-Faktor-Anmeldung. Ohne sie ist nach der Anmeldung nur **Mein Konto** erreichbar, bis sie eingerichtet ist. Das gilt auch für bestehende Konten. Mehr dazu unter [Zwei-Faktor-Anmeldung einrichten](./einstieg.md#zwei-faktor-anmeldung-einrichten).
 - Neue Formularfelder zeigen ihre Antworten erst ab der Sicherheitsstufe **Leiterdetails**. Bisher war **Kontaktdetails** vorgewählt.
 - Beim Start hinter HTTPS warnt die Anwendung immer, wenn `TRUST_PROXY` leer ist. Dann könnten wenige Fehlversuche die Anmeldung für alle sperren.
