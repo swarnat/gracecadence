@@ -4,7 +4,11 @@ import {
   type DirectoryResource,
   type Settings,
 } from "@gemeinde/contracts/administration";
-import type { EffectivePermission } from "@gemeinde/contracts/access";
+import {
+  eventGroupPermissions,
+  type EffectivePermission,
+  type Permission,
+} from "@gemeinde/contracts/access";
 import { requireAllowed } from "@gemeinde/foundation";
 
 type Query<Name extends AdministrationQuery["name"]> = Extract<
@@ -23,24 +27,31 @@ export async function listVisibleDirectory<Entry>(
     settings(): Promise<(Settings & { id: string }) | null>;
   },
 ) {
-  const all = actor.rights.some(
-    ({ permission, scope }) =>
-      scope.kind === "GLOBAL" &&
-      (permission.startsWith("person.") ||
-        [
-          "settings.manage",
-          "group.edit",
-          "venue.manage",
-          "eventGroup.manage",
-          "public.publish",
-        ].includes(permission)),
+  const everywhere = actor.rights.flatMap(({ permission, scope }) =>
+    scope.kind === "GLOBAL" ? [permission] : [],
   );
+  const all = everywhere.some(
+    (permission) =>
+      permission.startsWith("person.") ||
+      [
+        "settings.manage",
+        "group.edit",
+        "venue.manage",
+        "eventGroup.manage",
+      ].includes(permission),
+  );
+  // Who sees every event group may know the campuses they belong to.
+  const allCampuses =
+    all ||
+    everywhere.some((permission) =>
+      (eventGroupPermissions as readonly Permission[]).includes(permission),
+    );
   const ids = (kind: EffectivePermission["scope"]["kind"]) =>
     actor.rights.flatMap(({ scope }) =>
       scope.kind === kind && scope.id ? [scope.id] : [],
     );
   let campusIds: string[] | undefined;
-  if (!all) {
+  if (!allCampuses) {
     const [groups, events] = await Promise.all([
       port.groupCampuses(ids("GROUP")),
       port.eventGroupCampuses(ids("EVENT_GROUP")),
