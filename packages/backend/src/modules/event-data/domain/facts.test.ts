@@ -86,4 +86,15 @@ describe("factsOf", () => {
       value: 7,
     });
   });
+
+  it("prefers the field in use, whatever the order", () => {
+    const hidden = field("old", { archived: true });
+    for (const fields of [
+      [hidden, field("a")],
+      [field("a"), hidden],
+    ])
+      expect(factsOf(fields, { old: 10, a: 20 }).get("visitors")?.value).toBe(
+        20,
+      );
+  });
 });
