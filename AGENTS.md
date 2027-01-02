@@ -55,6 +55,7 @@ Kanonische Bausteine:
 | Öffentlichen Link zeigen und kopieren           | `PublicLink.vue`, Hinweis auf fehlendes Impressum mit `PublicLinksHint.vue`                         |
 | Bereich der öffentlichen Seiten                 | `publicAreaKeys` aus `@gemeinde/contracts/public-pages`, Anbieter unter `PUBLIC_AREAS`              |
 | Liste mit einer Auswahl eingrenzen              | `SelectFilter.vue`, Einträge ohne Doppelte mit `uniqueNamed` aus `apps/web/src/unique.ts`           |
+| Seiten für fremde Websites und Bildschirme      | `meta.frameless` in `main.ts`, Freigabe der Einbettung nur über `embeddingHeaders`                  |
 | Aktionen am Ende von Formularen und Dialogen    | `FormActions.vue`                                                                                   |
 | Verstecktes Feld gegen Programme (Honeypot)     | `HoneypotField.vue`                                                                                 |
 | Gäste mit bekannten Personen vergleichen        | `guestsKnownAlready`, `possibleGuestDuplicates` aus `apps/api/src/known-people.ts`                  |

@@ -78,3 +78,32 @@ Lege für eine Gruppe oder ein Angebot eine **Kontaktperson** fest. Auf der öff
 Löschst du die Kontaktperson endgültig, hat die Gruppe keine mehr. Führst du Dubletten zusammen, übernimmt die verbleibende Person die Aufgabe.
 
 Bei Gruppen brauchst du dafür das Recht **Öffentliche Inhalte freigeben**, bei Angeboten **Anmeldeangebote veröffentlichen**.
+
+## Auf der eigenen Website einbetten
+
+Eure Website kann die Termine oder die Liste der Angebote und Gruppen direkt anzeigen. Was ihr veröffentlicht, ändert oder zurückzieht, erscheint dort von selbst.
+
+1. Öffne **Verwaltung → Einbettung**.
+2. Trage unter **Adresse der Website** die vollständige Adresse ein, zum Beispiel `https://www.meine-gemeinde.de`, und wähle **Website erlauben**. Mit und ohne „www“ sind zwei verschiedene Adressen.
+3. Wähle unter **Code für deine Website** den Inhalt und bei Bedarf einen Standort oder eine Art.
+4. Wähle **Code kopieren** und füge den Code auf eurer Website als HTML ein.
+
+Links in der eingebetteten Liste öffnen die vollständige Seite in einem neuen Tab. Nur die erlaubten Websites können die beiden Listen anzeigen. Die Anmeldung und alle anderen Seiten lassen sich nirgends einbetten.
+
+Du brauchst dafür das Recht **Gemeindeeinstellungen verwalten**.
+
+## Bildschirm im Foyer
+
+Ein Fernseher oder Tablet im Foyer zeigt die veröffentlichten Termine in großer Schrift, auf Wunsch im Wechsel mit den [Abkündigungen](./abkuendigungen.md).
+
+1. Öffne **Verwaltung → Foyer-Bildschirme**.
+2. Trage einen Namen ein und wähle den Standort und die **Tage im Voraus**.
+3. Kreuze bei Bedarf **Abwechselnd die Abkündigungen zeigen** an. Die Bilder verschwinden mit ihrem Löschdatum.
+4. Wähle **Anlegen** und kopiere den Link sofort. Er wird nur dieses eine Mal angezeigt.
+5. Öffne den Link im Browser des Geräts und schalte auf Vollbild.
+
+Der Bildschirm aktualisiert sich alle zwei Minuten und läuft über Mitternacht weiter. Fällt das Netz aus, zeigt er die letzten Termine mit dem Hinweis **Keine Verbindung** und der Uhrzeit des letzten Stands. Lade die Seite in dieser Zeit nicht neu.
+
+Wer den Link hat, sieht den Bildschirm ohne Anmeldung. Ist er in falsche Hände geraten, wähle **Link widerrufen** und lege den Bildschirm neu an. Name, Standort, Tage und Abkündigungen kannst du jederzeit ändern, der Link bleibt dabei gleich.
+
+Du brauchst dafür das Recht **Öffentliche Inhalte freigeben** für den Standort oder global. Nur mit dem globalen Recht zeigst du alle Standorte zusammen. Um Abkündigungen einzuschalten, brauchst du zusätzlich **Abkündigungen verwalten**.
