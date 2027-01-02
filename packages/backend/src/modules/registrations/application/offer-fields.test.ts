@@ -15,7 +15,7 @@ const camp: OfferableGroup = {
   state: "ACTIVE",
   purpose: "OFFER",
   roleIds: [],
-  offer: { id: offerId, revision: 3 },
+  offer: { id: offerId, revision: 3, startsOn: "2027-07-10" },
 };
 const food: OfferField = {
   id: uuid(3),

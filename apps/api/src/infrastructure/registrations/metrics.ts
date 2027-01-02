@@ -1,5 +1,10 @@
-import { offerDay } from "@gemeinde/contracts/registrations";
-import { tally, type MetricSource } from "@gemeinde/backend/reports";
+import {
+  tally,
+  type FactSource,
+  type MetricSource,
+} from "@gemeinde/backend/reports";
+import { attendanceStates, offerDay } from "@gemeinde/contracts/registrations";
+import { factRules, offerAttendanceLabel } from "@gemeinde/contracts/reports";
 import type { Database, DatabaseReadClient } from "../../database";
 import {
   activeMemberships,
@@ -113,4 +118,37 @@ export const createRegistrationMetrics =
       registrationsStaff: tally(confirmed.filter(({ occupies }) => !occupies)),
       registrationsWaiting: tally(starting.filter(({ waiting }) => waiting)),
     };
+  };
+
+/** How many took part in the offers that began in a month. */
+export const createOfferAttendance =
+  (db: Database): FactSource =>
+  async ({ firstDay, lastDay }) => {
+    const today = dayOf();
+    const offers = await db.readClient("registrations").offer.findMany({
+      where: {
+        startsOn: {
+          gte: dateObject(firstDay),
+          lte: dateObject(lastDay < today ? lastDay : today),
+        },
+        OR: [
+          { attended: { not: null } },
+          { group: { state: { in: [...attendanceStates] } } },
+        ],
+      },
+      select: { attended: true, group: { select: { campusId: true } } },
+    });
+    return [
+      {
+        key: "offerAttendance",
+        section: "REGISTRATIONS",
+        label: offerAttendanceLabel,
+        rule: factRules.offers,
+        unit: "COUNT",
+        facts: offers.map(({ attended, group }) => ({
+          campusId: group.campusId,
+          value: attended,
+        })),
+      },
+    ];
   };

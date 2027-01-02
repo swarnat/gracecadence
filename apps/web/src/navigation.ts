@@ -3,6 +3,7 @@ import {
   offerPermissions,
   documentPermissions,
   eventGroupPermissions,
+  factEntryPermissions,
   type Permission,
 } from "@gemeinde/contracts/access";
 import { songReadPermissions } from "@gemeinde/contracts/songs";
@@ -170,7 +171,7 @@ export const navLinks: readonly NavLink[] = [
     group: "parish",
     label: "nav.reports",
     glyph: "▥",
-    show: (session) => session.has("report.read"),
+    show: (session) => session.hasAny(["report.read", ...factEntryPermissions]),
   },
   {
     to: "/verwaltung",

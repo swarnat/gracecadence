@@ -11472,6 +11472,288 @@
         "tags": ["Routinen"]
       }
     },
+    "/api/fact-kinds": {
+      "get": {
+        "operationId": "FactKindsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 150
+                      },
+                      "unit": {
+                        "type": "string",
+                        "enum": ["COUNT", "EURO"]
+                      },
+                      "archivedAt": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": ["id", "name", "unit", "archivedAt"],
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Kennzahlen für Veranstaltungen auflisten",
+        "tags": ["Kennzahlen"]
+      },
+      "post": {
+        "operationId": "FactKindsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": ["COUNT", "EURO"]
+                  }
+                },
+                "required": ["name", "unit"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": ["COUNT", "EURO"]
+                    },
+                    "archivedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["id", "name", "unit", "archivedAt"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Kennzahl für Veranstaltungen anlegen",
+        "tags": ["Kennzahlen"]
+      }
+    },
+    "/api/fact-kinds/{id}": {
+      "patch": {
+        "operationId": "FactKindsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 150
+                  },
+                  "archived": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    },
+                    "unit": {
+                      "type": "string",
+                      "enum": ["COUNT", "EURO"]
+                    },
+                    "archivedAt": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": ["id", "name", "unit", "archivedAt"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Kennzahl umbenennen, archivieren oder wiederherstellen",
+        "tags": ["Kennzahlen"]
+      }
+    },
+    "/api/event-data/missing-facts": {
+      "get": {
+        "operationId": "FactKindsController_missing",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "title": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 150
+                          },
+                          "startsAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "labels": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": ["id", "title", "startsAt", "labels"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "hasMore": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": ["entries", "hasMore"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Vergangene Veranstaltungen ohne eingetragene Kennzahlen",
+        "tags": ["Kennzahlen"]
+      }
+    },
     "/api/reports": {
       "get": {
         "operationId": "ReportsController_get",
@@ -11558,6 +11840,7 @@
                           "section": {
                             "type": "string",
                             "enum": [
+                              "EVENTS",
                               "SERVICES",
                               "REGISTRATIONS",
                               "MEMBERS",
@@ -11572,11 +11855,42 @@
                           "rule": {
                             "type": "string"
                           },
+                          "unit": {
+                            "type": "string",
+                            "enum": ["COUNT", "EURO"]
+                          },
                           "provisional": {
                             "type": "boolean"
                           },
                           "total": {
                             "type": ["number", "null"]
+                          },
+                          "average": {
+                            "type": ["number", "null"]
+                          },
+                          "recorded": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "count": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "expected": {
+                                    "type": "integer",
+                                    "minimum": -9007199254740991,
+                                    "maximum": 9007199254740991
+                                  }
+                                },
+                                "required": ["count", "expected"],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           },
                           "previous": {
                             "type": ["number", "null"]
@@ -11615,8 +11929,11 @@
                           "section",
                           "label",
                           "rule",
+                          "unit",
                           "provisional",
                           "total",
+                          "average",
+                          "recorded",
                           "previous",
                           "months",
                           "campuses",
@@ -13969,6 +14286,18 @@
                               },
                               "published": {
                                 "type": "boolean"
+                              },
+                              "attended": {
+                                "anyOf": [
+                                  {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 100000
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
                               }
                             },
                             "required": [
@@ -13984,7 +14313,8 @@
                               "description",
                               "id",
                               "revision",
-                              "published"
+                              "published",
+                              "attended"
                             ],
                             "additionalProperties": false
                           },
@@ -14212,6 +14542,18 @@
                     },
                     "published": {
                       "type": "boolean"
+                    },
+                    "attended": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -14227,7 +14569,8 @@
                     "description",
                     "id",
                     "revision",
-                    "published"
+                    "published",
+                    "attended"
                   ],
                   "additionalProperties": false
                 }
@@ -14501,6 +14844,18 @@
                     },
                     "published": {
                       "type": "boolean"
+                    },
+                    "attended": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -14516,7 +14871,8 @@
                     "description",
                     "id",
                     "revision",
-                    "published"
+                    "published",
+                    "attended"
                   ],
                   "additionalProperties": false
                 }
@@ -15847,6 +16203,18 @@
                     },
                     "published": {
                       "type": "boolean"
+                    },
+                    "attended": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
                     }
                   },
                   "required": [
@@ -15862,7 +16230,8 @@
                     "description",
                     "id",
                     "revision",
-                    "published"
+                    "published",
+                    "attended"
                   ],
                   "additionalProperties": false
                 }
@@ -15876,6 +16245,181 @@
           }
         ],
         "summary": "Ein Angebot veröffentlichen oder zurückziehen",
+        "tags": ["Anmeldeangebote"]
+      }
+    },
+    "/api/offers/{id}/attendance": {
+      "patch": {
+        "operationId": "OffersController_attendance",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "attended": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483646
+                  }
+                },
+                "required": ["attended", "revision"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "startsOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "endsOn": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "deadline": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                    },
+                    "capacity": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "occupyingRoleIds": {
+                      "minItems": 1,
+                      "maxItems": 25,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      }
+                    },
+                    "approval": {
+                      "type": "string",
+                      "enum": ["AUTOMATIC", "MANUAL"]
+                    },
+                    "strictOrder": {
+                      "type": "boolean"
+                    },
+                    "minAge": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "maxAge": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 120
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "description": {
+                      "type": "string",
+                      "maxLength": 5000
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 2147483646
+                    },
+                    "published": {
+                      "type": "boolean"
+                    },
+                    "attended": {
+                      "anyOf": [
+                        {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100000
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "startsOn",
+                    "endsOn",
+                    "deadline",
+                    "capacity",
+                    "occupyingRoleIds",
+                    "approval",
+                    "strictOrder",
+                    "minAge",
+                    "maxAge",
+                    "description",
+                    "id",
+                    "revision",
+                    "published",
+                    "attended"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "gemeinde_session": []
+          }
+        ],
+        "summary": "Zahl der Teilnehmenden eines Angebots eintragen",
         "tags": ["Anmeldeangebote"]
       }
     },
@@ -30690,6 +31234,22 @@
                             },
                             "inList": {
                               "type": "boolean"
+                            },
+                            "fact": {
+                              "type": "object",
+                              "properties": {
+                                "kindId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "enum": ["COUNT", "EURO"]
+                                }
+                              },
+                              "required": ["kindId", "unit"],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -30762,6 +31322,22 @@
                             },
                             "inList": {
                               "type": "boolean"
+                            },
+                            "fact": {
+                              "type": "object",
+                              "properties": {
+                                "kindId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "unit": {
+                                  "type": "string",
+                                  "enum": ["COUNT", "EURO"]
+                                }
+                              },
+                              "required": ["kindId", "unit"],
+                              "additionalProperties": false
                             }
                           },
                           "required": [
@@ -30966,6 +31542,21 @@
                         },
                         "inList": {
                           "type": "boolean"
+                        },
+                        "fact": {
+                          "type": "object",
+                          "properties": {
+                            "kindId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "enum": ["COUNT", "EURO"]
+                            }
+                          },
+                          "required": ["kindId", "unit"]
                         }
                       },
                       "required": [
@@ -31037,6 +31628,21 @@
                         },
                         "inList": {
                           "type": "boolean"
+                        },
+                        "fact": {
+                          "type": "object",
+                          "properties": {
+                            "kindId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "enum": ["COUNT", "EURO"]
+                            }
+                          },
+                          "required": ["kindId", "unit"]
                         }
                       },
                       "required": [
@@ -31209,6 +31815,22 @@
                           },
                           "inList": {
                             "type": "boolean"
+                          },
+                          "fact": {
+                            "type": "object",
+                            "properties": {
+                              "kindId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "unit": {
+                                "type": "string",
+                                "enum": ["COUNT", "EURO"]
+                              }
+                            },
+                            "required": ["kindId", "unit"],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -31281,6 +31903,22 @@
                           },
                           "inList": {
                             "type": "boolean"
+                          },
+                          "fact": {
+                            "type": "object",
+                            "properties": {
+                              "kindId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "unit": {
+                                "type": "string",
+                                "enum": ["COUNT", "EURO"]
+                              }
+                            },
+                            "required": ["kindId", "unit"],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -31558,6 +32196,21 @@
                         },
                         "inList": {
                           "type": "boolean"
+                        },
+                        "fact": {
+                          "type": "object",
+                          "properties": {
+                            "kindId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "enum": ["COUNT", "EURO"]
+                            }
+                          },
+                          "required": ["kindId", "unit"]
                         }
                       },
                       "required": [
@@ -31629,6 +32282,21 @@
                         },
                         "inList": {
                           "type": "boolean"
+                        },
+                        "fact": {
+                          "type": "object",
+                          "properties": {
+                            "kindId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            },
+                            "unit": {
+                              "type": "string",
+                              "enum": ["COUNT", "EURO"]
+                            }
+                          },
+                          "required": ["kindId", "unit"]
                         }
                       },
                       "required": [
@@ -31806,6 +32474,22 @@
                           },
                           "inList": {
                             "type": "boolean"
+                          },
+                          "fact": {
+                            "type": "object",
+                            "properties": {
+                              "kindId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "unit": {
+                                "type": "string",
+                                "enum": ["COUNT", "EURO"]
+                              }
+                            },
+                            "required": ["kindId", "unit"],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -31878,6 +32562,22 @@
                           },
                           "inList": {
                             "type": "boolean"
+                          },
+                          "fact": {
+                            "type": "object",
+                            "properties": {
+                              "kindId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "unit": {
+                                "type": "string",
+                                "enum": ["COUNT", "EURO"]
+                              }
+                            },
+                            "required": ["kindId", "unit"],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -32141,6 +32841,22 @@
                                   },
                                   "inList": {
                                     "type": "boolean"
+                                  },
+                                  "fact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kindId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "enum": ["COUNT", "EURO"]
+                                      }
+                                    },
+                                    "required": ["kindId", "unit"],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -32213,6 +32929,22 @@
                                   },
                                   "inList": {
                                     "type": "boolean"
+                                  },
+                                  "fact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kindId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "enum": ["COUNT", "EURO"]
+                                      }
+                                    },
+                                    "required": ["kindId", "unit"],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -32489,6 +33221,22 @@
                                   },
                                   "inList": {
                                     "type": "boolean"
+                                  },
+                                  "fact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kindId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "enum": ["COUNT", "EURO"]
+                                      }
+                                    },
+                                    "required": ["kindId", "unit"],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -32561,6 +33309,22 @@
                                   },
                                   "inList": {
                                     "type": "boolean"
+                                  },
+                                  "fact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kindId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "enum": ["COUNT", "EURO"]
+                                      }
+                                    },
+                                    "required": ["kindId", "unit"],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -32812,6 +33576,22 @@
                                   },
                                   "inList": {
                                     "type": "boolean"
+                                  },
+                                  "fact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kindId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "enum": ["COUNT", "EURO"]
+                                      }
+                                    },
+                                    "required": ["kindId", "unit"],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [
@@ -32884,6 +33664,22 @@
                                   },
                                   "inList": {
                                     "type": "boolean"
+                                  },
+                                  "fact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "kindId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "unit": {
+                                        "type": "string",
+                                        "enum": ["COUNT", "EURO"]
+                                      }
+                                    },
+                                    "required": ["kindId", "unit"],
+                                    "additionalProperties": false
                                   }
                                 },
                                 "required": [

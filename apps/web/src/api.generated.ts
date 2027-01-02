@@ -1336,6 +1336,58 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/fact-kinds": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kennzahlen für Veranstaltungen auflisten */
+    get: operations["FactKindsController_list"];
+    put?: never;
+    /** Kennzahl für Veranstaltungen anlegen */
+    post: operations["FactKindsController_create"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/fact-kinds/{id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Kennzahl umbenennen, archivieren oder wiederherstellen */
+    patch: operations["FactKindsController_update"];
+    trace?: never;
+  };
+  "/api/event-data/missing-facts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Vergangene Veranstaltungen ohne eingetragene Kennzahlen */
+    get: operations["FactKindsController_missing"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/reports": {
     parameters: {
       query?: never;
@@ -1941,6 +1993,23 @@ export interface paths {
     head?: never;
     /** Ein Angebot veröffentlichen oder zurückziehen */
     patch: operations["OffersController_publication"];
+    trace?: never;
+  };
+  "/api/offers/{id}/attendance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Zahl der Teilnehmenden eines Angebots eintragen */
+    patch: operations["OffersController_attendance"];
     trace?: never;
   };
   "/api/public/offers": {
@@ -9232,6 +9301,130 @@ export interface operations {
       };
     };
   };
+  FactKindsController_list: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            unit: "COUNT" | "EURO";
+            archivedAt: string | null;
+          }[];
+        };
+      };
+    };
+  };
+  FactKindsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name: string;
+          /** @enum {string} */
+          unit: "COUNT" | "EURO";
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            unit: "COUNT" | "EURO";
+            archivedAt: string | null;
+          };
+        };
+      };
+    };
+  };
+  FactKindsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          name?: string;
+          archived?: boolean;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** @enum {string} */
+            unit: "COUNT" | "EURO";
+            archivedAt: string | null;
+          };
+        };
+      };
+    };
+  };
+  FactKindsController_missing: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            entries: {
+              /** Format: uuid */
+              id: string;
+              title: string;
+              /** Format: date-time */
+              startsAt: string;
+              labels: string[];
+            }[];
+            hasMore: boolean;
+          };
+        };
+      };
+    };
+  };
   ReportsController_get: {
     parameters: {
       query: {
@@ -9259,11 +9452,19 @@ export interface operations {
             metrics: {
               key: string;
               /** @enum {string} */
-              section: "SERVICES" | "REGISTRATIONS" | "MEMBERS" | "PEOPLE";
+              section:
+                "EVENTS" | "SERVICES" | "REGISTRATIONS" | "MEMBERS" | "PEOPLE";
               label: string;
               rule: string;
+              /** @enum {string} */
+              unit: "COUNT" | "EURO";
               provisional: boolean;
               total: number | null;
+              average: number | null;
+              recorded: {
+                count: number;
+                expected: number;
+              } | null;
               previous: number | null;
               months: (number | null)[];
               campuses: (number | null)[];
@@ -10321,6 +10522,7 @@ export interface operations {
               id: string;
               revision: number;
               published: boolean;
+              attended: number | null;
             } | null;
             canRead: boolean;
             canManage: boolean;
@@ -10385,6 +10587,7 @@ export interface operations {
             id: string;
             revision: number;
             published: boolean;
+            attended: number | null;
           };
         };
       };
@@ -10473,6 +10676,7 @@ export interface operations {
             id: string;
             revision: number;
             published: boolean;
+            attended: number | null;
           };
         };
       };
@@ -10876,6 +11080,55 @@ export interface operations {
             id: string;
             revision: number;
             published: boolean;
+            attended: number | null;
+          };
+        };
+      };
+    };
+  };
+  OffersController_attendance: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": {
+          attended: number | null;
+          revision: number;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            /** Format: date */
+            startsOn: string;
+            /** Format: date */
+            endsOn: string;
+            /** Format: date */
+            deadline: string;
+            capacity: number;
+            occupyingRoleIds: string[];
+            /** @enum {string} */
+            approval: "AUTOMATIC" | "MANUAL";
+            strictOrder: boolean;
+            minAge: number | null;
+            maxAge: number | null;
+            description: string;
+            /** Format: uuid */
+            id: string;
+            revision: number;
+            published: boolean;
+            attended: number | null;
           };
         };
       };
@@ -15582,6 +15835,12 @@ export interface operations {
               options: string[];
               defaultValue?: string | number | boolean;
               inList: boolean;
+              fact?: {
+                /** Format: uuid */
+                kindId: string;
+                /** @enum {string} */
+                unit: "COUNT" | "EURO";
+              };
             }[];
             entryFields: {
               /** Format: uuid */
@@ -15594,6 +15853,12 @@ export interface operations {
               options: string[];
               defaultValue?: string | number | boolean;
               inList: boolean;
+              fact?: {
+                /** Format: uuid */
+                kindId: string;
+                /** @enum {string} */
+                unit: "COUNT" | "EURO";
+              };
             }[];
             /** Format: uuid */
             id: string;
@@ -15639,6 +15904,12 @@ export interface operations {
             options: string[];
             defaultValue?: string | number | boolean;
             inList: boolean;
+            fact?: {
+              /** Format: uuid */
+              kindId: string;
+              /** @enum {string} */
+              unit: "COUNT" | "EURO";
+            };
           }[];
           entryFields?: {
             /** Format: uuid */
@@ -15651,6 +15922,12 @@ export interface operations {
             options: string[];
             defaultValue?: string | number | boolean;
             inList: boolean;
+            fact?: {
+              /** Format: uuid */
+              kindId: string;
+              /** @enum {string} */
+              unit: "COUNT" | "EURO";
+            };
           }[];
         };
       };
@@ -15688,6 +15965,12 @@ export interface operations {
               options: string[];
               defaultValue?: string | number | boolean;
               inList: boolean;
+              fact?: {
+                /** Format: uuid */
+                kindId: string;
+                /** @enum {string} */
+                unit: "COUNT" | "EURO";
+              };
             }[];
             entryFields: {
               /** Format: uuid */
@@ -15700,6 +15983,12 @@ export interface operations {
               options: string[];
               defaultValue?: string | number | boolean;
               inList: boolean;
+              fact?: {
+                /** Format: uuid */
+                kindId: string;
+                /** @enum {string} */
+                unit: "COUNT" | "EURO";
+              };
             }[];
             /** Format: uuid */
             id: string;
@@ -15773,6 +16062,12 @@ export interface operations {
             options: string[];
             defaultValue?: string | number | boolean;
             inList: boolean;
+            fact?: {
+              /** Format: uuid */
+              kindId: string;
+              /** @enum {string} */
+              unit: "COUNT" | "EURO";
+            };
           }[];
           entryFields?: {
             /** Format: uuid */
@@ -15785,6 +16080,12 @@ export interface operations {
             options: string[];
             defaultValue?: string | number | boolean;
             inList: boolean;
+            fact?: {
+              /** Format: uuid */
+              kindId: string;
+              /** @enum {string} */
+              unit: "COUNT" | "EURO";
+            };
           }[];
           revision: number;
         };
@@ -15823,6 +16124,12 @@ export interface operations {
               options: string[];
               defaultValue?: string | number | boolean;
               inList: boolean;
+              fact?: {
+                /** Format: uuid */
+                kindId: string;
+                /** @enum {string} */
+                unit: "COUNT" | "EURO";
+              };
             }[];
             entryFields: {
               /** Format: uuid */
@@ -15835,6 +16142,12 @@ export interface operations {
               options: string[];
               defaultValue?: string | number | boolean;
               inList: boolean;
+              fact?: {
+                /** Format: uuid */
+                kindId: string;
+                /** @enum {string} */
+                unit: "COUNT" | "EURO";
+              };
             }[];
             /** Format: uuid */
             id: string;
@@ -15910,6 +16223,12 @@ export interface operations {
                 options: string[];
                 defaultValue?: string | number | boolean;
                 inList: boolean;
+                fact?: {
+                  /** Format: uuid */
+                  kindId: string;
+                  /** @enum {string} */
+                  unit: "COUNT" | "EURO";
+                };
               }[];
               entryFields: {
                 /** Format: uuid */
@@ -15922,6 +16241,12 @@ export interface operations {
                 options: string[];
                 defaultValue?: string | number | boolean;
                 inList: boolean;
+                fact?: {
+                  /** Format: uuid */
+                  kindId: string;
+                  /** @enum {string} */
+                  unit: "COUNT" | "EURO";
+                };
               }[];
               /** Format: uuid */
               id: string;
@@ -15988,6 +16313,12 @@ export interface operations {
                 options: string[];
                 defaultValue?: string | number | boolean;
                 inList: boolean;
+                fact?: {
+                  /** Format: uuid */
+                  kindId: string;
+                  /** @enum {string} */
+                  unit: "COUNT" | "EURO";
+                };
               }[];
               entryFields: {
                 /** Format: uuid */
@@ -16000,6 +16331,12 @@ export interface operations {
                 options: string[];
                 defaultValue?: string | number | boolean;
                 inList: boolean;
+                fact?: {
+                  /** Format: uuid */
+                  kindId: string;
+                  /** @enum {string} */
+                  unit: "COUNT" | "EURO";
+                };
               }[];
               /** Format: uuid */
               id: string;
@@ -16061,6 +16398,12 @@ export interface operations {
                 options: string[];
                 defaultValue?: string | number | boolean;
                 inList: boolean;
+                fact?: {
+                  /** Format: uuid */
+                  kindId: string;
+                  /** @enum {string} */
+                  unit: "COUNT" | "EURO";
+                };
               }[];
               entryFields: {
                 /** Format: uuid */
@@ -16073,6 +16416,12 @@ export interface operations {
                 options: string[];
                 defaultValue?: string | number | boolean;
                 inList: boolean;
+                fact?: {
+                  /** Format: uuid */
+                  kindId: string;
+                  /** @enum {string} */
+                  unit: "COUNT" | "EURO";
+                };
               }[];
               /** Format: uuid */
               id: string;

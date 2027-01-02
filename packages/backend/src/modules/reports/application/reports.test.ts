@@ -12,6 +12,7 @@ import {
   getReport,
   tally,
   type Count,
+  type FactSource,
   type MetricSources,
   type MonthCounts,
   type ReportActor,
@@ -32,7 +33,10 @@ const everywhere = reader("*");
 
 type Numbers = (month: string) => Partial<Record<MetricKey, Count[]>>;
 
-function memory(numbers: Numbers, today = "2027-02-10") {
+function memory(
+  numbers: Numbers,
+  { today = "2027-02-10", facts = [] as FactSource[] } = {},
+) {
   const closings: {
     month: string;
     source: MetricSourceKey;
@@ -58,6 +62,7 @@ function memory(numbers: Numbers, today = "2027-02-10") {
   const port = {
     today: () => today,
     sources,
+    facts,
     campuses: () =>
       Promise.resolve([
         { id: north, name: "Nord", archived: false },
@@ -175,6 +180,70 @@ describe("getReport", () => {
   });
 });
 
+describe("numbers entered by hand", () => {
+  /** Four services in January, one of them without a number. */
+  const offering: FactSource = ({ name }) =>
+    Promise.resolve([
+      {
+        key: "fact:offering",
+        section: "EVENTS" as const,
+        label: "Kollekte",
+        rule: "Summe",
+        unit: "EURO" as const,
+        split: "EVENT_GROUP" as const,
+        facts:
+          name === "2027-01"
+            ? [
+                { campusId: north, partId: choir, value: 0.1 },
+                { campusId: north, partId: choir, value: 0.2 },
+                { campusId: south, partId: null, value: 0.6 },
+                { campusId: south, partId: null, value: null },
+              ]
+            : [],
+      },
+    ]);
+  const read = async (from: string, to: string, actor = everywhere) => {
+    const { port } = memory(() => ({}), { facts: [offering] });
+    const report = await getReport(query(from, to), actor, port);
+    return report.metrics.find(({ key }) => key === "fact:offering");
+  };
+
+  it("divides by the recorded ones and tells how many are missing", async () => {
+    expect(await read("2027-01", "2027-01")).toMatchObject({
+      unit: "EURO",
+      total: 0.9,
+      average: 0.3,
+      recorded: { count: 3, expected: 4 },
+      campuses: [0.3, 0.6, null],
+      parts: [
+        { name: "Chor", value: 0.3 },
+        { name: "Ohne Angabe", value: 0.6 },
+      ],
+      provisional: true,
+    });
+  });
+
+  it("adds up the known months and shows nothing instead of 0", async () => {
+    expect(await read("2026-12", "2027-01")).toMatchObject({
+      total: 0.9,
+      months: [null, 0.9],
+      previous: null,
+    });
+    expect(await read("2026-11", "2026-12")).toMatchObject({
+      total: null,
+      average: null,
+      recorded: { count: 0, expected: 0 },
+    });
+  });
+
+  it("counts only the visible campuses", async () => {
+    expect(await read("2027-01", "2027-01", reader(north))).toMatchObject({
+      recorded: { count: 2, expected: 2 },
+      provisional: false,
+    });
+  });
+});
+
 describe("closeMonths", () => {
   it("keeps the numbers of closed months", async () => {
     let value = 5;
@@ -182,7 +251,7 @@ describe("closeMonths", () => {
       servicesNeeded: [{ campusId: north, partId: choir, value }],
       people: [{ campusId: north, partId: null, value }],
     }));
-    const { port: early } = memory(() => ({}), "2027-02-01");
+    const { port: early } = memory(() => ({}), { today: "2027-02-01" });
     await closeMonths({ ...port, today: early.today });
     const count = closings.length;
     expect(closings.filter(({ source }) => source === "people")).toMatchObject([
@@ -220,11 +289,15 @@ describe("exportReportCsv", () => {
       port,
     );
     const rows = csv.split("\r\n");
-    expect(rows[0]).toContain('"Nord";"Gesamt";"Vorjahr";"2027-02"');
-    expect(rows).toContain(
-      `"Offene Dienste";"";"2";"2";"2";"2";"vorläufig";"${metrics.servicesOpen.rule}"`,
+    expect(rows[0]).toContain(
+      '"Nord";"Gesamt";"Vorjahr";"Durchschnitt";"Erfasst";"2027-02"',
     );
-    expect(rows).toContain('"Offene Dienste";"Chor";"";"2";"";"";"";""');
+    expect(rows).toContain(
+      `"Offene Dienste";"";"Anzahl";"2";"2";"2";"";"";"2";"vorläufig";"${metrics.servicesOpen.rule}"`,
+    );
+    expect(rows).toContain(
+      '"Offene Dienste";"Chor";"Anzahl";"";"2";"";"";"";"";"";""',
+    );
   });
 });
 

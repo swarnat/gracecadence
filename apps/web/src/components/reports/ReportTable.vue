@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { formatNumber } from "../../date";
+import { shownValue as shown } from "../../report-values";
 import type { Report, ReportMetric } from "../../types";
 
 defineProps<{
@@ -38,11 +38,22 @@ defineProps<{
               ({{ $t("reports.provisional") }})
             </span>
             <p class="hint">{{ metric.rule }}</p>
+            <p v-if="metric.recorded?.expected" class="hint">
+              {{ $t("reports.recorded", metric.recorded) }}
+              <template v-if="metric.average !== null">
+                ·
+                {{
+                  $t("reports.average", {
+                    value: shown(metric, metric.average),
+                  })
+                }}
+              </template>
+            </p>
             <details v-if="metric.parts.length">
               <summary>{{ $t("reports.parts") }}</summary>
               <ul>
                 <li v-for="part in metric.parts" :key="part.name">
-                  {{ part.name }}: {{ formatNumber(part.value) }}
+                  {{ part.name }}: {{ shown(metric, part.value) }}
                 </li>
               </ul>
             </details>
@@ -53,22 +64,14 @@ defineProps<{
               :key="index"
               class="number"
             >
-              {{ value === null ? $t("reports.unknown") : formatNumber(value) }}
+              {{ shown(metric, value) }}
             </td>
           </template>
           <td class="number total">
-            {{
-              metric.total === null
-                ? $t("reports.unknown")
-                : formatNumber(metric.total)
-            }}
+            {{ shown(metric, metric.total) }}
           </td>
           <td class="number">
-            {{
-              metric.previous === null
-                ? $t("reports.unknown")
-                : formatNumber(metric.previous)
-            }}
+            {{ shown(metric, metric.previous) }}
           </td>
         </tr>
       </tbody>

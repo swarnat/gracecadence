@@ -1,4 +1,4 @@
-import type { MetricSources } from "@gemeinde/backend/reports";
+import type { FactSource, MetricSources } from "@gemeinde/backend/reports";
 import {
   reportsExportCsvQuery,
   reportsGetQuery,
@@ -14,9 +14,10 @@ import {
 import { Mail } from "../mail";
 import { dateLabel, dateObject, dayOf } from "../primitives";
 import { recordProvider } from "./record-provider";
-import { METRIC_SOURCES } from "./tokens";
+import { FACT_SOURCES, METRIC_SOURCES } from "./tokens";
 
 const SOURCES = Symbol("all metric sources");
+const FACTS = Symbol("all fact sources");
 const REPORT_USE_CASES = Symbol("report use cases");
 export const REPORT_OPERATIONS = Symbol("report operations");
 
@@ -35,12 +36,18 @@ export const reportProviders: Provider[] = [
     (sources) => sources,
   ),
   {
+    provide: FACTS,
+    inject: Object.values(FACT_SOURCES),
+    useFactory: (...facts: FactSource[]) => facts,
+  },
+  {
     provide: REPORT_USE_CASES,
-    inject: [Database, SOURCES],
-    useFactory: (db: Database, sources: MetricSources) =>
+    inject: [Database, SOURCES, FACTS],
+    useFactory: (db: Database, sources: MetricSources, facts: FactSource[]) =>
       createReportUseCases(db, {
         principal,
         sources,
+        facts,
         days: { today: () => dayOf(), read: dateLabel, write: dateObject },
       }),
   },

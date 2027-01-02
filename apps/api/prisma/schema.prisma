@@ -770,6 +770,20 @@ model EventType {
   eventTemplates EventTemplate[]
 }
 
+enum FactUnit {
+  COUNT
+  EURO
+}
+
+/// A number that the reports add up over all event types. The fields in
+/// `EventType.eventFields` refer to it, so it is archived instead of deleted.
+model FactKind {
+  id         String    @id @default(uuid())
+  name       String    @unique
+  unit       FactUnit
+  archivedAt DateTime?
+}
+
 model EventCustomData {
   id       String             @id @default(uuid())
   eventId  String             @unique
@@ -1377,6 +1391,8 @@ model Offer {
   description String               @default("")
   /// Anybody may see a published offer and people with an account register.
   publishedAt DateTime?
+  /// How many people took part, as a sum without names.
+  attended    Int?
   revision    Int                  @default(0)
   group       Group                @relation(fields: [groupId], references: [id], onDelete: Restrict)
   roles       OfferRole[]

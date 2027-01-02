@@ -7,6 +7,7 @@ export {
 export {
   tally,
   type Count,
+  type FactSource,
   type MetricSource,
   type MetricSources,
 } from "./application/sources.js";

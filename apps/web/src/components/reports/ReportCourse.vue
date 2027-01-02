@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { formatMonth, formatNumber } from "../../date";
+import { formatMonth } from "../../date";
+import { shownValue } from "../../report-values";
 import type { ReportMetric } from "../../types";
 
 defineProps<{ label: string; months: string[]; metrics: ReportMetric[] }>();
@@ -26,11 +27,7 @@ const share = (metric: ReportMetric, value: number | null) => {
         <tr v-for="(month, index) in months" :key="month">
           <th scope="row">{{ formatMonth(month + "-01") }}</th>
           <td v-for="metric in metrics" :key="metric.key">
-            {{
-              metric.months[index] == null
-                ? $t("reports.unknown")
-                : formatNumber(metric.months[index])
-            }}
+            {{ shownValue(metric, metric.months[index] ?? null) }}
             <div
               class="bar"
               :style="{ width: share(metric, metric.months[index] ?? null) }"

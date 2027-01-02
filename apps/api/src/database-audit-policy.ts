@@ -59,6 +59,7 @@ export const auditPolicy = {
   Bundle: { visible: ["entries"] },
   BundleRevision: { visible: ["entries"] },
   Grant: {},
+  FactKind: {},
   EventType: {
     redact: ["eventFields", "entryFields", "agendaTemplate", "agendaBlocks"],
   },

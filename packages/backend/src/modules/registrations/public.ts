@@ -31,6 +31,7 @@ export {
   listOffers,
   listOfferTypes,
   publishOffer,
+  recordAttendance,
   updateOffer,
   type OfferReads,
   type OfferTransaction,

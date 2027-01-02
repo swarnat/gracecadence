@@ -1,6 +1,7 @@
 import {
   contactRegistrationInput,
   offer,
+  offerAttendance,
   offerCreateInput,
   offerFields,
   offerGroup,
@@ -238,6 +239,25 @@ export class OffersController {
       name: "offers.publish.v1",
       offerId: id,
       published,
+    });
+  }
+
+  @Patch(":id/attendance")
+  @Contract({
+    params: idParam,
+    body: offerAttendance,
+    response: offer,
+    summary: "Zahl der Teilnehmenden eines Angebots eintragen",
+  })
+  attendance(
+    @Current() actor: Actor,
+    @Input("params") { id }: Input<typeof idParam>,
+    @Input("body") input: Input<typeof offerAttendance>,
+  ) {
+    return this.commands.execute(actor, {
+      name: "offers.record-attendance.v1",
+      offerId: id,
+      input,
     });
   }
 }

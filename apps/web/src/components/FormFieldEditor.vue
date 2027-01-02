@@ -10,7 +10,10 @@ const props = defineProps<{
   savedFields: string[];
   /** Creates the draft that "add" appends. */
   blank: () => Draft;
+  /** Whether a field can have a default value; by default each one can. */
+  hasDefault?: (field: Draft) => boolean;
 }>();
+const emit = defineEmits<{ kindChanged: [field: Draft] }>();
 defineSlots<{
   /** Settings that only this kind of form has. */
   flags(slot: { field: Draft }): unknown;
@@ -30,6 +33,11 @@ const defaultField = ({ id, kind, optionText }: FieldDraft) => ({
 
 function addField() {
   fields.value = [...fields.value, props.blank()];
+}
+
+function changeKind(field: Draft) {
+  field.defaults = {};
+  emit("kindChanged", field);
 }
 
 function toggleArchived(field: FieldDraft) {
@@ -71,7 +79,7 @@ function move(index: number, direction: number) {
           <select
             v-model="field.kind"
             :disabled="!editable || savedFields.includes(field.id)"
-            @change="field.defaults = {}"
+            @change="changeKind(field)"
           >
             <option v-for="kind in fieldKinds" :key="kind" :value="kind">
               {{ $t("events.kinds." + kind) }}
@@ -105,7 +113,11 @@ function move(index: number, direction: number) {
               :disabled="!editable"
             ></textarea>
           </label>
-          <fieldset class="default-value" :disabled="!editable">
+          <fieldset
+            v-if="hasDefault?.(field) ?? true"
+            class="default-value"
+            :disabled="!editable"
+          >
             <EventFieldInputs
               v-model="field.defaults"
               :fields="[defaultField(field)]"

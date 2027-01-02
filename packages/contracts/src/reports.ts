@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { factUnit } from "./event-data.js";
 import { id, name } from "./scalars.js";
 
 /**
@@ -17,6 +18,7 @@ export type MetricBasis = (typeof metricSources)[MetricSourceKey];
 
 /** Groups of numbers in the order the reports show them. */
 export const reportSections = [
+  "EVENTS",
   "SERVICES",
   "REGISTRATIONS",
   "MEMBERS",
@@ -29,6 +31,18 @@ export const sectionOfSource = {
   membershipChanges: "MEMBERS",
   people: "PEOPLE",
 } as const satisfies Record<MetricSourceKey, (typeof reportSections)[number]>;
+
+/**
+ * Numbers that somebody enters for past events and offers. They name no
+ * people, so they are always counted anew and take later corrections.
+ */
+export const factRules = {
+  events:
+    "Summe der Zahlen, die unter Zusatzinfos für Veranstaltungen eingetragen sind, die in diesem Monat begonnen haben. Fehlende Angaben zählen nicht als 0. Der Durchschnitt teilt nur durch Veranstaltungen mit Angabe.",
+  offers:
+    "Summe der Zahl der Teilnehmenden, die auf den Seiten der Angebote eingetragen ist, die in diesem Monat begonnen haben. Fehlende Angaben zählen nicht als 0.",
+} as const;
+export const offerAttendanceLabel = "Teilnehmende an Angeboten";
 
 /** What the parts of a number stand for. */
 export type MetricSplit = "EVENT_GROUP" | "GROUP_TYPE" | "STATUS";
@@ -152,10 +166,17 @@ export const reportMetric = z.object({
   section: z.enum(reportSections),
   label: name,
   rule: z.string(),
+  unit: factUnit,
   /** Whether the number still changes, because no month is closed yet. */
   provisional: z.boolean(),
-  /** Null when nobody recorded the number. */
+  /** Null when nobody knows the number. */
   total: value,
+  /** The mean of the recorded numbers, for numbers entered by hand. */
+  average: value,
+  /** For how many of the expected events or offers a number was entered. */
+  recorded: z
+    .object({ count: z.number().int(), expected: z.number().int() })
+    .nullable(),
   /** The same months one year earlier. */
   previous: value,
   /** One number per month of the report. */

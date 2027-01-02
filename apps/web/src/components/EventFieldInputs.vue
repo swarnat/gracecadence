@@ -1,8 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import type { FieldValue, FieldValues, FormField } from "../types";
+import type { EventField, FieldValue, FieldValues, FormField } from "../types";
 
-const props = defineProps<{ fields: FormField[] }>();
+/** Numbers for the reports have a unit and are never negative. */
+type Field = FormField & Pick<EventField, "fact">;
+const limit = 1e12;
+const lowest = ({ fact }: Field) => (fact ? 0 : -limit);
+function step({ fact }: Field) {
+  if (!fact) return "any";
+  return fact.unit === "EURO" ? "0.01" : "1";
+}
+
+const props = defineProps<{ fields: Field[] }>();
 const values = defineModel<FieldValues>({ required: true });
 const active = computed(() => props.fields.filter((field) => !field.archived));
 const oldOption = (field: FormField, value: FieldValue | undefined) =>
@@ -58,9 +67,9 @@ function setText(id: string, event: Event) {
       v-else-if="field.kind === 'NUMBER'"
       v-model.number="values[field.id]"
       type="number"
-      step="any"
-      min="-1000000000000"
-      max="1000000000000"
+      :step="step(field)"
+      :min="lowest(field)"
+      :max="limit"
       :required="field.required"
     />
     <input

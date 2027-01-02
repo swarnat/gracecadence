@@ -1,3 +1,5 @@
+import type { AdminAreaKey } from "../pages/admin/keys";
+
 export const admin = {
   title: "Verwaltung",
   summary: "Stammdaten und Einstellungen der Gemeinde",
@@ -93,8 +95,15 @@ export const admin = {
       "Geben ihren Mitgliedern Rechte in der Anwendung. Welche das sind, legst du unter Rollen und Rechte fest.",
     gruppentypen: "Arten von Gruppen und die Rollen ihrer Mitglieder.",
     personenstatus: "Kennzeichnungen für Personen in der Gemeindekartei.",
+    kennzahlen:
+      "Zahlen, die zu Veranstaltungen eingetragen und in den Auswertungen zusammengezählt werden.",
+    kontakt:
+      "Formular für Gäste ohne Konto und wer sich um welches Anliegen kümmert.",
+    routinen:
+      "E-Mails und Aufgaben, die bei einem Statuswechsel von selbst entstehen.",
+    newsletter: "Neuigkeiten für alle, die sie abonniert haben.",
     audit: "Die letzten 200 Änderungen an Daten der Gemeinde.",
-  },
+  } satisfies Record<AdminAreaKey, string>,
   warn: {
     mail: "{count} E-Mails konnten in den letzten 24 Stunden nicht zugestellt werden. Prüfe die Adressen unter Nachrichten.",
     campus:

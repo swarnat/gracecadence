@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useRoute } from "vue-router";
 import { api, result } from "../api";
 import { activeValues, defaultValues, displayFields } from "../event-fields";
 import { useSession } from "../session";
@@ -13,6 +14,8 @@ import EventFieldValues from "./EventFieldValues.vue";
 import Feedback from "./Feedback.vue";
 import type { EventData, EventEntry, FieldValues } from "../types";
 const props = defineProps<{ eventId: string }>();
+/** Links to what is missing open the form at once. */
+const editing = useRoute().query.zusatzinfos !== undefined;
 const session = useSession();
 const params = { path: { id: props.eventId } };
 const { run, busy, error, notice } = useTask();
@@ -82,7 +85,9 @@ function reload() {
     await loadEntries();
   });
 }
-void reload();
+void reload().then(() => {
+  if (editing && editable.value && eventFields.value.length) editEventValues();
+});
 
 function assignType() {
   const current = data.value;

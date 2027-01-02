@@ -7,6 +7,10 @@ export function chosenFiles(event: Event): File[] {
     : [];
 }
 
+/** The value chosen in the `<select>` that fired the event. */
+export const chosenOption = (event: Event) =>
+  event.target instanceof HTMLSelectElement ? event.target.value : "";
+
 /** Selects the whole text of the focused field, for example to copy a link. */
 export function selectAll(event: Event) {
   if (

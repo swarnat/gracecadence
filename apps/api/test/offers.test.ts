@@ -61,7 +61,7 @@ describe("Anmeldeangebote", () => {
       ...input,
       groupId: camp.id,
     });
-    const unpublished = { id: created.id, published: false };
+    const unpublished = { id: created.id, published: false, attended: null };
     expect(created).toEqual({ ...input, ...unpublished, revision: 0 });
 
     const change = {

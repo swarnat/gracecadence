@@ -10,6 +10,10 @@ import {
   eventEntriesListQuery,
   eventEntriesRestoreCommand,
   eventEntriesUpdateCommand,
+  factKindsCreateCommand,
+  factKindsListQuery,
+  factKindsUpdateCommand,
+  missingFactsListQuery,
   eventTypesCreateCommand,
   eventTypesListAgendaTeamsQuery,
   eventTypesListQuery,
@@ -24,7 +28,9 @@ import {
   createEventDataUseCases,
   type EventDataUseCases,
 } from "../infrastructure/event-data/use-cases";
+import { createEventFacts } from "../infrastructure/event-data/metrics";
 import { recordProvider } from "./record-provider";
+import { FACT_SOURCES } from "./tokens";
 
 const EVENT_DATA_USE_CASES = Symbol("event data use cases");
 export const EVENT_DATA_OPERATIONS = Symbol("event data operations");
@@ -34,6 +40,8 @@ function eventDataOperations({ eventData }: { eventData: EventDataUseCases }) {
     commands: [
       operation(eventTypesCreateCommand, eventData.changeType),
       operation(eventTypesUpdateCommand, eventData.changeType),
+      operation(factKindsCreateCommand, eventData.facts.changeKind),
+      operation(factKindsUpdateCommand, eventData.facts.changeKind),
       operation(eventDataAssignTypeCommand, eventData.changeData),
       operation(eventDataSaveValuesCommand, eventData.changeData),
       operation(eventEntriesCreateCommand, eventData.changeEntry),
@@ -44,6 +52,8 @@ function eventDataOperations({ eventData }: { eventData: EventDataUseCases }) {
     queries: [
       operation(eventTypesListQuery, eventData.listTypes),
       operation(eventTypesListAgendaTeamsQuery, eventData.listAgendaTeams),
+      operation(factKindsListQuery, eventData.facts.listKinds),
+      operation(missingFactsListQuery, eventData.facts.listMissing),
       operation(eventDataListOverviewQuery, eventData.listOverview),
       operation(eventDataGetQuery, eventData.getData),
       operation(eventEntriesListQuery, eventData.listEntries),
@@ -54,6 +64,11 @@ function eventDataOperations({ eventData }: { eventData: EventDataUseCases }) {
 export type EventDataOperations = ReturnType<typeof eventDataOperations>;
 
 export const eventDataProviders: Provider[] = [
+  {
+    provide: FACT_SOURCES.events,
+    inject: [Database],
+    useFactory: createEventFacts,
+  },
   {
     provide: EVENT_DATA_USE_CASES,
     inject: [Database, Auth, Access],

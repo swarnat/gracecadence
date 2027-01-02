@@ -25,9 +25,11 @@ describe("menu", () => {
     expect(menu("settings.manage")).toContain("/verwaltung");
   });
 
-  it("shows the reports only with their right", () => {
+  it("shows the reports to those who read or feed them", () => {
     expect(menu("settings.manage")).not.toContain("/auswertungen");
     expect(menu("report.read")).toContain("/auswertungen");
+    // For the numbers that are missing.
+    expect(menu("event.data.edit")).toContain("/auswertungen");
   });
 
   it("counts what waits next to its entry", () => {

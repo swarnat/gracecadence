@@ -9,6 +9,7 @@ export const adminAreaKeys = [
   "benutzergruppen",
   "gruppentypen",
   "personenstatus",
+  "kennzahlen",
   "kontakt",
   "routinen",
   "newsletter",

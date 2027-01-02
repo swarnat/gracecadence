@@ -10,6 +10,7 @@ import GroupMemberTable from "../components/groups/GroupMemberTable.vue";
 import OfferPublication from "../components/OfferPublication.vue";
 import OfferRegistrationsPanel from "../components/OfferRegistrationsPanel.vue";
 import OfferFieldsPanel from "../components/OfferFieldsPanel.vue";
+import OfferAttendance from "../components/OfferAttendance.vue";
 import OfferDialog from "../components/OfferDialog.vue";
 import PageHeading from "../components/PageHeading.vue";
 import { berlinDay, formatDay, formatDayRange } from "../date";
@@ -182,6 +183,12 @@ watch(
         :manageable="offerGroup.canManage && !session.readOnly"
         :registrable="registrable"
         @changed="run(load)"
+      />
+      <OfferAttendance
+        v-if="offer && offer.startsOn <= berlinDay()"
+        :offer="offer"
+        :editable="offerGroup.canManage && !session.readOnly"
+        @saved="run(load)"
       />
       <OfferFieldsPanel
         v-if="offer && offerGroup.canManage"
