@@ -8,10 +8,8 @@ import { listVisibleDirectory } from "./queries.js";
 const directory = (permission: Permission, campusId?: string) => {
   const right: EffectivePermission = {
     permission,
-    level: null,
-    scope: campusId
-      ? { kind: "CAMPUS", id: campusId }
-      : { kind: "GLOBAL", id: null },
+    level: 1,
+    scope: campusId ? { kind: "CAMPUS", id: campusId } : { kind: "GLOBAL" },
   };
   return listVisibleDirectory<string>(
     { name: "directory.list-visible.v1" },
