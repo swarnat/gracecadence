@@ -3,7 +3,7 @@ import { customValues, formField } from "./event-data.js";
 import { groupState } from "./groups.js";
 import { personLabel } from "./people.js";
 import { permissions } from "./permission-catalog.js";
-import { date, id, instant, name, revision } from "./scalars.js";
+import { date, id, instant, name, previewLimit, revision } from "./scalars.js";
 
 /** Bounds of the numbers an offer accepts. */
 export const offerCapacityRange = { min: 1, max: 10_000 } as const;
@@ -284,12 +284,14 @@ export const publicOffer = openOffer
 export const publicOfferDetails = publicOffer.extend(
   openOffer.pick({ roles: true, fields: true }).shape,
 );
+export const publicOfferFilter = z.object({ limit: previewLimit });
 /**
  * Lists the published offers that have not ended, without sign-in. Limited per
  * client address.
  */
 export const offersListPublicQuery = z.object({
   name: z.literal("offers.list-public.v1"),
+  filter: publicOfferFilter,
 });
 /**
  * One of these offers with its registration form, without sign-in. Errors: `not_found` for an unknown

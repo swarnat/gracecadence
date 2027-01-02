@@ -9690,6 +9690,7 @@ export interface operations {
     parameters: {
       query?: {
         campusId?: string;
+        limit?: number;
       };
       header?: never;
       path?: never;
@@ -11544,7 +11545,9 @@ export interface operations {
   };
   PublicOffersController_list: {
     parameters: {
-      query?: never;
+      query?: {
+        limit?: number;
+      };
       header?: never;
       path?: never;
       cookie?: never;

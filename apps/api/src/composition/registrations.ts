@@ -254,7 +254,12 @@ export const registrationProviders: Provider[] = [
     provide: PUBLIC_AREAS.offers,
     inject: [PUBLIC_OFFERS],
     useFactory: (offers: PublicOffers) => async () =>
-      (await offers.list({ name: "offers.list-public.v1" })).length > 0,
+      (
+        await offers.list({
+          name: "offers.list-public.v1",
+          filter: { limit: 1 },
+        })
+      ).length > 0,
   },
   recordProvider(
     GUEST_REGISTRATIONS,
