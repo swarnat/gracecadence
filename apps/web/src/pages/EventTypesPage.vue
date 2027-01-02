@@ -10,7 +10,7 @@ import PageHeading from "../components/PageHeading.vue";
 import { fieldDefinition, fieldDraft, type FieldDraft } from "../event-fields";
 import { useSession } from "../session";
 import { useTask } from "../task";
-import type { EventField, EventType } from "../types";
+import type { EventField, EventType, FactKind } from "../types";
 type TemplatePoint = EventType["agendaTemplate"][number] & { key: string };
 const agendaPoints = ref<TemplatePoint[]>([]);
 const agendaBlocks = ref<TemplatePoint[]>([]);
@@ -28,6 +28,7 @@ const session = useSession();
 const permitted = computed(() => session.can("settings.manage"));
 const { run, busy, error, notice } = useTask();
 const types = ref<EventType[]>([]);
+const factKinds = ref<FactKind[]>([]);
 const selected = ref<EventType>();
 const name = ref("");
 const entriesEnabled = ref(false);
@@ -65,13 +66,15 @@ const selectedId = computed({
 function refresh() {
   return run(async () => {
     const id = selected.value?.id;
-    const [availableTypes, teams] = await Promise.all([
+    const [availableTypes, kinds, teams] = await Promise.all([
       result(api.GET("/api/event-types")),
+      result(api.GET("/api/fact-kinds")),
       session.modules?.agenda
         ? result(api.GET("/api/event-types/agenda-teams"))
         : [],
     ]);
     types.value = availableTypes;
+    factKinds.value = kinds;
     agendaTeams.value = teams;
     select(
       types.value.find((item) => item.id === id) ??
@@ -181,6 +184,7 @@ function save() {
       <EventFieldEditor
         v-model="eventFields"
         :title="$t('admin.eventType.eventFields')"
+        :fact-kinds="factKinds"
         :editable="writable"
         :saved-fields="savedIds"
       />

@@ -32,6 +32,7 @@ import type { Database, DatabaseReadClient } from "../../database";
 import { activeEvents, eventPeriod } from "../../event-view";
 import type { UseCaseInput } from "../use-case-input";
 import type { WriteDeps } from "../write-transaction";
+import { createFactUseCases, eventLabel, latestFirst } from "./facts";
 import { eventDataWrite } from "./write";
 
 import { UseCaseError } from "@gemeinde/foundation";
@@ -100,6 +101,24 @@ function types(tx: Prisma.TransactionClient): TypeTransaction {
   return {
     countAgendaTeams: (ids) =>
       tx.group.count({ where: { ...agendaTeamFilter, id: { in: ids } } }),
+    async activeFactUnits(ids) {
+      const kinds = await tx.factKind.findMany({
+        where: { id: { in: ids }, archivedAt: null },
+      });
+      return new Map(kinds.map(({ id, unit }) => [id, unit]));
+    },
+    async listValues(typeId) {
+      const rows = await tx.eventCustomData.findMany({
+        where: { typeId },
+        select: { values: true, event: { select: eventLabel } },
+        orderBy: { event: latestFirst },
+      });
+      return rows.map(({ values, event }) => ({
+        title: event.appointment.title,
+        startsAt: event.appointment.startsAt,
+        values: customValues.parse(values),
+      }));
+    },
     async loadType(id) {
       const row = await tx.eventType.findUnique({ where: { id } });
       return row && eventType.parse(row);
@@ -296,6 +315,7 @@ export function createEventDataUseCases(
 ) {
   const deps: WriteDeps = { db, auth, access };
   return {
+    facts: createFactUseCases(deps),
     changeType: (
       actor: Actor,
       command: UseCaseInput<typeof changeEventType>,

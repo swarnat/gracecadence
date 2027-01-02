@@ -3,6 +3,7 @@ import {
   exportReportCsv,
   getReport,
   type Count,
+  type FactSource,
   type MetricSources,
   type MonthCounts,
   type ReportActor,
@@ -33,6 +34,7 @@ type ReportDatabase = {
 type ReportPorts = {
   principal(actor: AccountActor): ReportActor;
   sources: MetricSources;
+  facts: FactSource[];
   /** Stored days; the database keeps them as midnight in UTC. */
   days: {
     today(): string;
@@ -97,6 +99,7 @@ export function createReportUseCases(db: ReportDatabase, ports: ReportPorts) {
   const port = {
     today: () => ports.days.today(),
     sources: ports.sources,
+    facts: ports.facts,
     campuses: () =>
       db.readOwned("reports", (tx) =>
         tx.campus.findMany({ where: { archivedAt: null }, ...named }),

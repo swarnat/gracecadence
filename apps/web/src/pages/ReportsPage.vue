@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { factEntryPermissions } from "@gemeinde/contracts/access";
 import { reportSections } from "@gemeinde/contracts/reports";
 import { computed, ref, watch } from "vue";
 import { api, result, saveDownload } from "../api";
 import Feedback from "../components/Feedback.vue";
 import PageHeading from "../components/PageHeading.vue";
+import MissingFacts from "../components/reports/MissingFacts.vue";
 import ReportCourse from "../components/reports/ReportCourse.vue";
 import ReportTable from "../components/reports/ReportTable.vue";
 import { berlinDay, formatMonth } from "../date";
@@ -30,9 +32,11 @@ const filter = computed(() => ({
 const loading = useLatest((signal) =>
   result(api.GET("/api/reports", { params: { query: filter.value }, signal })),
 );
+const mayRead = computed(() => session.has("report.read"));
 watch(
   filter,
   () =>
+    mayRead.value &&
     void run(async () => {
       const loaded = await loading.run();
       if (!loaded) return;
@@ -80,18 +84,20 @@ function print() {
 
 <template>
   <PageHeading :title="$t('reports.title')" :summary="$t('reports.summary')">
-    <q-btn flat no-caps :label="$t('common.print')" @click="print" />
-    <q-btn
-      outline
-      color="primary"
-      no-caps
-      :label="$t('reports.export')"
-      :disable="busy"
-      @click="exportCsv"
-    />
+    <template v-if="mayRead">
+      <q-btn flat no-caps :label="$t('common.print')" @click="print" />
+      <q-btn
+        outline
+        color="primary"
+        no-caps
+        :label="$t('reports.export')"
+        :disable="busy"
+        @click="exportCsv"
+      />
+    </template>
   </PageHeading>
   <div class="stack">
-    <section class="panel stack">
+    <section v-if="mayRead" class="panel stack">
       <div class="fields">
         <label class="field"
           >{{ $t("reports.from") }}
@@ -133,12 +139,14 @@ function print() {
         :aria-label="$t('reports.sections.' + key)"
       >
         <h2>{{ $t("reports.sections." + key) }}</h2>
+        <p v-if="!metrics.length" class="muted">{{ $t("reports.noKinds") }}</p>
         <ReportTable
+          v-else
           :label="$t('reports.sections.' + key)"
           :campuses="report.campuses"
           :metrics="metrics"
         />
-        <template v-if="report.months.length > 1">
+        <template v-if="report.months.length > 1 && metrics.length">
           <h3>{{ $t("reports.course") }}</h3>
           <ReportCourse
             :label="$t('reports.course')"
@@ -163,5 +171,8 @@ function print() {
         <p class="hint">{{ $t("reports.noAttendance") }}</p>
       </section>
     </template>
+    <MissingFacts
+      v-if="session.hasAny([...factEntryPermissions, 'settings.manage'])"
+    />
   </div>
 </template>

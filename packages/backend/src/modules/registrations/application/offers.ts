@@ -3,6 +3,7 @@ import {
   offersCreateCommand,
   offersListQuery,
   offersPublishCommand,
+  offersRecordAttendanceCommand,
   offersUpdateCommand,
   offerTypesListQuery,
   type Offer,
@@ -11,6 +12,7 @@ import {
   type OffersCreateCommand,
   type OffersListQuery,
   type OffersPublishCommand,
+  type OffersRecordAttendanceCommand,
   type OffersUpdateCommand,
   type OfferType,
   type OfferTypesListQuery,
@@ -39,7 +41,7 @@ export type OfferableGroup = ScopedGroup & {
   state: GroupInput["state"];
   purpose: GroupTypeInput["purpose"];
   roleIds: string[];
-  offer: { id: string; revision: number } | null;
+  offer: { id: string; revision: number; startsOn: string } | null;
 };
 
 export interface OfferTransaction {
@@ -48,6 +50,7 @@ export interface OfferTransaction {
   create(groupId: string, input: OfferInput): Promise<Offer>;
   update(id: string, input: OfferInput): Promise<Offer>;
   setPublished(id: string, published: boolean): Promise<Offer>;
+  recordAttendance(id: string, attended: number | null): Promise<Offer>;
   /** Gives free places in the group to waiting registrations. */
   assignPlaces(groupId: string): Promise<void>;
 }
@@ -141,6 +144,26 @@ export async function publishOffer(
         "Veröffentlichen kannst du nur Angebote aktiver Gruppen.",
       );
     return tx.setPublished(offerId, published);
+  });
+}
+
+export async function recordAttendance(
+  actor: RegistrationActor,
+  command: OffersRecordAttendanceCommand,
+  port: OfferWrites & { today(): string },
+) {
+  assertWritable(actor);
+  const { offerId, input } = parseInput(offersRecordAttendanceCommand, command);
+  return port.inTransaction(async (tx) => {
+    const group = requireFound(await tx.loadGroupOfOffer(offerId));
+    requirePermission(actor, manage, target(group));
+    const { revision, startsOn } = requireFound(group.offer);
+    assertRevision(revision, input.revision);
+    if (port.today() < startsOn)
+      throw UseCaseError.invalid(
+        "Die Zahl der Teilnehmenden trägst du ab dem ersten Tag ein.",
+      );
+    return tx.recordAttendance(offerId, input.attended);
   });
 }
 

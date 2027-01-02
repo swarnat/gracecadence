@@ -53,6 +53,12 @@ export const eventDataPermissions = [
   "event.data.edit",
 ] as const satisfies readonly Permission[];
 
+/** Rights to enter numbers that the reports add up. */
+export const factEntryPermissions = [
+  "event.data.edit",
+  "registration.manage",
+] as const satisfies readonly Permission[];
+
 /** Rights that let a person open a single event. */
 export const eventOpenPermissions = [
   ...agendaPermissions,

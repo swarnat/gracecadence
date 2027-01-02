@@ -36,6 +36,7 @@ import { wiki } from "./messages/wiki";
 import { offers } from "./messages/offers";
 import { guest } from "./messages/guest";
 import { registrations } from "./messages/registrations";
+import { facts } from "./messages/facts";
 import { reports } from "./messages/reports";
 import { documents } from "./messages/documents";
 import { shell } from "./messages/shell";
@@ -82,6 +83,7 @@ const de = {
   offers,
   guest,
   registrations,
+  facts,
   reports,
   documents,
   shell,

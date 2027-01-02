@@ -1,5 +1,6 @@
 import { defaultBundles } from "./default-bundles";
 import { password } from "@gemeinde/contracts/accounts";
+import { defaultFactKinds } from "@gemeinde/contracts/event-data";
 import { defaultOfferType } from "@gemeinde/contracts/registrations";
 import { hash } from "argon2";
 import { readSeedEnvironment } from "./config";
@@ -49,6 +50,12 @@ async function seedGroupTypes(tx: Transaction) {
         create: { name: role, typeId: type.id },
       });
   }
+}
+
+/** Only at first, so that renamed kinds do not come back. */
+async function seedFactKinds(tx: Transaction) {
+  if (await tx.factKind.count()) return;
+  for (const data of defaultFactKinds) await tx.factKind.create({ data });
 }
 
 async function administrationGroup(tx: Transaction, personId: string) {
@@ -125,6 +132,7 @@ async function seed() {
       });
       await seedBundles(tx);
       await seedGroupTypes(tx);
+      await seedFactKinds(tx);
       await seedAdministrator(tx, env);
     });
   } finally {

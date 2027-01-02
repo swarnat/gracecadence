@@ -125,6 +125,8 @@ import type {
   eventEntry,
   eventField,
   eventType,
+  factKind,
+  missingFacts,
   formField,
 } from "@gemeinde/contracts/event-data";
 import type {
@@ -241,6 +243,8 @@ export type EventItem = z.infer<typeof eventItem>;
 export type EventTemplateInput = z.infer<typeof eventTemplateInput>;
 export type EventTemplateOptions = z.infer<typeof eventTemplateOptions>;
 export type EventTemplateView = z.infer<typeof eventTemplateView>;
+export type FactKind = z.infer<typeof factKind>;
+export type MissingFacts = z.infer<typeof missingFacts>;
 export type EventType = z.infer<typeof eventType>;
 export type FieldValue = z.infer<typeof customValue>;
 export type FieldValues = z.infer<typeof customValues>;

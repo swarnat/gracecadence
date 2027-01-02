@@ -2,6 +2,7 @@ import type {
   EventType,
   EventTypeDetails,
 } from "@gemeinde/contracts/event-data";
+import type { FactUnit } from "@gemeinde/contracts/event-data";
 import type { FormValues } from "@gemeinde/foundation";
 
 export type CustomData = {
@@ -30,6 +31,12 @@ export interface DataRepository {
 }
 export interface TypeTransaction {
   countAgendaTeams(ids: string[]): Promise<number>;
+  /** The units of the kinds that take new fields. */
+  activeFactUnits(ids: string[]): Promise<Map<string, FactUnit>>;
+  /** What events of the type have stored. */
+  listValues(
+    typeId: string,
+  ): Promise<{ title: string; startsAt: Date; values: FormValues }[]>;
   loadType(id: string): Promise<EventType | null>;
   createType(data: Omit<EventType, "id" | "revision">): Promise<EventType>;
   updateType(

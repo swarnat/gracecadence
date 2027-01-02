@@ -19,6 +19,12 @@ export const METRIC_SOURCES = {
   people: Symbol("people metrics"),
 } as const satisfies Record<MetricSourceKey, symbol>;
 
+/** Numbers that people enter for events and offers. */
+export const FACT_SOURCES = {
+  events: Symbol("event facts"),
+  offers: Symbol("offer attendance"),
+} as const;
+
 /** Areas whose texts show images from the image folders. */
 export const IMAGE_USAGE = {
   posts: Symbol("images in posts"),

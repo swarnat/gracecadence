@@ -1,4 +1,10 @@
-import type { MetricsOf, MetricSourceKey } from "@gemeinde/contracts/reports";
+import type { FactUnit } from "@gemeinde/contracts/event-data";
+import type {
+  MetricsOf,
+  MetricSourceKey,
+  MetricSplit,
+  reportSections,
+} from "@gemeinde/contracts/reports";
 import type { Month } from "../domain/months.js";
 
 /** A number for one campus and, if the metric is split, one part. */
@@ -35,3 +41,23 @@ export function tally(
   }
   return [...counts.values()];
 }
+
+/** What one event or offer tells; null where the entry is missing. */
+export type Fact = {
+  campusId: string | null;
+  partId?: string | null;
+  value: number | null;
+};
+/** A number that people enter for events or offers. */
+export type FactSeries = {
+  /** The same in every month. */
+  key: string;
+  section: (typeof reportSections)[number];
+  label: string;
+  rule: string;
+  unit: FactUnit;
+  split?: MetricSplit;
+  facts: Fact[];
+};
+/** The numbers of what began in a month and is not in the future. */
+export type FactSource = (month: Month) => Promise<FactSeries[]>;

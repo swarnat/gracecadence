@@ -21,6 +21,15 @@ export const defaultOfferType = {
   roles: ["Teilnehmer", "Mitarbeit"],
 } as const;
 
+/** Groups whose offers are expected to have a number of participants. */
+export const attendanceStates = [
+  "ACTIVE",
+  "ENDED",
+] as const satisfies readonly z.infer<typeof groupState>[];
+/** Far more than any offer has, to catch typing errors. */
+export const attendedLimit = 100_000;
+const attendedCount = z.number().int().min(0).max(attendedLimit);
+
 export const offerApproval = z.enum(["AUTOMATIC", "MANUAL"]);
 const age = z.number().int().min(offerAgeRange.min).max(offerAgeRange.max);
 
@@ -57,7 +66,10 @@ export const offer = offerInput.extend({
   id,
   revision,
   published: z.boolean(),
+  /** How many people really took part; null until somebody enters it. */
+  attended: attendedCount.nullable(),
 });
+export const offerAttendance = offer.pick({ attended: true, revision: true });
 export const offerPublication = offer.pick({ published: true });
 /**
  * Security levels a form field can have. Nobody sees answers below the level
@@ -138,6 +150,19 @@ export const offersPublishCommand = z.object({
   name: z.literal("offers.publish.v1"),
   offerId: id,
   ...offerPublication.shape,
+});
+/**
+ * Records how many people took part, or clears the number with null. Only a
+ * sum without names is stored.
+ *
+ * Right: `registration.manage` for the group. Errors: `not_found`, `invalid`
+ * before the offer starts, `conflict` for an outdated revision. One write
+ * transaction.
+ */
+export const offersRecordAttendanceCommand = z.object({
+  name: z.literal("offers.record-attendance.v1"),
+  offerId: id,
+  input: offerAttendance,
 });
 /**
  * Lists the groups for registrations with their offers, without archived
@@ -520,6 +545,9 @@ export type OfferFieldsReplaceCommand = z.infer<
 export type OfferFieldsListQuery = z.infer<typeof offerFieldsListQuery>;
 export type OffersCreateCommand = z.infer<typeof offersCreateCommand>;
 export type OffersUpdateCommand = z.infer<typeof offersUpdateCommand>;
+export type OffersRecordAttendanceCommand = z.infer<
+  typeof offersRecordAttendanceCommand
+>;
 export type OffersPublishCommand = z.infer<typeof offersPublishCommand>;
 export type PublicOffer = z.infer<typeof publicOffer>;
 export type PublicOfferDetails = z.infer<typeof publicOfferDetails>;

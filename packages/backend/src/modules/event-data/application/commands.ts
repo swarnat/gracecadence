@@ -5,6 +5,7 @@ import {
   eventTypeCommand,
   type EventDataCommand,
   type EventEntryCommand,
+  type EventField,
   type EventTypeCommand,
   type EventTypeDetails,
   type EventValuesInput,
@@ -12,6 +13,7 @@ import {
 import {
   assertRevision,
   assertWritable,
+  parishDay,
   parseInput,
   requireAllowed,
   requireFound,
@@ -19,6 +21,12 @@ import {
   UseCaseError,
   validateValues,
 } from "@gemeinde/foundation";
+import {
+  assertFactFields,
+  assertFactValues,
+  newFactFields,
+  suitsUnit,
+} from "../domain/facts.js";
 import type {
   DataContext,
   DataTransaction,
@@ -62,6 +70,42 @@ function newAgendaTeamIds(
   );
 }
 
+const germanDay = (at: Date) => parishDay(at).split("-").reverse().join(".");
+/** How many events an error names; the rest is only counted. */
+const namedEvents = 5;
+
+/**
+ * Checks fields that start to feed the reports: the kind must take fields, and
+ * the numbers entered so far must suit it, because they count from now on.
+ */
+async function assertNewFacts(
+  tx: TypeTransaction,
+  fields: EventField[],
+  typeId?: string,
+) {
+  if (!fields.length) return;
+  const units = await tx.activeFactUnits(
+    fields.flatMap(({ fact }) => (fact ? [fact.kindId] : [])),
+  );
+  if (fields.some(({ fact }) => fact && units.get(fact.kindId) !== fact.unit))
+    throw UseCaseError.invalid("Wähle eine aktive Kennzahl.");
+  const stored = typeId ? await tx.listValues(typeId) : [];
+  for (const { id, label, fact } of fields) {
+    const unsuitable = stored.filter(
+      ({ values }) =>
+        fact && values[id] !== undefined && !suitsUnit(fact.unit, values[id]),
+    );
+    if (!unsuitable.length) continue;
+    const named = unsuitable
+      .slice(0, namedEvents)
+      .map(({ title, startsAt }) => `${title} (${germanDay(startsAt)})`);
+    const more = unsuitable.length - named.length;
+    throw UseCaseError.conflict(
+      `Die bisherigen Werte von „${label}“ passen nicht zur Kennzahl. Berichtige zuerst: ${named.join(", ")}${more ? ` und ${String(more)} weitere` : ""}.`,
+    );
+  }
+}
+
 export async function changeEventType(
   command: EventTypeCommand,
   actor: { simulation: boolean; canManage: boolean },
@@ -89,6 +133,12 @@ export async function changeEventType(
       incomingEntryFields,
       previous?.entryFields ?? [],
       eventFields,
+    );
+    assertFactFields(eventFields, entryFields);
+    await assertNewFacts(
+      tx,
+      newFactFields(eventFields, previous?.eventFields),
+      previous?.id,
     );
     const agendaTemplate =
       input.agendaTemplate ?? previous?.agendaTemplate ?? [];
@@ -144,10 +194,13 @@ export async function changeEventData(
       const current = requireFound(data);
       const type = verifyType(current.type, request.input);
       assertRevision(current.revision, request.input.revision);
-      await tx.saveValues(
-        current.id,
-        validateValues(type.eventFields, request.input.values, current.values),
+      const values = validateValues(
+        type.eventFields,
+        request.input.values,
+        current.values,
       );
+      assertFactValues(type.eventFields, values);
+      await tx.saveValues(current.id, values);
     }
     const updated: DataContext = requireFound(
       await tx.loadContext(request.eventId),

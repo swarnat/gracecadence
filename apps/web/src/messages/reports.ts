@@ -7,6 +7,7 @@ export const reports = {
   allCampuses: "Alle Standorte",
   export: "CSV exportieren",
   sections: {
+    EVENTS: "Veranstaltungen",
     SERVICES: "Dienste",
     REGISTRATIONS: "Anmeldungen",
     MEMBERS: "Mitglieder der Gruppen",
@@ -24,6 +25,9 @@ export const reports = {
   noAttendance:
     "Wer an Treffen tatsächlich teilnimmt, wird nicht erfasst und steht deshalb nicht in der Auswertung.",
   parts: "Aufteilung",
+  average: "Durchschnitt: {value}",
+  recorded: "Erfasst für {count} von {expected}",
+  noKinds: "Es gibt noch keine Kennzahlen für Veranstaltungen.",
   course: "Verlauf",
   month: "Monat",
   openServices: "Im Dienstplan ansehen",

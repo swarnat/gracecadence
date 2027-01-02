@@ -3,6 +3,7 @@ import {
   listOffers,
   listOfferTypes,
   publishOffer,
+  recordAttendance,
   updateOffer,
   type OfferReads,
   type OfferTransaction,
@@ -12,6 +13,7 @@ import type {
   OffersCreateCommand,
   OffersListQuery,
   OffersPublishCommand,
+  OffersRecordAttendanceCommand,
   OffersUpdateCommand,
   OfferTypesListQuery,
 } from "@gemeinde/contracts/registrations";
@@ -19,7 +21,7 @@ import type { Prisma } from "@prisma/client";
 import { principal, scopesFor, type Access, type Actor } from "../../access";
 import type { Auth } from "../../auth";
 import type { Database, DatabaseReadClient } from "../../database";
-import { dateLabel, dateObject } from "../../primitives";
+import { dateLabel, dateObject, dayOf } from "../../primitives";
 import type { PlaceAssignment } from "../../registrations-use-cases";
 import type { WriteDeps } from "../write-transaction";
 import { registrationsWrite } from "./write";
@@ -36,6 +38,7 @@ export const offerSelect = {
   maxAge: true,
   description: true,
   publishedAt: true,
+  attended: true,
   revision: true,
   roles: { where: { occupies: true }, select: { roleId: true } },
 } satisfies Prisma.OfferSelect;
@@ -44,7 +47,7 @@ const groupSelect = {
   campusId: true,
   state: true,
   type: { select: { purpose: true, roles: { select: { id: true } } } },
-  offer: { select: { id: true, revision: true } },
+  offer: { select: { id: true, revision: true, startsOn: true } },
 } satisfies Prisma.GroupSelect;
 
 export const rolesByName = {
@@ -109,9 +112,10 @@ export async function loadOfferableGroup(
 ) {
   const group = await db.group.findFirst({ where, select: groupSelect });
   if (!group) return null;
-  const { type, ...rest } = group;
+  const { type, offer, ...rest } = group;
   return {
     ...rest,
+    offer: offer && { ...offer, startsOn: dateLabel(offer.startsOn) },
     purpose: type.purpose,
     roleIds: type.roles.map(({ id }) => id),
   };
@@ -153,6 +157,13 @@ function store(
       await tx.offer.updateMany({
         where: { id, publishedAt: published ? null : { not: null } },
         data: { publishedAt: published ? new Date() : null },
+      });
+      return load(id);
+    },
+    async recordAttendance(id, attended) {
+      await tx.offer.update({
+        where: { id },
+        data: { attended, revision: { increment: 1 } },
       });
       return load(id);
     },
@@ -210,6 +221,11 @@ export function createOfferUseCases(
       updateOffer(principal(actor), command, writes(actor)),
     publish: (actor: Actor, command: OffersPublishCommand) =>
       publishOffer(principal(actor), command, writes(actor)),
+    recordAttendance: (actor: Actor, command: OffersRecordAttendanceCommand) =>
+      recordAttendance(principal(actor), command, {
+        ...writes(actor),
+        today: () => dayOf(),
+      }),
     list: (actor: Actor, query: OffersListQuery) =>
       listOffers(principal(actor), query, read),
     listTypes: (actor: Actor, query: OfferTypesListQuery) =>

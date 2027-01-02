@@ -1,7 +1,6 @@
 import { tally, type MetricSource } from "@gemeinde/backend/reports";
 import type { PositionState } from "@prisma/client";
 import type { Database } from "../../database";
-import { activeEvents } from "../../event-view";
 
 const filled: ReadonlySet<PositionState> = new Set([
   "ACCEPTED",
@@ -18,9 +17,9 @@ export const createServiceMetrics =
         archivedAt: null,
         state: { not: "CANCELED" },
         event: {
-          ...activeEvents,
+          archivedAt: null,
           appointment: {
-            ...activeEvents.appointment,
+            archivedAt: null,
             startsAt: { gte: from, lt: until },
           },
         },

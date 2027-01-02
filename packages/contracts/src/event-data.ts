@@ -14,6 +14,41 @@ export const eventFieldKind = z.enum([
   "YES_NO",
   "CHOICE",
 ]);
+/** What a number of an event counts; fixed once the kind exists. */
+export const factUnit = z.enum(["COUNT", "EURO"]);
+/**
+ * A number that the reports add up over all event types, such as visitors. An
+ * archived kind still counts but takes no more fields.
+ */
+export const factKind = z.object({
+  id,
+  name,
+  unit: factUnit,
+  archivedAt: archiveDate,
+});
+/** The kinds that the seed creates. */
+export const defaultFactKinds = [
+  { name: "Besucher", unit: "COUNT" },
+  { name: "Kollekte", unit: "EURO" },
+] as const;
+export const factKindInput = factKind.pick({ name: true, unit: true });
+export const factKindUpdate = z.object({
+  name: name.optional(),
+  archived: z.boolean().optional(),
+});
+/** Past events of the last year without a number that the reports need. */
+export const missingFacts = z.object({
+  entries: z
+    .object({
+      id,
+      title: name,
+      startsAt: instant,
+      /** The fields to fill in. */
+      labels: z.string().array(),
+    })
+    .array(),
+  hasMore: z.boolean(),
+});
 /** A field that people define themselves; its `id` and `kind` stay fixed. */
 export const formField = z.object({
   id,
@@ -27,7 +62,11 @@ export const formField = z.object({
     .union([z.string().trim().min(1).max(5000), z.number(), z.boolean()])
     .optional(),
 });
-export const eventField = formField.extend({ inList: z.boolean() });
+export const eventField = formField.extend({
+  inList: z.boolean(),
+  /** The kind that the numbers of this field count for. */
+  fact: z.object({ kindId: id, unit: factUnit }).optional(),
+});
 export const eventTypeInput = z.object({
   name,
   entriesEnabled: z.boolean().optional(),
@@ -170,6 +209,40 @@ export const eventEntryCommand = z.discriminatedUnion("name", [
   eventEntriesRestoreCommand,
 ]);
 
+/**
+ * Creates a kind of number for the reports. Right: `settings.manage`. Errors:
+ * `conflict` for a name that exists. One write transaction.
+ */
+export const factKindsCreateCommand = z.object({
+  name: z.literal("fact-kinds.create.v1"),
+  input: factKindInput,
+});
+/**
+ * Renames, archives or restores a kind; its unit stays. Right:
+ * `settings.manage`. Errors: `not_found`, `conflict` for a name that exists.
+ * One write transaction.
+ */
+export const factKindsUpdateCommand = z.object({
+  name: z.literal("fact-kinds.update.v1"),
+  factKindId: id,
+  input: factKindUpdate,
+});
+export const factKindCommand = z.discriminatedUnion("name", [
+  factKindsCreateCommand,
+  factKindsUpdateCommand,
+]);
+/** All kinds by name. Right: `settings.manage`. Reads only. */
+export const factKindsListQuery = z.object({
+  name: z.literal("fact-kinds.list.v1"),
+});
+/**
+ * Past events of the last year that lack a number, the latest first. Lists
+ * only events whose data the actor may edit. Reads only.
+ */
+export const missingFactsListQuery = z.object({
+  name: z.literal("event-data.list-missing-facts.v1"),
+});
+
 export const eventTypesListQuery = z.object({
   name: z.literal("event-types.list.v1"),
 });
@@ -204,6 +277,12 @@ export const eventDataQueries = z.discriminatedUnion("name", [
 ]);
 
 export type EventTypeCommand = z.infer<typeof eventTypeCommand>;
+export type FactUnit = z.infer<typeof factUnit>;
+export type FactKind = z.infer<typeof factKind>;
+export type FactKindCommand = z.infer<typeof factKindCommand>;
+export type FactKindsListQuery = z.infer<typeof factKindsListQuery>;
+export type MissingFacts = z.infer<typeof missingFacts>;
+export type MissingFactsListQuery = z.infer<typeof missingFactsListQuery>;
 export type EventDataCommand = z.infer<typeof eventDataCommand>;
 export type EventEntryCommand = z.infer<typeof eventEntryCommand>;
 export type EventDataQuery = z.infer<typeof eventDataQueries>;

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { metrics } from "@gemeinde/contracts/reports";
+import { factRules, metrics } from "@gemeinde/contracts/reports";
 import { describe, expect, it } from "vitest";
 
 const page = readFileSync(
@@ -23,5 +23,9 @@ describe("documented metrics", () => {
     expect(rows).toEqual(
       Object.values(metrics).map(({ label, rule }) => [label, rule]),
     );
+  });
+
+  it("explains the numbers that people enter", () => {
+    for (const rule of Object.values(factRules)) expect(page).toContain(rule);
   });
 });

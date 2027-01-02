@@ -6,6 +6,7 @@ import {
   offersListPublicQuery,
   offersListQuery,
   offersPublishCommand,
+  offersRecordAttendanceCommand,
   offersUpdateCommand,
   offerTypesListQuery,
   registrationsApproveCommand,
@@ -77,9 +78,17 @@ import {
   REGISTRATION_TRANSFERS,
 } from "../registrations-use-cases";
 import { createRegistrationErasure } from "../infrastructure/registrations/erasure";
-import { createRegistrationMetrics } from "../infrastructure/registrations/metrics";
+import {
+  createOfferAttendance,
+  createRegistrationMetrics,
+} from "../infrastructure/registrations/metrics";
 import { recordProvider } from "./record-provider";
-import { METRIC_SOURCES, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import {
+  FACT_SOURCES,
+  METRIC_SOURCES,
+  PERSON_DISCLOSURE,
+  PERSON_ERASURE,
+} from "./tokens";
 import { createRegistrationDisclosure } from "../infrastructure/registrations/disclosure";
 
 const OFFER_USE_CASES = Symbol("offer use cases");
@@ -142,6 +151,7 @@ function registrationOperations({
       operation(offersCreateCommand, offers.create),
       operation(offersUpdateCommand, offers.update),
       operation(offersPublishCommand, offers.publish),
+      operation(offersRecordAttendanceCommand, offers.recordAttendance),
       operation(offerFieldsReplaceCommand, fields.replace),
       operation(registrationsSubmitCommand, registrations.submit),
       operation(registrationsRegisterCommand, registrations.register),
@@ -170,6 +180,11 @@ export const registrationProviders: Provider[] = [
     provide: METRIC_SOURCES.registrations,
     inject: [Database],
     useFactory: createRegistrationMetrics,
+  },
+  {
+    provide: FACT_SOURCES.offers,
+    inject: [Database],
+    useFactory: createOfferAttendance,
   },
   {
     provide: PLACEMENT_EFFECTS,

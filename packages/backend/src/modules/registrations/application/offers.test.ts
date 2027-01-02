@@ -9,6 +9,7 @@ import {
   listOffers,
   listOfferTypes,
   publishOffer,
+  recordAttendance,
   updateOffer,
   type OfferTransaction,
 } from "./offers.js";
@@ -62,7 +63,13 @@ function memory(change: Partial<Loaded> = {}) {
   const assigned: string[] = [];
   const publications: boolean[] = [];
   function save(revision: number, terms: OfferInput) {
-    const offer = { ...terms, id: ids.offer, revision, published: false };
+    const offer = {
+      ...terms,
+      id: ids.offer,
+      revision,
+      published: false,
+      attended: null,
+    };
     group = { ...group, offer };
     saved.push(offer);
     return Promise.resolve(offer);
@@ -75,8 +82,22 @@ function memory(change: Partial<Loaded> = {}) {
     update: (_id, terms) => save((group.offer?.revision ?? 0) + 1, terms),
     setPublished(id, published) {
       publications.push(published);
-      return Promise.resolve({ ...input, id, revision: 0, published });
+      return Promise.resolve({
+        ...input,
+        id,
+        revision: 0,
+        published,
+        attended: null,
+      });
     },
+    recordAttendance: (id, attended) =>
+      Promise.resolve({
+        ...input,
+        id,
+        revision: 4,
+        published: false,
+        attended,
+      }),
     assignPlaces(groupId) {
       assigned.push(groupId);
       return Promise.resolve();
@@ -100,7 +121,8 @@ const update = (revision: number, change: Partial<OfferInput> = {}) =>
     offerId: ids.offer,
     input: { ...input, revision, ...change },
   }) as const;
-const configured = { offer: { id: ids.offer, revision: 3 } };
+const startsOn = "2027-07-10";
+const configured = { offer: { id: ids.offer, revision: 3, startsOn } };
 const code = (value: string) =>
   expect.objectContaining({ code: value }) as Error;
 
@@ -262,5 +284,39 @@ describe("offer configuration", () => {
       await expect(
         createOffer(manager, create(change), memory()),
       ).rejects.toThrow(code("invalid"));
+  });
+});
+
+describe("recordAttendance", () => {
+  const record = (attended: number | null, revision = 3) => ({
+    name: "offers.record-attendance.v1" as const,
+    offerId: ids.offer,
+    input: { attended, revision },
+  });
+  const on = (today: string) => ({
+    ...memory(configured),
+    today: () => today,
+  });
+
+  it("takes a number from the first day on and can clear it", async () => {
+    for (const attended of [0, 42, null])
+      expect(
+        await recordAttendance(campLeader, record(attended), on(startsOn)),
+      ).toMatchObject({ attended });
+    await expect(
+      recordAttendance(campLeader, record(42), on("2027-07-09")),
+    ).rejects.toThrow(code("invalid"));
+  });
+
+  it("needs the right, a current revision and a whole number", async () => {
+    for (const [by, command, error] of [
+      [otherCampus, record(1), "forbidden"],
+      [manager, record(1, 2), "conflict"],
+      [manager, record(-1), "invalid"],
+      [manager, record(1.5), "invalid"],
+    ] as const)
+      await expect(recordAttendance(by, command, on(startsOn))).rejects.toThrow(
+        code(error),
+      );
   });
 });

@@ -45,6 +45,13 @@ export function formatNumber(value: number) {
   return cached.format(value);
 }
 
+/** Amount in euros, for example "1.234,50 €". */
+export const formatMoney = (value: number) =>
+  new Intl.NumberFormat(displayLocale, {
+    style: "currency",
+    currency: "EUR",
+  }).format(value);
+
 export const berlinDay = (value: Date | string = new Date()) =>
   dates.format(new Date(value));
 export const berlinTime = (value: Date | string) =>

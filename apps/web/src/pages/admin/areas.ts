@@ -47,6 +47,9 @@ export const adminAreaViews: Record<
     component: defineAsyncComponent(named),
     props: { resource: "person-statuses" },
   },
+  kennzahlen: {
+    component: defineAsyncComponent(() => import("./AdminFactKinds.vue")),
+  },
   kontakt: {
     component: defineAsyncComponent(() => import("./AdminContact.vue")),
   },
@@ -124,6 +127,11 @@ function usePlainAreas() {
   const { t } = useI18n();
   const session = useSession();
   return (): AdminArea[] => [
+    {
+      key: "kennzahlen",
+      label: t("facts.title"),
+      show: session.has(manage.settings),
+    },
     {
       key: "kontakt",
       label: t("contact.admin"),

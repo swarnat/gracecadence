@@ -1,10 +1,25 @@
 # Auswertungen
 
-Unter **Auswertungen** stehen Zahlen zu Diensten, Anmeldungen, Gruppen und Personen. Du wählst einen Monat oder bis zu zwölf Monate und siehst die Standorte nebeneinander, dazu die Summe und denselben Zeitraum im Vorjahr. Bei mehreren Monaten zeigt **Verlauf** die Entwicklung.
+Unter **Auswertungen** stehen Zahlen zu Veranstaltungen, Diensten, Anmeldungen, Gruppen und Personen. Du wählst einen Monat oder bis zu zwölf Monate und siehst die Standorte nebeneinander, dazu die Summe und denselben Zeitraum im Vorjahr. Bei mehreren Monaten zeigt **Verlauf** die Entwicklung.
 
 Dafür brauchst du das Recht **Auswertungen sehen**. Gilt es nur für einen Standort, siehst du nur dessen Zahlen. Die Spalte **Ohne Standort** sehen alle, bei denen das Recht für die ganze Gemeinde gilt. Namen erscheinen in den Auswertungen nicht.
 
 Mit **CSV exportieren** öffnest du dieselben Zahlen samt Zählregeln in einer Tabellenkalkulation. **Drucken** erzeugt eine Fassung ohne Menü.
+
+## Besucher, Kollekte und andere Zahlen
+
+Besucherzahlen, Kollekten und ähnliche Zahlen trägst du selbst ein. Damit sie in den Auswertungen erscheinen, sind einmalig zwei Schritte nötig:
+
+1. Unter **Verwaltung → Kennzahlen** stehen **Besucher** und **Kollekte** schon bereit. Weitere Kennzahlen legst du mit Name und Einheit an, also **Anzahl** oder **Euro**.
+2. Unter **Verwaltung → Veranstaltungstypen** wählst du bei einem Feld vom Typ **Zahl** unter **Kennzahl**, wofür es zählt. Verwenden mehrere Veranstaltungstypen dieselbe Kennzahl, zählt die Auswertung alle zusammen. Bereits eingetragene Werte zählen mit.
+
+Dafür brauchst du das Recht **Gemeindeeinstellungen verwalten**. Verknüpfte Felder haben keine Vorbelegung, damit niemand versehentlich eine falsche Zahl speichert.
+
+Nach der Veranstaltung trägst du die Zahl auf ihrer Seite unter **Zusatzinfos** ein. Bei Freizeiten und Kursen steht auf der Seite des Angebots ab dem ersten Tag das Feld **Zahl der Teilnehmenden**.
+
+Unter **Auswertungen → Fehlende Zahlen** siehst du, wo im letzten Jahr noch etwas fehlt. **Eintragen** führt dich direkt zum passenden Formular. War niemand da oder gab es keine Kollekte, trage 0 ein. Die Liste zeigt nur, was du selbst bearbeiten darfst. Sie erscheint auch ohne das Recht **Auswertungen sehen**.
+
+In der Auswertung steht neben der Summe, für wie viele Veranstaltungen eine Zahl eingetragen ist, zum Beispiel „Erfasst für 3 von 4“, und der Durchschnitt. Solche Zahlen kannst du jederzeit berichtigen, auch für vergangene Monate.
 
 ## Was gezählt wird
 
@@ -22,6 +37,10 @@ Mit **CSV exportieren** öffnest du dieselben Zahlen samt Zählregeln in einer T
 | Eintritte                         | Aktive Mitgliedschaften, die in diesem Monat beginnen. Ein Wechsel der Rolle in derselben Gruppe ist kein Eintritt.                                                             |
 | Austritte                         | Aktive Mitgliedschaften, deren letzter Tag in diesem Monat liegt. Ein Wechsel der Rolle in derselben Gruppe ist kein Austritt.                                                  |
 | Personen                          | Alle erfassten Personen am letzten Tag des Monats, aufgeteilt nach Status. Archivierte und zusammengeführte Personen zählen nicht.                                              |
+
+**Kennzahlen für Veranstaltungen:** Summe der Zahlen, die unter Zusatzinfos für Veranstaltungen eingetragen sind, die in diesem Monat begonnen haben. Fehlende Angaben zählen nicht als 0. Der Durchschnitt teilt nur durch Veranstaltungen mit Angabe.
+
+**Teilnehmende an Angeboten:** Summe der Zahl der Teilnehmenden, die auf den Seiten der Angebote eingetragen ist, die in diesem Monat begonnen haben. Fehlende Angaben zählen nicht als 0.
 
 Wie viele Menschen an einem Treffen tatsächlich teilnehmen, wird nicht erfasst. Eine Zusage zum Dienst und eine bestätigte Anmeldung sagen nur, wer zugesagt hat oder angemeldet ist.
 

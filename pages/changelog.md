@@ -6,6 +6,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Features
 
+- **Besucher und Kollekte:** Zahlenfelder in den Zusatzinfos einer Veranstaltung lassen sich mit Kennzahlen wie **Besucher** oder **Kollekte** verknüpfen. Die Auswertung zählt sie über alle Veranstaltungstypen zusammen und nennt den Durchschnitt. Bei Angeboten trägst du die Zahl der Teilnehmenden ein. Unter **Fehlende Zahlen** siehst du, wo noch etwas fehlt. Mehr dazu unter [Besucher, Kollekte und andere Zahlen](./auswertungen.md#besucher-kollekte-und-andere-zahlen).
 - **Auswertungen:** Unter **Auswertungen** siehst du je Monat und Standort, wie viele Dienste besetzt und offen sind, wie viele Anmeldungen es gibt und wie sich Gruppen und Personen entwickeln, mit Vergleich zum Vorjahr und CSV-Export. An jeder Zahl steht, was sie zählt. Dafür gibt es das Recht **Auswertungen sehen**. Mehr dazu unter [Auswertungen](./auswertungen.md).
 - **Newsletter:** Wer möchte, abonniert Neuigkeiten unter **Mein Konto** oder ohne Konto auf einer öffentlichen Seite. Unter **Verwaltung → Newsletter** schreibst du Ausgaben mit demselben Editor wie bei Beiträgen, testest und verschickst sie. Jede E-Mail enthält einen Link zum Abbestellen. Mehr dazu unter [Newsletter](./newsletter.md).
 - **Serienbriefe:** Unter **Nachrichten** erstellst du Briefe als PDF, zum Beispiel für Personen ohne E-Mail-Adresse. Mehr dazu unter [Serienbriefe](./verwaltung.md#serienbriefe).
