@@ -76,8 +76,8 @@ async function change(
 const done = { ok: true as const };
 
 export async function publishEvent(
-  command: EventsPublishCommand,
   actor: Actor,
+  command: EventsPublishCommand,
   port: PublicationPort,
 ) {
   assertWritable(actor);
@@ -90,8 +90,8 @@ export async function publishEvent(
 }
 
 export async function withdrawEvent(
-  command: EventsWithdrawCommand,
   actor: Actor,
+  command: EventsWithdrawCommand,
   port: PublicationPort,
 ) {
   assertWritable(actor);
@@ -103,8 +103,8 @@ export async function withdrawEvent(
 }
 
 export async function getEventPublication(
-  query: EventsGetPublicationQuery,
   actor: Pick<Actor, "canPublish">,
+  query: EventsGetPublicationQuery,
   reads: PublicationReads,
 ): Promise<EventPublication> {
   const { eventId } = parseInput(eventsGetPublicationQuery, query);
