@@ -142,7 +142,21 @@ test("zeigt Termine und Abkündigungen im Foyer", async ({
   });
   const { id: announcementId } = (await upload.json()) as { id: string };
 
+  // Typing is possible only once loading can no longer overwrite it.
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/directory", async (route) => {
+    await held;
+    await route.continue();
+  });
   await page.goto(url() + "/verwaltung/bildschirme");
+  await expect(
+    page.getByText("Ein Bildschirm zeigt die veröffentlichte"),
+  ).toBeVisible();
+  await expect(page.getByLabel("Name")).toHaveCount(0);
+  release();
   await page.getByLabel("Name").fill("Eingang");
   await page.getByLabel("Standort").selectOption({ label: "Foyer" });
   await page.getByLabel("Abwechselnd die Abkündigungen zeigen").check();

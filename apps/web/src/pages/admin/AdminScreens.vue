@@ -57,9 +57,12 @@ const form = useEntityForm<Screen, ScreenInput>({
   reload: load,
 });
 const { draft, id: editedId } = form;
+/** Loading would overwrite what somebody typed before. */
+const loaded = ref(false);
 void run(async () => {
   await store.ensure("directory");
   form.edit();
+  loaded.value = true;
   await load();
 });
 /** Switching the announcements off is always possible. */
@@ -121,7 +124,7 @@ async function revoke({ id, name }: Screen) {
     </div>
   </div>
   <form
-    v-if="!session.readOnly"
+    v-if="loaded && !session.readOnly"
     class="stack"
     @submit.prevent="run(form.save, 'common.saved')"
   >

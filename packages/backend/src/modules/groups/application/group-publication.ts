@@ -125,7 +125,16 @@ export async function getGroupPublication(
   const { groupId } = parseInput(groupsGetPublicationQuery, query);
   const group = requireFound(await port.load(groupId));
   requireAllowed(mayPublish(actor, group));
-  return group.publication;
+  // An offer has no text here; one from before it became an offer would stop
+  // every later change.
+  return isOfferGroup(group)
+    ? {
+        ...group.publication,
+        published: false,
+        description: "",
+        meetingTimes: "",
+      }
+    : group.publication;
 }
 
 interface PublicGroupPort {
