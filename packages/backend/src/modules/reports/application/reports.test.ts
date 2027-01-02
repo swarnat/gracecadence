@@ -60,8 +60,8 @@ function memory(numbers: Numbers, today = "2027-02-10") {
     sources,
     campuses: () =>
       Promise.resolve([
-        { id: north, name: "Nord" },
-        { id: south, name: "Süd" },
+        { id: north, name: "Nord", archived: false },
+        { id: south, name: "Süd", archived: true },
       ]),
     partNames: (split: string) =>
       Promise.resolve(
@@ -142,6 +142,15 @@ describe("getReport", () => {
       });
   });
 
+  it("keeps the column of an archived campus while it has numbers", async () => {
+    const names = async (numbers: Numbers) =>
+      (
+        await getReport(query("2027-02"), everywhere, memory(numbers).port)
+      ).campuses.map(({ name }) => name);
+    expect(await names(open)).toEqual(["Nord", "Süd", "Ohne Standort"]);
+    expect(await names(() => ({}))).toEqual(["Nord", "Ohne Standort"]);
+  });
+
   it("takes the last month of what exists and never guesses", async () => {
     const { port } = memory(() => ({
       people: [{ campusId: north, value: 7 }],
@@ -151,7 +160,7 @@ describe("getReport", () => {
     ).toMatchObject({ total: 7, months: [null, 7], previous: null });
     expect(
       await numbersOf("people", query("2027-01"), everywhere, port),
-    ).toMatchObject({ total: null, campuses: [null, null, null], parts: [] });
+    ).toMatchObject({ total: null, campuses: [null, null], parts: [] });
   });
 
   it("rejects a period that runs backwards or is too long", async () => {

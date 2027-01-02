@@ -25,6 +25,7 @@ import { countsNow } from "../domain/closing.js";
 import { monthOf, monthsBetween, shiftMonth } from "../domain/months.js";
 import type { MonthCounts } from "./close-months.js";
 import type { Count, MetricSources } from "./sources.js";
+import { withoutUnusedCampuses } from "./used-campuses.js";
 
 export type ReportActor = Principal<Permission, { campusId: string | null }>;
 type Campus = { id: string | null; name: string };
@@ -32,8 +33,8 @@ type Campus = { id: string | null; name: string };
 type ReportPort = {
   today(): string;
   sources: MetricSources;
-  /** The campuses in use, by name. */
-  campuses(): Promise<{ id: string; name: string }[]>;
+  /** All campuses by name; archived ones keep their numbers. */
+  campuses(): Promise<{ id: string; name: string; archived: boolean }[]>;
   partNames(split: MetricSplit): Promise<ReadonlyMap<string, string>>;
   /** The stored numbers of the closed ones among the months. */
   closed(
@@ -47,15 +48,15 @@ const noCampus: Campus = { id: null, name: "Ohne Standort" };
 const noPart = "Ohne Angabe";
 
 /** The columns somebody may see, or the one they chose. */
-async function visibleCampuses(
+function visibleCampuses(
   actor: ReportActor,
-  port: ReportPort,
+  all: Campus[],
   campusId?: string,
-): Promise<Campus[]> {
+): Campus[] {
   const mayRead = ({ id }: Campus) =>
     actor.allows(readReports, { campusId: id });
   if (campusId) requireAllowed(actor.allows(readReports, { campusId }));
-  const campuses = [...(await port.campuses()), noCampus].filter(mayRead);
+  const campuses = [...all, noCampus].filter(mayRead);
   requireAllowed(campuses.length > 0);
   return campusId ? campuses.filter(({ id }) => id === campusId) : campuses;
 }
@@ -146,7 +147,12 @@ async function buildReport(
   actor: ReportActor,
   port: ReportPort,
 ): Promise<Report> {
-  const campuses = await visibleCampuses(actor, port, filter.campusId);
+  const all = await port.campuses();
+  const campuses = visibleCampuses(
+    actor,
+    all.map(({ id, name }) => ({ id, name })),
+    filter.campusId,
+  );
   const visible = new Set(campuses.map(({ id }) => id));
   const months = monthsBetween(filter.from, filter.to);
   const yearBefore = months.map((month) => shiftMonth(month, -12));
@@ -156,7 +162,7 @@ async function buildReport(
     GROUP_TYPE: await port.partNames("GROUP_TYPE"),
     STATUS: await port.partNames("STATUS"),
   } satisfies Record<MetricSplit, ReadonlyMap<string, string>>;
-  return {
+  const report: Report = {
     months,
     campuses,
     metrics: keysOf(metrics).map((key) => {
@@ -190,6 +196,10 @@ async function buildReport(
       };
     }),
   };
+  return withoutUnusedCampuses(
+    report,
+    new Set(all.flatMap(({ id, archived }) => (archived ? [id] : []))),
+  );
 }
 
 export async function getReport(
