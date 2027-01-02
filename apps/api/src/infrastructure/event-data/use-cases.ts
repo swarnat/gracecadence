@@ -109,7 +109,8 @@ function types(tx: Prisma.TransactionClient): TypeTransaction {
     },
     async listValues(typeId) {
       const rows = await tx.eventCustomData.findMany({
-        where: { typeId },
+        // Nobody can correct archived events, and no report counts them.
+        where: { typeId, event: activeEvents },
         select: { values: true, event: { select: eventLabel } },
         orderBy: { event: latestFirst },
       });
