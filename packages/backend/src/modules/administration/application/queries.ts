@@ -32,6 +32,7 @@ export async function listVisibleDirectory<Entry>(
           "group.edit",
           "venue.manage",
           "eventGroup.manage",
+          "public.publish",
         ].includes(permission)),
   );
   const ids = (kind: EffectivePermission["scope"]["kind"]) =>

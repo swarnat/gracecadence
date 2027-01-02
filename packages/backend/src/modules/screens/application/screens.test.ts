@@ -68,7 +68,8 @@ function memory(events: PublicEvent[] = []) {
     findByToken: (token) => Promise.resolve(screens.get(token) ?? null),
     events: () => Promise.resolve(events),
     announcements: {
-      ids: () => Promise.resolve([announcement]),
+      list: () =>
+        Promise.resolve([{ id: announcement, deleteOn: "2027-01-31" }]),
       image: (id) => Promise.resolve(id === announcement ? image : null),
     },
   };
@@ -149,7 +150,7 @@ describe("foyer screens", () => {
     const { token } = await create();
     const shown = await viewScreen({ name: "screens.view.v1", token }, content);
     expect(shown.events).toEqual([today, tomorrow]);
-    expect(shown.announcementIds).toEqual([]);
+    expect(shown.announcements).toEqual([]);
   });
 
   it("gives out images only to a screen that shows them", async () => {
@@ -168,7 +169,7 @@ describe("foyer screens", () => {
     const switchedOff = { ...content, announcements: undefined };
     expect(
       await viewScreen({ name: "screens.view.v1", token }, switchedOff),
-    ).toMatchObject({ announcementIds: [] });
+    ).toMatchObject({ announcements: [] });
 
     await revokeScreen(
       office,

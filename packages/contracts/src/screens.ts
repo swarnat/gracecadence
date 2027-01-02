@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { announcementItem } from "./announcements.js";
 import { publicEvent } from "./event-publication.js";
 import { id, instant, name } from "./scalars.js";
 
@@ -59,8 +60,11 @@ export const screenLink = z.object({ token });
 export const screenView = z.object({
   /** Published events of the period that are not over yet. */
   events: publicEvent.array(),
-  /** Announcements in their order; each image is loaded by its own. */
-  announcementIds: id.array(),
+  /**
+   * Announcements in their order; each image is loaded by its own. The last
+   * day lets the screen drop an image without a network too.
+   */
+  announcements: announcementItem.pick({ id: true, deleteOn: true }).array(),
 });
 /** The link is the right. Errors: `not_found` if it was revoked. */
 export const screensViewQuery = z.object({

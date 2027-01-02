@@ -10487,7 +10487,12 @@ export interface operations {
               };
               canceled: boolean;
             }[];
-            announcementIds: string[];
+            announcements: {
+              /** Format: uuid */
+              id: string;
+              /** Format: date */
+              deleteOn: string;
+            }[];
           };
         };
       };

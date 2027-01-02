@@ -32,9 +32,10 @@ export function screenSteps(
       events: events.slice(page * eventsPerPage, (page + 1) * eventsPerPage),
     }),
   );
-  const pictures = view.announcementIds.flatMap((id) => {
+  const today = berlinDay(now);
+  const pictures = view.announcements.flatMap(({ id, deleteOn }) => {
     const image = images.get(id);
-    return image ? [{ key: id, image }] : [];
+    return image && deleteOn >= today ? [{ key: id, image }] : [];
   });
   const steps = [...pages, ...pictures];
   return steps.length ? steps : [{ key: "empty", events: [] }];

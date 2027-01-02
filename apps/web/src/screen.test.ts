@@ -11,6 +11,8 @@ const event = (
 const ids = (steps: ReturnType<typeof screenSteps>) =>
   steps.map(({ events, image }) => image ?? events.map(({ id }) => id));
 
+const keep = (id: string, deleteOn = "2027-01-31") => ({ id, deleteOn });
+
 /** Saturday evening in the parish; "late" ends after midnight. */
 const evening = new Date("2027-01-02T22:30:00Z");
 const late = event("late", "2027-01-02T21:00:00Z", "2027-01-02T23:30:00Z");
@@ -24,7 +26,7 @@ const sunday = event("sunday", "2027-01-03T09:00:00Z", "2027-01-03T10:00:00Z");
 
 describe("foyer screen", () => {
   it("drops what is over by the clock, without a new answer", () => {
-    const view = { events: [canceled, late, sunday], announcementIds: [] };
+    const view = { events: [canceled, late, sunday], announcements: [] };
     const at = (now: string) =>
       ids(screenSteps(view, new Map(), new Date(now)));
     expect(ids(screenSteps(view, new Map(), evening))).toEqual([
@@ -37,7 +39,7 @@ describe("foyer screen", () => {
 
   it("splits events into pages and adds only loaded images", () => {
     const events = ["a", "b", "c", "d", "e"].map((id) => ({ ...sunday, id }));
-    const view = { events, announcementIds: ["first", "second"] };
+    const view = { events, announcements: [keep("first"), keep("second")] };
     const images = new Map([["second", "blob:2"]]);
     expect(ids(screenSteps(view, images, evening))).toEqual([
       ["a", "b", "c", "d"],
@@ -47,6 +49,14 @@ describe("foyer screen", () => {
     expect(ids(screenSteps({ ...view, events: [] }, images, evening))).toEqual([
       "blob:2",
     ]);
+  });
+
+  it("drops an announcement after its last day, without a new answer", () => {
+    const view = { events: [], announcements: [keep("basar", "2027-01-02")] };
+    const images = new Map([["basar", "blob:basar"]]);
+    const at = (now: string) => ids(screenSteps(view, images, new Date(now)));
+    expect(at("2027-01-02T22:59:00Z")).toEqual(["blob:basar"]);
+    expect(at("2027-01-02T23:00:00Z")).toEqual([[]]);
   });
 
   it("names the day as seen from today", () => {

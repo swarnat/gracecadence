@@ -137,6 +137,30 @@ describe("public pages", () => {
     expect((await edda.call(publication, "PUT", body)).status).toBe(200);
   });
 
+  it("lets somebody who only publishes find and open the events", async () => {
+    const { eventGroupId, event } = await place("Freigabeort");
+    const { id } = await event("Lesung");
+    const { id: foreign } = await (await place("Fremdort")).event("Vortrag");
+    const { id: personId } = await person("Pia", "pia@example.test");
+    const publishers = await group("Nur Freigabe", "USER");
+    await member(
+      publishers.id,
+      personId,
+      requireFixture(publishers.roles[0]).id,
+    );
+    await invite(personId, "pia@example.test");
+    await grant(publishers.id, "public.publish", "EVENT_GROUP", eventGroupId);
+    const pia = await login("pia@example.test");
+    const period = new URLSearchParams({ from: futureStart, to: futureEnd });
+    const found = await pia.json<{ id: string }[]>(
+      "/api/events?" + period.toString(),
+    );
+    expect(found.map((item) => item.id)).toEqual([id]);
+    expect((await pia.call("/api/events/" + id)).status).toBe(200);
+    expect((await pia.call("/api/events/" + foreign)).status).toBe(403);
+    expect(await pia.json("/api/event-groups")).toHaveLength(1);
+  });
+
   it("passes the publication of a series on, also after a split", async () => {
     const { campusId, venueId, series } = await place("Serienort");
     const { eventIds } = await series("Andacht", 4);

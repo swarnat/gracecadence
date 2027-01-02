@@ -50,10 +50,10 @@ export function createEmbedOrigins(db: Database, auth: Auth, access: Access) {
   });
   return {
     add: (actor: Actor, command: EmbedOriginsAddCommand) =>
-      addEmbedOrigin(command, capabilities(actor), port(actor)),
+      addEmbedOrigin(capabilities(actor), command, port(actor)),
     remove: (actor: Actor, command: EmbedOriginsRemoveCommand) =>
-      removeEmbedOrigin(command, capabilities(actor), port(actor)),
+      removeEmbedOrigin(capabilities(actor), command, port(actor)),
     list: (actor: Actor, query: EmbedOriginsListQuery) =>
-      listEmbedOrigins(query, capabilities(actor), () => list(db)),
+      listEmbedOrigins(capabilities(actor), query, () => list(db)),
   };
 }
