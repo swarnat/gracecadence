@@ -29,6 +29,7 @@ Kanonische Bausteine:
 | Selbst definierte Formularfelder und ihre Werte | `updateFields`, `validateValues` aus `@gemeinde/foundation`, `FormFieldEditor.vue`                  |
 | Text in der Datenbank ohne Groß/Klein finden    | `sameText` aus `apps/api/src/database.ts`                                                           |
 | CSV-Datei erzeugen                              | `csvText` aus `@gemeinde/foundation`                                                                |
+| PDF erzeugen                                    | `createPdf`, `wrapLines`, `printable` aus `apps/api/src/infrastructure/pdf.ts`                      |
 | Schlüssel eines Objekts                         | `keysOf` aus `@gemeinde/foundation`                                                                 |
 | Rechtegruppen für Web und Server                | `agendaPermissions`, `calendarPermissions` usw. aus `@gemeinde/contracts/access`                    |
 | Command oder Query registrieren                 | `operation(schema, handler)` aus `apps/api/src/command-registry.ts`                                 |

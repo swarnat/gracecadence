@@ -17,7 +17,7 @@ import type { FactSource } from "./sources.js";
 import { withoutUnusedCampuses } from "./used-campuses.js";
 import { visibleCampuses, type ReportActor } from "./visible-campuses.js";
 
-type ReportPort = CountingPort & {
+export type ReportPort = CountingPort & {
   facts: FactSource[];
   /** All campuses by name; archived ones keep their numbers. */
   campuses(): Promise<{ id: string; name: string; archived: boolean }[]>;
@@ -29,7 +29,7 @@ const units = { COUNT: "Anzahl", EURO: "Euro" } satisfies Record<
   string
 >;
 
-async function buildReport(
+export async function buildReport(
   filter: ReportFilter,
   actor: ReportActor,
   port: ReportPort,

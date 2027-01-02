@@ -234,6 +234,14 @@ describe("reports", () => {
     expect(text).toContain("Eigenort");
     expect(text).toContain("Besetzte Dienste");
     expect(text).not.toContain("Fremdort");
+
+    const pdfPath = `/api/reports/export.pdf?from=${month}&to=${month}`;
+    const pdf = await lea.call(pdfPath);
+    expect(pdf.headers.get("content-type")).toBe("application/pdf");
+    expect((await pdf.text()).startsWith("%PDF-")).toBe(true);
+    expect((await lea.call(`${pdfPath}&campusId=${other.id}`)).status).toBe(
+      403,
+    );
   });
 
   it("lists songs by events and resources by hours, per campus", async () => {

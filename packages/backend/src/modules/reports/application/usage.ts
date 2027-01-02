@@ -25,7 +25,7 @@ export type Use = { id: string; texts: string[]; value: number };
 export type UsageSource = (month: Month, campusIds: string[]) => Promise<Use[]>;
 /** Areas that are switched off have no source. */
 export type UsageSources = Record<UsageListKey, UsageSource | null>;
-type UsagePort = {
+export type UsagePort = {
   usage: UsageSources;
   campuses(): Promise<{ id: string; name: string }[]>;
 };
@@ -61,11 +61,11 @@ async function rowsOf(
   );
 }
 
-async function usageOf(
-  keys: UsageListKey[],
+export async function buildUsage(
   filter: ReportFilter,
   actor: ReportActor,
   port: UsagePort,
+  keys: UsageListKey[] = keysOf(usageLists),
 ): Promise<UsageReport> {
   const campusIds = visibleCampuses(
     actor,
@@ -94,7 +94,7 @@ export async function getUsageReport(
   port: UsagePort,
 ) {
   const { filter } = parseInput(reportsGetUsageQuery, query);
-  return usageOf(keysOf(usageLists), filter, actor, port);
+  return buildUsage(filter, actor, port);
 }
 
 export async function exportUsageCsv(
@@ -103,7 +103,7 @@ export async function exportUsageCsv(
   port: UsagePort,
 ) {
   const { list: key, filter } = parseInput(reportsExportUsageCsvQuery, query);
-  const { months, lists } = await usageOf([key], filter, actor, port);
+  const { months, lists } = await buildUsage(filter, actor, port, [key]);
   const { columns, unit, rows } = requireFound(lists[0]);
   return csvText([
     [...columns, unit, ...months],

@@ -4,7 +4,7 @@ Unter **Auswertungen** stehen Zahlen zu Veranstaltungen, Diensten, Anmeldungen, 
 
 Dafür brauchst du das Recht **Auswertungen sehen**. Gilt es nur für einen Standort, siehst du nur dessen Zahlen. Die Spalte **Ohne Standort** sehen alle, bei denen das Recht für die ganze Gemeinde gilt. Namen erscheinen in den Auswertungen nicht.
 
-Mit **CSV exportieren** öffnest du dieselben Zahlen samt Zählregeln in einer Tabellenkalkulation. **Drucken** erzeugt eine Fassung ohne Menü.
+Mit **CSV exportieren** öffnest du dieselben Zahlen samt Zählregeln in einer Tabellenkalkulation. **PDF zum Drucken** öffnet einen fertigen Bericht in einem neuen Tab. Dort druckst oder speicherst du ihn. Er enthält die Zahlen für deine Auswahl, bei mehreren Monaten den Verlauf, die Listen der Lieder und Ressourcen und am Ende die Zählregeln. Während du die Ansicht einer anderen Person prüfst, fehlt die Schaltfläche.
 
 ## Besucher, Kollekte und andere Zahlen
 

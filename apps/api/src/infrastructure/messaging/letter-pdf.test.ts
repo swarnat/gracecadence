@@ -1,20 +1,8 @@
 import { PDFDocument } from "pdf-lib";
 import { expect, it } from "vitest";
-import { printLetters, wrapLines } from "./letter-pdf";
+import { printLetters } from "./letter-pdf";
 
 const heading = { parish: "Kirche am Fluss", date: "31. Dezember 2026" };
-
-it("breaks lines at spaces and long words anywhere", () => {
-  const fits = (line: string) => line.length <= 6;
-  expect(wrapLines("Zum Fest am Sonntag", fits)).toEqual([
-    "Zum",
-    "Fest",
-    "am",
-    "Sonnta",
-    "g",
-  ]);
-  expect(wrapLines("", fits)).toEqual([""]);
-});
 
 it("starts a page for every letter and continues long ones", async () => {
   const letter = {

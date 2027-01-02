@@ -78,15 +78,26 @@ const exportCsv = () =>
       "auswertung.csv",
     );
   });
-function print() {
-  window.print();
-}
+/** A link cannot carry the simulated person, so simulations go without. */
+const printed = computed(
+  () =>
+    "/api/reports/export.pdf?" + new URLSearchParams(filter.value).toString(),
+);
 </script>
 
 <template>
   <PageHeading :title="$t('reports.title')" :summary="$t('reports.summary')">
     <template v-if="mayRead">
-      <q-btn flat no-caps :label="$t('common.print')" @click="print" />
+      <q-btn
+        v-if="!session.readOnly"
+        outline
+        color="primary"
+        no-caps
+        :label="$t('reports.print')"
+        :href="printed"
+        target="_blank"
+        rel="noopener"
+      />
       <q-btn
         outline
         color="primary"

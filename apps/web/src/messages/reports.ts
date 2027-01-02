@@ -1,3 +1,5 @@
+import { reportHints, reportSectionLabels } from "@gemeinde/contracts/reports";
+
 export const reports = {
   title: "Auswertungen",
   summary: "Zahlen je Monat und Standort. Zu jeder Zahl steht, was sie zählt.",
@@ -5,27 +7,17 @@ export const reports = {
   to: "Bis",
   campus: "Standort",
   allCampuses: "Alle Standorte",
+  print: "PDF zum Drucken",
   export: "CSV exportieren",
   exportList: "{name} als CSV",
   unused: "In diesem Zeitraum gibt es keine Einträge.",
-  sections: {
-    EVENTS: "Veranstaltungen",
-    SERVICES: "Dienste",
-    REGISTRATIONS: "Anmeldungen",
-    MEMBERS: "Mitglieder der Gruppen",
-    PEOPLE: "Personen",
-  },
+  sections: reportSectionLabels,
   metric: "Kennzahl",
   total: "Gesamt",
   previous: "Vorjahr",
   unknown: "—",
   provisional: "vorläufig",
-  provisionalHint:
-    "Vorläufige Zahlen ändern sich noch, zum Beispiel durch Nachträge. Ein Monat ist abgeschlossen, wenn auch der folgende vorbei ist. Danach bleiben die Zahlen gleich, auch wenn jemand gelöscht wird.",
-  unknownHint:
-    "Ein Strich bedeutet, dass die Zahl nicht bekannt ist. Personen und Mitglieder werden erst seit Einführung der Auswertungen am Monatsende gezählt.",
-  noAttendance:
-    "Wer an Treffen tatsächlich teilnimmt, wird nicht erfasst und steht deshalb nicht in der Auswertung.",
+  ...reportHints,
   parts: "Aufteilung",
   average: "Durchschnitt: {value}",
   recorded: "Erfasst für {count} von {expected}",
