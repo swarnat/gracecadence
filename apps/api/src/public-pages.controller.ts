@@ -1,4 +1,5 @@
 import {
+  publicCampus,
   publicEvent,
   publicEventFilter,
 } from "@gemeinde/contracts/event-publication";
@@ -62,6 +63,25 @@ export class PublicPagesController {
       this.queries.execute(
         { ip: clientAddress(request) },
         { name: "events.list-public.v1", filter },
+      ),
+    );
+  }
+
+  @Public()
+  @Get("events/campuses")
+  @Contract({
+    response: publicCampus.array(),
+    summary: "Standorte mit veröffentlichten Terminen",
+  })
+  campuses(
+    @Req() request: AppRequest,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    return cached(
+      response,
+      this.queries.execute(
+        { ip: clientAddress(request) },
+        { name: "events.list-public-campuses.v1" },
       ),
     );
   }

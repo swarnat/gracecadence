@@ -111,8 +111,12 @@ describe("public pages", () => {
       { ...shown, startsAt, endsAt },
     ]);
 
+    const campuses = () => visitor.json<object[]>(path + "/campuses");
+    expect(await campuses()).toContainEqual(shown.campus);
+
     await withdraw(id, "single");
     expect((await visitor.call(`${path}/${id}`)).status).toBe(404);
+    expect(await campuses()).not.toContainEqual(shown.campus);
   });
 
   it("needs the right to publish; editing alone is not enough", async () => {

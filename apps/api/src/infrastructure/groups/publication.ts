@@ -144,7 +144,8 @@ function store(
         where: {
           id,
           archivedAt: null,
-          AND: [personWhere(actor, "person.read")],
+          // The same people that the dialog offers, including oneself.
+          AND: id === actor.personId ? [] : [personWhere(actor, "person.read")],
         },
         select: { id: true },
       })) && (await hasAccount(id)),

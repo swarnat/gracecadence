@@ -45,7 +45,7 @@ export interface GroupPublicationStore {
   /** With empty texts and revision 0 until somebody saves them. */
   load(groupId: string): Promise<StoredPublication | null>;
   ownsImage(groupId: string, imageId: string): Promise<boolean>;
-  /** Whether the actor sees the person and the person has an account. */
+  /** Whether the actor is or sees the person and the person has an account. */
   mayBeContact(personId: string): Promise<boolean>;
   save(groupId: string, input: GroupPublicationInput): Promise<void>;
 }
