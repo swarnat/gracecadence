@@ -20,7 +20,6 @@ export {
   titleImageUses,
   updateGroupPublication,
   type GroupPublicationStore,
-  type StoredPublication,
 } from "./application/group-publication.js";
 export { enrollMember } from "./application/enroll-member.js";
 export { rightsGainedThroughGroup } from "./application/membership-rights.js";

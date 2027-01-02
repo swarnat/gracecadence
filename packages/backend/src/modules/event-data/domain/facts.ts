@@ -73,11 +73,13 @@ export const newFactFields = <Field extends FactField>(
 
 /**
  * What an event tells about each number; null where the entry is missing. A
- * hidden field keeps what was entered but does not ask for more.
+ * hidden field keeps what was entered but does not ask for more, and the field
+ * that replaced it comes first.
  */
 export function factsOf(fields: FactField[], values: FormValues) {
   const facts = new Map<string, { label: string; value: number | null }>();
-  for (const { id, label, fact, archived } of fields) {
+  const byUse = [...fields].sort((a, b) => +a.archived - +b.archived);
+  for (const { id, label, fact, archived } of byUse) {
     const value = values[id];
     const number = typeof value === "number" ? value : null;
     if (!fact || (archived && number === null)) continue;
