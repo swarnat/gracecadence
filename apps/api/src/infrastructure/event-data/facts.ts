@@ -52,13 +52,17 @@ async function editableEvents(db: Database, actor: Actor) {
   const { canManage } = eventDataActor(principal(actor));
   const rows = await db.readClient("event-data").event.findMany({
     where: {
-      ...eventWhere(
-        actor,
-        ...(canManage ? eventOpenPermissions : (["event.data.edit"] as const)),
-      ),
-      archivedAt: activeEvents.archivedAt,
+      AND: [
+        eventWhere(
+          actor,
+          ...(canManage
+            ? eventOpenPermissions
+            : (["event.data.edit"] as const)),
+        ),
+        // The form opens for these only.
+        activeEvents,
+      ],
       appointment: {
-        ...activeEvents.appointment,
         startsAt: { gte: new Date(+now - days(missingFactDays)), lte: now },
       },
       customData: { typeId: { not: null } },

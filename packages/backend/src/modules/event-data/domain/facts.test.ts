@@ -64,6 +64,8 @@ describe("newFactFields", () => {
     expect(newFactFields([field("a")], [plain])).toEqual([field("a")]);
     expect(newFactFields([field("a")], [field("a")])).toEqual([]);
     expect(newFactFields([plain], [field("a")])).toEqual([]);
+    const other = field("a", { fact: { kindId: "visitors", unit: "EURO" } });
+    expect(newFactFields([other], [field("a")])).toEqual([other]);
   });
 });
 
