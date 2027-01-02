@@ -24,8 +24,8 @@ function memory() {
   };
   const add = (website: string, actor = office) =>
     addEmbedOrigin(
-      { name: "embed-origins.add.v1", input: { website } },
       actor,
+      { name: "embed-origins.add.v1", input: { website } },
       port,
     );
   return { origins, port, add };
@@ -59,14 +59,14 @@ describe("allowed websites", () => {
       forbidden,
     );
     await expect(
-      listEmbedOrigins({ name: "embed-origins.list.v1" }, member, () =>
+      listEmbedOrigins(member, { name: "embed-origins.list.v1" }, () =>
         Promise.resolve([]),
       ),
     ).rejects.toMatchObject(forbidden);
     const remove = (actor: typeof office) =>
       removeEmbedOrigin(
-        { name: "embed-origins.remove.v1", embedOriginId: randomUUID() },
         actor,
+        { name: "embed-origins.remove.v1", embedOriginId: randomUUID() },
         port,
       );
     await expect(remove(member)).rejects.toMatchObject(forbidden);

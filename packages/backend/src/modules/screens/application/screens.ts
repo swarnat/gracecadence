@@ -71,7 +71,7 @@ export interface ScreenContent extends Clock {
   events(campusId: string | null): Promise<PublicEvent[]>;
   /** Missing while the announcements are switched off. */
   announcements?: {
-    ids(): Promise<string[]>;
+    list(): Promise<ScreenView["announcements"]>;
     image(
       id: string,
     ): Promise<{ content: Uint8Array<ArrayBuffer>; mediaType: string } | null>;
@@ -167,8 +167,8 @@ export async function viewScreen(
     events: events.filter(
       ({ startsAt }) => parishDay(new Date(startsAt)) <= lastDay,
     ),
-    announcementIds:
-      (screen.announcements && (await content.announcements?.ids())) || [],
+    announcements:
+      (screen.announcements && (await content.announcements?.list())) || [],
   };
 }
 

@@ -26,8 +26,8 @@ type Port = {
 };
 
 export async function addEmbedOrigin(
-  command: EmbedOriginsAddCommand,
   actor: Actor,
+  command: EmbedOriginsAddCommand,
   port: Port,
 ) {
   assertWritable(actor);
@@ -39,8 +39,8 @@ export async function addEmbedOrigin(
 }
 
 export async function removeEmbedOrigin(
-  command: EmbedOriginsRemoveCommand,
   actor: Actor,
+  command: EmbedOriginsRemoveCommand,
   port: Port,
 ) {
   assertWritable(actor);
@@ -53,8 +53,8 @@ export async function removeEmbedOrigin(
 }
 
 export async function listEmbedOrigins(
-  query: EmbedOriginsListQuery,
   actor: Pick<Actor, "canManageSettings">,
+  query: EmbedOriginsListQuery,
   list: () => Promise<EmbedOrigin[]>,
 ) {
   requireAllowed(actor.canManageSettings);

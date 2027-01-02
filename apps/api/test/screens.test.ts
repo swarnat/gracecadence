@@ -116,15 +116,17 @@ describe("foyer screens", () => {
     const { id } = await office.add("/api/announcements", body);
     const plain = await create();
     const { token } = await create({ announcements: true });
-    expect((await shown(plain.token)).announcementIds).toEqual([]);
+    expect((await shown(plain.token)).announcements).toEqual([]);
     expect((await image(plain.token, id)).status).toBe(404);
-    expect((await shown(token)).announcementIds).toContain(id);
+    expect((await shown(token)).announcements).toEqual([
+      { id, deleteOn: dayAfter(3) },
+    ]);
     const response = await image(token, id);
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/png");
 
     await office.json("/api/announcements/" + id, "DELETE");
-    expect((await shown(token)).announcementIds).not.toContain(id);
+    expect((await shown(token)).announcements).toEqual([]);
     expect((await image(token, id)).status).toBe(404);
   });
 
@@ -154,10 +156,19 @@ describe("foyer screens", () => {
     const listed =
       await helper.json<{ campusId: string | null }[]>("/api/screens");
     expect(listed.map(({ campusId }) => campusId)).toEqual([north.campusId]);
+    const offered = async () =>
+      (
+        await helper.json<{ campuses: { id: string }[] }>("/api/directory")
+      ).campuses.map((campus) => campus.id);
+    expect(await offered()).toEqual([north.campusId]);
     expect(
       (await helper.call(`/api/screens/${foreign.screen.id}/revoke`, "POST"))
         .status,
     ).toBe(403);
+    await grant(users.id, "public.publish");
+    expect(await offered()).toEqual(
+      expect.arrayContaining([north.campusId, south.campusId]),
+    );
   });
 });
 

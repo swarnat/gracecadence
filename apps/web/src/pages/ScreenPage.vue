@@ -60,7 +60,7 @@ async function refresh() {
     );
     updatedAt.value = new Date().toISOString();
     offline.value = false;
-    await loadImages(view.value.announcementIds);
+    await loadImages(view.value.announcements.map(({ id }) => id));
   } catch (error) {
     offline.value = true;
     if (!isRefused(error)) return;

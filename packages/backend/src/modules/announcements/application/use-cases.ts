@@ -136,8 +136,11 @@ export async function previewAnnouncement(
 
 /** The images for a screen in the foyer, whose link replaces the rights. */
 export const announcementSlides = (port: AnnouncementReads) => ({
-  ids: async () =>
-    (await port.list(firstKeptDay(port.now()))).map(({ id }) => id),
+  list: async () =>
+    (await port.list(firstKeptDay(port.now()))).map(({ id, deleteOn }) => ({
+      id,
+      deleteOn,
+    })),
   image: (id: string) => port.image(id, firstKeptDay(port.now())),
 });
 
