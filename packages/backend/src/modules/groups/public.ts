@@ -17,3 +17,4 @@ export { enrollMember } from "./application/enroll-member.js";
 export { rightsGainedThroughGroup } from "./application/membership-rights.js";
 export { withdrawMember } from "./application/withdraw-member.js";
 export { transferMemberships } from "./application/transfer-memberships.js";
+export { turnover } from "./domain/turnover.js";

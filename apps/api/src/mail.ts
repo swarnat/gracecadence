@@ -235,6 +235,10 @@ export class Mail
     return this.jobs.daily(queueNames.newsletterUpkeep, work);
   }
 
+  dailyMetricClosing(close: () => Promise<void>) {
+    return this.jobs.daily(queueNames.metricClosing, close);
+  }
+
   dailySeries(extend: () => Promise<void>) {
     return this.jobs.daily(queueNames.calendarSeries, extend);
   }

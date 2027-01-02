@@ -28,6 +28,7 @@ export function createQueries(modules: ModuleOperations) {
       ...modules.people.queries,
       ...modules.registrations.queries,
       ...modules.meetings.queries,
+      ...modules.reports.queries,
       ...modules.posts.queries,
       ...modules.wiki.queries,
       ...modules.followUps.queries,

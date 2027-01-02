@@ -94,6 +94,8 @@ export const modelWriteOwners = {
   PushSubscription: "notifications",
   Image: "images",
   ImageFolder: "images",
+  MetricClosing: "reports",
+  MetricValue: "reports",
   Resource: "resources",
   Booking: "resources",
 } as const satisfies Record<Prisma.ModelName, string>;

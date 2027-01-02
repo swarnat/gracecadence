@@ -22,6 +22,7 @@ import { PostsController } from "./posts.controller";
 import { NewsletterIssuesController } from "./newsletter-issues.controller";
 import { NewslettersController } from "./newsletters.controller";
 import { PublicNewslettersController } from "./public-newsletters.controller";
+import { ReportsController } from "./reports.controller";
 import { RoutinesController } from "./routines.controller";
 import { ContactController, FollowUpsController } from "./followups.controller";
 import { WikiController } from "./wiki.controller";
@@ -47,6 +48,7 @@ export const apiControllers = [
   FollowUpsController,
   ContactController,
   RoutinesController,
+  ReportsController,
   NewslettersController,
   NewsletterIssuesController,
   PublicNewslettersController,

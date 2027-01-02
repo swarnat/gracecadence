@@ -33,6 +33,7 @@ import {
   REGISTRATION_OPERATIONS,
   type RegistrationOperations,
 } from "./registrations";
+import { REPORT_OPERATIONS, type ReportOperations } from "./reports";
 import { RESOURCE_OPERATIONS, type ResourceOperations } from "./resources";
 import {
   SERVICE_PLANNING_OPERATIONS,
@@ -62,6 +63,7 @@ export type ModuleOperations = {
   routines: RoutineOperations;
   newsletters: NewsletterOperations;
   registrations: RegistrationOperations;
+  reports: ReportOperations;
   resources: ResourceOperations;
   servicePlanning: ServicePlanningOperations;
   songs: SongOperations;
@@ -89,6 +91,7 @@ export const moduleOperations = {
   routines: ROUTINE_OPERATIONS,
   newsletters: NEWSLETTER_OPERATIONS,
   registrations: REGISTRATION_OPERATIONS,
+  reports: REPORT_OPERATIONS,
   resources: RESOURCE_OPERATIONS,
   servicePlanning: SERVICE_PLANNING_OPERATIONS,
   songs: SONG_OPERATIONS,

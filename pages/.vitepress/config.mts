@@ -19,6 +19,7 @@ export default defineConfig({
       { text: "Benachrichtigungen", link: "/benachrichtigungen" },
       { text: "Angebote", link: "/angebote" },
       { text: "Anmeldungen", link: "/anmeldung" },
+      { text: "Auswertungen", link: "/auswertungen" },
       { text: "Lieddatenbank", link: "/lieder" },
       { text: "Dokumente veröffentlichen", link: "/dokumente" },
       { text: "Abkündigungen", link: "/abkuendigungen" },

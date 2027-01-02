@@ -22,6 +22,7 @@ import * as newsletters from "@gemeinde/contracts/newsletters";
 import * as routines from "@gemeinde/contracts/routines";
 import * as wiki from "@gemeinde/contracts/wiki";
 import * as registrations from "@gemeinde/contracts/registrations";
+import * as reports from "@gemeinde/contracts/reports";
 import * as resources from "@gemeinde/contracts/resources";
 import * as servicePlanning from "@gemeinde/contracts/service-planning";
 import * as songs from "@gemeinde/contracts/songs";
@@ -51,6 +52,7 @@ const contracts = [
   newsletters,
   registrations,
   meetings,
+  reports,
   resources,
   servicePlanning,
   songs,

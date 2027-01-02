@@ -166,6 +166,13 @@ export const navLinks: readonly NavLink[] = [
     show: (session) => session.canAny(songReadPermissions),
   },
   {
+    to: "/auswertungen",
+    group: "parish",
+    label: "nav.reports",
+    glyph: "▥",
+    show: (session) => session.has("report.read"),
+  },
+  {
     to: "/verwaltung",
     group: "admin",
     label: "nav.admin",

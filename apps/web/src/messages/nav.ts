@@ -18,6 +18,7 @@ export const nav = {
   announcements: "Abkündigungen",
   songs: "Lieddatenbank",
   resources: "Ressourcen",
+  reports: "Auswertungen",
   account: "Mein Konto",
   plan_group: "Planen",
   parish_group: "Gemeinde",

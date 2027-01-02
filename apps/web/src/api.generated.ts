@@ -1336,6 +1336,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/reports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kennzahlen für einen oder mehrere Monate anzeigen */
+    get: operations["ReportsController_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/reports/export.csv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Kennzahlen mit Zählregeln als CSV exportieren */
+    get: operations["ReportsController_exportCsv"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/newsletters": {
     parameters: {
       query?: never;
@@ -9194,6 +9228,74 @@ export interface operations {
             /** @enum {string} */
             outcome: "WAITING" | "DONE" | "SKIPPED";
           }[];
+        };
+      };
+    };
+  };
+  ReportsController_get: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        campusId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": {
+            months: string[];
+            campuses: {
+              id: string | null;
+              name: string;
+            }[];
+            metrics: {
+              key: string;
+              /** @enum {string} */
+              section: "SERVICES" | "REGISTRATIONS" | "MEMBERS" | "PEOPLE";
+              label: string;
+              rule: string;
+              provisional: boolean;
+              total: number | null;
+              previous: number | null;
+              months: (number | null)[];
+              campuses: (number | null)[];
+              parts: {
+                name: string;
+                value: number;
+              }[];
+            }[];
+          };
+        };
+      };
+    };
+  };
+  ReportsController_exportCsv: {
+    parameters: {
+      query: {
+        from: string;
+        to: string;
+        campusId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "text/csv": string;
         };
       };
     };

@@ -26,6 +26,7 @@ export const queueNames = {
   messageCleanup: "gemeinde-message-cleanup",
   newsletterIssues: "gemeinde-newsletter-issue",
   newsletterUpkeep: "gemeinde-newsletter-upkeep",
+  metricClosing: "gemeinde-metric-closing",
 } as const;
 type QueueName = (typeof queueNames)[keyof typeof queueNames];
 
@@ -45,6 +46,8 @@ const shutdownTimeout = 10 * second;
 const dailySchedules = {
   // One minute late, so that the new day has certainly begun.
   [queueNames.announcementCleanup]: "1 0 * * *",
+  // Before anybody changes what the last day of a month looked like.
+  [queueNames.metricClosing]: "5 0 * * *",
   [queueNames.calendarSeries]: "15 2 * * *",
   [queueNames.registrationCleanup]: "45 2 * * *",
   [queueNames.meetingSeries]: "30 2 * * *",

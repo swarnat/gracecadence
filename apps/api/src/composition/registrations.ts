@@ -77,8 +77,9 @@ import {
   REGISTRATION_TRANSFERS,
 } from "../registrations-use-cases";
 import { createRegistrationErasure } from "../infrastructure/registrations/erasure";
+import { createRegistrationMetrics } from "../infrastructure/registrations/metrics";
 import { recordProvider } from "./record-provider";
-import { PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
+import { METRIC_SOURCES, PERSON_DISCLOSURE, PERSON_ERASURE } from "./tokens";
 import { createRegistrationDisclosure } from "../infrastructure/registrations/disclosure";
 
 const OFFER_USE_CASES = Symbol("offer use cases");
@@ -165,6 +166,11 @@ function registrationOperations({
 export type RegistrationOperations = ReturnType<typeof registrationOperations>;
 
 export const registrationProviders: Provider[] = [
+  {
+    provide: METRIC_SOURCES.registrations,
+    inject: [Database],
+    useFactory: createRegistrationMetrics,
+  },
   {
     provide: PLACEMENT_EFFECTS,
     inject: [Database, Mail, AppConfig, GROUP_ENROLLMENT],

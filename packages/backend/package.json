@@ -94,6 +94,10 @@
     "./notifications": {
       "types": "./dist/modules/notifications/public.d.ts",
       "default": "./dist/modules/notifications/public.js"
+    },
+    "./reports": {
+      "types": "./dist/modules/reports/public.d.ts",
+      "default": "./dist/modules/reports/public.js"
     }
   },
   "scripts": {

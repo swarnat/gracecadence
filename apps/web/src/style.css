@@ -518,7 +518,7 @@ tbody td a:not(.q-btn):hover {
   color: var(--primary-hover);
   text-decoration: underline;
 }
-tr:last-child td {
+tbody tr:last-child > * {
   border-bottom: 0;
 }
 .pill {

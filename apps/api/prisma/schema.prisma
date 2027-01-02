@@ -74,15 +74,17 @@ model Campus {
   resources   Resource[]
 
   contactRoutes ContactRoute[]
+  metricValues  MetricValue[]
 }
 
 model PersonStatus {
-  id           String    @id @default(uuid())
-  name         String    @unique
+  id           String        @id @default(uuid())
+  name         String        @unique
   archivedAt   DateTime?
   people       Person[]
-  routinesFrom Routine[] @relation("RoutineFrom")
-  routinesTo   Routine[] @relation("RoutineTo")
+  routinesFrom Routine[]     @relation("RoutineFrom")
+  routinesTo   Routine[]     @relation("RoutineTo")
+  metricValues MetricValue[]
 }
 
 model Person {
@@ -130,13 +132,13 @@ model Person {
   pushSubscriptions       PushSubscription[]
   wikiVersions            WikiVersion[]
 
-  followUps        FollowUp[]             @relation("FollowUpPerson")
-  ownFollowUps     FollowUp[]             @relation("FollowUpResponsible")
-  contactRoutes    ContactRoute[]
-  routines         Routine[]
-  routineRuns      RoutineRun[]
-  sentMessages     SentMessage[]
-  receivedMessages SentMessageRecipient[]
+  followUps               FollowUp[]               @relation("FollowUpPerson")
+  ownFollowUps            FollowUp[]               @relation("FollowUpResponsible")
+  contactRoutes           ContactRoute[]
+  routines                Routine[]
+  routineRuns             RoutineRun[]
+  sentMessages            SentMessage[]
+  receivedMessages        SentMessageRecipient[]
   newsletterSubscriptions NewsletterSubscription[]
 
   @@index([lastName, firstName])
@@ -217,11 +219,12 @@ model RateBucket {
 }
 
 model GroupType {
-  id      String       @id @default(uuid())
-  name    String       @unique
-  purpose GroupPurpose
-  roles   GroupRole[]
-  groups  Group[]
+  id           String        @id @default(uuid())
+  name         String        @unique
+  purpose      GroupPurpose
+  roles        GroupRole[]
+  groups       Group[]
+  metricValues MetricValue[]
 }
 
 model GroupRole {
@@ -324,6 +327,7 @@ model EventGroup {
   swapNeedsApproval Boolean @default(false)
 
   calendarFeeds CalendarFeedToken[]
+  metricValues  MetricValue[]
 
   @@unique([campusId, name])
 }
@@ -735,17 +739,17 @@ model ImageFolder {
 
 /// The files lie in the file directory of the server under the id.
 model Image {
-  id        String          @id
-  groupId   String
-  folderId  String?
-  name      String
-  width     Int
-  height    Int
-  createdAt DateTime        @default(now())
-  group     Group           @relation(fields: [groupId], references: [id], onDelete: Restrict)
-  folder    ImageFolder?    @relation(fields: [folderId], references: [id], onDelete: Restrict)
-  posts     PostImage[]
-  wikiPages WikiPageImage[]
+  id               String                 @id
+  groupId          String
+  folderId         String?
+  name             String
+  width            Int
+  height           Int
+  createdAt        DateTime               @default(now())
+  group            Group                  @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  folder           ImageFolder?           @relation(fields: [folderId], references: [id], onDelete: Restrict)
+  posts            PostImage[]
+  wikiPages        WikiPageImage[]
   newsletterIssues NewsletterIssueImage[]
 
   @@index([groupId, folderId, createdAt])
@@ -1618,4 +1622,35 @@ model RoutineRun {
   @@unique([routineId, eventId])
   @@index([outcome, dueOn])
   @@index([personId])
+}
+
+/// The numbers of one source for a finished month. They name no people, so
+/// deleting somebody later does not change them.
+model MetricClosing {
+  id       String        @id @default(uuid())
+  month    DateTime      @db.Date
+  source   String
+  closedAt DateTime      @default(now())
+  values   MetricValue[]
+
+  @@unique([month, source])
+}
+
+model MetricValue {
+  id           String        @id @default(uuid())
+  closingId    String
+  metric       String
+  campusId     String?
+  /// What the number is split by; at most one of them is set.
+  eventGroupId String?
+  groupTypeId  String?
+  statusId     String?
+  value        Int
+  closing      MetricClosing @relation(fields: [closingId], references: [id], onDelete: Restrict)
+  campus       Campus?       @relation(fields: [campusId], references: [id], onDelete: Restrict)
+  eventGroup   EventGroup?   @relation(fields: [eventGroupId], references: [id], onDelete: Restrict)
+  groupType    GroupType?    @relation(fields: [groupTypeId], references: [id], onDelete: Restrict)
+  status       PersonStatus? @relation(fields: [statusId], references: [id], onDelete: Restrict)
+
+  @@index([closingId])
 }

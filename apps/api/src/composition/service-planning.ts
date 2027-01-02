@@ -59,9 +59,11 @@ import {
   PERSON_ASSIGNMENT_CHANGES,
 } from "../service-planning-command";
 import { createServiceErasure } from "../infrastructure/service-planning/erasure";
+import { createServiceMetrics } from "../infrastructure/service-planning/metrics";
 import { recordProvider } from "./record-provider";
 import {
   ASSIGNMENT_CHANGE_PREVIEW,
+  METRIC_SOURCES,
   NOTIFICATION_SOURCES,
   NOTIFIER,
   PERSON_DISCLOSURE,
@@ -198,6 +200,11 @@ function serviceMailHooks(db: Database, mail: Mail, swaps: SwapUseCases) {
 }
 
 export const servicePlanningProviders: Provider[] = [
+  {
+    provide: METRIC_SOURCES.services,
+    inject: [Database],
+    useFactory: createServiceMetrics,
+  },
   PersonalServiceUpdates,
   AssignmentStreamService,
   {

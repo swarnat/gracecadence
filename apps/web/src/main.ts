@@ -144,6 +144,10 @@ const router = createRouter({
       path: "/verwaltung/veranstaltungstypen",
       component: () => import("./pages/EventTypesPage.vue"),
     },
+    {
+      path: "/auswertungen",
+      component: () => import("./pages/ReportsPage.vue"),
+    },
     { path: "/rechte", component: () => import("./pages/AccessPage.vue") },
     { path: "/nachrichten", component: () => import("./pages/MailPage.vue") },
     {
