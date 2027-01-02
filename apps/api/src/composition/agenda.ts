@@ -25,12 +25,14 @@ import {
   type AgendaQueries,
 } from "../infrastructure/agenda/agenda-queries";
 import { createAgendaChangeTasks } from "../infrastructure/agenda/change-tasks";
+import { createSongUse } from "../infrastructure/agenda/song-use";
 import { AGENDA_SONG_LOOKUP } from "../song-use-cases";
 import { recordProvider } from "./record-provider";
 import {
   AGENDA_CHANGE_TASKS,
   PERSON_DISCLOSURE,
   PERSON_ERASURE,
+  USAGE_SOURCES,
 } from "./tokens";
 import { createAgendaDisclosure } from "../infrastructure/agenda/disclosure";
 
@@ -67,6 +69,12 @@ export const agendaProviders: Provider[] = [
     inject: [Database],
     useFactory: (db: Database) =>
       createAgendaChangeTasks(db, features.modules.agenda),
+  },
+  {
+    provide: USAGE_SOURCES.songs,
+    inject: [Database],
+    useFactory: (db: Database) =>
+      features.modules.agenda ? createSongUse(db) : null,
   },
   {
     provide: AGENDA_COMMANDS,

@@ -45,6 +45,8 @@ export const crossModuleReads = {
     "ServiceCategory",
     "Group",
     "GroupType",
+    // Title and author of the songs in the agendas.
+    "Song",
   ],
   events: [
     "Campus",

@@ -1,5 +1,8 @@
 import type { PublicAreaKey } from "@gemeinde/contracts/public-pages";
-import type { MetricSourceKey } from "@gemeinde/contracts/reports";
+import type {
+  MetricSourceKey,
+  UsageListKey,
+} from "@gemeinde/contracts/reports";
 
 /** Ports that one module offers another; the provider lives with its module. */
 export const AGENDA_CHANGE_TASKS = Symbol("agenda change tasks");
@@ -25,6 +28,12 @@ export const FACT_SOURCES = {
   events: Symbol("event facts"),
   offers: Symbol("offer attendance"),
 } as const;
+
+/** What was used how often or how long; null while an area is off. */
+export const USAGE_SOURCES = {
+  songs: Symbol("song use"),
+  resources: Symbol("resource use"),
+} as const satisfies Record<UsageListKey, symbol>;
 
 /** Tells for each public page whether it has something to show. */
 export const PUBLIC_AREAS = {

@@ -192,6 +192,53 @@ export const report = z.object({
   metrics: reportMetric.array(),
 });
 
+/**
+ * Lists of what was used in a period, one row per record. They hold no people
+ * and are counted anew each time. The handbook repeats the rules.
+ */
+export const usageLists = {
+  songs: {
+    label: "Lieder",
+    columns: ["Titel", "Autor", "SongSelect"],
+    unit: "Einsätze",
+    rule: "Wie oft ein Lied im Ablaufplan einer Veranstaltung stand, die in diesem Monat begonnen hat. Je Veranstaltung zählt es einmal.",
+  },
+  resources: {
+    label: "Räume und Ressourcen",
+    columns: ["Name", "Art", "Standort"],
+    unit: "Stunden",
+    rule: "Stunden der bestätigten Buchungen in diesem Monat, auch der noch kommenden. Eine Buchung über das Monatsende hinaus zählt in jedem Monat anteilig.",
+  },
+} as const;
+export type UsageListKey = keyof typeof usageLists;
+export const usageListKey = z.enum([
+  "songs",
+  "resources",
+]) satisfies z.ZodType<UsageListKey>;
+
+export const usageList = z.object({
+  key: usageListKey,
+  label: name,
+  rule: z.string(),
+  unit: z.string(),
+  columns: z.string().array(),
+  rows: z
+    .object({
+      id,
+      /** One text per column; the first one is the name. */
+      texts: z.string().array(),
+      /** One number per month of the report. */
+      months: z.number().array(),
+      total: z.number(),
+    })
+    .array(),
+});
+export const usageReport = z.object({
+  months: month.array(),
+  /** Lists of switched off areas are missing. */
+  lists: usageList.array(),
+});
+
 const filter = { filter: reportFilter };
 /**
  * The numbers of some months per campus. Needs `report.read` for a campus;
@@ -209,6 +256,27 @@ export const reportsExportCsvQuery = z.object({
   ...filter,
 });
 
+/**
+ * What was used in some months, the most used first. Rights and errors as for
+ * the numbers. Names neither the purpose of a booking nor people.
+ */
+export const reportsGetUsageQuery = z.object({
+  name: z.literal("reports.get-usage.v1"),
+  ...filter,
+});
+/** One of the lists as CSV; `not_found` if its area is switched off. */
+export const reportsExportUsageCsvQuery = z.object({
+  name: z.literal("reports.export-usage-csv.v1"),
+  list: usageListKey,
+  ...filter,
+});
+
+export type UsageList = z.infer<typeof usageList>;
+export type UsageReport = z.infer<typeof usageReport>;
+export type ReportsGetUsageQuery = z.infer<typeof reportsGetUsageQuery>;
+export type ReportsExportUsageCsvQuery = z.infer<
+  typeof reportsExportUsageCsvQuery
+>;
 export type ReportFilter = z.infer<typeof reportFilter>;
 export type ReportMetric = z.infer<typeof reportMetric>;
 export type Report = z.infer<typeof report>;

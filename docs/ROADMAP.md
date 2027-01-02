@@ -533,8 +533,8 @@ Der Standort kommt bei Diensten und Events von der Eventgruppe, bei Anmeldungen 
 
 ##### Optionale Pakete und Abschluss
 
-- **M7-21 Liednutzung (optional)** — Wie oft ein Lied im Zeitraum in Ablaufplänen stand, als CSV für die Lizenzmeldung. *backend, api, web* · Abh.: M7-09 · Größe: 1,5 PT · Startet, wenn: die Gemeinde Lieder an CCLI oder VG Musikedition melden muss.
-- **M7-22 Auslastung von Räumen (optional)** — Bestätigte Stunden je Ressource und Monat. *backend, api, web* · Abh.: M7-09 · Größe: 1 PT · Startet, wenn: über Räume oder Anschaffungen entschieden wird. · Akzeptanz: Zweck und Namen von Buchungen erscheinen nicht.
+- **M7-21 Liednutzung (optional)** — Wie oft ein Lied im Zeitraum in Ablaufplänen stand, als CSV für die Lizenzmeldung. *backend, api, web* · Abh.: M7-09 · Größe: 1,5 PT · Startet, wenn: die Gemeinde Lieder an CCLI oder VG Musikedition melden muss. · Status: umgesetzt.
+- **M7-22 Auslastung von Räumen (optional)** — Bestätigte Stunden je Ressource und Monat. *backend, api, web* · Abh.: M7-09 · Größe: 1 PT · Startet, wenn: über Räume oder Anschaffungen entschieden wird. · Akzeptanz: Zweck und Namen von Buchungen erscheinen nicht. · Status: umgesetzt.
 - **M7-23 Startprofile und Doku** — Büro erhält `report.read` und `public.publish`, Leitung `report.read`. Vorhandene Installationen ergänzen die Rechte selbst, die Doku sagt wo. Neue Seiten `pages/auswertungen.md` mit allen Zählregeln und `pages/oeffentlichkeit.md` mit Freigabe, Einbettung und Foyer. Ein Test vergleicht die Zählregeln der Doku mit dem Katalog. *shared, Doku* · Abh.: M7-01 bis M7-20 · Größe: 1 PT. · Status: umgesetzt.
 - **M7-24 E2E-Abnahme M7** — Playwright-Szenarien siehe unten. *infra* · Abh.: alle nicht optionalen M7-Aufgaben · Größe: 1,5 PT. · Status: umgesetzt.
 

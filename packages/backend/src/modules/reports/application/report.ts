@@ -1,4 +1,3 @@
-import type { Permission } from "@gemeinde/contracts/access";
 import {
   reportsExportCsvQuery,
   reportsGetQuery,
@@ -9,21 +8,14 @@ import {
   type ReportsExportCsvQuery,
   type ReportsGetQuery,
 } from "@gemeinde/contracts/reports";
-import {
-  csvText,
-  parseInput,
-  requireAllowed,
-  type Principal,
-} from "@gemeinde/foundation";
+import { csvText, parseInput } from "@gemeinde/foundation";
 import { monthsBetween, shiftMonth } from "../domain/months.js";
 import { countedMetrics, type CountingPort } from "./counted-metrics.js";
 import { factMetrics } from "./fact-metrics.js";
 import type { ReportFrame } from "./parts.js";
 import type { FactSource } from "./sources.js";
 import { withoutUnusedCampuses } from "./used-campuses.js";
-
-export type ReportActor = Principal<Permission, { campusId: string | null }>;
-type Campus = ReportFrame["campuses"][number];
+import { visibleCampuses, type ReportActor } from "./visible-campuses.js";
 
 type ReportPort = CountingPort & {
   facts: FactSource[];
@@ -32,26 +24,10 @@ type ReportPort = CountingPort & {
   partNames(split: MetricSplit): Promise<ReadonlyMap<string, string>>;
 };
 
-const readReports = "report.read" satisfies Permission;
-const noCampus: Campus = { id: null, name: "Ohne Standort" };
 const units = { COUNT: "Anzahl", EURO: "Euro" } satisfies Record<
   ReportMetric["unit"],
   string
 >;
-
-/** The columns somebody may see, or the one they chose. */
-function visibleCampuses(
-  actor: ReportActor,
-  all: Campus[],
-  campusId?: string,
-): Campus[] {
-  const mayRead = ({ id }: Campus) =>
-    actor.allows(readReports, { campusId: id });
-  if (campusId) requireAllowed(actor.allows(readReports, { campusId }));
-  const campuses = [...all, noCampus].filter(mayRead);
-  requireAllowed(campuses.length > 0);
-  return campusId ? campuses.filter(({ id }) => id === campusId) : campuses;
-}
 
 async function buildReport(
   filter: ReportFilter,
@@ -99,7 +75,7 @@ export async function getReport(
 }
 
 /** Numbers for German spreadsheets; unknown ones stay empty. */
-const cell = (value: number | null) =>
+export const cell = (value: number | null) =>
   value === null ? "" : String(value).replace(".", ",");
 
 export async function exportReportCsv(

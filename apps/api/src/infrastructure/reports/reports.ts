@@ -1,12 +1,15 @@
 import {
   closeMonths,
   exportReportCsv,
+  exportUsageCsv,
   getReport,
+  getUsageReport,
   type Count,
   type FactSource,
   type MetricSources,
   type MonthCounts,
   type ReportActor,
+  type UsageSources,
 } from "@gemeinde/backend/reports";
 import type { AccountActor } from "@gemeinde/contracts/accounts";
 import {
@@ -16,7 +19,9 @@ import {
   type MetricSourceKey,
   type MetricSplit,
   type ReportsExportCsvQuery,
+  type ReportsExportUsageCsvQuery,
   type ReportsGetQuery,
+  type ReportsGetUsageQuery,
 } from "@gemeinde/contracts/reports";
 import { keysOf } from "@gemeinde/foundation";
 import type { MetricValue, Prisma } from "@prisma/client";
@@ -35,6 +40,7 @@ type ReportPorts = {
   principal(actor: AccountActor): ReportActor;
   sources: MetricSources;
   facts: FactSource[];
+  usage: UsageSources;
   /** Stored days; the database keeps them as midnight in UTC. */
   days: {
     today(): string;
@@ -100,6 +106,7 @@ export function createReportUseCases(db: ReportDatabase, ports: ReportPorts) {
     today: () => ports.days.today(),
     sources: ports.sources,
     facts: ports.facts,
+    usage: ports.usage,
     campuses: async () => {
       const rows = await db.readOwned("reports", (tx) =>
         tx.campus.findMany({
@@ -162,6 +169,10 @@ export function createReportUseCases(db: ReportDatabase, ports: ReportPorts) {
       getReport(query, ports.principal(actor), port),
     exportCsv: (actor: AccountActor, query: ReportsExportCsvQuery) =>
       exportReportCsv(query, ports.principal(actor), port),
+    getUsage: (actor: AccountActor, query: ReportsGetUsageQuery) =>
+      getUsageReport(query, ports.principal(actor), port),
+    exportUsageCsv: (actor: AccountActor, query: ReportsExportUsageCsvQuery) =>
+      exportUsageCsv(query, ports.principal(actor), port),
     close: () => closeMonths(port),
   };
 }

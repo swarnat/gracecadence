@@ -6,6 +6,8 @@ export const reports = {
   campus: "Standort",
   allCampuses: "Alle Standorte",
   export: "CSV exportieren",
+  exportList: "{name} als CSV",
+  unused: "In diesem Zeitraum gibt es keine Einträge.",
   sections: {
     EVENTS: "Veranstaltungen",
     SERVICES: "Dienste",

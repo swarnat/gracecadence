@@ -1,3 +1,4 @@
+import { berlinDay, fromBerlin } from "../../apps/web/src/date";
 import { expect, test, url } from "./fixtures";
 import { post } from "./support/api";
 
@@ -45,4 +46,37 @@ test("zeigt Kennzahlen mit Zählregel, Verlauf und Export", async ({
     () => document.documentElement.scrollWidth <= window.innerWidth,
   );
   expect(fits).toBe(true);
+});
+
+test("zeigt gebuchte Stunden je Raum und lädt sie herunter", async ({
+  adminPage: page,
+  api,
+}) => {
+  const { id: campusId } = await post(api, "/api/admin/directory/campuses", {
+    name: "Raumort",
+  });
+  const room = await post(api, "/api/resources", {
+    name: "Gewölbekeller",
+    kind: "ROOM",
+    mode: "DIRECT",
+    campusId,
+    venueId: null,
+    approvalGroupId: null,
+  });
+  const day = berlinDay();
+  await post(api, "/api/resources/bookings", {
+    resourceId: room.id,
+    startsAt: fromBerlin(day + "T22:00"),
+    endsAt: fromBerlin(day + "T23:30"),
+    purpose: "Geheime Probe",
+  });
+  await page.goto(url() + "/auswertungen");
+  const list = page.getByRole("region", { name: "Räume und Ressourcen" });
+  await expect(list.getByRole("row", { name: /Gewölbekeller/u })).toContainText(
+    "1,5",
+  );
+  await expect(list).not.toContainText("Geheime Probe");
+  const download = page.waitForEvent("download");
+  await list.getByRole("button", { name: "als CSV" }).click();
+  expect((await download).suggestedFilename()).toBe("räume-und-ressourcen.csv");
 });

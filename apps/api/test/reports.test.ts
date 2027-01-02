@@ -1,4 +1,9 @@
-import type { MetricKey, Report } from "@gemeinde/contracts/reports";
+import { randomUUID } from "node:crypto";
+import type {
+  MetricKey,
+  Report,
+  UsageReport,
+} from "@gemeinde/contracts/reports";
 import { describe, expect, it } from "vitest";
 import { requireFixture } from "../../../tests/fixture";
 import { apiTest } from "./support/api";
@@ -229,5 +234,96 @@ describe("reports", () => {
     expect(text).toContain("Eigenort");
     expect(text).toContain("Besetzte Dienste");
     expect(text).not.toContain("Fremdort");
+  });
+
+  it("lists songs by events and resources by hours, per campus", async () => {
+    const { id: campusId } = await campus("Nutzungsort");
+    const other = await campus("Ohne Nutzung");
+    const startsAt = new Date(Date.now() - 1000);
+    const first = await plannedEvent(campusId, "Lied", startsAt);
+    const second = await plannedEvent(campusId, "Gesang", startsAt);
+    const canceled = await plannedEvent(campusId, "Ausfall", startsAt);
+    const upload = new FormData();
+    upload.set(
+      "file",
+      new Blob(["#Title=Zähllied\n#Author=Zählerin\n---\nSing mit"]),
+      "zaehl.sng",
+    );
+    const song = await office.add("/api/songs", upload);
+    const item = () => ({
+      id: randomUUID(),
+      title: "Lied",
+      duration: 5,
+      notes: "",
+      tasks: [],
+      song: { id: song.id, arrangement: "", key: "" },
+    });
+    // Sung twice in one service, it still counts once.
+    for (const { event } of [first, second, canceled])
+      await office.json(`/api/events/${event.id}/agenda`, "PATCH", {
+        revision: 0,
+        items: [item(), item()],
+      });
+    await office.json(`/api/events/${canceled.event.id}/archive`, "PATCH", {});
+
+    const hall = await office.add("/api/resources", {
+      name: "Zählsaal",
+      campusId,
+      kind: "ROOM",
+      mode: "DIRECT",
+      approvalGroupId: null,
+      venueId: null,
+    });
+    const from = berlinAt(0, "08:00");
+    const book = (offset: number, hours: number) =>
+      office.add<{ id: string }>("/api/resources/bookings", {
+        resourceId: hall.id,
+        startsAt: new Date(+from + offset * 3_600_000).toISOString(),
+        endsAt: new Date(+from + (offset + hours) * 3_600_000).toISOString(),
+        purpose: "Vertraulich",
+      });
+    await book(0, 1.5);
+    const declined = await book(4, 2);
+    await env.db.booking.update({
+      where: { id: declined.id },
+      data: { status: "CANCELED" },
+    });
+
+    const month = today.slice(0, 7);
+    const usage = (id: string, path = "") =>
+      `/api/reports/usage${path}?from=${month}&to=${month}&campusId=${id}`;
+    const { lists } = await office.json<UsageReport>(usage(campusId));
+    expect(lists.map(({ key, rows }) => [key, rows])).toEqual([
+      [
+        "songs",
+        [
+          {
+            id: song.id,
+            texts: ["Zähllied", "Zählerin", ""],
+            months: [2],
+            total: 2,
+          },
+        ],
+      ],
+      [
+        "resources",
+        [
+          {
+            id: hall.id,
+            texts: ["Zählsaal", "Raum", "Nutzungsort"],
+            months: [1.5],
+            total: 1.5,
+          },
+        ],
+      ],
+    ]);
+    const empty = await office.json<UsageReport>(usage(other.id));
+    expect(empty.lists.flatMap(({ rows }) => rows)).toEqual([]);
+
+    const csv = await office.call(usage(campusId, "/resources/export.csv"));
+    const text = await csv.text();
+    expect(text).toContain("Zählsaal");
+    expect(text).toContain("1,5");
+    expect(text).not.toContain("Vertraulich");
   });
 });
