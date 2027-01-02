@@ -1,5 +1,5 @@
 import { expect, test, url } from "./fixtures";
-import { fixtures, get, invite, post } from "./support/api";
+import { fixtures, get, invite } from "./support/api";
 import { choose } from "./support/select";
 
 test("veröffentlicht eine Gruppe und leitet eine Anfrage weiter", async ({
@@ -11,16 +11,8 @@ test("veröffentlicht eine Gruppe und leitet eine Anfrage weiter", async ({
   const leaderPage = await browser.newPage();
   await invite(api, leaderPage, leader);
   await leaderPage.close();
-  const type = await post(api, "/api/group-types", {
-    name: "Hauskreis",
-    purpose: "TEAM",
-    roles: ["Mitglied"],
-  });
-  await post(api, "/api/groups", {
-    name: "Hauskreis Mitte",
-    typeId: type.id,
-    state: "ACTIVE",
-  });
+  // A type of its own would change what later tests get for a team.
+  await fixtures(api).group("Hauskreis Mitte");
   await page.goto(url() + "/verwaltung/kontakt");
   await page.getByLabel("Öffentliches Kontaktformular einschalten").check();
   await page.getByRole("button", { name: "Speichern" }).click();
