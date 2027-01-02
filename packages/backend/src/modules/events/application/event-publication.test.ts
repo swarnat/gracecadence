@@ -69,27 +69,27 @@ const withdraw = (eventId: string, scope: "single" | "following" | "all") => ({
 describe("event publication", () => {
   it("publishes the events of the scope and lets the series pass it on", async () => {
     const one = memory();
-    await publishEvent(publish(second, "single"), office, one.port);
+    await publishEvent(office, publish(second, "single"), one.port);
     expect([...one.events.keys()]).toEqual([second]);
     expect(one.series()).toBeNull();
 
     const following = memory();
-    await publishEvent(publish(second, "following"), office, following.port);
+    await publishEvent(office, publish(second, "following"), following.port);
     expect([...following.events.keys()].sort()).toEqual([second, third].sort());
     expect(following.series()).toEqual(text);
 
     const all = memory();
-    await publishEvent(publish(third, "all"), office, all.port);
+    await publishEvent(office, publish(third, "all"), all.port);
     expect(all.events.size).toBe(3);
   });
 
   it("withdraws one event without ending the publication of its series", async () => {
     const { events, port, series } = memory();
-    await publishEvent(publish(first, "all"), office, port);
-    await withdrawEvent(withdraw(second, "single"), office, port);
+    await publishEvent(office, publish(first, "all"), port);
+    await withdrawEvent(office, withdraw(second, "single"), port);
     expect([...events.keys()].sort()).toEqual([first, third].sort());
     expect(series()).toEqual(text);
-    await withdrawEvent(withdraw(second, "following"), office, port);
+    await withdrawEvent(office, withdraw(second, "following"), port);
     expect([...events.keys()]).toEqual([first]);
     expect(series()).toBeNull();
   });
@@ -97,7 +97,7 @@ describe("event publication", () => {
   it("refuses a series scope for a single event", async () => {
     const { port, events } = memory();
     await expect(
-      publishEvent(publish(alone, "all"), office, port),
+      publishEvent(office, publish(alone, "all"), port),
     ).rejects.toMatchObject({ code: "invalid" });
     expect(events.size).toBe(0);
   });
@@ -106,22 +106,22 @@ describe("event publication", () => {
     const { port, store, events } = memory();
     const editor = { simulation: false, canPublish: () => false };
     await expect(
-      publishEvent(publish(first, "single"), editor, port),
+      publishEvent(editor, publish(first, "single"), port),
     ).rejects.toMatchObject({ code: "forbidden" });
     await expect(
-      withdrawEvent(withdraw(first, "single"), editor, port),
+      withdrawEvent(editor, withdraw(first, "single"), port),
     ).rejects.toMatchObject({ code: "forbidden" });
     await expect(
       getEventPublication(
-        { name: "events.get-publication.v1", eventId: first },
         editor,
+        { name: "events.get-publication.v1", eventId: first },
         store,
       ),
     ).rejects.toMatchObject({ code: "forbidden" });
     await expect(
       publishEvent(
-        publish(first, "single"),
         { ...office, simulation: true },
+        publish(first, "single"),
         port,
       ),
     ).rejects.toMatchObject({ code: "forbidden" });

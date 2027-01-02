@@ -2,9 +2,10 @@
 import { secondsPerSlideDefault } from "@gemeinde/contracts/announcements";
 import { computed, onUnmounted, ref, shallowRef } from "vue";
 import { api, ApiError, inBackground, result } from "../api";
-import { berlinTime, formatToday } from "../date";
+import ScreenEvents from "../components/screens/ScreenEvents.vue";
+import { berlinTime } from "../date";
 import { usePublicFrame } from "../public-frame";
-import { screenSteps, screenTime } from "../screen";
+import { screenSteps } from "../screen";
 import type { ScreenView } from "../types";
 
 /** Runs for weeks without anybody touching it. */
@@ -114,29 +115,13 @@ onUnmounted(() => {
         :src="step.image"
         :alt="$t('screens.announcement')"
       />
-      <div v-else-if="step?.events" :key="step.key" class="content">
-        <header>
-          <h1>{{ frame?.parish ?? $t("screens.welcome") }}</h1>
-          <p>{{ formatToday(now) }}, {{ berlinTime(now) }}</p>
-        </header>
-        <p v-if="!step.events.length" class="muted">
-          {{ $t("screens.noEvents") }}
-        </p>
-        <ul v-else>
-          <li v-for="event in step.events" :key="event.id">
-            <p class="time">{{ screenTime(event, now, $t) }}</p>
-            <h2 :class="{ canceled: event.canceled }">{{ event.title }}</h2>
-            <p>
-              <span v-if="event.canceled" class="pill ARCHIVED">{{
-                $t("publicPages.events.canceled")
-              }}</span>
-              {{
-                [event.venue.name, event.venue.room].filter(Boolean).join(" · ")
-              }}
-            </p>
-          </li>
-        </ul>
-      </div>
+      <ScreenEvents
+        v-else-if="step?.events"
+        :key="step.key"
+        :parish="frame?.parish"
+        :events="step.events"
+        :now="now"
+      />
     </Transition>
     <p v-if="offline && !gone" class="offline" role="status">
       {{
@@ -156,52 +141,13 @@ onUnmounted(() => {
   background: var(--surface);
   color: var(--text);
 }
-.content,
 .center,
 .offline {
   zoom: 1.2;
 }
-.content {
-  display: grid;
-  gap: var(--space-6);
-  padding: var(--space-6);
-}
 .center {
   padding: var(--space-6);
   font: var(--type-title-2);
-}
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  align-items: baseline;
-  justify-content: space-between;
-  font: var(--type-title-3);
-}
-h1 {
-  font: var(--type-page-title);
-}
-h2 {
-  font: var(--type-page-title);
-  overflow-wrap: anywhere;
-}
-.canceled {
-  text-decoration: line-through;
-}
-ul {
-  display: grid;
-  gap: var(--space-4);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-li {
-  border-top: 1px solid var(--line);
-  padding-top: var(--space-3);
-}
-.time {
-  color: var(--primary);
-  font: var(--type-title-3);
 }
 .picture {
   width: 100%;
@@ -217,19 +163,16 @@ li {
   color: var(--warning);
 }
 @media (min-width: 1200px) {
-  .content,
   .center {
     zoom: 1.6;
   }
 }
 @media (min-width: 1800px) {
-  .content,
   .center {
     zoom: 2.2;
   }
 }
 @media (min-width: 3600px) {
-  .content,
   .center {
     zoom: 4.4;
   }
