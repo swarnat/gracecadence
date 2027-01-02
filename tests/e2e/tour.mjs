@@ -47,6 +47,7 @@ for (const width of [320, 390, 860, 1440]) {
     await page.getByText("Zur Funktionsübersicht").click();
     await page.locator(".stories a").last().click();
     await page.locator("#ablaufplan").waitFor();
+    if (width < 900) await page.getByText("Themen und Suche").click();
     await page.locator(".choices a").nth(1).press("Enter");
     await page.locator("#dienstplan").waitFor();
     await page.getByText("Zur Funktionsübersicht").click();
@@ -103,4 +104,45 @@ test("follow the family retreat from the public listing to the waiting list", as
     await page.getByRole("button", { name: "Nächste Ansicht" }).click();
     await page.locator("#" + step).waitFor();
   }
+});
+test("search descriptions and navigate between topics on mobile", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  page.setDefaultTimeout(4000);
+  await page.goto(url);
+  await page.locator('.topics a[href$="#gruppen"]').click();
+  await page.locator("#gruppen").waitFor();
+  const menu = page.getByText("Themen und Suche");
+  const input = page.getByRole("searchbox");
+  await menu.click();
+  await input.fill("nichtsgefunden");
+  assert.match(await page.getByRole("status").innerText(), /Keine Treffer/);
+  await input.fill("KOLLEKTE");
+  await page.getByRole("link", { name: "Auswertungen" }).click();
+  await page.locator("#auswertungen").waitFor();
+  assert.equal(await input.isVisible(), false);
+  await menu.click();
+  assert.equal(await input.inputValue(), "");
+  await input.fill("Newsletter");
+  await page.getByRole("link", { name: "Newsletter", exact: true }).click();
+  await page.locator("#newsletter").waitFor();
+  await page.goBack();
+  await page.locator("#auswertungen").waitFor();
+  await page.goForward();
+  await page.locator("#newsletter").waitFor();
+});
+test("open a capture from its description without JavaScript", async (t) => {
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  page.setDefaultTimeout(4000);
+  await page.goto(url);
+  await page.locator('.topics a[href$="#oeffentlich"]').click();
+  await page.locator("#foyer .shot").click();
+  await page.waitForURL("**/foyer.webp");
 });

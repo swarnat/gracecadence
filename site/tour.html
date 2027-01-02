@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Grace Cadence – Produkttour</title>
+    <title>Grace Cadence – Funktionen entdecken</title>
     <meta
       name="description"
-      content="Plant Gottesdienste, bucht Räume und organisiert Freizeiten mit Grace Cadence. Die Produkttour zeigt, wie Büro, Teams und Familien zusammenarbeiten."
+      content="Entdeckt Grace Cadence für eure Gemeinde. Plant Gottesdienste und Freizeiten, teilt Beiträge, verschickt Newsletter und veröffentlicht Termine."
     />
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
@@ -21,325 +21,359 @@
       </div>
     </header>
     <main class="wrap gallery">
-      <h1>Grace Cadence im Einsatz</h1>
-      <div class="tour">
-        <article id="kalender">
-          <div class="copy">
-            <h3>Die Woche im Blick</h3>
-            <p>Vom Elterncafé bis zum Gottesdienst seht ihr, was ansteht. Wechselt zwischen Woche, Monat und Liste oder filtert nach Eventgruppe.</p>
-            <ul>
-              <li>Einzeltermine und Serien mit Vorlagen anlegen</li>
-              <li>Termine verschieben und Mitwirkende informieren</li>
-              <li>Zusatzinfos und Teilnehmendenlisten erfassen</li>
-            </ul>
+      <h1>Funktionen entdecken</h1>
+      <div class="explorer">
+        <details class="picker" hidden>
+          <summary>Themen und Suche</summary>
+          <input type="search" aria-label="Funktionen suchen" placeholder="Suchen, z. B. Newsletter" />
+          <div role="status"></div>
+          <div class="choices" role="navigation" aria-label="Produktansichten"></div>
+        </details>
+        <div class="tour">
+          <div class="bar" hidden>
+            <span aria-live="polite"></span> <button aria-label="Vorherige Ansicht">←</button><button aria-label="Nächste Ansicht">→</button>
           </div>
-          <a class="shot" href="kalender.webp" aria-label="Kalender vergrößern"
-            ><img src="kalender.webp" alt="Wochenkalender mit farbigen Terminen von Montag bis Sonntag" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="dienstplan">
-          <div class="copy">
-            <h3>Wer übernimmt den Empfang?</h3>
-            <p>
-              Legt für jedes Treffen fest, wie viele Menschen ihr für Musik, Technik oder Begrüßung braucht. Offene Plätze erkennt ihr im Dienstplan.
-            </p>
-            <ul>
-              <li>Dienste mit den passenden Teams verknüpfen</li>
-              <li>Verfügbarkeit und bisherige Zusagen prüfen</li>
-              <li>Per E-Mail anfragen, erinnern und Ersatz finden</li>
-            </ul>
-          </div>
-          <a class="shot" href="dienstplan.webp" aria-label="Dienstplan vergrößern"
-            ><img
-              src="dienstplan.webp"
-              alt="Dienstplan für drei Gottesdienste mit offenen Positionen je Team"
-              width="2040"
-              height="1260"
-              loading="lazy"
-          /></a>
-        </article>
-        <article id="meine-dienste">
-          <div class="copy">
-            <h3>Mithelfen, wenn es passt</h3>
-            <p>Ehrenamtliche können über den Link in der E-Mail zu- oder absagen. Im eigenen Konto sehen sie ihre Einsätze und Aufgaben.</p>
-            <ul>
-              <li>Abwesenheiten, Wünsche und Monatsgrenzen angeben</li>
-              <li>Dienste mit Einzelnen oder im Team tauschen</li>
-              <li>Offene Anfragen im Menü sehen und Einsätze im Kalender abonnieren</li>
-            </ul>
-          </div>
-          <a class="shot" href="meine-dienste.webp" aria-label="Meine Dienste vergrößern"
-            ><img
-              src="meine-dienste.webp"
-              alt="Persönliche Übersicht mit Abwesenheiten und Kalenderabonnements"
-              width="2040"
-              height="1260"
-              loading="lazy"
-          /></a>
-        </article>
-        <article id="ablaufplan">
-          <div class="copy">
-            <h3>Vom ersten Lied bis zum Segen</h3>
-            <p>Gebt jedem Programmpunkt eine Dauer. Grace Cadence berechnet die Uhrzeiten, auch wenn ihr die Reihenfolge noch einmal ändert.</p>
-            <ul>
-              <li>Vorlagen und wiederkehrende Bausteine nutzen</li>
-              <li>Aufgaben, Teams und Hinweise ergänzen</li>
-              <li>Ablauf drucken oder für SongBeamer exportieren</li>
-            </ul>
-          </div>
-          <a class="shot" href="ablaufplan.webp" aria-label="Ablaufplan vergrößern"
-            ><img src="ablaufplan.webp" alt="Ablauf eines Gottesdienstes mit Uhrzeiten und Dauer" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="angebote">
-          <div class="copy">
-            <h3>Die Freizeit ausschreiben</h3>
-            <p>
-              Wann geht es los und wer kann mitfahren? Legt Zeitraum, Anmeldefrist, Altersgrenzen und Plätze fest. Veröffentlicht das Angebot, sobald
-              alles steht.
-            </p>
-            <ul>
-              <li>Teilnehmende und Mitarbeitende getrennt zählen</li>
-              <li>Eigene Fragen stellen und Antworten nach Lesestufe zeigen</li>
-              <li>Plätze direkt vergeben oder Anmeldungen erst prüfen</li>
-            </ul>
-          </div>
-          <a class="shot" href="angebote.webp" aria-label="Angebote vergrößern"
-            ><img
-              src="angebote.webp"
-              alt="Angebote für eine Familienfreizeit, einen Projektchor und einen Technikkurs"
-              width="2040"
-              height="1260"
-              loading="lazy"
-          /></a>
-        </article>
-        <article id="gast">
-          <div class="copy">
-            <h3>Ein Link für eure Gäste</h3>
-            <p>
-              Teilt die öffentliche Seite im Gemeindebrief. Gäste sehen die freien Plätze und können sich und weitere Personen ohne Konto anmelden.
-            </p>
-            <ul>
-              <li>Kontaktdaten und Antworten eintragen</li>
-              <li>Über den Link in der E-Mail verbindlich anmelden</li>
-              <li>Mit demselben Link den Stand prüfen oder absagen</li>
-            </ul>
-          </div>
-          <a class="shot" href="gast.webp" aria-label="Ohne Konto vergrößern"
-            ><img src="gast.webp" alt="Öffentliche Familienfreizeit mit Anmeldung für Gäste" width="840" height="975" loading="lazy"
-          /></a>
-        </article>
-        <article id="anmeldungen">
-          <div class="copy">
-            <h3>Als Familie anmelden</h3>
-            <p>
-              Im eigenen Konto seht ihr, welche Angebote noch Plätze haben. Wählt euch selbst oder eure verknüpften Kinder aus und beantwortet die
-              Fragen für jede Person.
-            </p>
-            <ul>
-              <li>Geschwister gemeinsam anmelden</li>
-              <li>Bestätigungen und Wartelistenplätze einsehen</li>
-              <li>Bis zum letzten Anmeldetag selbst absagen</li>
-            </ul>
-          </div>
-          <a class="shot" href="anmeldungen.webp" aria-label="Anmeldungen vergrößern"
-            ><img src="anmeldungen.webp" alt="Anmeldefristen und freie Plätze für Kurs, Chor und Freizeit" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="warteliste">
-          <div class="copy">
-            <h3>Wenn ein Platz frei wird</h3>
-            <p>
-              Der Technikkurs ist voll. Sagt jemand ab, vergibt Grace Cadence den Platz an die Warteliste und benachrichtigt die Kontaktperson per
-              E-Mail.
-            </p>
-            <ul>
-              <li>Telefonische Anmeldungen und Papierformulare erfassen</li>
-              <li>Anmeldungen freigeben, ablehnen oder vorziehen</li>
-              <li>Listen als CSV exportieren und Anmeldenden schreiben</li>
-            </ul>
-          </div>
-          <a class="shot" href="warteliste.webp" aria-label="Warteliste vergrößern"
-            ><img
-              src="warteliste.webp"
-              alt="Technikkurs mit vier belegten Plätzen und zwei Personen auf der Warteliste"
-              width="2040"
-              height="1260"
-              loading="lazy"
-          /></a>
-        </article>
-        <article id="lieder">
-          <div class="copy">
-            <h3>Die richtige Fassung finden</h3>
-            <p>Das Musikteam findet Lieder über Titel, Text oder Schlagworte und wählt für den Gottesdienst das passende Arrangement aus.</p>
-            <ul>
-              <li>SongBeamer-Dateien importieren und herunterladen</li>
-              <li>YouTube, Spotify und SongSelect verlinken</li>
-              <li>Tonart und Versfolge je Arrangement pflegen</li>
-              <li>Lieder direkt im Ablaufplan verknüpfen</li>
-            </ul>
-          </div>
-          <a class="shot" href="lieder.webp" aria-label="Lieddatenbank vergrößern"
-            ><img src="lieder.webp" alt="Lieddatenbank mit Suche und fünf SongBeamer-Dateien" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="treffen">
-          <div class="copy">
-            <h3>Dienstag ist Bandprobe</h3>
-            <p>
-              Plant die Probe einmal für die nächsten sechs Dienstage. Der Gemeindesaal wird für jede Probe gebucht. Verschiebt ihr einen Termin,
-              zieht die Buchung mit.
-            </p>
-            <ul>
-              <li>Einzelne Treffen oder ganze Serien planen</li>
-              <li>Raumkonflikte vor dem Speichern erkennen</li>
-              <li>Treffen im Kalender und im persönlichen Abo sehen</li>
-            </ul>
-          </div>
-          <a class="shot" href="treffen.webp" aria-label="Gruppentreffen vergrößern"
-            ><img src="treffen.webp" alt="Sechs Bandproben mit bestätigten Buchungen für den Gemeindesaal" width="1620" height="792" loading="lazy"
-          /></a>
-        </article>
-        <article id="ressourcen">
-          <div class="copy">
-            <h3>Ist der Gemeindesaal frei?</h3>
-            <p>Prüft vor dem Jugendabend, ob Raum, Beamer und Kleinbus verfügbar sind. Die Tages- und Wochenansichten zeigen die Belegung.</p>
-            <ul>
-              <li>Zweck und Kontaktperson einer Buchung hinterlegen</li>
-              <li>Offene Buchungsanfragen direkt im Menü erkennen</li>
-              <li>Anfragen einer Serie gemeinsam freigeben oder ablehnen</li>
-            </ul>
-          </div>
-          <a class="shot" href="ressourcen.webp" aria-label="Ressourcen vergrößern"
-            ><img src="ressourcen.webp" alt="Belegungsplan für Technik, Räume und Fahrzeuge" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="personen">
-          <div class="copy">
-            <h3>Kontakte gemeinsam pflegen</h3>
-            <p>Das Gemeindebüro übernimmt vorhandene Listen und verschickt Kontoeinladungen. Jede Person sieht die für sie freigegebenen Daten.</p>
-            <ul>
-              <li>CSV-Dateien prüfen, importieren und exportieren</li>
-              <li>Dubletten zusammenführen und Familien verknüpfen</li>
-              <li>Datenauskünfte drucken und archivierte Personen endgültig löschen</li>
-            </ul>
-          </div>
-          <a class="shot" href="personen.webp" aria-label="Personen vergrößern"
-            ><img src="personen.webp" alt="Gemeindekartei mit Suchfiltern und fiktiven Kontaktdaten" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="gruppen">
-          <div class="copy">
-            <h3>Wer gehört zum Musikteam?</h3>
-            <p>
-              Organisiert eure Teams und Hauskreise. Filtert die Liste nach Gruppentyp. Auch nach einem Leitungswechsel bleibt nachvollziehbar, wer
-              wann dabei war.
-            </p>
-            <ul>
-              <li>Gruppen strukturieren und Rollen vergeben</li>
-              <li>Ein- und Austritte mit Datum erfassen</li>
-              <li>Teammitglieder für Dienste anfragen</li>
-            </ul>
-          </div>
-          <a class="shot" href="gruppen.webp" aria-label="Gruppen vergrößern"
-            ><img src="gruppen.webp" alt="Mitglieder und Rollen des Musikteams" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="nachrichten">
-          <div class="copy">
-            <h3>Das richtige Team erreichen</h3>
-            <p>Der Aufbau beginnt früher? Wählt die Helferinnen und Helfer aus und plant die E-Mail direkt in Grace Cadence ein.</p>
-            <ul>
-              <li>Empfänger nach Gruppe oder Namen filtern</li>
-              <li>Wiederkehrende Texte als Vorlage speichern</li>
-              <li>Platzhalter für freigegebene Felder verwenden</li>
-            </ul>
-          </div>
-          <a class="shot" href="nachrichten.webp" aria-label="Nachrichten vergrößern"
-            ><img src="nachrichten.webp" alt="E-Mail-Entwurf mit Empfängerauswahl für einen Teamabend" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="abkuendigungen">
-          <div class="copy">
-            <h3>Bekanntmachungen für den Beamer</h3>
-            <p>
-              Vor dem Gottesdienst wählt ihr die Bilder für die Woche aus. Grace Cadence macht daraus ein Video, das ihr auf dem Bildschirm oder
-              Beamer zeigen könnt.
-            </p>
-            <ul>
-              <li>JPG- und PNG-Bilder mit Löschdatum hochladen</li>
-              <li>Anzeigedauer pro Bild festlegen und MP4 herunterladen</li>
-              <li>Abgelaufene Bilder automatisch entfernen lassen</li>
-            </ul>
-          </div>
-          <a class="shot" href="abkuendigungen.webp" aria-label="Abkündigungen vergrößern"
-            ><img src="abkuendigungen.webp" alt="Drei ausgewählte Abkündigungen und die Videooptionen" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="dokumente">
-          <div class="copy">
-            <h3>Ein Link für den Gemeindebrief</h3>
-            <p>Stellt die aktuelle Ausgabe auf eurer Website bereit. Beim nächsten Gemeindebrief bleibt der Serienlink gleich.</p>
-            <ul>
-              <li>PDFs einzeln oder als Serie mit Titelbild anlegen</li>
-              <li>Entwürfe prüfen, veröffentlichen und zurückziehen</li>
-              <li>Veröffentlichte Ausgaben ohne Anmeldung teilen</li>
-            </ul>
-          </div>
-          <a class="shot" href="dokumente.webp" aria-label="Dokumente vergrößern"
-            ><img src="dokumente.webp" alt="Dokumentenverwaltung mit dem Entwurf eines Gemeindebriefs" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="eventgruppen">
-          <div class="copy">
-            <h3>Eigene Regeln für jede Reihe</h3>
-            <p>
-              Jugendtreffen und Gottesdienste haben unterschiedliche Teams. Bündelt zusammengehörige Veranstaltungen und regelt, wer sie planen darf.
-            </p>
-            <ul>
-              <li>Standort und Kalenderfarbe festlegen</li>
-              <li>Eventvorlagen für wiederkehrende Treffen nutzen</li>
-              <li>Bei Bedarf Diensttausch freigeben lassen</li>
-            </ul>
-          </div>
-          <a class="shot" href="eventgruppen.webp" aria-label="Eventgruppen vergrößern"
-            ><img src="eventgruppen.webp" alt="Übersicht der fünf farblich markierten Eventgruppen" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="verwaltung">
-          <div class="copy">
-            <h3>Wie arbeitet eure Gemeinde?</h3>
-            <p>
-              Legt Standorte, Räume und Dienste an. Hinweise zeigen euch, wo noch Angaben fehlen. Benutzergruppen für die Rechtevergabe pflegt ihr
-              getrennt von den Teams.
-            </p>
-            <ul>
-              <li>Erinnerungen für offene Dienstanfragen einstellen</li>
-              <li>Löschfrist für Antworten auf Anmeldefragen festlegen</li>
-              <li>Änderungen und Exporte im Audit-Log nachvollziehen</li>
-            </ul>
-          </div>
-          <a class="shot" href="verwaltung.webp" aria-label="Verwaltung vergrößern"
-            ><img src="verwaltung.webp" alt="Gemeindeeinstellungen und Bereiche der Verwaltung" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
-        <article id="rechte">
-          <div class="copy">
-            <h3>Verantwortung klar verteilen</h3>
-            <p>
-              Legt fest, was das Büro, die Leitung und einzelne Teams sehen und bearbeiten dürfen. Prüft die Ansicht einer Person in der
-              schreibgeschützten Simulation.
-            </p>
-            <ul>
-              <li>Rechte in Rollenbündeln zusammenfassen</li>
-              <li>Zugriffe nach Bereich und Lesestufe begrenzen</li>
-              <li>Berechtigungen erklären und Änderungen im Audit-Log prüfen</li>
-            </ul>
-          </div>
-          <a class="shot" href="rechte.webp" aria-label="Rollen und Rechte vergrößern"
-            ><img src="rechte.webp" alt="Rollenbündel und Rechtefreigaben der Administration" width="2040" height="1260" loading="lazy"
-          /></a>
-        </article>
+          <section class="chapter">
+            <h2>Gottesdienst planen</h2>
+            <article id="kalender" data-name="Kalender">
+              <h3>Die Woche im Blick</h3>
+              <p>Wechselt zwischen Woche, Monat und Liste oder filtert die Termine nach Eventgruppe und Standort.</p>
+              <p>Kalender und Dienstplan merken sich den Standort. Nutzt Vorlagen für Serien und meldet Änderungen ans Team.</p>
+              <a class="shot" href="kalender.webp">Wochenkalender mit farbigen Terminen von Montag bis Sonntag</a>
+            </article>
+            <article id="dienstplan" data-name="Dienstplan">
+              <h3>Wer übernimmt den Empfang?</h3>
+              <p>Legt fest, wie viele Menschen ihr für Musik, Technik und Begrüßung braucht. Offene Plätze erkennt ihr im Dienstplan.</p>
+              <p>Prüft Verfügbarkeit, Wünsche und Zusagen. Fragt per E-Mail an, erinnert an offene Antworten oder sucht Ersatz.</p>
+              <a class="shot" href="dienstplan.webp">Dienstplan für drei Gottesdienste mit offenen Positionen je Team</a>
+            </article>
+            <article id="meine-dienste" data-name="Meine Dienste">
+              <h3>Mithelfen, wenn es passt</h3>
+              <p>Antwortet per E-Mail-Link. Im Konto seht ihr Anfragen, Aufgaben und Tauschangebote.</p>
+              <p>Tragt Abwesenheiten, Wünsche und Monatslimits ein. Abonniert Dienste, Ablaufaufgaben und Gruppentreffen im Kalender.</p>
+              <a class="shot" href="meine-dienste.webp">Persönliche Übersicht mit Abwesenheiten und Kalenderabonnements</a>
+            </article>
+            <article id="ablaufplan" data-name="Ablaufplan">
+              <h3>Vom ersten Lied bis zum Segen</h3>
+              <p>Gebt jedem Programmpunkt eine Dauer. Grace Cadence berechnet die Uhrzeiten neu, wenn ihr die Reihenfolge ändert.</p>
+              <p>Nutzt Vorlagen und Bausteine, verteilt Aufgaben, druckt den Plan oder übergebt die Liedfolge an SongBeamer.</p>
+              <a class="shot" href="ablaufplan.webp">Ablauf eines Gottesdienstes mit Uhrzeiten und Dauer</a>
+            </article>
+            <article id="lieder" data-name="Lieddatenbank">
+              <h3>Die richtige Fassung finden</h3>
+              <p>Sucht Lieder nach Titel, Text oder Schlagwort. Wählt das passende Arrangement direkt im Ablauf aus.</p>
+              <p>Importiert SongBeamer-Dateien, legt Tonart und Versfolge fest und verlinkt YouTube, Spotify oder SongSelect.</p>
+              <a class="shot" href="lieder.webp">Lieddatenbank mit Suche und fünf SongBeamer-Dateien</a>
+            </article>
+            <article id="eventgruppen" data-name="Eventgruppen">
+              <h3>Eigene Regeln für jede Reihe</h3>
+              <p>Bündelt Gottesdienste oder Jugendtreffen und bestimmt, wer diese Veranstaltungen planen darf.</p>
+              <p>Wählt Standort, Farbe und Vorlagen. Entscheidet, ob die Leitung einem Diensttausch zustimmen muss.</p>
+              <a class="shot" href="eventgruppen.webp">Übersicht der fünf farblich markierten Eventgruppen</a>
+            </article>
+          </section>
+          <section class="chapter">
+            <h2>Gruppen organisieren</h2>
+            <article id="gruppen" data-name="Gruppen">
+              <h3>Wer gehört zum Musikteam?</h3>
+              <p>Organisiert Teams und Hauskreise, filtert nach Gruppentyp und vergebt Rollen wie Leitung oder Mitglied.</p>
+              <p>Haltet Ein- und Austritte mit Datum fest. Fragt Teammitglieder direkt für einen Dienst an.</p>
+              <a class="shot" href="gruppen.webp">Mitglieder und Rollen des Musikteams</a>
+            </article>
+            <article id="treffen" data-name="Gruppentreffen">
+              <h3>Dienstag ist Bandprobe</h3>
+              <p>Plant sechs Bandproben am Dienstag samt Saal. Verschiebt ihr eine Probe, zieht die Buchung mit.</p>
+              <p>Ihr seht Raumkonflikte vor dem Speichern. Mitglieder finden die Treffen in der Gruppe, im Kalender und im Kalenderabo.</p>
+              <a class="shot" href="treffen.webp">Sechs Bandproben mit bestätigten Buchungen für den Gemeindesaal</a>
+            </article>
+            <article id="ressourcen" data-name="Ressourcen">
+              <h3>Ist der Gemeindesaal frei?</h3>
+              <p>
+                Prüft vor dem Jugendabend, ob Raum, Beamer und Kleinbus verfügbar sind. Der Belegungsplan zeigt je nach Berechtigung auch den Zweck
+                und die Kontaktperson.
+              </p>
+              <p>
+                Bucht direkt oder fragt eine Freigabe an. Die Verantwortlichen können die kommenden Anfragen einer Serie zusammen bearbeiten.
+                Konflikte bleiben zur Klärung offen.
+              </p>
+              <a class="shot" href="ressourcen.webp">Belegungsplan für Technik, Räume und Fahrzeuge</a>
+            </article>
+            <article id="beitraege" data-name="Beiträge">
+              <h3>Die Probe beginnt heute später</h3>
+              <p>
+                Schreibt die Änderung einmal für das Musikteam. Aktive Mitglieder lesen sie in der Gruppe oder unter Beiträge. Bei Bedarf grenzt ihr
+                den Kreis auf bestimmte Rollen ein.
+              </p>
+              <p>
+                Gestaltet Beiträge mit Überschriften, Tabellen, Bildern und Galerien. Speichert einen Entwurf oder plant den Zeitpunkt der
+                Veröffentlichung.
+              </p>
+              <a class="shot" href="beitraege.webp">Neuigkeiten des Musikteams mit Hinweisen zur Probe und zum Projektchor</a>
+            </article>
+            <article id="bilder" data-name="Bilderordner">
+              <h3>Bilder für die Gruppe sammeln</h3>
+              <p>
+                Legt für das Konzert einen Unterordner an und ladet mehrere Bilder gemeinsam hoch. Grace Cadence verkleinert die Dateien und entfernt
+                eingebettete Angaben wie den Aufnahmeort.
+              </p>
+              <p>
+                Verwendet Bilder in Beiträgen und Wiki-Seiten. Für eine öffentliche Gruppe könnt ihr ein einzelnes Titelbild mit Bildbeschreibung
+                freigeben.
+              </p>
+              <a class="shot" href="bilder.webp">Bilderordner des Musikteams mit einer Aufnahme vom Teamabend</a>
+            </article>
+            <article id="wiki" data-name="Wiki">
+              <h3>Wie schalten wir die Technik ein?</h3>
+              <p>Schreibt Anleitungen für die Gemeinde oder eine Gruppe. Helfende öffnen die passende Wiki-Seite direkt beim Dienst.</p>
+              <p>Gliedert Seiten in Kategorien und findet sie über die Suche. Frühere Fassungen könnt ihr nachlesen und wiederherstellen.</p>
+              <a class="shot" href="wiki.webp">Wiki mit Anleitungen zu Saal, Technik und Empfang</a>
+            </article>
+          </section>
+          <section class="chapter">
+            <h2>Freizeiten anbieten</h2>
+            <article id="angebote" data-name="Angebote">
+              <h3>Die Freizeit ausschreiben</h3>
+              <p>
+                Wann geht es los und wer kann mitfahren? Legt Zeitraum, Anmeldefrist, Altersgrenzen und Plätze fest. Bestimmt, welche Rollen einen
+                Platz belegen.
+              </p>
+              <p>Ergänzt eigene Fragen mit Vorbelegungen und Lesestufen. Vergebt Plätze direkt oder prüft Anmeldungen vor der Freigabe.</p>
+              <a class="shot" href="angebote.webp">Angebote für eine Familienfreizeit, einen Projektchor und einen Technikkurs</a>
+            </article>
+            <article id="gast" data-name="Ohne Konto">
+              <h3>Ein Link für eure Gäste</h3>
+              <p>
+                Teilt die öffentliche Seite im Gemeindebrief. Gäste sehen die freien Plätze und können sich und weitere Personen ohne Konto anmelden.
+              </p>
+              <p>
+                Erst die Bestätigung über den Link in der E-Mail macht die Anmeldung verbindlich. Über denselben Link lässt sich der Stand prüfen oder
+                die Anmeldung zurückziehen.
+              </p>
+              <a class="shot" href="gast.webp">Öffentliche Familienfreizeit mit Anmeldung für Gäste</a>
+            </article>
+            <article id="anmeldungen" data-name="Anmeldungen">
+              <h3>Als Familie anmelden</h3>
+              <p>Wählt im eigenen Konto euch selbst oder eure verknüpften Kinder aus und beantwortet die Fragen für jede Person.</p>
+              <p>
+                Meldet Geschwister gemeinsam an, wenn sie nur zusammen teilnehmen sollen. Ihr seht den Stand der Anmeldung und könnt bis zum letzten
+                Anmeldetag selbst absagen.
+              </p>
+              <a class="shot" href="anmeldungen.webp">Anmeldefristen und freie Plätze für Kurs, Chor und Freizeit</a>
+            </article>
+            <article id="warteliste" data-name="Warteliste">
+              <h3>Wenn ein Platz frei wird</h3>
+              <p>
+                Der Technikkurs ist voll. Sagt jemand ab, vergibt Grace Cadence den Platz an die Warteliste und benachrichtigt die Kontaktperson per
+                E-Mail.
+              </p>
+              <p>
+                Das Büro kann telefonische Anmeldungen und Papierformulare erfassen, Anmeldungen freigeben, ablehnen oder vorziehen und die Liste als
+                CSV exportieren.
+              </p>
+              <a class="shot" href="warteliste.webp">Technikkurs mit vier belegten Plätzen und zwei Personen auf der Warteliste</a>
+            </article>
+          </section>
+          <section class="chapter">
+            <h2>Menschen begleiten</h2>
+            <article id="personen" data-name="Personen">
+              <h3>Kontakte gemeinsam pflegen</h3>
+              <p>
+                Übernehmt Listen per CSV, prüft Dubletten und verknüpft Familien. Speichert häufige Filter und Spalten, etwa für eine Liste aller
+                Gruppenleitungen.
+              </p>
+              <p>Mit den passenden Rechten könnt ihr eine Datenauskunft erstellen und archivierte Personen endgültig löschen.</p>
+              <a class="shot" href="personen.webp">Gemeindekartei mit Suchfiltern und fiktiven Kontaktdaten</a>
+            </article>
+            <article id="kontakt" data-name="Kontaktformular">
+              <h3>Wer meldet sich bei einem Gast?</h3>
+              <p>
+                Eine Familie möchte sich über die Taufe informieren. Sie wählt im öffentlichen Kontaktformular den Anlass und hinterlässt eine
+                Nachricht, ganz ohne Konto.
+              </p>
+              <p>
+                Legt fest, wer für welchen Anlass und Standort zuständig ist. Die Anfrage erscheint als Aufgabe. Ohne passende Regel bleibt sie für
+                die zuständige Leitung sichtbar.
+              </p>
+              <a class="shot" href="kontakt.webp">Öffentliches Kontaktformular mit Anlass und Nachricht</a>
+            </article>
+            <article id="aufgaben" data-name="Meine Aufgaben">
+              <h3>Den Rückruf im Blick behalten</h3>
+              <p>
+                Bei wem steht noch ein Gespräch aus? Jede Aufgabe hat einen Bezug zu einer Person, einen Termin und bei Bedarf eine zuständige Person.
+              </p>
+              <p>
+                Am Fälligkeitstag kommt eine Erinnerung. Verschiebt die Aufgabe oder haltet das Ergebnis fest. Im Personenprofil bleibt der Verlauf
+                für Berechtigte nachvollziehbar.
+              </p>
+              <a class="shot" href="aufgaben.webp">Aufgaben für Rückrufe, Begrüßung und Einstieg ins Musikteam</a>
+            </article>
+            <article id="routinen" data-name="Routinen">
+              <h3>Nach der Aufnahme persönlich begrüßen</h3>
+              <p>
+                Wechselt eine Mitgliedschaft auf aktiv, kann eine Routine eine Willkommensmail versenden und der Leitung eine Aufgabe für einen Anruf
+                anlegen.
+              </p>
+              <p>
+                Auch Änderungen am Personenstatus können eine Routine auslösen. In der Vorschau prüft ihr die Nachricht und die Aufgabe vorab. Die
+                letzten Ausführungen zeigen, was passiert ist.
+              </p>
+              <a class="shot" href="routinen.webp">Routine für die Begrüßung neuer Mitglieder</a>
+            </article>
+            <article id="hinweise" data-name="Benachrichtigungen">
+              <h3>Wie möchtet ihr informiert werden?</h3>
+              <p>
+                Die Glocke bündelt neue Gruppenbeiträge, Dienstanfragen und Aufgaben. Im eigenen Konto wählt ihr für Beiträge und Aufgaben sofortige,
+                tägliche, wöchentliche oder keine E-Mails.
+              </p>
+              <p>
+                Auf Wunsch erscheinen Push-Hinweise auf Handy und Rechner auch bei geschlossener App. Namen und Titel bleiben dabei verborgen.
+                Dienstanfragen kommen immer sofort per E-Mail.
+              </p>
+              <a class="shot" href="hinweise.webp">Einstellungen für Benachrichtigungen im eigenen Konto</a>
+            </article>
+          </section>
+          <section class="chapter">
+            <h2>Öffentlich einladen</h2>
+            <article id="oeffentlich" data-name="Öffentliche Startseite">
+              <h3>Ein Einstieg für Gäste</h3>
+              <p>
+                Unter einer gemeinsamen Adresse finden Gäste freigegebene Termine, Gruppen, Angebote, Newsletter und das Kontaktformular. Die
+                Übersicht zeigt nur Bereiche mit Inhalten.
+              </p>
+              <p>Verlinkt Impressum und Datenschutz in der Verwaltung. Dienstbesetzungen, interne Ablaufpläne und Zusatzinfos bleiben intern.</p>
+              <a class="shot" href="oeffentlich.webp">Öffentliche Übersicht der Gemeinde mit Terminen und Angeboten</a>
+            </article>
+            <article id="termine" data-name="Öffentliche Termine">
+              <h3>Terminänderungen nur einmal eintragen</h3>
+              <p>
+                Gebt ein Event oder eine Serie mit eigenem Titel und Beschreibung frei. Verlegt ihr den Termin, aktualisiert sich die öffentliche
+                Seite automatisch.
+              </p>
+              <p>
+                Gäste können die Termine im eigenen Kalender abonnieren. Bei einer Absage entscheidet ihr, ob der Termin als abgesagt sichtbar bleibt
+                oder verschwindet.
+              </p>
+              <a class="shot" href="termine.webp">Freigegebene Veranstaltungen und Kalenderabonnement</a>
+            </article>
+            <article id="verzeichnis" data-name="Gruppen und Angebote">
+              <h3>Eine Gruppe in der Nähe finden</h3>
+              <p>Gäste filtern das Verzeichnis nach Standort und Art. Beschreibungen, Titelbilder und Treffzeiten helfen bei der Auswahl.</p>
+              <p>
+                Über das Kontaktformular erreichen Interessierte die zuständige Person, ohne dass deren E-Mail-Adresse oder Telefonnummer erscheint.
+                Ob der Name sichtbar ist, entscheidet ihr.
+              </p>
+              <a class="shot" href="verzeichnis.webp">Öffentliches Verzeichnis mit Standort- und Typfilter</a>
+            </article>
+            <article id="einbettung" data-name="Einbettung">
+              <h3>Termine auf der eigenen Website zeigen</h3>
+              <p>
+                Übernehmt Termine, Gruppen und Angebote direkt in eure Gemeindewebsite. Den passenden Einbettungscode findet ihr in der Verwaltung.
+              </p>
+              <p>
+                Legt die erlaubten Websites fest und grenzt die Anzeige bei Bedarf auf einen Standort ein. Änderungen pflegt ihr weiter in Grace
+                Cadence.
+              </p>
+              <a class="shot" href="einbettung.webp">Einbettung mit freigegebener Website und Code für die Terminliste</a>
+            </article>
+            <article id="foyer" data-name="Foyer-Bildschirm">
+              <h3>Was ist diese Woche los?</h3>
+              <p>Ein Bildschirm am Eingang zeigt die veröffentlichten Termine in großer Schrift. Auf Wunsch wechseln sie mit den Abkündigungen.</p>
+              <p>
+                Wählt Standort und Zeitraum. Der Bildschirm aktualisiert sich selbst. Den persönlichen Link für das Gerät könnt ihr jederzeit
+                widerrufen.
+              </p>
+              <a class="shot" href="foyer.webp">Termine im Foyer vom Gottesdienst bis zum Elternfrühstück</a>
+            </article>
+            <article id="abkuendigungen" data-name="Abkündigungen">
+              <h3>Bekanntmachungen für den Beamer</h3>
+              <p>Wählt für den Gottesdienst Bilder aus, legt die Anzeigedauer fest und ladet das fertige Abkündigungsvideo als MP4 herunter.</p>
+              <p>
+                Ladet JPG- und PNG-Dateien mit Löschdatum hoch. Am Löschdatum sind sie nicht mehr vorausgewählt, am Tag danach werden sie entfernt.
+              </p>
+              <a class="shot" href="abkuendigungen.webp">Drei ausgewählte Abkündigungen und die Videooptionen</a>
+            </article>
+          </section>
+          <section class="chapter">
+            <h2>Gemeindebüro</h2>
+            <article id="nachrichten" data-name="Rundmails">
+              <h3>Das richtige Team erreichen</h3>
+              <p>
+                Wählt die Empfänger nach Gruppe, Rolle oder gespeicherter Personenansicht. Mit Vorlagen könnt ihr häufige Nachrichten wiederverwenden.
+              </p>
+              <p>
+                Die Vorschau zeigt die persönliche Anrede und weist auf leere Platzhalter hin. In den gesendeten Nachrichten seht ihr den
+                Versandstand.
+              </p>
+              <a class="shot" href="nachrichten.webp">E-Mail-Entwurf mit Empfängerauswahl für einen Teamabend</a>
+            </article>
+            <article id="briefe" data-name="Serienbriefe">
+              <h3>Auch ohne E-Mail erreichbar</h3>
+              <p>
+                Für die Einladung zum Gemeindefest könnt ihr unter Nachrichten den Versand als Brief wählen. Platzhalter ergänzen die persönlichen
+                Angaben.
+              </p>
+              <p>Prüft einen Beispielbrief in der Vorschau. Erstellt anschließend die Briefe als PDF zum Ausdrucken und Verteilen.</p>
+              <a class="shot" href="briefe.webp">Vorschau eines persönlichen Briefs zum Gemeindefest</a>
+            </article>
+            <article id="newsletter" data-name="Newsletter">
+              <h3>Neuigkeiten im eigenen Postfach</h3>
+              <p>
+                Wer möchte, abonniert die Gemeindepost im Konto oder über die öffentliche Seite mit Bestätigung per E-Mail. Die Gruppenmitgliedschaft
+                bleibt davon unabhängig.
+              </p>
+              <p>
+                Schreibt eine Ausgabe im Editor, prüft sie per Testversand und schickt sie an die Abonnenten. Jede Ausgabe enthält einen Link zum
+                Abbestellen.
+              </p>
+              <a class="shot" href="newsletter.webp">Newsletter für Familien und die ganze Gemeinde</a>
+            </article>
+            <article id="dokumente" data-name="Dokumente">
+              <h3>Ein Link für den Gemeindebrief</h3>
+              <p>Stellt die aktuelle Ausgabe auf eurer Website bereit. Beim nächsten Gemeindebrief bleibt der Serienlink gleich.</p>
+              <p>
+                Ladet PDFs einzeln oder als Serie mit Titelbild hoch. Prüft Entwürfe, veröffentlicht sie ohne Anmeldepflicht und zieht sie bei Bedarf
+                zurück.
+              </p>
+              <a class="shot" href="dokumente.webp">Dokumentenverwaltung mit dem Entwurf eines Gemeindebriefs</a>
+            </article>
+            <article id="auswertungen" data-name="Auswertungen">
+              <h3>Wie entwickelt sich die Gemeinde?</h3>
+              <p>
+                Vergleicht Dienste, Anmeldungen, Gruppen und Personen nach Standort, Monat und Vorjahr. Hinterlegte Kennzahlen wie Besucher und
+                Kollekte lassen sich über Veranstaltungen hinweg auswerten.
+              </p>
+              <p>
+                Seht, wie oft Lieder im Ablauf standen und wie viele Stunden Räume gebucht waren. Druckt die Ergebnisse ohne Namen oder exportiert sie
+                als CSV.
+              </p>
+              <a class="shot" href="auswertungen.webp">Monatsbericht zu Veranstaltungen und Diensten mit Standortvergleich</a>
+            </article>
+            <article id="verwaltung" data-name="Verwaltung">
+              <h3>Wie arbeitet eure Gemeinde?</h3>
+              <p>
+                Legt Standorte, Räume und Dienste an. Hinweise zeigen euch, wo noch Angaben fehlen. Benutzergruppen für die Rechtevergabe pflegt ihr
+                getrennt von den Teams.
+              </p>
+              <p>
+                Bestimmt Erinnerungszeiten und Löschfristen für Antworten auf Anmeldefragen. Im Audit-Log lassen sich Änderungen und Exporte
+                nachvollziehen.
+              </p>
+              <a class="shot" href="verwaltung.webp">Gemeindeeinstellungen und Bereiche der Verwaltung</a>
+            </article>
+            <article id="rechte" data-name="Rollen und Rechte">
+              <h3>Verantwortung klar verteilen</h3>
+              <p>
+                Legt fest, was Büro, Leitung und Teams sehen und bearbeiten dürfen. Fasst Rechte in Rollenbündeln zusammen und grenzt Zugriffe nach
+                Bereich und Lesestufe ein.
+              </p>
+              <p>
+                Prüft die Zugriffsgründe oder betrachtet die Oberfläche in der schreibgeschützten Simulation. Persönliche Dienste und Anmeldungen der
+                simulierten Person bleiben verborgen.
+              </p>
+              <a class="shot" href="rechte.webp">Rollenbündel und Rechtefreigaben der Administration</a>
+            </article>
+          </section>
+        </div>
       </div>
     </main>
     <dialog aria-label="Großansicht">

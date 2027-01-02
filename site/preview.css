@@ -1,72 +1,126 @@
 .gallery {
-  padding-block: 48px;
+  padding-block: clamp(24px, 4vw, 48px);
 }
 .gallery h1 {
-  font-size: clamp(36px, 4vw, 56px);
+  font-size: clamp(34px, 4vw, 52px);
+  margin-bottom: 32px;
 }
-.bar,
-.choices {
-  display: flex;
-  align-items: center;
+.explorer:has(.picker:not([hidden])) {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 68px);
+  align-items: start;
 }
-.bar {
-  gap: 10px;
-  margin: 32px 0 40px;
-  scroll-margin-top: 24px;
+.picker {
+  border: none;
 }
-.choices {
-  position: relative;
-  overflow: auto;
-  scrollbar-width: none;
-  flex-wrap: nowrap;
-  gap: 8px;
-  mask-image: linear-gradient(to right, black 96%, transparent);
-  padding-right: 30px;
-}
-.choices a,
-button {
+.picker > summary {
+  display: none;
+  background: var(--pale);
+  padding: 12px 16px;
   border-radius: 12px;
-  border: 1px solid #b7ccc2;
-  background: transparent;
-  color: inherit;
+  color: var(--green);
+}
+.picker input {
+  width: 100%;
   font: inherit;
-  font-size: 14px;
-  font-weight: 560;
-  white-space: nowrap;
-  cursor: pointer;
+  font-size: 17px;
+  border-radius: 12px;
+  border: 1px solid #9db8af;
+  color: inherit;
+  padding: 12px 14px;
+  margin-bottom: 12px;
 }
-.choices a {
-  padding: 10px 18px;
+.picker [role="status"] {
+  font-size: 16px;
+  color: var(--text);
 }
-.choices a:hover,
-button:hover {
-  background: white;
+.choices summary {
+  font-size: 18px;
+  padding: 12px 4px;
+  gap: 6px;
+}
+.choices summary::after {
+  font-size: 24px;
+  transform: none;
+}
+.choices details[open] summary::after {
+  content: "−";
+  transform: none;
+}
+.choices details[open] {
+  padding-bottom: 10px;
+}
+.choices a:not([hidden]) {
+  display: block;
+  padding: 7px 14px;
   text-decoration: none;
+  border-radius: 9px;
+  font-size: 17px;
+}
+.choices a:hover {
+  background: var(--pale);
 }
 .choices a[aria-current] {
   background: var(--green);
   color: white;
-  border-color: transparent;
+  font-weight: 700;
+}
+.bar:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--green);
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+.bar span {
+  margin-right: auto;
+  line-height: 1.25;
 }
 button {
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: white;
+  color: var(--green);
+  cursor: pointer;
   flex: none;
   width: 44px;
   height: 44px;
   font-size: 22px;
 }
-article:not([hidden]) {
-  display: grid;
-  grid-template-columns: 58% 1fr;
-  gap: clamp(30px, 5vw, 72px);
-  align-items: center;
-  scroll-margin-top: 100px;
+button:hover {
+  background: var(--pale);
 }
-.tour:not(.interactive) article + article {
-  margin-top: 36px;
+.chapter h2 {
+  font-size: 22px;
+  margin: 26px 0;
 }
-.shot {
-  grid-area: 1/1;
+.bar:not([hidden]) ~ .chapter h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  margin: 0;
+}
+.chapter h3 {
+  font-size: clamp(28px, 3vw, 40px);
+  margin-bottom: 14px;
+  letter-spacing: -0.03em;
+}
+.chapter p {
+  color: var(--text);
+  margin-bottom: 10px;
+  max-width: 76ch;
+}
+.bar[hidden] ~ .chapter article {
+  margin-bottom: 40px;
+}
+.bar:not([hidden]) ~ .chapter .shot {
+  display: block;
   position: relative;
+  margin: 26px auto 0;
 }
 .shot img {
   display: block;
@@ -77,7 +131,7 @@ article:not([hidden]) {
     0 12px 40px #17372e15,
     0 0 0 1px #17372e12;
 }
-.shot::after {
+.shot:has(img)::after {
   content: "⤢";
   position: absolute;
   bottom: 14px;
@@ -86,27 +140,38 @@ article:not([hidden]) {
   color: white;
   padding: 10px;
   border-radius: 50%;
+  line-height: 1;
 }
 .shot:hover::after {
   background: var(--green);
 }
-ul {
-  list-style: none;
-  padding: 0;
-  margin: 22px 0 0;
-  font-size: 15px;
+#gast .shot {
+  max-width: 420px;
 }
-li {
-  padding-left: 27px;
-  position: relative;
-  margin: 10px 0;
+dialog img[src$="gast.webp"]:not(.zoom) {
+  width: min(94vw, 78dvh);
 }
-li:before {
-  content: "✓";
-  position: absolute;
-  left: 0;
-  color: var(--green);
-  font-weight: bold;
+@media (max-width: 899.98px) {
+  .explorer:has(.picker:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .picker > summary {
+    display: flex;
+    font-size: 18px;
+  }
+  .picker input {
+    margin-top: 14px;
+  }
+  .gallery h1 {
+    margin-bottom: 20px;
+  }
+  .bar span {
+    font-size: 16px;
+  }
+  .chapter p {
+    font-size: 17px;
+  }
 }
 dialog {
   background: transparent;
@@ -137,27 +202,6 @@ dialog .zoom {
 body:has(dialog[open]) {
   overflow: hidden;
 }
-@media (max-width: 900px) {
-  article:not([hidden]) {
-    grid-template-columns: 1fr;
-  }
-  .bar {
-    gap: 4px;
-  }
-  .choices a {
-    padding: 10px;
-  }
-}
-.copy p {
-  margin-top: 14px;
-}
-.choices a:focus-visible {
-  outline-offset: -3px;
-}
-#gast .shot {
-  width: min(100%, 420px);
-  justify-self: center;
-}
-dialog img[src$="gast.webp"]:not(.zoom) {
-  width: min(94vw, 78dvh);
+.bar:not([hidden]) ~ .chapter article {
+  scroll-margin-top: 100vh;
 }

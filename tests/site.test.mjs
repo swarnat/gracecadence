@@ -32,16 +32,35 @@ test("every product capture has its own linked tour entry", () => {
   const captures = files.filter(
     (file) => file.endsWith(".webp") && file !== "team.webp",
   );
-  assert.ok(captures.length > 0);
-  for (const file of captures) {
-    const id = file.slice(0, -5);
-    assert.ok(
-      pages.get("tour.html").includes('<article id="' + id + '">'),
-      file,
-    );
-    assert.ok(
-      pages.get("index.html").includes('href="tour.html#' + id + '"'),
-      file,
-    );
-  }
+  const tour = pages.get("tour.html");
+  const articles = [
+    ...tour.matchAll(
+      /<article id="([^"]+)" data-name="[^"]+">([\s\S]*?)<\/article>/g,
+    ),
+  ];
+  assert.ok(articles.length > 0);
+  assert.deepEqual(
+    articles.map(([, id]) => id + ".webp").sort(),
+    captures.sort(),
+  );
+  for (const [, id, html] of articles)
+    assert.ok(html.includes('href="' + id + '.webp"'), id);
+});
+test("homepage topics lead to the first view of each chapter", () => {
+  const topics = [
+    ...pages
+      .get("index.html")
+      .matchAll(
+        /<a href="tour.html#([^"]+)">\s*<svg[\s\S]*?<h3>([^<]+)<\/h3>/g,
+      ),
+  ].map(([, id, title]) => [title, id]);
+  const chapters = [
+    ...pages
+      .get("tour.html")
+      .matchAll(
+        /<section class="chapter">\s*<h2>([^<]+)<\/h2>\s*<article id="([^"]+)"/g,
+      ),
+  ].map(([, title, id]) => [title, id]);
+  assert.equal(chapters.length, 6);
+  assert.deepEqual(topics, chapters);
 });

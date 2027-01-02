@@ -14,10 +14,9 @@ slot.onclick = () => {
 };
 
 // Preserve links shared before the tour moved to its own page.
-const previousLink = [...document.querySelectorAll(".modules a")].find(
-  (link) =>
-    location.hash &&
-    link.hash === location.hash &&
-    link.pathname.endsWith("/tour.html"),
-);
-if (previousLink) location.replace(previousLink.href);
+if (
+  /^#[a-z][a-z-]*$/.test(location.hash) &&
+  !document.getElementById(location.hash.slice(1))
+) {
+  location.replace("tour.html" + location.hash);
+}
