@@ -4,7 +4,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { isApiPath, securityHeaders } from "./http-hardening";
+import { embeddingHeaders, isApiPath, securityHeaders } from "./http-hardening";
 import { serveSpa } from "./spa";
 
 describe("serveSpa", () => {
@@ -71,5 +71,56 @@ describe("isApiPath", () => {
       expect(isApiPath(path)).toBe(true);
     for (const path of ["/apis", "/healthy", "/", "/kalender"])
       expect(isApiPath(path)).toBe(false);
+  });
+});
+
+describe("embeddingHeaders", () => {
+  const site = "https://gemeinde.example";
+  async function headers(path: string, origins: () => Promise<string[]>) {
+    const app = express();
+    app.use(securityHeaders, embeddingHeaders(origins), (_req, res) => {
+      res.end();
+    });
+    const server = app.listen(0);
+    await new Promise((resolve) => server.once("listening", resolve));
+    const { port } = server.address() as AddressInfo;
+    const response = await fetch(`http://127.0.0.1:${port}${path}`);
+    server.close();
+    return {
+      frames: response.headers.get("x-frame-options"),
+      policy: response.headers.get("content-security-policy"),
+    };
+  }
+  const closed = {
+    frames: "DENY",
+    policy: expect.stringContaining("frame-ancestors 'none'") as string,
+  };
+
+  it("opens the two lists for the listed websites", async () => {
+    for (const path of ["/einbetten/termine?standort=1", "/einbetten/angebote"])
+      expect(await headers(path, () => Promise.resolve([site]))).toEqual({
+        frames: null,
+        policy: expect.stringContaining(`frame-ancestors ${site};`) as string,
+      });
+  });
+
+  it.each([
+    "/",
+    "/anmelden",
+    "/einbetten",
+    "/einbetten/konto",
+    "/einbetten/termine/1",
+    "/einbetten/termine%2f..%2fanmelden",
+    "//einbetten/termine",
+  ])("keeps %s closed", async (path) => {
+    expect(await headers(path, () => Promise.resolve([site]))).toEqual(closed);
+  });
+
+  it("stays closed without a list or without the database", async () => {
+    const path = "/einbetten/termine";
+    expect(await headers(path, () => Promise.resolve([]))).toEqual(closed);
+    expect(
+      await headers(path, () => Promise.reject(new Error("offline"))),
+    ).toEqual(closed);
   });
 });

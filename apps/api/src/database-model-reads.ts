@@ -140,6 +140,7 @@ export const crossModuleReads = {
   ],
   // Only the names of what the numbers are split by.
   reports: ["Campus", "EventGroup", "GroupType", "PersonStatus"],
+  screens: ["Campus"],
   resources: [
     "Campus",
     "Group",

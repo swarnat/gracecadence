@@ -227,6 +227,7 @@ export default {
       reports: [],
       resources: [],
       routines: [],
+      screens: [],
       wiki: [],
     }).flatMap(([name, dependencies]) => {
       const adapter = "^apps/api/src/infrastructure/" + name + "/";

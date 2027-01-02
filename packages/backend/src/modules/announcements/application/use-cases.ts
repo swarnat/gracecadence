@@ -134,6 +134,16 @@ export async function previewAnnouncement(
   );
 }
 
+/** The images for a screen in the foyer, whose link replaces the rights. */
+export const announcementSlides = (port: AnnouncementReads) => ({
+  list: async () =>
+    (await port.list(firstKeptDay(port.now()))).map(({ id, deleteOn }) => ({
+      id,
+      deleteOn,
+    })),
+  image: (id: string) => port.image(id, firstKeptDay(port.now())),
+});
+
 const imageGone =
   "Mindestens eine ausgewählte Abkündigung wurde inzwischen gelöscht. Lade die Seite neu.";
 

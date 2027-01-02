@@ -35,6 +35,7 @@ import {
 } from "./registrations";
 import { REPORT_OPERATIONS, type ReportOperations } from "./reports";
 import { RESOURCE_OPERATIONS, type ResourceOperations } from "./resources";
+import { SCREEN_OPERATIONS, type ScreenOperations } from "./screens";
 import {
   SERVICE_PLANNING_OPERATIONS,
   type ServicePlanningOperations,
@@ -65,6 +66,7 @@ export type ModuleOperations = {
   registrations: RegistrationOperations;
   reports: ReportOperations;
   resources: ResourceOperations;
+  screens: ScreenOperations;
   servicePlanning: ServicePlanningOperations;
   songs: SongOperations;
 };
@@ -93,6 +95,7 @@ export const moduleOperations = {
   registrations: REGISTRATION_OPERATIONS,
   reports: REPORT_OPERATIONS,
   resources: RESOURCE_OPERATIONS,
+  screens: SCREEN_OPERATIONS,
   servicePlanning: SERVICE_PLANNING_OPERATIONS,
   songs: SONG_OPERATIONS,
 } satisfies Record<keyof ModuleOperations, symbol>;

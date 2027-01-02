@@ -106,6 +106,24 @@ const router = createRouter({
       component: () => import("./pages/PublicContactPage.vue"),
       meta: { public: true },
     },
+    // Other websites show these two, so they have neither menu nor sign-in.
+    {
+      path: "/einbetten/termine",
+      component: () => import("./pages/PublicEventsPage.vue"),
+      props: { embedded: true },
+      meta: { public: true, frameless: true },
+    },
+    {
+      path: "/einbetten/angebote",
+      component: () => import("./pages/PublicOffersPage.vue"),
+      props: { embedded: true },
+      meta: { public: true, frameless: true },
+    },
+    {
+      path: "/bildschirm",
+      component: () => import("./pages/ScreenPage.vue"),
+      meta: { public: true, frameless: true },
+    },
     { path: "/kalender", component: () => import("./pages/Calendar.vue") },
     {
       path: "/events/:id/ablaufplan",

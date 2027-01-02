@@ -36,6 +36,14 @@ const adminPermissions: readonly Permission[] = [
   "access.manage",
 ];
 
+/** A screen covers a campus or all of them, never a single group. */
+export const mayManageScreens = (session: Pick<Session, "actor">) =>
+  session.actor?.rights.some(
+    ({ permission, scope }) =>
+      permission === "public.publish" &&
+      (scope.kind === "GLOBAL" || scope.kind === "CAMPUS"),
+  ) ?? false;
+
 export const navGroups: readonly NavGroup[] = ["plan", "parish", "admin"];
 
 /** Main menu in display order; each entry shows only with its rights. */
@@ -178,7 +186,8 @@ export const navLinks: readonly NavLink[] = [
     group: "admin",
     label: "nav.admin",
     glyph: "⚙",
-    show: (session) => session.hasAny(adminPermissions),
+    show: (session) =>
+      session.hasAny(adminPermissions) || mayManageScreens(session),
   },
   {
     to: "/rechte",

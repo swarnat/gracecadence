@@ -35,6 +35,7 @@ export function createCommands(modules: ModuleOperations) {
       ...modules.images.commands,
       ...modules.notifications.commands,
       ...available("resources", modules.resources.commands),
+      ...modules.screens.commands,
       ...modules.servicePlanning.commands,
       ...available("songs", modules.songs.commands),
     ],

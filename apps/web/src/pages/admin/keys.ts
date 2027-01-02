@@ -11,6 +11,8 @@ export const adminAreaKeys = [
   "personenstatus",
   "kennzahlen",
   "kontakt",
+  "einbettung",
+  "bildschirme",
   "routinen",
   "newsletter",
   "audit",

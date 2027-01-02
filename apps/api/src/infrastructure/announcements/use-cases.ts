@@ -1,5 +1,6 @@
 import {
   announcementActor,
+  announcementSlides,
   deleteAnnouncement,
   deleteExpiredAnnouncements,
   listAnnouncements,
@@ -129,6 +130,10 @@ export function createAnnouncementUseCases(
       previewAnnouncement(capabilities(actor), query, read),
   };
 }
+/** What the screens in the foyer show of the announcements. */
+export const createAnnouncementSlides = (db: Database) =>
+  announcementSlides(reads(db));
+
 export type AnnouncementUseCases = ReturnType<
   typeof createAnnouncementUseCases
 >;

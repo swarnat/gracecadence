@@ -98,6 +98,10 @@
     "./reports": {
       "types": "./dist/modules/reports/public.d.ts",
       "default": "./dist/modules/reports/public.js"
+    },
+    "./screens": {
+      "types": "./dist/modules/screens/public.d.ts",
+      "default": "./dist/modules/screens/public.js"
     }
   },
   "scripts": {

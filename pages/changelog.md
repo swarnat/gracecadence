@@ -7,6 +7,8 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 ### Features
 
 - **Öffentliche Termine:** Termine und ganze Serien gibst du einzeln für alle frei, mit eigenem Titel und Beschreibung. Verlegungen und Absagen erscheinen von selbst. Gäste abonnieren die Termine in ihrem Kalenderprogramm. Mehr dazu unter [Termin veröffentlichen](./oeffentlichkeit.md#termin-veroffentlichen).
+- **Bildschirm im Foyer:** Ein Fernseher zeigt die veröffentlichten Termine in großer Schrift, auf Wunsch im Wechsel mit den Abkündigungen. Er aktualisiert sich selbst und öffnet sich über einen geheimen Link, den ihr widerrufen könnt. Mehr dazu unter [Bildschirm im Foyer](./oeffentlichkeit.md#bildschirm-im-foyer).
+- **Einbettung:** Eure Website zeigt Termine, Angebote und Gruppen direkt an. Den Code dafür gibt es unter **Verwaltung → Einbettung**, und nur dort erlaubte Websites dürfen ihn verwenden. Mehr dazu unter [Auf der eigenen Website einbetten](./oeffentlichkeit.md#auf-der-eigenen-website-einbetten).
 - **Öffentliche Gruppen:** Gruppen veröffentlichst du mit Beschreibung und Treffzeiten. Sie stehen mit den Angeboten auf einer Seite, die Gäste nach Standort und Art filtern. Gruppen und Angebote können ein Titelbild haben. Mehr dazu unter [Gruppe veröffentlichen](./oeffentlichkeit.md#gruppe-veroffentlichen).
 - **Kontakt zur Leitung:** Gäste schreiben über **Kontakt aufnehmen** direkt an die Kontaktperson einer Gruppe oder eines Angebots. Deren Name erscheint nur, wenn ihr ihn freigebt. Mehr dazu unter [Kontakt aufnehmen](./oeffentlichkeit.md#kontakt-aufnehmen).
 - **Öffentliche Startseite:** Unter `/oeffentlich` stehen Termine, Angebote, Newsletter und Kontakt zusammen. Alle öffentlichen Seiten nennen die Gemeinde und verlinken Impressum und Datenschutz, sobald ihr die Adressen unter **Verwaltung → Allgemein** eintragt. Mehr dazu unter [Öffentliche Seiten](./oeffentlichkeit.md).
@@ -55,6 +57,7 @@ Hier stehen die Änderungen an der Gemeindeplanung. Unter **Unreleased** sammeln
 
 ### Fehler
 
+- Unter **Verwaltung → Allgemein** gehen Eingaben nicht mehr verloren, die du machst, während die Seite noch lädt.
 - **Sicherheit:** Ändert das Büro die E-Mail-Adresse einer Person, gehen keine Passwort-Links mehr an die frühere Adresse. Mit **Zugang neu einrichten** stellt die Rechteverwaltung das Konto auf die neue Adresse um. Das hilft auch, wenn der zweite Faktor verloren ist. Mehr dazu unter [Zugang neu einrichten](./verwaltung.md#zugang-neu-einrichten).
 - **Sicherheit:** Wer Anmeldungen verwaltet, kann niemanden mehr anmelden, um dadurch mehr Personendaten zu sehen, und erfährt aus Altersgrenzen kein verborgenes Geburtsdatum.
 - **Datenschutz:** Der Hinweis **Vielleicht schon erfasst** bei Anmeldungen ohne Konto erscheint nur noch, wenn du die andere Person sehen darfst.

@@ -4,7 +4,11 @@ import type { PublicEvent } from "../../types";
 import { publicAreas } from "../../public-areas";
 
 /** Published events, the next one first. */
-defineProps<{ events: PublicEvent[] }>();
+defineProps<{
+  events: PublicEvent[];
+  /** Shows an event in a new tab, for lists on other websites. */
+  newTab?: boolean;
+}>();
 </script>
 
 <template>
@@ -14,9 +18,11 @@ defineProps<{ events: PublicEvent[] }>();
         formatPeriod(event.startsAt, event.endsAt)
       }}</span>
       <span>
-        <RouterLink :to="publicAreas.events + '/' + event.id">{{
-          event.title
-        }}</RouterLink>
+        <RouterLink
+          :to="publicAreas.events + '/' + event.id"
+          :target="newTab ? '_blank' : undefined"
+          >{{ event.title }}</RouterLink
+        >
         <span v-if="event.canceled" class="pill ARCHIVED">{{
           $t("publicPages.events.canceled")
         }}</span>

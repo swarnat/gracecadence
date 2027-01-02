@@ -28,7 +28,17 @@ test("veröffentlicht einen Termin und sagt ihn öffentlich ab", async ({
     eventGroupId: eventGroup.id,
   });
 
+  // The form waits for the saved settings, which would replace any input.
+  let answer: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => (answer = resolve));
+  await page.route("**/api/directory", async (route) => {
+    await held;
+    await route.continue();
+  });
   await page.goto(url() + "/verwaltung/allgemein");
+  await expect(page.getByRole("progressbar").first()).toBeVisible();
+  await expect(page.getByLabel("Adresse des Impressums")).toHaveCount(0);
+  answer();
   await page
     .getByLabel("Adresse des Impressums")
     .fill("https://gemeinde.example/impressum");

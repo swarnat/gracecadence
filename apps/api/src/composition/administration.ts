@@ -13,6 +13,11 @@ import {
   personStatusesRestoreCommand,
   updateParishSettingsCommand,
 } from "@gemeinde/contracts/administration";
+import {
+  embedOriginsAddCommand,
+  embedOriginsListQuery,
+  embedOriginsRemoveCommand,
+} from "@gemeinde/contracts/embedding";
 import type { Provider } from "@nestjs/common";
 import { pluginHandler, settingsGuard } from "../infrastructure/plugins/store";
 import { Access } from "../access";
@@ -35,10 +40,13 @@ import {
   createAdministrationUseCases,
   type AdministrationUseCases,
 } from "../infrastructure/administration/use-cases";
+import { createEmbedOrigins } from "../infrastructure/administration/embedding";
 import { createGuestStatus } from "../infrastructure/administration/guest-status";
 import { createAuditReads } from "../infrastructure/audit/reads";
 import { GUEST_STATUS } from "../people-use-cases";
 import { recordProvider } from "./record-provider";
+
+export { allowedEmbedOrigins } from "../infrastructure/administration/embedding";
 
 const PUBLIC_AREA_STATE = Symbol("public areas");
 const PUBLIC_FRAME = Symbol("public frame");
@@ -59,6 +67,7 @@ function administrationOperations({
   access: Access;
 }) {
   const { changeEntry } = administration;
+  const embedding = createEmbedOrigins(db, auth, access);
   return {
     publicQueries: [
       operation(
@@ -81,11 +90,14 @@ function administrationOperations({
       operation(personStatusesArchiveCommand, changeEntry),
       operation(personStatusesRestoreCommand, changeEntry),
       operation(updateParishSettingsCommand, administration.updateSettings),
+      operation(embedOriginsAddCommand, embedding.add),
+      operation(embedOriginsRemoveCommand, embedding.remove),
     ],
     queries: [
       operation(directoryListVisibleQuery, administration.directory),
       operation(directoryListForManagementQuery, administration.listEntries),
       operation(auditListRecentQuery, administration.audit),
+      operation(embedOriginsListQuery, embedding.list),
     ],
   };
 }

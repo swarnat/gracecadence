@@ -34,6 +34,10 @@ export const PUBLIC_AREAS = {
   contact: Symbol("contact form available"),
 } as const satisfies Record<PublicAreaKey, symbol>;
 
+/** What the screens in the foyer show. */
+export const PUBLISHED_EVENTS = Symbol("published events");
+export const ANNOUNCEMENT_SLIDES = Symbol("announcement slides");
+
 /** Areas whose texts show images from the image folders. */
 export const IMAGE_USAGE = {
   posts: Symbol("images in posts"),
